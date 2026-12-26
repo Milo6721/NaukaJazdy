@@ -1,0 +1,29 @@
+/* ============================================================
+   DŹWIĘK — wszystko syntezowane na żywo: silnik, opony, kierunkowskaz,
+   klakson, syrena, deszcz, dzwonek tramwaju, zderzenia, głos.
+   ============================================================ */
+'use strict';
+const dzwiek = {
+  ctx: null, glosnosc: 1,
+  start() {
+    if (this.ctx || !(window.AudioContext || window.webkitAudioContext)) return; try {
+      const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)(), G = this.wy = C.createGain(); G.gain.value = 0; G.connect(C.destination);
+      const n = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * .96 + w * .04; d[i] = w * .35 + b * 3; } this.szum = n;
+      const g = v => { const q = C.createGain(); q.gain.value = v; q.connect(G); return q; }, osc = (t, w) => { const o = C.createOscillator(); o.type = t; o.connect(w); o.start(); return o; }, szum = (f, q, w) => { const s = C.createBufferSource(); s.buffer = n; s.loop = true; const fi = C.createBiquadFilter(); fi.type = 'bandpass'; fi.frequency.value = f; fi.Q.value = q; s.connect(fi); fi.connect(w); s.start(); return fi; };
+      this.sil = g(0); const lp = this.lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.connect(this.sil); this.o1 = osc('sawtooth', lp); this.o2 = osc('square', lp); this.o3 = osc('triangle', lp);
+      this.jazda = g(0); this.fJ = szum(500, .5, this.jazda); this.pisk = g(0); this.fP = szum(1500, 6, this.pisk); this.opad = g(0); szum(2600, .4, this.opad); this.syr = g(0); this.oS = osc('triangle', this.syr); this.kla = g(0); this.k1 = osc('square', this.kla); this.k2 = osc('square', this.kla); this.k1.frequency.value = 415; this.k2.frequency.value = 520;
+    } catch (e) { this.ctx = null; }
+  },
+  wlacz(w) { if (this.ctx) { if (w && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); this.wy.gain.setTargetAtTime(w && zapis.ust.dzwiek ? .5 : 0, this.ctx.currentTime, .08); } },
+  krok(g) {
+    if (!this.ctx) return; const t = this.ctx.currentTime, s = (p, v) => p.setTargetAtTime(v, t, .05), f = g.obroty / 60, V = Math.abs(g.v); s(this.o1.frequency, f * 2); s(this.o2.frequency, f); s(this.o3.frequency, f * 4.02); s(this.lp.frequency, 240 + g.obroty * .11 + g.gaz * 700); s(this.sil.gain, .035 + g.gaz * .05); s(this.jazda.gain, Math.min(.2, V * .006)); s(this.fJ.frequency, 300 + V * 22); s(this.pisk.gain, pogoda.rodzaj === 'slonce' ? g.poslizg * .16 : g.poslizg * .05); s(this.opad.gain, pogoda.rodzaj === 'deszcz' ? .09 : 0); s(this.kla.gain, g.klakson ? .1 : 0);
+    const k = ruch.karetka; let v = 0; if (k) { const d = Math.hypot(k.x - g.x, k.z - g.z); v = kl(1 - d / 170, 0, 1) ** 2 * .22; s(this.oS.frequency, Math.floor(ruch.t * 1.5) % 2 ? 460 : 615); } s(this.syr.gain, v); const faza = g.kier || g.awar ? performance.now() % 760 < 400 : null; if (faza !== null && faza !== this.fk) this.ton(faza ? 1900 : 1500, .025, .035, 'square'); this.fk = faza;
+    for (const q of PRZEJAZDY) if (q.zapory && q.zamkniety && Math.hypot(q.x - g.x, q.z - g.z) < 90) { const m = Math.floor(ruch.t * 2.6); if (m !== this.dz) { this.dz = m; this.ton(1180, .12, .06 * (1 - Math.hypot(q.x - g.x, q.z - g.z) / 90), 'triangle'); } }
+  },
+  ton(f, dl, gl, typ) { if (!this.ctx) return; const C = this.ctx, o = C.createOscillator(), g = C.createGain(); o.type = typ || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(gl, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + dl); o.connect(g); g.connect(this.wy); o.start(); o.stop(C.currentTime + dl + .02); },
+  dzwonek() { this.ton(1250, .5, .12, 'triangle'); setTimeout(() => this.ton(1250, .5, .12, 'triangle'), 170); },
+  dobrze() { this.ton(660, .18, .12); setTimeout(() => this.ton(990, .3, .12), 130); }, zle() { this.ton(240, .3, .14, 'triangle'); },
+  stuk(s) { if (!this.ctx) return; const C = this.ctx, b = C.createBufferSource(), g = C.createGain(), f = C.createBiquadFilter(); b.buffer = this.szum; f.type = 'lowpass'; f.frequency.value = 900 + s * 1500; g.gain.setValueAtTime(.25 + s * .5, C.currentTime); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + .15 + s * .4); b.connect(f); f.connect(g); g.connect(this.wy); b.start(); b.stop(C.currentTime + .7); },
+  /* głos instruktora — działa tam, gdzie przeglądarka ma polski głos */
+  powiedz(t) { if (!zapis.ust.glos || !window.speechSynthesis) return; try { const p = speechSynthesis.getVoices().filter(v => /^pl/i.test(v.lang)); if (!p.length) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'pl-PL'; u.voice = p[0]; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* brak głosu nie przeszkadza w jeździe */ } }
+};
