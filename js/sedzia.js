@@ -32,7 +32,13 @@ const BLEDY = {
   karetka:    ['Nieułatwienie przejazdu karetce', 15, 0, 0, 0, 'Zjedź do prawej krawędzi i zwolnij albo stań, aż pojazd uprzywilejowany przejedzie.'],
   tamowanie:  ['Stanie na zielonym świetle', 5, 0, 0, 0, 'Gdy masz zielone i wolną drogę, ruszaj bez zwłoki.'],
   odstep:     ['Zbyt mały odstęp', 6, 0, 0, 0, 'Zostaw co najmniej 2 sekundy do auta z przodu, a na śliskiej drodze dwa razy więcej.'],
-  linia:      ['Najechanie na linię lub pachołek', 20, 1, 0, 0, 'Na placu manewrowym auto musi zmieścić się między liniami.']
+  plyn:       ['Błąd przy sprawdzaniu płynów', 8, 0, 0, 0, 'Naucz się, gdzie pod maską są zbiorniki i jak czytać poziom.'],
+  swiatlo:    ['Włączenie niewłaściwych świateł', 8, 0, 0, 0, 'Przed egzaminem poznaj przełączniki świateł w aucie, którym jedziesz.'],
+  przygotowanie: ['Niepełne przygotowanie do jazdy', 8, 0, 0, 0, 'Fotel, zagłówek, lusterka, pas, drzwi i światła sprawdzasz przed ruszeniem.'],
+  cofniecie:  ['Auto cofnęło się na wzniesieniu', 20, 0, 0, 0, 'Najpierw dodaj gazu, a dopiero potem puść hamulec ręczny. Wolno cofnąć się najwyżej o 20 cm.'],
+  zgasl:      ['Zgaszenie silnika na wzniesieniu', 20, 0, 0, 0, 'Ruszaj z jedynki i dodaj więcej gazu niż na płaskim.'],
+  gorkaMijana: ['Brak zatrzymania na wzniesieniu', 20, 0, 0, 0, 'Zatrzymaj się na podjeździe przed białą linią i zaciągnij hamulec ręczny.'],
+  linia:      ['Najechanie na linię lub pachołek', 20, 0, 0, 0, 'Na placu manewrowym auto musi zmieścić się między liniami.']
 };
 /* dokładny styk dwóch obróconych prostokątów (rozdzielające osie): wektor wypchnięcia auta a albo null.
    Zderzenie liczy się dopiero, gdy karoserie naprawdę się dotkną. */
@@ -49,7 +55,7 @@ const sedzia = {
     const e = { kod, nazwa: B[0] + (dod && dod.opis ? ' ' + dod.opis : ''), pkt: B[1], kryt: !!B[2], mandat: dod && dod.mandat !== undefined ? dod.mandat : B[3], karne: dod && dod.karne !== undefined ? dod.karne : B[4], rada: B[5], czas: t }; this.lista.push(e); this.pkt = Math.max(0, this.pkt - e.pkt); gra.poBledzie(e); return true;
   },
   krok(dt) {
-    const g = gracz, V = Math.abs(g.v), kmh = V * 3.6, P = ruch.graczPas, w = _wg; this.kolT -= dt; if (gra.lekcja.typ === 'luk') return this.luk(dt);
+    const g = gracz, V = Math.abs(g.v), kmh = V * 3.6, P = ruch.graczPas, w = _wg; this.kolT -= dt; if (gra.typ === 'luk') return this.luk(dt); if (gra.typ === 'gorka') return this.zderzenia(dt);
     /* ---- dojazd do skrzyżowania i linia zatrzymania ---- */
     if (P) {
       const o = P.o, u = o.u; if (this.prevO !== o) { this.prevD = null; this.prevO = o; }

@@ -169,7 +169,7 @@ const NAZWA_B = b => (b < 0 ? 'R' : b ? String(b) : 'N');
 function drogaGalki(a, b, t) { const p = [a, [a[0], 0], [b[0], 0], b], d = [Math.abs(a[1]), Math.abs(a[0] - b[0]) * .8, Math.abs(b[1])], L = d[0] + d[1] + d[2] || 1; let s = t * t * (3 - 2 * t) * L; for (let i = 0; i < 3; i++) { if (s <= d[i] || i === 2) { const f = d[i] ? Math.min(1, s / d[i]) : 1; return [lerp(p[i][0], p[i + 1][0], f), lerp(p[i][1], p[i + 1][1], f)]; } s -= d[i]; } return b; }
 class AutoGracza {
   constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; }
-  ustaw(x, z, k) { Object.assign(this, { x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
+  ustaw(x, z, k) { Object.assign(this, { x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .88 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); return poza ? m * .76 : m; }
   /* wrzuca bieg w skrzyni manualnej; zwraca powód, gdy się nie da */
   wrzuc(b) {
@@ -189,10 +189,11 @@ class AutoGracza {
   }
   krok(dt, st, poza) {
     /* st: gaz 0..1, ham 0..1, skret −1..1, recz */
+    this.recz = !!st.recz;
     const mu = this.przyczepnosc(poza), g = 9.81, przod = !this.wsteczny; let gaz = st.gaz, ham = st.ham;
     if (this.manual) this.krokSkrzyni(dt); else {
     /* na wsteczny czeka chwilę po zatrzymaniu, a do przodu rusza od razu po naciśnięciu gazu */
-    if (Math.abs(this.v) < .35) { if (!przod) { if (gaz > .1 && ham < .1) this.wsteczny = false; } else if (this.czekaBieg <= 0 && ham > .5 && gaz < .1) this.wsteczny = true; }
+    if (Math.abs(this.v) < .35) { if (!przod) { if (gaz > .1 && ham < .1) this.wsteczny = false; } else if (this.czekaBieg <= 0 && ham > .5 && gaz < .1 && !this.bezWst) this.wsteczny = true; }
     if (Math.abs(this.v) < .35) this.czekaBieg = ham > .5 && przod ? (this.czekaBieg || 0) - dt : ham < .1 ? .45 : 0; else this.czekaBieg = .45;
     if (this.wsteczny) { const t = gaz; gaz = ham; ham = t; } }
     this.gaz += (gaz - this.gaz) * Math.min(1, dt * 6); this.ham += (ham - this.ham) * Math.min(1, dt * 9);
@@ -201,7 +202,7 @@ class AutoGracza {
     const maxS = Math.min(lerp(.6, .085, Math.pow(kl(Math.abs(this.v) / 30, 0, 1), .62)), st.recz ? 9 : Math.atan(mu * g * (pogoda.rodzaj === 'slonce' ? .94 : 1.12) * 2.48 / Math.max(4, this.v * this.v))), cel = st.skret * maxS, tempo = (Math.abs(cel) > Math.abs(this.skret) ? 1.15 : 2) * (st.analog ? 2 : 1); this.skret += kl(cel - this.skret, -tempo * dt, tempo * dt);
     const V = Math.abs(this.v), moc = 214000 / 1150, granica = this.wsteczny ? 3.2 : lerp(4.4, 8.8, kl(V / 5, 0, 1)), chceN = this.manual ? Math.min(this.ciag(V, dt), granica) : this.gaz * Math.min(granica, moc / Math.max(V, 3)), naped = Math.min(chceN, mu * g * .74) * (this.wsteczny && V > 7 ? 0 : 1); this.buksuje = !this.wsteczny && this.gaz > .85 && V < 9 && V > .4 && (!this.manual || this.bieg === 1 && !this.zmiana) ? (pogoda.rodzaj === 'slonce' ? .34 : .6) * (1 - V / 9) : 0;
     const opor = .12 + 0.00088 * V * V + (this.gaz < .05 ? (this.manual ? (this.bieg && !this.zmiana && V > 2 ? .25 + V * 3.6 * PRZEL[Math.abs(this.bieg)] / OBR_MAX * 2.3 : .1) : .6) : this.manual && this.bieg && V * 3.6 * PRZEL[Math.abs(this.bieg)] > OBR_MAX ? 1.6 : 0) + (poza ? .9 : 0), hamow = this.ham * Math.min(11, mu * g * .93) + (st.recz ? Math.min(4, mu * g * .42) : 0), zn = this.wsteczny ? -1 : 1; let v = this.v * zn;
-    v += naped * dt; const op = (opor + hamow) * dt; v = v > 0 ? Math.max(0, v - op) : Math.min(0, v + op); this.a = (v * zn - this.v) / Math.max(dt, .001); this.v = v * zn;
+    v += (naped - 9.81 * (this.spad || 0) * zn) * dt; const op = (opor + hamow) * dt; v = v > 0 ? Math.max(0, v - op) : Math.min(0, v + op); this.a = (v * zn - this.v) / Math.max(dt, .001); this.v = v * zn;
     /* skręt: model rowerowy ograniczony przyczepnością */
     const om = this.v * Math.tan(this.skret) / 2.48, gr = mu * g * (st.recz ? .5 : this.ham > .8 && mu < .8 ? .66 : .98) / Math.max(V, 1.2), chce = om, zakr = gr * (st.recz ? 2.7 : 1.25); this.k = kat(this.k + (kl(chce, -zakr, zakr) + (this.om || 0)) * dt); this.om = (this.om || 0) * Math.exp(-dt * 3.2);
     let sl = kat(this.k - this.kv); const mx = gr * dt; this.kv = kat(this.kv + kl(sl, -mx, mx)); sl = kat(this.k - this.kv); if (V < 2) this.kv = this.k; const mxs = st.recz || Math.abs(this.om) > .3 ? .95 : .5; if (Math.abs(sl) > mxs) this.k = kat(this.kv + Math.sign(sl) * mxs); this.poslizg = Math.abs(chce) > gr * 1.03 || Math.abs(sl) > .07 ? Math.min(1, this.poslizg + dt * 4) : Math.max(0, this.poslizg - dt * 3);
@@ -213,7 +214,7 @@ class AutoGracza {
   /* prędkość po zderzeniu, podana w osiach mapy */
   nadaj(vx, vz, om) { const c = Math.cos(this.k), s = Math.sin(this.k), f = vx * c + vz * s, b = -vx * s + vz * c, v = Math.hypot(f, b); this.v = (f < 0 ? -1 : 1) * Math.min(v, Math.abs(f) + Math.abs(b) * .5); this.kv = kat(this.k + (v > .4 ? kl(Math.atan2(b, Math.abs(f)) * (f < 0 ? -1 : 1), -.9, .9) : 0)); if (om !== undefined) this.om = kl(om, -3.4, 3.4); }
   pokaz(dt) {
-    const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, 0); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, this.pochyl || 0); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } U.kierownica.rotation.z = -this.skret * 6.5; { const q = this.manual ? this.galka : [.5, .6], z = this.zgrzyt > 0 ? Math.sin(this.zgrzyt * 90) * .05 : 0; U.lewarek.rotation.set(q[0] * .17 + z, 0, q[1] * .24); }
     const m = performance.now() % 760 < 400; U.lewy.visible = m && (this.kier < 0 || this.awar); U.prawy.visible = m && (this.kier > 0 || this.awar); U.stop.visible = this.ham > .08; U.wst.visible = this.wsteczny; U.refl.visible = true; U.snop.visible = pogoda.noc;
   }

@@ -24,11 +24,14 @@
   <div id="zegar"><div id="limit"><span></span></div><div id="kmh"><b>0</b><small>km/h</small></div><div id="kontrolki"><svg id="k-l" viewBox="0 0 24 24"><path d="M11 4 2 12l9 8v-5h11V9H11z"/></svg><span id="bieg">N</span><svg id="k-p" viewBox="0 0 24 24"><path d="m13 4 9 8-9 8v-5H2V9h11z"/></svg></div></div>
   </div>
   <div id="dotyk">
+    <button type="button" id="d-recz" data-d="recz">Ręczny</button>
     <div id="d-kier"><button type="button" data-d="lewo" aria-label="Skręć w lewo"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z"/></svg></button><button type="button" data-d="prawo" aria-label="Skręć w prawo"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8z"/></svg></button></div>
     <div id="d-mig"><button type="button" data-t="q" aria-label="Lewy kierunkowskaz"><svg viewBox="0 0 24 24"><path d="M11 5 3 12l8 7v-4h10V9H11z"/></svg></button><button type="button" data-t="c">Kamera</button><button type="button" data-t="r">Na drogę</button><button type="button" data-t="e" aria-label="Prawy kierunkowskaz"><svg viewBox="0 0 24 24"><path d="m13 5 8 7-8 7v-4H3V9h10z"/></svg></button></div>
     <div id="d-ped"><button type="button" data-d="ham">Hamulec</button><button type="button" data-d="gaz">Gaz</button></div>
   </div>
 </div>
+
+<div id="kontrola" hidden><div id="punkty"></div><section id="kontrola-k" aria-label="Sprawdzenie auta"></section></div>
 
 <main id="menu" hidden>
   <header><h1><span class="lka">L</span>Autoszkoła 3D</h1><nav id="karty" aria-label="Działy"></nav></header>
@@ -53,6 +56,7 @@
 <script src="js/lekcje.js"></script>
 <script src="js/sedzia.js"></script>
 <script src="js/start.js"></script>
+<script src="js/plac.js"></script>
 <script src="js/egzamin.js"></script>
 <script src="js/ui.js"></script>
 </body>

@@ -56,6 +56,40 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .dowolna .maly{border:0;min-height:44px;font-size:15px;gap:10px}
 .dowolna .maly span{flex:none}
 .dowolna .maly input{order:-1}
+.dzialy{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.dzialy button{border:0;background:#e2e8ee;border-radius:10px;padding:11px 14px;text-align:left;min-height:62px}
+.dzialy button:hover{background:#d7dfe7}
+.dzialy b{display:block;font:600 18px/1.2 var(--nag)}
+.dzialy span{font-size:14px;color:var(--cichy);font-variant-numeric:tabular-nums}
+.dzialy [aria-pressed=true]{background:var(--nieb);color:#fff}
+.dzialy [aria-pressed=true] span{color:#d5e3f5}
+.dz-o{margin-bottom:16px;color:var(--cichy)}
+#kontrola{position:fixed;inset:0;z-index:4;pointer-events:none}
+#kontrola-k{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:min(390px,44vw);max-height:calc(100% - 32px);overflow:auto;background:var(--tlo);border-radius:14px;padding:20px 22px;box-shadow:0 8px 34px #0006;pointer-events:auto}
+#kontrola-k h2{font-size:25px;margin:2px 0 10px}
+#kontrola-k p{margin-bottom:14px}
+#kontrola-k .rzad{margin:0 0 6px}
+.kon-g{display:flex;justify-content:space-between;color:var(--cichy);font:600 15px/1.4 var(--nag);font-variant-numeric:tabular-nums}
+#kontrola-k .uw{background:#fbe6e4;color:#8b1015;border-radius:9px;padding:9px 12px}
+.kon-w{display:block;border:0;background:none;color:var(--nieb);text-decoration:underline;padding:12px 0 0;min-height:44px;font-size:15px}
+.miarka{display:block;width:230px;max-width:100%;margin:0 0 12px}
+.miarka text{font:600 14px var(--nag);fill:var(--tekst)}
+.przel-k{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.przel-k button,.przyg button{border:0;border-radius:9px;background:#e2e8ee;font:600 16px/1.15 var(--nag);padding:10px 12px;min-height:46px;text-align:left}
+.przel-k [aria-pressed=true]{background:var(--nieb);color:#fff}
+.przyg{display:grid;gap:6px;margin-bottom:14px}
+.przyg b{font-weight:600;display:flex;align-items:center;gap:9px}
+.przyg b::before{content:'';width:18px;height:18px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 2px #7b8792;flex:none}
+.przyg [aria-pressed=true]{background:#dff1e5}
+.przyg [aria-pressed=true] b::before{background:var(--ziel);box-shadow:inset 0 0 0 3px #dff1e5,0 0 0 2px var(--ziel)}
+.przyg span{display:block;font:400 14px/1.35 var(--tresc);margin:3px 0 0 27px;color:var(--cichy)}
+#punkty button{position:absolute;left:0;top:0;border:0;background:none;padding:0;pointer-events:auto;height:44px;width:44px;margin:-22px 0 0 -22px;display:flex;align-items:center}
+#punkty i{width:34px;height:34px;margin:0 5px;border-radius:50%;background:var(--nieb);color:#fff;border:3px solid #fff;box-shadow:0 2px 9px #0007;font:700 16px/28px var(--nag);text-align:center;flex:none}
+#punkty button:hover i{background:var(--zol);color:#17212b}
+#punkty button:has(i:hover),#punkty button:focus-visible{z-index:2}
+#punkty span{pointer-events:none;background:#101a24e0;color:#fff;border-radius:7px;padding:4px 9px;font:600 14px/1.2 var(--nag);white-space:nowrap}
+#d-recz{display:none}
+#hud.gorka #d-recz{display:block;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:110px;height:64px}
 .lekcje{list-style:none;margin:0;padding:0;border-top:1px solid var(--linia)}
 .lekcje>li{border-bottom:1px solid var(--linia)}
 .lekcje .gl{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 4px;min-height:50px}
@@ -222,6 +256,12 @@ td.l,th.l{text-align:right;white-space:nowrap}
 kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-bottom-width:3px;border-radius:5px;padding:4px 7px}
 #hud.dotykowo.reczna #komunikaty{width:min(480px,calc(100vw - 194px))}
 @media (max-width:760px){
+  #kontrola-k{left:8px;right:8px;top:auto;bottom:8px;transform:none;width:auto;max-height:52%;padding:14px 16px}
+  #kontrola-k h2{font-size:21px;margin-bottom:6px}
+  #kontrola-k p{margin-bottom:10px;font-size:15px}
+  .miarka{width:180px;margin-bottom:8px}
+  .dzialy button{padding:9px 11px}
+  .dzialy b{font-size:17px}
   #menu{width:100%}
   #menu header{padding-left:16px;padding-right:16px}
   #menu h1{font-size:24px}
@@ -243,6 +283,7 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
   #hud.dotykowo #d-mig{bottom:auto;top:max(12px,env(safe-area-inset-top));left:220px;right:auto}
   #hud.dotykowo #komunikaty{top:72px;left:220px;width:38vw}
   #hud.dotykowo.reczna #komunikaty{width:calc(100vw - 580px)}
+  #hud.gorka #d-recz{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px));height:56px}
   #hud.dotykowo #dol{flex-direction:row;align-items:flex-start}
   #hud.dotykowo #skrzynia{order:0;width:150px}
 }

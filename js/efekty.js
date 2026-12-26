@@ -73,8 +73,9 @@ const _tm = new THREE.Matrix4(), _tq = new THREE.Quaternion(), _tp = new THREE.V
 const rozsyp = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 /* czy w tym miejscu rośnie trawa: nie na jezdni, chodniku, torach, w wodzie ani w budynku */
 function rosnie(x, z) {
+  if (Math.abs(x - PLAC.x) < 30 && Math.abs(z - PLAC.z) < 25) return false;
   if (!najblizszaDroga(x, z, undefined, 34)) return Math.abs(x) < SWIAT_X / 2 && odlegloscOd(KOLEJ, x, z) > 4.6 && odlegloscOd(RZEKA, x, z) > RZEKA_SZER + 6.5; const d = najblizszaDroga(x, z, undefined, 34); if (d) { const u = d.o.u, zw = d.bok > 0 ? 1 : -1; if (d.odl < u.pol + (u.chodnik ? CHOD + .55 : 1.75) + glebokoscZatoki(d.o, zw, d.s)) return false; if (u.chodnik) for (const n of [d.o.a, d.o.b]) if (Math.hypot(wezly[n].x - x, wezly[n].z - z) < 23) return false; }
-  if (odlegloscOd(KOLEJ, x, z) < 4.6 || odlegloscOd(RZEKA, x, z) < RZEKA_SZER + 6.5) return false; for (const q of przeszkodyPrzy(x, z)) if (!q.r && wypchnij(q, x, z, .55)) return false; return !(Math.abs(x - PLAC.x) < 30 && Math.abs(z - PLAC.z) < 25);
+  if (odlegloscOd(KOLEJ, x, z) < 4.6 || odlegloscOd(RZEKA, x, z) < RZEKA_SZER + 6.5) return false; for (const q of przeszkodyPrzy(x, z)) if (!q.r && wypchnij(q, x, z, .55)) return false; return true;
 }
 function krokTrawy(dt, x, z, wszystko) {
   const M = TR.m; if (!M) return; const w = zapis.ust.jakosc !== 'niska'; M.visible = TR.kw.visible = w; if (!w) return; TR.u.czas.value += dt; TR.u.kam.value.set(x, 0, z); if (TR.pog !== pogoda.rodzaj) { TR.pog = pogoda.rodzaj; TR.klucz.fill(null); } const n = TR.n, o = TR.odst, ci = Math.floor(x / o), cj = Math.floor(z / o), pol = n >> 1; let zost = wszystko ? 1e9 : 420, zm = false; const sn = pogoda.rodzaj === 'snieg';

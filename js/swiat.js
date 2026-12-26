@@ -36,6 +36,7 @@ function wysokosc(x, z, d) {
   const dr = d ? d.odl - d.o.u.pol : 80, rk = odlegloscOd(KOLEJ, x, z), rz = odlegloscOd(RZEKA, x, z);
   let h = (szumT(x, z) + .7) * 5.5 * gladko(15, 80, Math.min(dr, rk + 6)) + gladko(430, 720, Math.max(Math.abs(x + 40), Math.abs(z + 20) * 1.08)) * (14 + 12 * szumT(x * .7, z * .7 + 50)) * gladko(12, 90, dr);
   h = Math.max(h, -.4) - .1; if (dr < 13) h = Math.min(h, -.12);
+  const pl = Math.max(Math.abs(x - PLAC.x) - 29, Math.abs(z - PLAC.z) - 24); if (pl < 34) h = lerp(-.12, h, gladko(9, 34, pl));
   if (rz < 34) h = lerp(-3.4, Math.min(h, .6), gladko(RZEKA_SZER - 3, RZEKA_SZER + 11, rz));
   return h;
 }
@@ -354,6 +355,7 @@ function budujPlac(G) {
   for (const t of [0, 5.4, PLAC.tor.L - 5.4, PLAC.tor.L]) { const q = PLAC.tor.at(t); wstega(partia('linie', x, z), [[q.x + Math.sin(q.k) * 1.7, q.z - Math.cos(q.k) * 1.7], [q.x - Math.sin(q.k) * 1.7, q.z + Math.cos(q.k) * 1.7]], () => [-.06, .06], .046, 0xf1f1ea, 9); }
   for (let t = 0; t <= PLAC.tor.L + .1; t += PLAC.tor.L / 12) for (const b of [-1, 1]) { const q = PLAC.tor.at(t); dodajLuzny('pacholek', q.x - Math.sin(q.k) * b * 1.98, .035, q.z + Math.cos(q.k) * b * 1.98, q.k); }
   for (const [a, b, w, d] of [[0, -24, 58, .1], [0, 24, 58, .1], [-29, 0, .1, 48], [29, 0, .1, 48]]) { const n = Math.max(w, d) / 3; for (let i = 0; i <= n; i++) R.pudlo('metal', 0x7b8085, a + (w > d ? -w / 2 + i * 3 : 0), 0, b + (d > w ? -d / 2 + i * 3 : 0), .07, 1.6, .07, {}); for (const y of [.5, 1.05, 1.55]) R.pudlo('metal', 0x7b8085, a, y, b, w, .05, d, {}); dodajPrzeszkode({ x: x + a, z: z + b, k: 0, w: Math.max(w, .3), d: Math.max(d, .3) }); }
+  budujGorke(x, z);
   R.pudlo('mur', 0xf3f1ea, 20, 0, 17, 13, 3.6, 8, { kolGory: 0x6d7174 }); R.pudlo('mur', 0x0d3f8f, 20, 2.9, 17, 13.1, .6, 8.1, { bezGory: true }); for (let i = 0; i < 3; i++) R.naklejka('okno2', 'f', -4 + i * 3.4, 1, 1.9, 1.4, 13, 8, undefined, 20, 17); dodajPrzeszkode({ x: x + 20, z: z + 17, k: 0, w: 13, d: 8 });
 }
 

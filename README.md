@@ -10,6 +10,15 @@ Gra to zwykła strona. Wystarczy ją wystawić przez dowolny serwer, na przykła
 npm start
 ```
 
+## Kurs
+
+Zakładka „Jazda” ma cztery części:
+
+1. **Plac manewrowy**: sprawdzenie auta pod otwartą maską (olej, płyn chłodzący, hamulcowy i do spryskiwaczy), klakson, światła, przygotowanie do jazdy, łuk, cofanie po łuku i ruszanie na wzniesieniu. Można też zrobić cały plac naraz.
+2. **Jazda po mieście**: krótkie lekcje, parkowanie i jazda dowolna.
+3. **Trasy egzaminacyjne**: siedem dłuższych tras z podpowiedziami. Miasto jest zmyślone, więc nie są to trasy żadnego prawdziwego ośrodka.
+4. **Egzamin**: plac z losowaniem zadań, a potem losowa trasa po mieście. Kończy go błąd zagrażający bezpieczeństwu albo dwa razy ten sam błąd.
+
 ## Pogoda
 
 Słońce, deszcz albo śnieg oraz dzień albo noc wybierasz na górze zakładki „Jazda”.
@@ -61,6 +70,8 @@ npm install && npx playwright install chromium && npm run test:gra
 ```
 
 Pierwsze sprawdza sieć dróg, lekcje, pytania i znaki. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe.
+
+Oba zestawy można dzielić na części, na przykład `CZESC=0/3`.
 
 ## Uwagi
 
