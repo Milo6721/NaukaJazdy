@@ -29,21 +29,21 @@ const kolidujePieszy = (z, znak) => { for (const p of z.osoby) { if (p.stan === 
 class Pojazd {
   constructor(o, zw, s, rodzaj) {
     this.nr = ++ruch.nr; this.rodzaj = rodzaj || 'auto'; const r = Math.random(); let G;
-    if (rodzaj === 'plug') G = zrobDuzy('plug', 0xf07d16); else if (rodzaj === 'karetka') G = zrobAuto('dostawczy', 0xf3f3ee, 'karetka'); else if (rodzaj === 'autobus') G = zrobDuzy('autobus', 0xc8322b); else if (rodzaj === 'ciezarowka') G = zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a]));
+    if (rodzaj === 'rower') G = zrobRower(); else if (rodzaj === 'plug') G = zrobDuzy('plug', 0xf07d16); else if (rodzaj === 'karetka') G = zrobAuto('dostawczy', 0xf3f3ee, 'karetka'); else if (rodzaj === 'autobus') G = zrobDuzy('autobus', 0xc8322b); else if (rodzaj === 'ciezarowka') G = zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a]));
     else { const t = r < .27 ? 'hatch' : r < .5 ? 'sedan' : r < .68 ? 'kombi' : r < .88 ? 'suv' : 'dostawczy'; G = zrobAuto(t, t === 'dostawczy' ? losEl([0xe8e8e4, 0xd9dadb, 0x1d4e89]) : losEl(KOLORY), Math.random() < .035 && t === 'sedan' ? 'policja' : ''); }
-    this.G = G; this.dl = G.userData.dl; this.sz = G.userData.sz; this.tor = pas(o, zw); this.s = s; this.v = 5; this.a = 0; this.plan = null; this.stal = 0; this.czekal = 0; this.off = 0; this.offC = 0; this.temper = losuj(.88, 1.04); this.x = this.z = this.k = 0; this.sciezka = null; this.kier = 0; this.zaplanuj(); scena.add(G); this.polozenie(0);
+    this.G = G; this.dl = G.userData.dl; this.sz = G.userData.sz; this.tor = pas(o, zw); this.s = s; this.v = 5; this.a = 0; this.plan = null; this.stal = 0; this.czekal = 0; this.off = 0; this.offC = 0; this.temper = losuj(.88, 1.04); if (rodzaj === 'rower') { this.vr = losuj(4.2, 5.8); this.v = 3; this.off = this.offC = bokRoweru(o); } this.x = this.z = this.k = 0; this.sciezka = null; this.kier = 0; this.zaplanuj(); scena.add(G); this.polozenie(0);
   }
   get naPasie() { return !this.tor.we; }
   zaplanuj() {
     if (!this.naPasie) return; const w = this.tor.doWezla, we = ramieOd(w, this.tor.o); if (w.rodzaj === 'k') { this.plan = null; return; }
-    let t = wyjazdy(w, we).filter(r => !r.o.u.zamieszkania && (this.rodzaj !== 'autobus' && this.rodzaj !== 'ciezarowka' || r.o.u.pol > 3.65)); if (this.cele && this.cele.length) { const n = this.cele[0], q = t.find(r => r.o === n.o); if (q) { t = [q]; this.cele.shift(); } } if (!t.length) t = wyjazdy(w, we); if (!t.length) { this.plan = null; return; }
+    let t = wyjazdy(w, we).filter(r => !r.o.u.zamieszkania && (this.rodzaj !== 'autobus' && this.rodzaj !== 'ciezarowka' || r.o.u.pol > 3.65)); if (this.cele && this.cele.length) { const n = this.cele[0], q = t.find(r => r.o === n.o); if (q) { t = [q]; this.cele.shift(); } } if (this.rodzaj === 'rower') t = t.filter(r => rowerMoze(r.o)); if (!t.length) t = wyjazdy(w, we); if (!t.length) { this.plan = null; return; }
     const wagi = t.map(r => (rodzajSkretu(we, r) === 'prosto' ? 2.2 : 1) * (wezly[drugi(r.o, w.id)].rodzaj === 'k' ? .25 : 1)); let q = Math.random() * wagi.reduce((a, b) => a + b, 0), i = 0; while ((q -= wagi[i]) > 0 && i < t.length - 1) i++; this.plan = lacznik(w, we, t[i]);
   }
   polozenie(dt) {
     let p = this.tor.at(this.s); const t = this.offC - this.off; { const mx = 2.1 * dt * Math.min(1, this.v / 4); this.off += kl(t, -mx, mx); } const s1 = this.tor.at(Math.min(this.tor.L, this.s + 1.4)), s0 = this.tor.at(Math.max(0, this.s - 1.4)); let k = Math.atan2(s1.z - s0.z, s1.x - s0.x); if (Math.hypot(s1.x - s0.x, s1.z - s0.z) < .3) k = p.k;
     const zm = Math.abs(t) > .03 ? kl(t * .1, -.16, .16) * Math.min(1, this.v / 4) : 0; this.x = p.x - Math.sin(k) * this.off; this.z = p.z + Math.cos(k) * this.off; this.k = dt ? kat(this.k + kat(k + zm - this.k) * Math.min(1, dt * 9)) : k;
     const G = this.G, U = G.userData; G.position.set(this.x, 0, this.z); G.rotation.y = -this.k; for (const w of U.kola) w.k.rotation.z -= this.v * dt / U.t.kolo; if (U.nadwozie && dt) U.nadwozie.rotation.z = lerp(U.nadwozie.rotation.z, kl(this.a, -5, 3) * .005, Math.min(1, dt * 5));
-    const m = (ruch.t + this.nr * .13) % .76 < .4; U.lewy.visible = m && this.kier < 0; U.prawy.visible = m && this.kier > 0; U.stop.visible = this.a < -.7 || this.v < .15; U.refl.visible = true; U.snop.visible = pogoda.noc; if (U.kog) U.kog.visible = (ruch.t * (this.rodzaj === 'plug' ? 1.4 : 3)) % 1 < .5;
+    const m = (ruch.t + this.nr * .13) % .76 < .4; U.lewy.visible = m && this.kier < 0; U.prawy.visible = m && this.kier > 0; U.stop.visible = this.a < -.7 || this.v < .15; U.refl.visible = true; U.snop.visible = pogoda.noc; if (U.nogi) pedaluj(U, this.v * dt); if (U.kog) U.kog.visible = (ruch.t * (this.rodzaj === 'plug' ? 1.4 : 3)) % 1 < .5;
   }
 }
 /* prostokąt pojazdu jako trzy koła — do wykrywania zderzeń */
@@ -56,7 +56,7 @@ const bokiem = (q, b) => (b ? { x: q.x - Math.sin(q.k) * b, z: q.z + Math.cos(q.
 
 /* pojazd przed nami na tym samym torze (z dalszym ciągiem trasy): [odstęp, prędkość] */
 function lider(p) {
-  const szuk = (t, s0, dod) => { let naj = null; const l = ruch.naTorze.get(t.id); if (l) for (const q of l) { if (q === p || q.s <= s0) continue; if (p.rodzaj === 'karetka' && q.off > .7) continue; const d = q.s - s0 - q.dl / 2 - p.dl / 2 + dod; if (!naj || d < naj[0]) naj = [d, q.v, q]; } return naj; };
+  const szuk = (t, s0, dod) => { let naj = null; const l = ruch.naTorze.get(t.id); if (l) for (const q of l) { if (q === p || q === p.omija || q.s <= s0) continue; if (p.rodzaj === 'karetka' && q.off > .7) continue; const d = q.s - s0 - q.dl / 2 - p.dl / 2 + dod; if (!naj || d < naj[0]) naj = [d, q.v, q]; } return naj; };
   let r = szuk(p.tor, p.s, 0); if (r) return r; let dod = p.tor.L - p.s, t = p.tor;
   if (!t.we) { t = p.plan; if (!t || dod > 75) return null; r = szuk(t, -1, dod); if (r) return r; dod += t.L; }
   /* inni jadący przez skrzyżowanie w tę samą ulicę */
@@ -100,14 +100,14 @@ function nadjezdzaZPrzeciwka(p, t) {
   return m;
 }
 function krokPojazdu(p, dt) {
-  if (p.wrak) return krokWraka(p, dt);
-  const t = p.tor, u = (p.naPasie ? t.o : t.wy.o).u; let v0 = u.limit / 3.6 * p.temper * (pogoda.rodzaj === 'snieg' ? .68 : pogoda.rodzaj === 'deszcz' ? .88 : 1); if (p.rodzaj === 'plug') v0 = Math.min(v0, 8.4); if (p.rodzaj === 'autobus' || p.rodzaj === 'ciezarowka') v0 *= .9; if (p.rodzaj === 'karetka') v0 *= 1.25;
+  if (p.upadek) { krokUpadkuR(p, dt, () => { const q = p.tor.at(p.s); return bokiem(q, p.off); }); return true; }  if (p.wrak) return krokWraka(p, dt);
+  const t = p.tor, u = (p.naPasie ? t.o : t.wy.o).u; let v0 = u.limit / 3.6 * p.temper * (pogoda.rodzaj === 'snieg' ? .68 : pogoda.rodzaj === 'deszcz' ? .88 : 1); if (p.rodzaj === 'plug') v0 = Math.min(v0, 8.4); if (p.vr) v0 = Math.min(v0, p.vr); if (p.rodzaj === 'autobus' || p.rodzaj === 'ciezarowka') v0 *= .9; if (p.rodzaj === 'karetka') v0 *= 1.25;
   const fk = pogoda.rodzaj === 'snieg' ? .72 : 1; v0 = Math.min(v0, vNa(t, p.s) * fk * (p.rodzaj === 'karetka' ? 1.1 : 1)); if (p.naPasie && p.plan) { const d = t.L - p.s, vw = vNa(p.plan, 0) * fk; v0 = Math.min(v0, Math.sqrt(vw * vw + 2 * 1.6 * d)); }
   let a = 1.7 * (1 - Math.pow(p.v / Math.max(v0, .5), 4)); const hamuj = d => { a = Math.min(a, 1.7 * (1 - Math.pow(p.v / Math.max(v0, .5), 4)) - 1.7 * Math.pow((1.1 + p.v * .55 + p.v * p.v / (2 * Math.sqrt(1.7 * 2.6))) / Math.max(d, .2), 2)); };
   p.blok = null; const l = lider(p); if (l) { const [d, vl] = l, s = 1.9 + p.v * 1.25 + Math.max(0, p.v * (p.v - vl) / (2 * Math.sqrt(1.7 * 2.4))); a = Math.min(a, 1.7 * (1 - Math.pow(p.v / Math.max(v0, .5), 4) - Math.pow(s / Math.max(d, .3), 2))); if (d < 9 && vl < .5) p.blok = 'lider'; }
   if (p.naPasie) {
     const dl = t.L - p.s - p.dl / 2, d = dl + .2; p.zatrzymal = p.zatrzymal || (d < 2.6 && p.v < .12 && (p.stal += dt) > .7);
-    if (p.plan) { const z = p.plan.we.z; p.kier = d < 45 ? (p.plan.typ === 'prawo' ? 1 : p.plan.typ === 'lewo' && p.plan.w.rodzaj !== 'r' ? -1 : 0) : 0;
+    if (p.plan) { const z = p.plan.we.z; p.kier = d < (p.vr ? 14 : 45) ? (p.plan.typ === 'prawo' ? 1 : p.plan.typ === 'lewo' && p.plan.w.rodzaj !== 'r' ? -1 : 0) : 0;
       if (d < Math.max(30, drogaHam(p.v, 1.9) + 14)) { let b = mozeWjechac(p, d); if (!b && z && d < drogaHam(p.v, 2) + 12 && kolidujePieszy(z, -1)) b = 'pieszy'; if (b && !(d < -1.2)) { hamuj(d); if (d < 9 && p.v < 1) p.czekal += dt; if (!p.blok) p.blok = b; } } if (p.v > 2.5) p.czekal = Math.max(0, p.czekal - dt * 2); }
     /* przejazd kolejowy */
     for (const q of PRZEJAZDY) if (q.o === t.o) { const sl = (t.zw > 0 ? q.s : t.o.L - q.s) - t.s0 - 5.6, e = sl - p.s - p.dl / 2; if (e > -.6 && e < 60) { if (q.zamkniety && e > -.4 && !(e < drogaHam(p.v, 4.5) - 2)) hamuj(e); else if (!q.zapory) { if (!p.stopTory && e < drogaHam(p.v, 1.8) + 14) { hamuj(e); if (e < 2.2 && p.v < .12 && (p.stalT = (p.stalT || 0) + dt) > .8) { p.stopTory = true; p.stalT = 0; } } } else if (l && l[1] < 1 && l[0] < e + 11 + p.dl && e < 12) hamuj(e); } else if (e < -8) p.stopTory = false; }
@@ -115,9 +115,10 @@ function krokPojazdu(p, dt) {
     const Z = ZWEZENIE; if (t.o === Z.o) { const s = p.s + t.s0, so = t.zw > 0 ? s : t.o.L - s, w = so > Z.od - 16 && so < Z.do + 16; if (w) Z.w.add(p); else Z.w.delete(p); const prz = t.zw === 1 ? Z.od - 17 - so : so - Z.do - 17; let obcy = false; for (const q of Z.w) if (q !== p && (q === gracz ? gracz.zwZ : q.tor.zw) !== t.zw) obcy = true;
       if (t.zw === Z.zw && !w) for (const q of [...(ruch.naTorze.get(pas(Z.o, -Z.zw).id) || [])]) { const e = Z.od - (q.s + q.tor.s0); if (e > -5 && e < 48 && q.v > .6) obcy = true; } if (gracz && ruch.graczPas && ruch.graczPas.o === Z.o && ruch.graczPas.zw === -t.zw && t.zw === Z.zw && !w) { const e = Z.od - ruch.graczPas.sOs; if (e > -5 && e < 48 && gracz.v > .8) obcy = true; }
       if (prz > 0 && prz < 45 && obcy) hamuj(prz - p.dl / 2 + 2); p.offC = t.zw === Z.zw && so < Z.do + 13 && so > Z.od - 5 ? -3.7 : 0; if (w) v0 = Math.min(v0, 5.5); } else p.offC = 0;
+    if (p.vr) p.offC = t.o === Z.o ? .9 : bokRoweru(t.o); else a = omijajRower(p, t, l, a); for (const e of PRZEJAZDY_R) if (e.o === t.o && e.jezdzcy.length && !p.vr) { const d = (t.zw > 0 ? e.s : t.o.L - e.s) - t.s0 - p.s - p.dl / 2 - 2.1; if (d > -.8 && d < drogaHam(p.v, 2) + 10 && !(d < drogaHam(p.v, 5.5) - 1) && kolidujeR(e, t.zw)) { hamuj(d); if (!p.blok) p.blok = 'pieszy'; } }
     if (t.o.u.tram && p.rodzaj === 'karetka') p.offC = -2.4; else if (p.rodzaj === 'karetka') p.offC = -1.7;
     const kar = ruch.karetka; if (kar && kar !== p && kar.naPasie && kar.tor.o === t.o) { const s1 = kar.tor.zw === t.zw ? p.s - kar.s : t.L - p.s - kar.s; p.karS = kar.v < .6 ? (p.karS || 0) + dt : 0; if (s1 > -6 && s1 < 55 && p.karS < 3) { p.offC = t.o.u.tram ? .75 : .85; v0 = Math.min(v0, 4); a = Math.min(a, p.v > 4 ? -1.8 : 0); if (s1 < 25 && p.v < 1.6) a = Math.min(a, -.5); } }
-  } else { p.kier = t.w.rodzaj === 'r' ? (p.s > t.wyjscie - 9 ? 1 : 0) : t.typ === 'prawo' ? 1 : t.typ === 'lewo' ? -1 : 0; p.offC = p.rodzaj === 'karetka' ? -1 : 0;
+  } else { p.kier = t.w.rodzaj === 'r' ? (p.s > t.wyjscie - 9 ? 1 : 0) : t.typ === 'prawo' ? 1 : t.typ === 'lewo' ? -1 : 0; p.offC = p.rodzaj === 'karetka' ? -1 : p.vr ? (t.typ === 'lewo' ? .3 : .9) : 0; p.omija = null;
     const z = t.wy.z; if (z) { const d = t.L - 6.6 - p.s - p.dl / 2; if (d > -1 && d < drogaHam(p.v, 2) + 9 && kolidujePieszy(z, 1)) { hamuj(d); p.blok = 'pieszy'; } }
     /* skręt w lewo na światłach: czekamy na środku, aż przejadą pojazdy z przeciwka */
     p.trzyma = false; if (t.w.stan && t.typ === 'lewo' && !p.przeszedl) { const n = nadjezdzaZPrzeciwka(p, t); if (n) { const d = n[0] - p.s - p.dl / 2 - .4; if (d > -1.2) { hamuj(d); p.trzyma = true; p.blok = 'lewoskret'; } else p.przeszedl = true; } else if (p.s + p.dl / 2 > t.L * .3) p.przeszedl = true; }
@@ -140,11 +141,11 @@ ruch.licznik = 0;
 
 /* ---------- wpuszczanie i usuwanie pojazdów wokół gracza ---------- */
 function wpusc(rodzaj, dmin, dmax) {
-  for (let n = 0; n < 30; n++) { const o = losEl(odcinki), zw = Math.random() < .5 ? 1 : -1; if (!wolnoJechac(o, zw) || o.u.zamieszkania || wezelPoczatku(o, zw).rodzaj === 'k' && Math.random() < .5) continue; if ((rodzaj === 'autobus' || rodzaj === 'ciezarowka') && o.u.pol < 3.7) continue; const t = pas(o, zw), s = losuj(6, t.L - 24), p = t.at(s), d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d < dmin || d > dmax) continue; if (o === ZWEZENIE.o && Math.abs((zw > 0 ? s + t.s0 : o.L - s - t.s0) - (ZWEZENIE.od + ZWEZENIE.do) / 2) < 40) continue; if (PRZEJAZDY.some(q => q.o === o && Math.hypot(q.x - p.x, q.z - p.z) < 18)) continue;
-    if ((ruch.naTorze.get(t.id) || []).some(q => Math.abs(q.s - s) < 17 + q.dl)) continue; const c = new Pojazd(o, zw, s, rodzaj); c.v = Math.min(o.u.limit / 3.6 * .7, vNa(t, s)); ruch.auta.push(c); indeksuj(); return c; }
+  for (let n = 0; n < 30; n++) { const o = losEl(odcinki), zw = Math.random() < .5 ? 1 : -1; if (!wolnoJechac(o, zw) || o.u.zamieszkania || rodzaj === 'rower' && !rowerMoze(o) || wezelPoczatku(o, zw).rodzaj === 'k' && Math.random() < .5) continue; if ((rodzaj === 'autobus' || rodzaj === 'ciezarowka') && o.u.pol < 3.7) continue; const t = pas(o, zw), s = losuj(6, t.L - 24), p = t.at(s), d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d < dmin || d > dmax) continue; if (o === ZWEZENIE.o && Math.abs((zw > 0 ? s + t.s0 : o.L - s - t.s0) - (ZWEZENIE.od + ZWEZENIE.do) / 2) < 40) continue; if (PRZEJAZDY.some(q => q.o === o && Math.hypot(q.x - p.x, q.z - p.z) < 18)) continue;
+    if ((ruch.naTorze.get(t.id) || []).some(q => Math.abs(q.s - s) < 17 + q.dl)) continue; const c = new Pojazd(o, zw, s, rodzaj); c.v = Math.min(c.vr || o.u.limit / 3.6 * .7, vNa(t, s)); ruch.auta.push(c); indeksuj(); return c; }
   return null;
 }
-function usun(p) { scena.remove(p.G); wyklep(p.G.userData); ZWEZENIE.w.delete(p); if (ruch.karetka === p) ruch.karetka = null; const i = ruch.auta.indexOf(p); if (i >= 0) ruch.auta.splice(i, 1); }
+function usun(p) { scena.remove(p.G); wyklep(p.G.userData); ruch.leza.delete(p); ZWEZENIE.w.delete(p); if (ruch.karetka === p) ruch.karetka = null; const i = ruch.auta.indexOf(p); if (i >= 0) ruch.auta.splice(i, 1); }
 function indeksuj() { ruch.naTorze.clear(); ruch.wezel.clear(); for (const p of ruch.auta) { const t = p.tor; if (!ruch.naTorze.has(t.id)) ruch.naTorze.set(t.id, []); ruch.naTorze.get(t.id).push(p); if (t.we) { if (!ruch.wezel.has(t.w.id)) ruch.wezel.set(t.w.id, []); ruch.wezel.get(t.w.id).push(p); } } }
 
 /* ---------- tramwaj ---------- */
@@ -196,14 +197,15 @@ function uruchomRuch(ile, piesi, opcje) {
   if (!ruch.zebry.length) przygotujZebry(); if (!czesci) przygotujLudzi(); indeksuj();
   if (pogoda.rodzaj === 'snieg') { wpusc('plug', 35, 130); wpusc('plug', 90, 300); } for (let i = 0; i < ile; i++) wpusc(Math.random() < .06 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 32, 230);
   nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else for (const k in czesci) czesci[k].setMatrixAt(i, _mb.makeScale(0, 0, 0)); }
+  pustRowery(opcje);
 }
-function zatrzymajRuch() { while (ruch.auta.length) usun(ruch.auta[0]); ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
+function zatrzymajRuch() { while (ruch.auta.length) usun(ruch.auta[0]); sprzatnijRowery(); ruch.celR = 0; ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
 let _tSnieg = 0, _tDos = 0, _tUp = 0;
 function krokRuchu(dt) {
   ruch.t += dt; aktualizujSwiatla(dt); _wg = gracz ? wezelW(gracz.x, gracz.z) : null; ruch.graczPas = gracz && !gracz.duch ? pasGracza() : null;
   const Z = ZWEZENIE; if (ruch.graczPas && ruch.graczPas.o === Z.o && ruch.graczPas.sOs > Z.od - 12 && ruch.graczPas.sOs < Z.do + 12) { gracz.zwZ = ruch.graczPas.zwK; Z.w.add(gracz); } else Z.w.delete(gracz);
-  indeksuj(); for (const p of ruch.auta.slice()) { if (!krokPojazdu(p, dt)) { usun(p); continue; } const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d > (p.rodzaj === 'plug' ? 340 : 270) || (p.bezruch > 60 && d > 70)) usun(p); else if (p.wrak && !p.wrak.wraca && p.wrak.t > 9 && (d > 75 || d > 22 && (p.x - gracz.x) * Math.cos(gracz.k) + (p.z - gracz.z) * Math.sin(gracz.k) < 0)) usun(p); else if (p.zaGraczem && p.v < .3 && d < 16 && gracz.v < .3 && gra.stan === 'jazda' && Math.random() < dt * .1) dzwiek.klaks(d); }
-  _tDos -= dt; if (_tDos <= 0) { _tDos = .4; const n = ruch.auta.filter(p => p.rodzaj !== 'plug').length; if (n < ruch.cel) wpusc(Math.random() < .07 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 95, 235); if (pogoda.rodzaj === 'snieg' && ruch.auta.filter(p => p.rodzaj === 'plug').length < 2) wpusc('plug', 60, 220); }
+  indeksuj(); krokRowerow(dt); for (const p of ruch.auta.slice()) { if (!krokPojazdu(p, dt)) { usun(p); continue; } const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d > (p.rodzaj === 'plug' ? 340 : 270) || (p.bezruch > 60 && d > 70)) usun(p); else if (p.wrak && !p.wrak.wraca && p.wrak.t > 9 && (d > 75 || d > 22 && (p.x - gracz.x) * Math.cos(gracz.k) + (p.z - gracz.z) * Math.sin(gracz.k) < 0)) usun(p); else if (p.zaGraczem && p.v < .3 && d < 16 && gracz.v < .3 && gra.stan === 'jazda' && Math.random() < dt * .1) dzwiek.klaks(d); }
+  _tDos -= dt; if (_tDos <= 0) { _tDos = .4; const r = ruch.auta.filter(p => p.vr).length, n = ruch.auta.filter(p => p.rodzaj !== 'plug').length - r; if (r < ruch.celR) wpusc('rower', 60, 220); if (n < ruch.cel) wpusc(Math.random() < .07 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 95, 235); if (pogoda.rodzaj === 'snieg' && ruch.auta.filter(p => p.rodzaj === 'plug').length < 2) wpusc('plug', 60, 220); }
   ruch.karCzas -= dt; if (ruch.karCzas < 0 && !ruch.karetka) wezwijKaretke();
   for (const t of ruch.tramy) krokTramwaju(t, dt); krokPociagu(dt); for (const p of ruch.piesi) p.krok(dt); fizyka.krok(dt); ludzieGotowi();
   if (pogoda.rodzaj === 'snieg') { for (const p of ruch.auta) if (p.rodzaj === 'plug') for (const b of [-1, 0, 1]) maluSnieg(p.x + Math.cos(p.k) * 4 - Math.sin(p.k) * b, p.z + Math.sin(p.k) * 4 + Math.cos(p.k) * b, 1.3, 18); _tSnieg += dt; _tUp += dt; if (_tSnieg > 3) { _tSnieg = 0; const D = mapaSniegu.image.data; for (let i = 0; i < D.length; i++) if (D[i] < 150) D[i]++; } if (_tUp > .35) { _tUp = 0; mapaSniegu.needsUpdate = true; } }

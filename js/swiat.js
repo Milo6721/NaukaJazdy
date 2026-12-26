@@ -355,7 +355,7 @@ function budujPlac(G) {
   for (const t of [0, 5.4, PLAC.tor.L - 5.4, PLAC.tor.L]) { const q = PLAC.tor.at(t); wstega(partia('linie', x, z), [[q.x + Math.sin(q.k) * 1.7, q.z - Math.cos(q.k) * 1.7], [q.x - Math.sin(q.k) * 1.7, q.z + Math.cos(q.k) * 1.7]], () => [-.06, .06], .046, 0xf1f1ea, 9); }
   for (let t = 0; t <= PLAC.tor.L + .1; t += PLAC.tor.L / 12) for (const b of [-1, 1]) { const q = PLAC.tor.at(t); dodajLuzny('pacholek', q.x - Math.sin(q.k) * b * 1.98, .035, q.z + Math.cos(q.k) * b * 1.98, q.k); }
   for (const [a, b, w, d] of [[0, -24, 58, .1], [0, 24, 58, .1], [-29, 0, .1, 48], [29, 0, .1, 48]]) { const n = Math.max(w, d) / 3; for (let i = 0; i <= n; i++) R.pudlo('metal', 0x7b8085, a + (w > d ? -w / 2 + i * 3 : 0), 0, b + (d > w ? -d / 2 + i * 3 : 0), .07, 1.6, .07, {}); for (const y of [.5, 1.05, 1.55]) R.pudlo('metal', 0x7b8085, a, y, b, w, .05, d, {}); dodajPrzeszkode({ x: x + a, z: z + b, k: 0, w: Math.max(w, .3), d: Math.max(d, .3) }); }
-  budujGorke(x, z);
+  budujGorke(x, z); budujGaraz(x, z);
   R.pudlo('mur', 0xf3f1ea, 20, 0, 17, 13, 3.6, 8, { kolGory: 0x6d7174 }); R.pudlo('mur', 0x0d3f8f, 20, 2.9, 17, 13.1, .6, 8.1, { bezGory: true }); for (let i = 0; i < 3; i++) R.naklejka('okno2', 'f', -4 + i * 3.4, 1, 1.9, 1.4, 13, 8, undefined, 20, 17); dodajPrzeszkode({ x: x + 20, z: z + 17, k: 0, w: 13, d: 8 });
 }
 
@@ -384,10 +384,10 @@ const PORY = {
   noc: { gora: 0x060b18, dol: 0x141e33, chm: .35, kChm: 0x1a2236, mgla: [60, 380], sl: 0xb4c2de, moc: .28, amb: .95, zie: 0x2b2f3a, nie: 0x4b566e }
 };
 let pmrem = null, mapaOtoczenia = null;
-function ustawPogode(rodzaj, noc) {
-  pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj]); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; }
+function ustawPogode(rodzaj, noc, wlasne) {
+  pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; }
   const u = niebo.material.uniforms; u.gora.value.copy(kolLin(p.gora)); u.dol.value.copy(kolLin(p.dol)); u.kChm.value.copy(kolLin(p.kChm)); u.chm.value = p.chm; u.gw.value = noc && rodzaj === 'slonce' ? 1 : 0; u.kSlo.value.copy(kolLin(p.sl)).multiplyScalar(rodzaj === 'slonce' && !noc ? 1 : noc ? .12 : .08);
-  const kie = swiat.kieSlonca = new THREE.Vector3(noc ? -.4 : .55, .72, noc ? .5 : .42).normalize(); u.slo.value.copy(kie);
+  const kie = swiat.kieSlonca = new THREE.Vector3(...(p.kie || [noc ? -.4 : .55, .72, noc ? .5 : .42])).normalize(); u.slo.value.copy(kie);
   scena.fog.color.copy(kolLin(p.dol)); scena.fog.near = p.mgla[0]; scena.fog.far = p.mgla[1]; slonce.color.copy(kolLin(p.sl)); slonce.intensity = p.moc; otocz.color.copy(kolLin(p.nie)); otocz.groundColor.copy(kolLin(p.zie)); otocz.intensity = p.amb;
   POGODA.uSnieg.value = rodzaj === 'snieg' ? 1 : 0; POGODA.uMokro.value = rodzaj === 'deszcz' ? 1 : 0; MAT.droga.roughness = rodzaj === 'deszcz' ? .32 : .92; mapaSniegu.image.data.fill(150); mapaSniegu.needsUpdate = true;
   MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
@@ -423,4 +423,4 @@ function inicjujScene() {
   addEventListener('resize', dopasujObraz);
 }
 function dopasujObraz() { const e = render.domElement.parentElement, w = Math.max(50, e.clientWidth), h = Math.max(50, e.clientHeight); kamera.aspect = w / h; kamera.fov = kamera.userData.fov = w / h < .8 ? 72 : 58; kamera.updateProjectionMatrix(); render.setSize(w, h); }
-const ETAPY_BUDOWY = [['układanie jezdni i chodników', G => { przygotujZatoki(); przygotujDrzewa(); budujTeren(G); budujJezdnie(); budujLinie(); }], ['tory, mosty i sygnalizacja', G => { budujPlac(G); budujKolej(G); budujMosty(); budujTramwajowe(); budujRoboty(); budujSygnalizacje(G); }], ['stawianie domów i sadzenie lasu', G => { zabuduj(); budujLatarnie(); }], ['znaki drogowe', G => { rozstawZnaki(); wstawPartie(G); wstawDrzewa(G); rozstawLuzne(); przygotujCzastki(); przygotujSlady(); przygotujTrawe(); }]];
+const ETAPY_BUDOWY = [['układanie jezdni i chodników', G => { przygotujZatoki(); przygotujDrzewa(); budujTeren(G); budujJezdnie(); budujLinie(); }], ['tory, mosty i sygnalizacja', G => { budujPlac(G); budujKolej(G); budujMosty(); budujTramwajowe(); budujRoboty(); budujSygnalizacje(G); }], ['stawianie domów i sadzenie lasu', G => { zabuduj(); budujLatarnie(); }], ['znaki drogowe', G => { rozstawZnaki(); budujPrzejazdyR(); wstawPartie(G); wstawDrzewa(G); rozstawLuzne(); przygotujCzastki(); przygotujSlady(); przygotujTrawe(); }]];

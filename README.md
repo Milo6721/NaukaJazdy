@@ -1,6 +1,6 @@
 # Autoszkoła 3D
 
-Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy.
+Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach jest też ukryty Racing mode: superauta, dwa tory, boty i wyścigi online.
 
 ## Jak uruchomić
 
@@ -14,8 +14,8 @@ npm start
 
 Zakładka „Jazda” ma cztery części:
 
-1. **Plac manewrowy**: sprawdzenie auta pod otwartą maską (olej, płyn chłodzący, hamulcowy i do spryskiwaczy), klakson, światła, przygotowanie do jazdy, łuk, cofanie po łuku i ruszanie na wzniesieniu. Można też zrobić cały plac naraz.
-2. **Jazda po mieście**: krótkie lekcje, parkowanie i jazda dowolna.
+1. **Plac manewrowy**: sprawdzenie auta pod otwartą maską (olej, płyn chłodzący, hamulcowy i do spryskiwaczy), klakson, światła, przygotowanie do jazdy, łuk, cofanie po łuku ruszanie na wzniesieniu i wjazd tyłem do garażu. Można też zrobić cały plac naraz.
+2. **Jazda po mieście**: krótkie lekcje, parkowanie i jazda dowolna. Są też rowerzyści, zawracanie na trzy razy i droga ekspresowa z pasem rozbiegowym, wyprzedzaniem i zjazdem.
 3. **Trasy egzaminacyjne**: siedem dłuższych tras z podpowiedziami. Miasto jest zmyślone, więc nie są to trasy żadnego prawdziwego ośrodka.
 4. **Egzamin**: plac z losowaniem zadań, a potem losowa trasa po mieście. Kończy go błąd zagrażający bezpieczeństwu albo dwa razy ten sam błąd.
 
@@ -63,6 +63,21 @@ Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijaj�
 
 Mandaty i uwagi w jeździe dowolnej włącza pole „Instruktor pilnuje przepisów”.
 
+## Racing mode
+
+Wejście: „Ustawienia”, przycisk „Racing mode” na samej górze. Wybierasz jedno z pięciu superaut, lakier, skrzynię (automatyczna albo biegi 1–6 bez sprzęgła), tor, liczbę rywali i ich poziom. Klawisz R stawia auto z powrotem na torze.
+
+Wyścigi online działają na Vercelu z podłączoną bazą Postgres. Bez bazy wszystko inne działa normalnie.
+
+## Vercel i baza
+
+1. Na vercel.com wybierz „Add New…”, „Project” i zaimportuj to repozytorium. Framework: „Other”. Niczego nie zmieniaj i kliknij „Deploy”.
+2. Wejdź w „Storage”, otwórz swoją bazę Postgres i wybierz „Connect Project”. Wskaż ten projekt.
+3. W projekcie otwórz „Deployments” i przy ostatnim wdrożeniu wybierz „Redeploy”.
+4. Otwórz `/api/wyscig` na adresie strony. Napis `"baza":"działa"` oznacza, że online jest gotowe.
+
+Baza może być wspólna z innymi projektami. Gra sama tworzy trzy tabele: `autoszkola_pokoje`, `autoszkola_gracze` i `autoszkola_sygnaly`, i nie dotyka żadnych innych. Jeśli projekt ma kilka baz, adres właściwej wpisz w zmiennej `AUTOSZKOLA_DATABASE_URL`.
+
 ## Testy
 
 ```bash
@@ -73,9 +88,9 @@ npm test
 npm install && npx playwright install chromium && npm run test:gra
 ```
 
-Pierwsze sprawdza sieć dróg, lekcje, pytania i znaki. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe.
+Pierwsze sprawdza sieć dróg, lekcje, pytania, znaki i nazwy w bazie. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe.
 
-Oba zestawy można dzielić na części, na przykład `CZESC=0/3`.
+Oba zestawy można dzielić na części, na przykład `CZESC=0/3`. `NARAZ=1` otwiera w każdej części tylko jedną przeglądarkę.
 
 ## Uwagi
 

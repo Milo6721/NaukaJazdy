@@ -15,7 +15,7 @@ function budujGorke(x0, z0) {
   const L = partia('linie', x0, z0 + G.z); for (const x of [-9.2, -2.2]) { const a = x - .1, b = x + .1; L.czworokat([x0 + a, .045 + profilGorki(a), z1 + .1], [x0 + a, .045 + profilGorki(a), z2 - .1], [x0 + b, .045 + profilGorki(b), z2 - .1], [x0 + b, .045 + profilGorki(b), z1 + .1], 0xf6f6ef); }
   for (const zn of [-1, 1]) dodajPrzeszkode({ x: x0 + (G.od + G.kon) / 2, z: z0 + G.z + zn * (G.pol + .1), k: 0, w: G.kon - G.od, d: .2, niski: 1 });
 }
-const naPlacu = () => gra.typ === 'luk' || gra.typ === 'gorka' || gra.typ === 'kontrola';
+const naPlacu = () => gra.typ === 'luk' || gra.typ === 'gorka' || gra.typ === 'kontrola' || gra.typ === 'garaz';
 /* ustawia auto na nawierzchni placu: wysokość, pochylenie i siła ściągająca w dół */
 function poPlacu(g) {
   const x = g.x - PLAC.x, z = g.z - PLAC.z, c = Math.cos(g.k), w = d => (Math.abs(z - GORKA.z) < GORKA.pol + .6 ? profilGorki(x + c * d) : 0), a = w(1.26), b = w(-1.22); g.wys = .03 + (a + b) / 2; g.pochyl = Math.atan2(a - b, 2.48); g.spad = Math.sin(g.pochyl);

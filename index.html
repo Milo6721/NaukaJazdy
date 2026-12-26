@@ -17,11 +17,14 @@
 
 <div id="hud" hidden>
   <div id="h-gora"><span id="h-pkt"></span><button id="b-pauza" type="button" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+  <div id="w-gora"><p><b id="w-poz"></b><span id="w-ile"></span></p><div><span id="w-okr"></span><b id="w-czas"></b><span id="w-rek"></span></div></div>
+  <ol id="w-lista"></ol>
+  <div id="licznik" aria-live="assertive"></div>
   <div id="komunikaty" aria-live="polite"></div>
   <div id="mapka"><div id="nawig"><svg id="n-strz" viewBox="0 0 48 48" aria-hidden="true"></svg><div><b id="n-odl"></b><span id="n-txt"></span></div></div><canvas id="mapa" width="480" height="400" aria-hidden="true"></canvas></div>
   <div id="dol">
   <div id="skrzynia" hidden><div id="s-obr" aria-hidden="true"><i></i></div><svg id="s-tor" viewBox="0 0 168 124" role="img" aria-label="Dźwignia zmiany biegów"></svg><p id="s-rada"></p></div>
-  <div id="zegar"><div id="limit"><span></span></div><div id="kmh"><b>0</b><small>km/h</small></div><div id="kontrolki"><svg id="k-l" viewBox="0 0 24 24"><path d="M11 4 2 12l9 8v-5h11V9H11z"/></svg><span id="bieg">N</span><svg id="k-p" viewBox="0 0 24 24"><path d="m13 4 9 8-9 8v-5H2V9h11z"/></svg></div></div>
+  <div id="zegar"><div id="w-obr" aria-hidden="true"><i></i></div><div id="limit"><span></span></div><div id="kmh"><b>0</b><small>km/h</small></div><div id="kontrolki"><svg id="k-l" viewBox="0 0 24 24"><path d="M11 4 2 12l9 8v-5h11V9H11z"/></svg><span id="bieg">N</span><svg id="k-p" viewBox="0 0 24 24"><path d="m13 4 9 8-9 8v-5H2V9h11z"/></svg></div></div>
   </div>
   <div id="dotyk">
     <button type="button" id="d-recz" data-d="recz">Ręczny</button>
@@ -37,6 +40,8 @@
   <header><h1><span class="lka">L</span>Autoszkoła 3D</h1><nav id="karty" aria-label="Działy"></nav></header>
   <section id="tresc" tabindex="-1"></section>
 </main>
+<div id="racing" hidden></div>
+<div id="przejscie" hidden aria-hidden="true"></div>
 <div id="okno" hidden><div id="okno-w" role="dialog" aria-modal="true" aria-labelledby="okno-t"></div></div>
 <noscript>Gra wymaga włączonej obsługi JavaScript.</noscript>
 
@@ -49,7 +54,9 @@
 <script src="js/budynki.js"></script>
 <script src="js/swiat.js"></script>
 <script src="js/pojazdy.js"></script>
+<script src="js/superauta.js"></script>
 <script src="js/ruch.js"></script>
+<script src="js/rowery.js"></script>
 <script src="js/efekty.js"></script>
 <script src="js/fizyka.js"></script>
 <script src="js/dzwiek.js"></script>
@@ -57,7 +64,12 @@
 <script src="js/sedzia.js"></script>
 <script src="js/start.js"></script>
 <script src="js/plac.js"></script>
+<script src="js/manewry.js"></script>
+<script src="js/ekspres.js"></script>
 <script src="js/egzamin.js"></script>
+<script src="js/tor.js"></script>
+<script src="js/wyscig.js"></script>
+<script src="js/online.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
