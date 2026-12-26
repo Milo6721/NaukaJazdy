@@ -29,6 +29,8 @@ function iskry(x, y, z, nx, nz, sila) {
 function liscie(x, z, sila) { for (let i = 0; i < 14 + sila * 2; i++) czastka(x + rozrzut(1.6), losuj(2.2, 4.5), z + rozrzut(1.6), rozrzut(1.4), losuj(-.4, .8), rozrzut(1.4), losuj(1.4, 3), losuj(.12, .2), .13, K_LISC, 1, 1.5, 1.4); }
 
 /* ---------- ślady opon ---------- */
+/* obłok przy zmianie auta */
+function dymTrybu(g) { for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; czastka(g.x + Math.cos(a) * 1.9, .35, g.z + Math.sin(a) * 1.9, Math.cos(g.kv) * g.v * .8 + Math.cos(a) * 2.2, losuj(.4, 1.4), Math.sin(g.kv) * g.v * .8 + Math.sin(a) * 2.2, losuj(.4, .8), .35, 1.5, K_DYM, .4, 0, 1.2); } }
 const SL_N = 760, slady = { nr: 0, m: null, ost: [null, null] };
 function przygotujSlady() {
   const g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(new Float32Array(SL_N * 12), 3), a = new THREE.BufferAttribute(new Float32Array(SL_N * 4), 1), ix = new Uint16Array(SL_N * 6); for (let i = 0; i < SL_N; i++) ix.set([0, 1, 2, 0, 2, 3].map(q => q + i * 4), i * 6); g.setAttribute('position', p); g.setAttribute('aA', a); g.setIndex(new THREE.BufferAttribute(ix, 1));

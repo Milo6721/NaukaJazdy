@@ -190,6 +190,8 @@ td.l,th.l{text-align:right;white-space:nowrap}
 #kmh{min-width:92px;text-align:right}
 #kmh b{font-size:52px;line-height:.95;font-variant-numeric:tabular-nums}
 #kmh.za b{color:#ff8f85}
+#zegar.sport{background:#8f0d14e6}
+#zegar.sport #bieg::before{content:'SPORT ';letter-spacing:.03em}
 #kmh small{font-size:15px;margin-left:5px;opacity:.85}
 #kontrolki{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:18px}
 #kontrolki svg{width:32px;height:32px;fill:#ffffff45}

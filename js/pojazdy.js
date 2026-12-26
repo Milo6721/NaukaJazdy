@@ -10,6 +10,7 @@ const TYPY = {
   sedan:  { dl: 4.6, sz: 1.82, os: [-1.38, 1.42], kolo: .33, kab: [1.0, .22, -.95, -1.62, 1.44], pas: .93, prof: [[-2.3, .44, .78, .76], [-2.2, .28, .97, .86], [-1.6, .22, .98, .91], [0, .2, .93, .91], [1.05, .21, .91, .9], [1.8, .25, .8, .88], [2.2, .28, .73, .85], [2.3, .37, .65, .78]] },
   kombi:  { dl: 4.65, sz: 1.82, os: [-1.36, 1.42], kolo: .33, kab: [1.0, .22, -1.85, -2.2, 1.47], pas: .94, prof: [[-2.33, .42, .78, .78], [-2.26, .27, .96, .87], [-1.6, .22, .97, .91], [0, .2, .94, .91], [1.05, .21, .92, .9], [1.8, .25, .81, .88], [2.23, .28, .74, .85], [2.33, .37, .66, .78]] },
   suv:    { dl: 4.45, sz: 1.88, os: [-1.3, 1.34], kolo: .37, kab: [.95, .3, -1.6, -2.08, 1.7], pas: 1.1, prof: [[-2.22, .5, .9, .8], [-2.14, .34, 1.1, .9], [-1.4, .3, 1.13, .94], [0, .28, 1.1, .94], [1, .29, 1.08, .93], [1.7, .32, 1, .91], [2.12, .36, .92, .89], [2.22, .45, .82, .82]] },
+  sport:  { dl: 4.4, sz: 1.94, os: [-1.3, 1.34], kolo: .33, kab: [.98, -.02, -.62, -1.62, 1.13], pas: .8, prof: [[-2.2, .3, .72, .84], [-2.1, .19, .82, .94], [-1.35, .14, .85, .97], [-.2, .12, .77, .92], [.7, .12, .77, .93], [1.36, .13, .745, .965], [1.85, .15, .6, .94], [2.12, .17, .5, .9], [2.2, .22, .44, .82]] },
   dostawczy: { dl: 5.4, sz: 2.0, os: [-1.65, 1.72], kolo: .36, kab: [1.85, 1.15, .25, .25, 2.05], pas: 1.12, buda: 1, prof: [[-2.7, .45, 1.1, .92], [-2.65, .32, 1.12, .98], [0, .3, 1.12, 1], [1.8, .3, 1.12, .98], [2.35, .34, .98, .94], [2.6, .4, .86, .86], [2.7, .5, .7, .76]] }
 };
 const KOLORY = [0xd9dadb, 0x23262a, 0x8d9296, 0xa31f24, 0x1d4e89, 0x3c4a3e, 0xc9b99a, 0xe8e8e4, 0x5b6770, 0x7a2e2e, 0x2f6f8f, 0xd8912b];
@@ -78,13 +79,17 @@ function geoAuta(typ, kol, dod) {
     /* reflektor w ciemnej ramce, lampa tylna, szczeliny drzwi, klamki, lusterko */
     latka(P, S, a0 - .03, a1, x => ay - ah * lerp(.55, 1.25, (x - a0) / (a1 - a0)), x => ay + ah * lerp(.95, 1.25, (x - a0) / (a1 - a0)), z, .004, ciemny); latka(P, S, a0 + .03, a1, x => ay - ah * lerp(.4, .85, (x - a0) / (a1 - a0)), x => ay + ah * lerp(.7, .9, (x - a0) / (a1 - a0)), z, .008, 0xdfe6ea); latka(P, S, a1 - .16, a1 - .05, ay - ah * .55, ay + ah * .6, z, .012, 0xffffff);
     latka(P, S, b0, b1, by - bh, by + bh, z, .006, 0x7a0c10); latka(P, S, b0, b1 - .08, by - bh * .1, by + bh * .32, z, .009, 0xc9b7ae);
-    const dr = t.buda ? [[1.78, .62]] : typ === 'hatch' ? [[t.kab[0] - .1, -.42]] : [[t.kab[0] - .12, -.12], [-.12, Math.max(t.kab[3] + .55, t.os[0] + t.kolo * .55)]]; dr.forEach(([x0, x1], i) => { for (const x of i ? [x1] : [x0, x1]) { const y0 = Math.max(prog(x), S.luk(x) + .02); latka(P, S, x - .007, x + .007, y0, gd(x), z, .006, ciemny, 1); } latka(P, S, x1, x0, x => Math.max(prog(x), S.luk(x) + .02), x => Math.max(prog(x), S.luk(x) + .02) + .012, z, .006, ciemny); const hx = x1 + .17, hy = S.g(hx) - .15; pudloP(P, hx, hy, z * (S.bok(hx, hy) + .012), .17, .028, .03, kol === 0xf4f5f4 ? 0x2a2c2e : kol); });
+    const dr = t.buda ? [[1.78, .62]] : typ === 'hatch' || typ === 'sport' ? [[t.kab[0] - .1, -.42]] : [[t.kab[0] - .12, -.12], [-.12, Math.max(t.kab[3] + .55, t.os[0] + t.kolo * .55)]]; dr.forEach(([x0, x1], i) => { for (const x of i ? [x1] : [x0, x1]) { const y0 = Math.max(prog(x), S.luk(x) + .02); latka(P, S, x - .007, x + .007, y0, gd(x), z, .006, ciemny, 1); } latka(P, S, x1, x0, x => Math.max(prog(x), S.luk(x) + .02), x => Math.max(prog(x), S.luk(x) + .02) + .012, z, .006, ciemny); const hx = x1 + .17, hy = S.g(hx) - .15; pudloP(P, hx, hy, z * (S.bok(hx, hy) + .012), .17, .028, .03, kol === 0xf4f5f4 ? 0x2a2c2e : kol); });
     const lx = t.kab[0] - .3, ly = t.pas + .03; pudloP(P, lx, ly, z * (h + .02), .05, .05, .14, ciemny); P.siatka(new THREE.BoxGeometry(.13, .14, .2), new THREE.Matrix4().makeRotationY(z * .16).setPosition(lx, ly + .09, z * (h + .1)), kol === 0xf4f5f4 ? 0x222426 : kol); }
   /* przód: atrapa, dolny wlot, listwa; tył: zderzak, linia klapy, tablice */
   const X = L + .024, wy = S.w(L) * 1.72; plaskie(P, X, ay - .03, wy * .62, .085, ciemny, 1); plaskie(P, X + .004, ay + .005, wy * .6, .012, 0xb9bec2, 1); plaskie(P, X, S.d(L) + .02, wy * .8, .11, ciemny, 1); plaskie(P, -X, S.d(-L) + .01, wy * .86, .1, ciemny, -1); plaskie(P, -X, by + bh + .015, wy * .98, .012, ciemny, -1); plaskie(P, -X, by - bh * .3, wy * .5, .014, 0xb9bec2, -1);
   const ty = by - bh - .16; for (const [x, y, z] of [[X + .008, S.d(L) + .13, 1], [-X - .008, Math.max(ty, S.d(-L) + .13), -1]]) { plaskie(P, x - z * .003, y - .012, .55, .134, 0x222426, z); plaskie(P, x, y, .52, .11, 0xf5f5f0, z); pudloP(P, x, y + .001, z > 0 ? .235 : -.235, .004, .108, .05, 0x1d4fae); for (let i = 0; i < 6; i++) pudloP(P, x, y + .025, (z > 0 ? 1 : -1) * (.16 - i * .068 - (i > 1 ? .02 : 0)), .005, .06, .035, 0x24272a); }
   if (dod === 'karetka') { for (const z of [-1, 1]) { latka(P, S, -2.5, 1.2, x => Math.max(.74, S.luk(x) + .04), .92, z, .006, 0xd22020); pudloP(P, -.7, 1.55, z * (h - .035), .5, .14, .03, 0xd22020); pudloP(P, -.7, 1.37, z * (h - .035), .14, .5, .03, 0xd22020); } pudloP(P, .6, 2.2, 0, .3, .16, 1.3, 0x2a63d6); }
   if (dod === 'policja') { for (const z of [-1, 1]) latka(P, S, -L + .35, L - .42, x => Math.max(.62, S.luk(x) + .02), x => Math.max(.63, Math.min(.8, S.g(x) - .06)), z, .005, 0x1b4fae); pudloP(P, -.25, t.kab[4], 0, .26, .13, 1.1, 0x2a63d6); }
+  if (dod === 'sport') { /* spojler, progi, pasy przez maskę i dach */
+    const c = 0x15171a; for (const z of [-1, 1]) { latka(P, S, -.95, .98, x => S.d(x) + .005, x => S.d(x) + .09, z, .02, c); pudloP(P, -L + .28, S.g(-L + .28), z * .62, .16, .2, .035, c); latka(P, S, -.72, -.3, .42, .6, z, .008, c); for (const y of [.2, .42]) walecP(P, -L - .02, .3, z * y, .045, .02, c, 14); } pudloP(P, -L + .22, S.g(-L + .28) + .2, 0, .32, .035, 1.7, c); pudloP(P, L - .12, S.d(L - .12) - .012, 0, .3, .025, 1.72, c); pudloP(P, -L + .02, .2, 0, .1, .1, 1.2, c);
+    for (const z of [-.2, .2]) { const f = (x0, x1, y0, y1) => kwadA(P, [x1, y1, z - .09], [x1, y1, z + .09], [x0, y0, z + .09], [x0, y0, z - .09], 0xf4f4f0); for (let x = 1; x < L - .16; x += .1) f(x, x + .1, S.g(x) + .036, S.g(x + .1) + .036); f(t.kab[2] + .02, t.kab[1] - .03, t.kab[4] + .006, t.kab[4] + .006); }
+  }
   if (dod === 'L') { for (const z of [-1, 1]) latka(P, S, -.85, .82, .5, .62, z, .005, 0x0d4fa3); pudloP(P, .02, t.kab[4], 0, .1, .05, .62, 0x25272a); }
   return (geoAut[id] = P.geometria());
 }
@@ -105,7 +110,7 @@ function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P
 /* gotowy pojazd osobowy lub dostawczy */
 function zrobAuto(typ, kol, dod) {
   const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c };
-  if (dod === 'L') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, .2), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
+  if (dod === 'L' || dod === 'sport') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, .2), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
   else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, .2, h - .135), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
   dodajSwiatla(G, L, h, 0, 0, t); if (dod === 'karetka') { G.userData.kog = swiatlo(MATP.niebieskie, [[.6, 2.21, .35, .31, .17, .5], [.6, 2.21, -.35, .31, .17, .5]]); G.add(G.userData.kog); } if (dod === 'policja') { G.userData.kog = swiatlo(MATP.niebieskie, [[-.25, t.kab[4] + .01, 0, .27, .13, 1.12]]); G.add(G.userData.kog); }
   return G;
@@ -159,6 +164,9 @@ function zrobAutoL() {
   W.visible = false; G.add(W); U.wnetrze = W; return G;
 }
 
+/* sportowe auto gracza: ma wspólne wnętrze ze zwykłym, tylko niżej */
+function zrobSport(A) { const G = zrobAuto('sport', 0xc9141a, 'sport'), U = G.userData, B = A.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'matWn', 'lustroRT']) U[k] = B[k]; G.visible = false; return G; }
+
 /* ---------- fizyka samochodu gracza ---------- */
 /* skrzynia: obroty silnika na 1 km/h na kolejnych biegach (zero to luz) */
 const PRZEL = [0, 150, 95, 68, 51, 40, 30], OBR_MAX = 6500, ZMIANA = .34;
@@ -168,13 +176,19 @@ const NAZWA_B = b => (b < 0 ? 'R' : b ? String(b) : 'N');
 /* droga gałki: z biegu na luz, w bok i na nowy bieg */
 function drogaGalki(a, b, t) { const p = [a, [a[0], 0], [b[0], 0], b], d = [Math.abs(a[1]), Math.abs(a[0] - b[0]) * .8, Math.abs(b[1])], L = d[0] + d[1] + d[2] || 1; let s = t * t * (3 - 2 * t) * L; for (let i = 0; i < 3; i++) { if (s <= d[i] || i === 2) { const f = d[i] ? Math.min(1, s / d[i]) : 1; return [lerp(p[i][0], p[i + 1][0], f), lerp(p[i][1], p[i + 1][1], f)]; } s -= d[i]; } return b; }
 class AutoGracza {
-  constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; }
-  ustaw(x, z, k) { Object.assign(this, { x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
-  przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .88 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); return poza ? m * .76 : m; }
+  constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; this.zwykle = this.G; this.sport = false; this.zm = 1; }
+  /* zamienia zwykłe auto na sportowe i z powrotem */
+  tryb(sport) {
+    if (this.sport === sport) return; if (!this.spG) scena.add(this.spG = zrobSport(this.zwykle)); const A = this.G, B = sport ? this.spG : this.zwykle; this.sport = sport; wyklep(A.userData); wyklep(B.userData); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = sport ? -.11 : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
+  }
+  ustaw(x, z, k) { this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
+  przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .88 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); if (this.sport) m *= 1.4; return poza ? m * .76 : m; }
+  /* przełożenie biegu; sportowa skrzynia jest dłuższa */
+  prz(b) { return PRZEL[b] * (this.sport ? .7 : 1); }
   /* wrzuca bieg w skrzyni manualnej; zwraca powód, gdy się nie da */
   wrzuc(b) {
     if (!this.manual || b === this.nowy) return ''; const kmh = Math.abs(this.v) * 3.6; if (b < 0 && Math.abs(this.v) > .9) { this.zgrzyt = .3; dzwiek.zgrzyt(); return 'Wsteczny wrzuca się dopiero po zatrzymaniu.'; } if (b > 0 && this.v < -.9) { this.zgrzyt = .3; dzwiek.zgrzyt(); return 'Najpierw zatrzymaj auto.'; }
-    if (b > 0 && kmh * PRZEL[b] > 7100) { this.zgrzyt = .3; dzwiek.zgrzyt(); return 'Za szybko na ' + ['', 'jedynkę', 'dwójkę', 'trójkę', 'czwórkę', 'piątkę'][b] + '. Najpierw zwolnij.'; }
+    if (b > 0 && kmh * this.prz(b) > 7100) { this.zgrzyt = .3; dzwiek.zgrzyt(); return 'Za szybko na ' + ['', 'jedynkę', 'dwójkę', 'trójkę', 'czwórkę', 'piątkę'][b] + '. Najpierw zwolnij.'; }
     this.galka0 = [...this.galka]; this.nowy = b; this.zmiana = ZMIANA; this.zgasl = false; this.dlawi = 0; dzwiek.bieg(); return '';
   }
   /* bieg pasujący do prędkości i sytuacji, z zapasem, żeby podpowiedź nie skakała */
@@ -184,12 +198,12 @@ class AutoGracza {
   }
   /* ciąg silnika na danym biegu: za nisko dławi się, za wysoko odcina zapłon */
   ciag(V, dt) {
-    const b = Math.abs(this.bieg); if (!b || this.zmiana > 0 || this.zgasl) return 0; const obr = V * 3.6 * PRZEL[b]; if (obr > OBR_MAX) return 0; if (b > 2 && V < 1.4 && this.gaz > .3) { this.dlawi += dt; if (this.dlawi > .9) { this.zgasl = true; dzwiek.stuk(.2); return 0; } } else this.dlawi = 0;
-    const r = Math.max(obr, 1000), T = r < 3400 ? lerp(.55, 1, (r - 1000) / 2400) : r < 5000 ? 1 : lerp(1, .8, (r - 5000) / 1500), sp = lerp([0, .8, .42, .16, .08, .06, .05][b], 1, kl(obr / 1500, 0, 1)); return this.gaz * .128 * T * PRZEL[b] * sp;
+    const b = Math.abs(this.bieg); if (!b || this.zmiana > 0 || this.zgasl) return 0; const obr = V * 3.6 * this.prz(b); if (obr > OBR_MAX) return 0; if (b > 2 && V < 1.4 && this.gaz > .3) { this.dlawi += dt; if (this.dlawi > .9) { this.zgasl = true; dzwiek.stuk(.2); return 0; } } else this.dlawi = 0;
+    const r = Math.max(obr, 1000), T = r < 3400 ? lerp(.55, 1, (r - 1000) / 2400) : r < 5000 ? 1 : lerp(1, .8, (r - 5000) / 1500), sp = lerp([0, .8, .42, .16, .08, .06, .05][b], 1, kl(obr / 1500, 0, 1)); return this.gaz * (this.sport ? .36 : .128) * T * this.prz(b) * sp;
   }
   krok(dt, st, poza) {
     /* st: gaz 0..1, ham 0..1, skret −1..1, recz */
-    this.recz = !!st.recz;
+    this.recz = !!st.recz || !!this.trzyma;
     const mu = this.przyczepnosc(poza), g = 9.81, przod = !this.wsteczny; let gaz = st.gaz, ham = st.ham;
     if (this.manual) this.krokSkrzyni(dt); else {
     /* na wsteczny czeka chwilę po zatrzymaniu, a do przodu rusza od razu po naciśnięciu gazu */
@@ -199,22 +213,22 @@ class AutoGracza {
     this.gaz += (gaz - this.gaz) * Math.min(1, dt * 6); this.ham += (ham - this.ham) * Math.min(1, dt * 9);
     /* kierownica wraca sama; przy większej prędkości skręca łagodniej */
     /* i nie prosi opon o więcej, niż mogą dać — chyba że zaciągniesz ręczny */
-    const maxS = Math.min(lerp(.6, .085, Math.pow(kl(Math.abs(this.v) / 30, 0, 1), .62)), st.recz ? 9 : Math.atan(mu * g * (pogoda.rodzaj === 'slonce' ? .94 : 1.12) * 2.48 / Math.max(4, this.v * this.v))), cel = st.skret * maxS, tempo = (Math.abs(cel) > Math.abs(this.skret) ? 1.15 : 2) * (st.analog ? 2 : 1); this.skret += kl(cel - this.skret, -tempo * dt, tempo * dt);
-    const V = Math.abs(this.v), moc = 214000 / 1150, granica = this.wsteczny ? 3.2 : lerp(4.4, 8.8, kl(V / 5, 0, 1)), chceN = this.manual ? Math.min(this.ciag(V, dt), granica) : this.gaz * Math.min(granica, moc / Math.max(V, 3)), naped = Math.min(chceN, mu * g * .74) * (this.wsteczny && V > 7 ? 0 : 1); this.buksuje = !this.wsteczny && this.gaz > .85 && V < 9 && V > .4 && (!this.manual || this.bieg === 1 && !this.zmiana) ? (pogoda.rodzaj === 'slonce' ? .34 : .6) * (1 - V / 9) : 0;
-    const opor = .12 + 0.00088 * V * V + (this.gaz < .05 ? (this.manual ? (this.bieg && !this.zmiana && V > 2 ? .25 + V * 3.6 * PRZEL[Math.abs(this.bieg)] / OBR_MAX * 2.3 : .1) : .6) : this.manual && this.bieg && V * 3.6 * PRZEL[Math.abs(this.bieg)] > OBR_MAX ? 1.6 : 0) + (poza ? .9 : 0), hamow = this.ham * Math.min(11, mu * g * .93) + (st.recz ? Math.min(4, mu * g * .42) : 0), zn = this.wsteczny ? -1 : 1; let v = this.v * zn;
+    const maxS = Math.min(lerp(.6, .085, Math.pow(kl(Math.abs(this.v) / 30, 0, 1), .62)), this.recz ? 9 : Math.atan(mu * g * (pogoda.rodzaj === 'slonce' ? .94 : 1.12) * 2.48 / Math.max(4, this.v * this.v))), cel = st.skret * maxS, tempo = (Math.abs(cel) > Math.abs(this.skret) ? 1.15 : 2) * (st.analog ? 2 : 1); this.skret += kl(cel - this.skret, -tempo * dt, tempo * dt);
+    const V = Math.abs(this.v), moc = this.sport ? 430 : 214000 / 1150, granica = this.wsteczny ? 3.2 : this.sport ? 13 : lerp(4.4, 8.8, kl(V / 5, 0, 1)), chceN = this.manual ? Math.min(this.ciag(V, dt), granica) : this.gaz * Math.min(granica, moc / Math.max(V, 3)), naped = Math.min(chceN, mu * g * .74) * (this.wsteczny && V > 7 ? 0 : 1); this.buksuje = !this.wsteczny && this.gaz > .85 && V < 9 && V > .4 && (!this.manual || this.bieg === 1 && !this.zmiana) ? (pogoda.rodzaj === 'slonce' ? .34 : .6) * (1 - V / 9) : 0;
+    const opor = .12 + (this.sport ? .00068 : .00088) * V * V + (this.gaz < .05 ? (this.manual ? (this.bieg && !this.zmiana && V > 2 ? .25 + V * 3.6 * this.prz(Math.abs(this.bieg)) / OBR_MAX * 2.3 : .1) : .6) : this.manual && this.bieg && V * 3.6 * this.prz(Math.abs(this.bieg)) > OBR_MAX ? 1.6 : 0) + (poza ? .9 : 0), hamow = this.ham * Math.min(11, mu * g * .93) + (this.recz ? Math.min(4, mu * g * .42) : 0), zn = this.wsteczny ? -1 : 1; let v = this.v * zn;
     v += (naped - 9.81 * (this.spad || 0) * zn) * dt; const op = (opor + hamow) * dt; v = v > 0 ? Math.max(0, v - op) : Math.min(0, v + op); this.a = (v * zn - this.v) / Math.max(dt, .001); this.v = v * zn;
     /* skręt: model rowerowy ograniczony przyczepnością */
-    const om = this.v * Math.tan(this.skret) / 2.48, gr = mu * g * (st.recz ? .5 : this.ham > .8 && mu < .8 ? .66 : .98) / Math.max(V, 1.2), chce = om, zakr = gr * (st.recz ? 2.7 : 1.25); this.k = kat(this.k + (kl(chce, -zakr, zakr) + (this.om || 0)) * dt); this.om = (this.om || 0) * Math.exp(-dt * 3.2);
-    let sl = kat(this.k - this.kv); const mx = gr * dt; this.kv = kat(this.kv + kl(sl, -mx, mx)); sl = kat(this.k - this.kv); if (V < 2) this.kv = this.k; const mxs = st.recz || Math.abs(this.om) > .3 ? .95 : .5; if (Math.abs(sl) > mxs) this.k = kat(this.kv + Math.sign(sl) * mxs); this.poslizg = Math.abs(chce) > gr * 1.03 || Math.abs(sl) > .07 ? Math.min(1, this.poslizg + dt * 4) : Math.max(0, this.poslizg - dt * 3);
+    const om = this.v * Math.tan(this.skret) / 2.48, gr = mu * g * (this.recz ? .5 : this.ham > .8 && mu < .8 ? .66 : .98) / Math.max(V, 1.2), chce = om, zakr = gr * (this.recz ? 2.7 : 1.25); this.k = kat(this.k + (kl(chce, -zakr, zakr) + (this.om || 0)) * dt); this.om = (this.om || 0) * Math.exp(-dt * 3.2);
+    let sl = kat(this.k - this.kv); const mx = gr * dt; this.kv = kat(this.kv + kl(sl, -mx, mx)); sl = kat(this.k - this.kv); if (V < 2) this.kv = this.k; const mxs = this.recz || Math.abs(this.om) > .3 ? .95 : .5; if (Math.abs(sl) > mxs) this.k = kat(this.kv + Math.sign(sl) * mxs); this.poslizg = Math.abs(chce) > gr * 1.03 || Math.abs(sl) > .07 ? Math.min(1, this.poslizg + dt * 4) : Math.max(0, this.poslizg - dt * 3);
     this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.przech += (kl(om * this.v, -7, 7) * .0065 - this.przech) * Math.min(1, dt * 5); this.poch += (kl(this.a || 0, -8, 5) * .0045 - this.poch) * Math.min(1, dt * 6);
     /* automatyczna skrzynia — do dźwięku i obrotomierza */
-    if (this.manual) { const b = Math.abs(this.bieg), k = V * 3.6 * PRZEL[b], luz = !b || this.zmiana > 0, cel = this.zgasl ? 0 : luz ? (b || this.zmiana ? Math.max(900, V * 3.6 * PRZEL[Math.abs(this.nowy)]) : 850 + this.gaz * 4600) : Math.max(850 + this.gaz * (k < 2400 ? 1100 : 0), k); this.obroty += (Math.min(6700, cel) - this.obroty) * Math.min(1, dt * (luz ? 7 : 11)); return; }
-    const kmh = V * 3.6, zm = [0, 20, 40, 64, 92, 126], prog = this.bieg < 6 ? zm[this.bieg] + this.gaz * 17 : 999; if (kmh > prog) this.bieg++; else if (this.bieg > 1 && kmh < zm[this.bieg - 1] - 5) this.bieg--; const pr = [0, 150, 95, 68, 51, 40, 30][this.bieg], obr = Math.max(850 + this.gaz * 500, kmh * pr); this.obroty += (Math.min(6200, obr) - this.obroty) * Math.min(1, dt * 8);
+    if (this.manual) { const b = Math.abs(this.bieg), k = V * 3.6 * this.prz(b), luz = !b || this.zmiana > 0, cel = this.zgasl ? 0 : luz ? (b || this.zmiana ? Math.max(900, V * 3.6 * this.prz(Math.abs(this.nowy))) : 850 + this.gaz * 4600) : Math.max(850 + this.gaz * (k < 2400 ? 1100 : 0), k); this.obroty += (Math.min(6700, cel) - this.obroty) * Math.min(1, dt * (luz ? 7 : 11)); return; }
+    const kmh = V * 3.6, zm = [0, 20, 40, 64, 92, 126].map(q => q * (this.sport ? 1.45 : 1)), prog = this.bieg < 6 ? zm[this.bieg] + this.gaz * 17 : 999; if (kmh > prog) this.bieg++; else if (this.bieg > 1 && kmh < zm[this.bieg - 1] - 5) this.bieg--; const pr = this.prz(this.bieg), obr = Math.max(850 + this.gaz * 500, kmh * pr); this.obroty += (Math.min(6200, obr) - this.obroty) * Math.min(1, dt * 8);
   }
   /* prędkość po zderzeniu, podana w osiach mapy */
   nadaj(vx, vz, om) { const c = Math.cos(this.k), s = Math.sin(this.k), f = vx * c + vz * s, b = -vx * s + vz * c, v = Math.hypot(f, b); this.v = (f < 0 ? -1 : 1) * Math.min(v, Math.abs(f) + Math.abs(b) * .5); this.kv = kat(this.k + (v > .4 ? kl(Math.atan2(b, Math.abs(f)) * (f < 0 ? -1 : 1), -.9, .9) : 0)); if (om !== undefined) this.om = kl(om, -3.4, 3.4); }
   pokaz(dt) {
-    const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, this.pochyl || 0); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, this.pochyl || 0); if (this.zm < 1) { this.zm = Math.min(1, this.zm + dt * 2.8); const e = 1 - (1 - this.zm) ** 3, w = this.sport ? 1.3 : .76; G.scale.set(lerp(this.sport ? .92 : 1.08, 1, e), lerp(w, 1, e), 1); } else G.scale.set(1, 1, 1); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } U.kierownica.rotation.z = -this.skret * 6.5; { const q = this.manual ? this.galka : [.5, .6], z = this.zgrzyt > 0 ? Math.sin(this.zgrzyt * 90) * .05 : 0; U.lewarek.rotation.set(q[0] * .17 + z, 0, q[1] * .24); }
     const m = performance.now() % 760 < 400; U.lewy.visible = m && (this.kier < 0 || this.awar); U.prawy.visible = m && (this.kier > 0 || this.awar); U.stop.visible = this.ham > .08; U.wst.visible = this.wsteczny; U.refl.visible = true; U.snop.visible = pogoda.noc;
   }

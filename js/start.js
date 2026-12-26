@@ -87,7 +87,7 @@ function ustawKamere(k) { gra.kamera = k; const w = k === 'kabina'; gracz.G.user
 const _cel = new THREE.Vector3(), _poz = new THREE.Vector3(); let camK = 0;
 function krokKamery(dt) {
   const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k), n = kamera.userData.nowa; kamera.userData.nowa = false; const obr = st.obejrz || 0; kamera.up.set(0, 1, 0);
-  if (gra.kamera === 'kabina') { const x = -.16, y = 1.2, z = -.36, k = g.k + obr * 1.9 + (obr ? 0 : g.skret * .35); kamera.position.set(g.x + c * x - s * z, y + (g.wys || 0), g.z + s * x + c * z); kamera.lookAt(kamera.position.x + Math.cos(k) * 10, y - .42 + (g.wys || 0) + Math.tan(g.pochyl || 0) * 10, kamera.position.z + Math.sin(k) * 10); }
+  if (gra.kamera === 'kabina') { const x = -.16, y = g.sport ? 1.07 : 1.2, z = -.36, k = g.k + obr * 1.9 + (obr ? 0 : g.skret * .35); kamera.position.set(g.x + c * x - s * z, y + (g.wys || 0), g.z + s * x + c * z); kamera.lookAt(kamera.position.x + Math.cos(k) * 10, y - .42 + (g.wys || 0) + Math.tan(g.pochyl || 0) * 10, kamera.position.z + Math.sin(k) * 10); }
   else if (gra.kamera === 'maska') { kamera.position.set(g.x + c * .7, 1.25 + (g.wys || 0), g.z + s * .7); const k = g.k + obr * 2.2; kamera.lookAt(g.x + c * .7 + Math.cos(k) * 10, .8, g.z + s * .7 + Math.sin(k) * 10); }
   else if (gra.kamera === 'gora') { const h = 30 + Math.abs(g.v) * .5; kamera.position.set(g.x + c * 5, h, g.z + s * 5); kamera.up.set(c, 0, s); kamera.lookAt(g.x + c * 5, 0, g.z + s * 5); }
   else { const kc = g.wsteczny && Math.abs(g.v) > .4 ? g.k : g.kv; camK = n ? g.k : kat(camK + kat(kc - camK) * Math.min(1, dt * 3.4)); const kk = camK + obr * 1.6 + (st.wstecz ? Math.PI : 0), d = 6.9 + Math.min(2.6, Math.abs(g.v) * .06), h = 3.05 + (g.wys || 0); _poz.set(g.x - Math.cos(kk) * d, h, g.z - Math.sin(kk) * d); let bl = 1; for (let t = .35; t <= 1; t += .13) { const px = lerp(g.x, _poz.x, t), pz = lerp(g.z, _poz.z, t); if (przeszkodyPrzy(px, pz).some(q => !q.r && !q.park && q.d > 1 && wypchnij(q, px, pz, .4))) { bl = Math.max(.3, t - .13); break; } } kamera.userData.bl = lerp(kamera.userData.bl || 1, bl, bl < (kamera.userData.bl || 1) ? .5 : .06); const b = kamera.userData.bl; kamera.position.set(lerp(g.x, _poz.x, b), h + (1 - b) * 1.4, lerp(g.z, _poz.z, b)); _cel.set(g.x + Math.cos(kk) * 5, 1.15 + (g.wys || 0) * 1.5, g.z + Math.sin(kk) * 5); kamera.lookAt(_cel); }
@@ -122,8 +122,14 @@ function kameraMenu(dt) { ujT += dt; if (ujT > 17) { ujT = 0; ujN = (ujN + 1) % 
 
 /* ---------- pętla ---------- */
 let ostT = 0, zalegle = 0, klatki = 0, czasFps = 0, skala = 1; const KROK = 1 / 60;
+/* kto w lekcji albo w jeździe dowolnej przekroczy limit o ponad 12 km/h, jedzie sportowym autem; na egzaminie i na placu nie */
+const TRYB_OD = 12; let trybT = 0, trybLim = 50;
+function pilnujTrybu(dt) {
+  const g = gracz, P = ruch.graczPas; if (naPlacu() || gra.lekcja.egzamin || gra.stan !== 'jazda') { trybT = 0; return; } if (P) trybLim = P.o.u.limit; const nad = Math.abs(g.v) * 3.6 - trybLim;
+  trybT = (g.sport ? nad < 2 : nad > TRYB_OD && !g.wsteczny) ? trybT + dt : 0; if (trybT < (g.sport ? 1.6 : .3)) return; trybT = 0; g.tryb(!g.sport); dymTrybu(g); if (g.sport) { dzwiek.sport(); ui.komunikat('Tryb sportowy! Za prędkość nie ma punktów karnych.', 'ok', 3200); } else ui.komunikat('Zwykła jazda. Znów masz elkę.', '', 2200);
+}
 function krokGry(dt) {
-  if (gra.pilot) gra.pilot(); else czytajSterowanie(); gra.czas += dt; const P = ruch.graczPas, poza = !naPlacu() && !_wg && P && P.odl > P.o.u.pol + .4 && !swiat.miejsca.some(m => Math.hypot(m.x - gracz.x, m.z - gracz.z) < 6); gracz.krok(dt, st, poza); gra.dyst += Math.abs(gracz.v) * dt; efektyJazdy(gracz, dt, poza); pilnujSkrzyni(dt); if (naPlacu()) poPlacu(gracz); else gracz.wys = poza && P.o.u.chodnik ? .13 : 0; krokRuchu(dt); if (!ruch.graczPas && !_wg && !naPlacu()) { const n = najblizszaDroga(gracz.x, gracz.z, undefined, 60); if (!n || n.odl > 45) { ui.komunikat('Wracamy na drogę.'); ustawNaPasie(); } }
+  if (gra.pilot) gra.pilot(); else czytajSterowanie(); gra.czas += dt; const P = ruch.graczPas, poza = !naPlacu() && !_wg && P && P.odl > P.o.u.pol + .4 && !swiat.miejsca.some(m => Math.hypot(m.x - gracz.x, m.z - gracz.z) < 6); gracz.krok(dt, st, poza); gra.dyst += Math.abs(gracz.v) * dt; efektyJazdy(gracz, dt, poza); pilnujTrybu(dt); pilnujSkrzyni(dt); if (naPlacu()) poPlacu(gracz); else gracz.wys = poza && P.o.u.chodnik ? .13 : 0; krokRuchu(dt); if (!ruch.graczPas && !_wg && !naPlacu()) { const n = najblizszaDroga(gracz.x, gracz.z, undefined, 60); if (!n || n.odl > 45) { ui.komunikat('Wracamy na drogę.'); ustawNaPasie(); } }
   sedzia.krok(dt); krokNawigacji(); krokCelu(dt); for (const z of ruch.zdarzenia.splice(0)) if (z.typ === 'dzwonek' && Math.hypot(z.x - gracz.x, z.z - gracz.z) < 60) dzwiek.dzwonek();
 }
 function klatka(t) {

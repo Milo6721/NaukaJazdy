@@ -21,6 +21,7 @@ const dzwiek = {
     for (const q of PRZEJAZDY) if (q.zapory && q.zamkniety && Math.hypot(q.x - g.x, q.z - g.z) < 90) { const m = Math.floor(ruch.t * 2.6); if (m !== this.dz) { this.dz = m; this.ton(1180, .12, .06 * (1 - Math.hypot(q.x - g.x, q.z - g.z) / 90), 'triangle'); } }
   },
   ton(f, dl, gl, typ) { if (!this.ctx) return; const C = this.ctx, o = C.createOscillator(), g = C.createGain(); o.type = typ || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(gl, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + dl); o.connect(g); g.connect(this.wy); o.start(); o.stop(C.currentTime + dl + .02); },
+  sport() { [220, 330, 440, 660].forEach((f, i) => setTimeout(() => this.ton(f, .16, .05, 'sawtooth'), i * 70)); },
   bieg() { this.ton(170, .05, .1, 'triangle'); setTimeout(() => { this.ton(120, .06, .13, 'triangle'); this.ton(900, .02, .03, 'square'); }, 190); },
   zgrzyt() { for (let i = 0; i < 7; i++) setTimeout(() => this.ton(losuj(320, 560), .04, .05, 'sawtooth'), i * 38); },
   klaks(d) { const g = .12 * kl(1 - d / 60, 0, 1); if (g > 0) for (const f of [392, 494]) { this.ton(f, .34, g, 'square'); setTimeout(() => this.ton(f, .5, g, 'square'), 430); } },

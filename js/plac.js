@@ -23,14 +23,22 @@ function poPlacu(g) {
 const wzniesienie = {
   faza: 0, x0: 0, stoi: 0,
   ustaw() { this.faza = 0; this.stoi = 0; gracz.ustaw(PLAC.x + GORKA.start, PLAC.z + GORKA.z, 0); poPlacu(gracz); if (gracz.manual) { gracz.bieg = gracz.nowy = 0; gracz.galka = [...KULISA[0]]; gracz.galka0 = KULISA[0]; } znacznik.visible = false; },
+  /* wystarczy zatrzymać się na podjeździe: ręczny zaciąga się sam i puszcza, gdy silnik pociągnie auto w górę */
   krok(dt) {
-    const g = gracz, x = g.x - PLAC.x, V = Math.abs(g.v), przod = x + g.dl / 2;
-    if (this.faza === 0) { const w = przod > -12.5 && przod < -4.4; this.gdzie = w; if (przod > -4.4) { this.faza = 9; sedzia.blad('gorkaMijana', null, .01); this.odNowa(); return; } this.stoi = w && V < .08 && g.recz ? this.stoi + dt : 0; if (this.stoi > .9) { this.faza = 1; this.x0 = g.x; dzwiek.dobrze(); ui.komunikat('Dobrze. Dodaj gazu, trzymając ręczny, i dopiero wtedy go puść.', 'ok', 6000); } }
-    else if (this.faza === 1) { this.x0 = Math.max(this.x0, Math.min(g.x, this.x0 + .01)); if (g.x < this.x0 - .2) { this.faza = 9; sedzia.blad('cofniecie', null, .01); this.odNowa(); return; } if (g.zgasl) { this.faza = 9; sedzia.blad('zgasl', null, .01); this.odNowa(); return; } if (x > -1) { this.faza = 2; dzwiek.dobrze(); ui.komunikat('Udane ruszenie. Zjedź i zatrzymaj się w zielonym polu.', 'ok'); ustawZnacznik(PLAC.x + GORKA.meta, PLAC.z + GORKA.z, 0, 5, 3.4); } }
-    else if (this.faza === 2) { this.stoi = V < .1 && Math.abs(x - GORKA.meta) < 1.3 ? this.stoi + dt : 0; if (this.stoi > .6) { this.faza = 3; etapZaliczony(); } }
+    const g = gracz, x = g.x - PLAC.x, V = Math.abs(g.v);
+    if (this.faza === 0) {
+      this.gdzie = g.spad > .03; if (x > GORKA.szczyt + 1) { this.faza = 9; sedzia.blad('gorkaMijana', null, .01); ui.komunikat('Za daleko. Zatrzymaj się jeszcze na podjeździe.', 'zle', 3500); this.odNowa(); return; }
+      this.stoi = this.gdzie && V < .15 ? this.stoi + dt : 0; if (this.stoi > .35) { this.faza = 1; this.x0 = g.x; g.trzyma = true; g.v = 0; dzwiek.dobrze(); ui.komunikat('Stoisz, ręczny jest zaciągnięty. ' + (g.manual && g.nowy !== 1 ? 'Wrzuć jedynkę i dodaj gazu.' : 'Teraz dodaj gazu.'), 'ok', 6000); }
+    } else if (this.faza === 1) {
+      if (g.trzyma && g.gaz > .4 && !g.zgasl && (!g.manual || g.bieg === 1 && !g.zmiana)) { g.trzyma = false; dzwiek.stuk(.08); }
+      if (g.x < this.x0 - .2) { this.faza = 9; sedzia.blad('cofniecie', null, .01); this.odNowa(); return; } if (g.zgasl) { this.faza = 9; sedzia.blad('zgasl', null, .01); this.odNowa(); return; }
+      if (x > -1) { this.faza = 2; dzwiek.dobrze(); ui.komunikat('Udane ruszenie. Zjedź i zatrzymaj się w zielonym polu.', 'ok'); ustawZnacznik(PLAC.x + GORKA.meta, PLAC.z + GORKA.z, 0, 7, 3.4); }
+    } else if (this.faza === 2) { this.stoi = V < .15 && x > GORKA.meta - 3 ? this.stoi + dt : 0; if (this.stoi > .4) { this.faza = 3; etapZaliczony(); } }
   },
   odNowa() { setTimeout(() => { if (gra.stan === 'jazda' && gra.typ === 'gorka' && this.faza === 9) { this.ustaw(); ui.komunikat('Spróbuj jeszcze raz.', '', 3000); } }, gra.test ? 0 : 1700); },
-  opis() { return this.faza === 0 ? (this.gdzie ? (Math.abs(gracz.v) > .1 ? ['Zatrzymaj się tutaj', 'przed białą linią'] : ['Zaciągnij ręczny', ui.dotyk() ? 'przytrzymaj przycisk Ręczny' : 'przytrzymaj Spację']) : ['Wjedź na podjazd', 'stań przed białą linią']) : this.faza === 1 ? ['Gaz, potem puść ręczny', 'auto może cofnąć się najwyżej 20 cm'] : this.faza === 2 ? ['Zjedź na dół', 'stań w zielonym polu'] : ['Wzniesienie', '']; }
+  opis() {
+    const d = ui.dotyk(), g = gracz; if (this.faza === 0) return !this.gdzie ? ['Wjedź na podjazd', 'i zatrzymaj się na nim'] : ['Zatrzymaj się tutaj', d ? 'naciśnij Hamulec' : 'naciśnij S'];
+    if (this.faza === 1) return g.trzyma ? (g.manual && g.nowy !== 1 ? ['Wrzuć jedynkę', d ? 'dźwignią na ekranie' : 'klawisz 1'] : ['Dodaj gazu', d ? 'przytrzymaj Gaz' : 'przytrzymaj W']) : ['Jedź w górę', 'nie puszczaj gazu']; return this.faza === 2 ? ['Zjedź na dół', 'stań w zielonym polu'] : ['Wzniesienie', '']; }
 };
 
 /* ---------- etapy: samo zadanie albo cały egzamin ---------- */

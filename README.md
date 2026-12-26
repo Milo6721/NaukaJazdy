@@ -53,6 +53,10 @@ W menu wybierasz skrzynię automatyczną albo manualną. W manualnej biegi wrzuc
 
 Gra podpowiada właściwy bieg na zielono. Ruszanie z trójki lub wyższego biegu gasi silnik, a zbyt niski bieg przy dużej prędkości nie wejdzie.
 
+## Tryb sportowy
+
+Gdy jedziesz o ponad 12 km/h za szybko, elka zmienia się w płaskie sportowe auto: jest szybsze, lepiej trzyma się drogi i nie dostajesz punktów karnych za prędkość. Po zwolnieniu do limitu wraca elka. Na placu i na egzaminie ten tryb nie działa, a na egzaminie prędkość jest oceniana.
+
 ## Zderzenia
 
 Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
