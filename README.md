@@ -24,10 +24,16 @@ Słońce, deszcz albo śnieg oraz dzień albo noc wybierasz na górze zakładki 
 | Z, X, V | spójrz w lewo, w prawo, do tyłu |
 | H | klakson |
 | R | postaw auto na drodze |
-| Spacja | hamulec ręczny |
+| Spacja | hamulec ręczny, w zakręcie auto jedzie bokiem |
 | Esc | pauza |
 
 Na telefonie pojawiają się przyciski na ekranie. Działa też pad.
+
+## Zderzenia
+
+Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
+
+Mandaty i uwagi w jeździe dowolnej włącza pole „Instruktor pilnuje przepisów”.
 
 ## Testy
 

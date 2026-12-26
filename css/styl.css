@@ -50,6 +50,9 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .dowolna{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--jasny);border-radius:12px;padding:16px 18px;margin-bottom:24px}
 .dowolna p{font-size:15px;color:var(--cichy)}
 .dowolna .przyc{flex:none}
+.dowolna .maly{border:0;min-height:44px;font-size:15px;gap:10px}
+.dowolna .maly span{flex:none}
+.dowolna .maly input{order:-1}
 .lekcje{list-style:none;margin:0;padding:0;border-top:1px solid var(--linia)}
 .lekcje>li{border-bottom:1px solid var(--linia)}
 .lekcje .gl{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 4px;min-height:50px}

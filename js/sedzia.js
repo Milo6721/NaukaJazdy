@@ -45,7 +45,7 @@ const sedzia = {
   zerowanie() { Object.assign(this, { ost: {}, lista: [], pkt: 100, vT: 0, vEp: 0, lewaT: 0, chT: 0, wlot: null, wSkrz: null, minV: 99, kierB: 0, karT: 0, zielT: 0, odT: 0, toryMin: 99, prevD: null, prevO: null, kolT: 0, jazda: true, zebraB: null, prawyR: false }); },
   /* zapisuje błąd; ten sam rodzaj najwyżej raz na kilka sekund */
   blad(kod, dod, przerwa) {
-    const t = gra.czas, B = BLEDY[kod]; if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
+    const t = gra.czas, B = BLEDY[kod]; if (gra.cicho) { const j = this.ost[kod] === undefined || t - this.ost[kod] >= 1.2; if (j) this.ost[kod] = t; return j; } if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
     const e = { kod, nazwa: B[0] + (dod && dod.opis ? ' ' + dod.opis : ''), pkt: B[1], kryt: !!B[2], mandat: dod && dod.mandat !== undefined ? dod.mandat : B[3], karne: dod && dod.karne !== undefined ? dod.karne : B[4], rada: B[5], czas: t }; this.lista.push(e); this.pkt = Math.max(0, this.pkt - e.pkt); gra.poBledzie(e); return true;
   },
   krok(dt) {
@@ -90,18 +90,26 @@ const sedzia = {
     if (zakazSkretu(S.w, S.we, wy) && !(wy.o.u.jedno && wy.zw < 0)) this.blad('zakaz'); if (P.o.u.jedno && P.zw < 0) this.blad('podprad', null, 20); this.kierB = 0; this.minV = 99; gra.wylaczKierunek && gra.wylaczKierunek();
   },
   piesi(V) {
-    const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k); for (const p of ruch.piesi) { if (!p.jest) continue; const dx = p.x - g.x, dz = p.z - g.z; if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue; const wz = dx * c + dz * s, bo = -dx * s + dz * c;
-      if (Math.abs(wz) < g.dl / 2 + .22 && Math.abs(bo) < g.sz / 2 + .2 && V > .7) { if (this.blad('potracenie', null, 8)) gra.wypadek({ typ: 'pieszy', wina: true }); return; }
+    const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k); for (const p of ruch.piesi) { if (!p.jest || p.upadek) continue; const dx = p.x - g.x, dz = p.z - g.z; if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue; const wz = dx * c + dz * s, bo = -dx * s + dz * c;
+      if (Math.abs(wz) < g.dl / 2 + .22 && Math.abs(bo) < g.sz / 2 + .2 && V > .7) { powalPieszego(p, Math.cos(g.kv) * g.v, Math.sin(g.kv) * g.v); g.v *= .9; dzwiek.stuk(Math.min(.5, .12 + V * .025)); gra.wstrzas = Math.min(.5, V / 20); this.blad('potracenie', null, 8); gra.wypadek({ typ: 'pieszy', wina: true }); return; }
       if (p.stan === 'przechodzi' && V > 1.6 && wz * Math.sign(g.v) > 0 && Math.abs(wz) < g.dl / 2 + 1.8 && Math.abs(bo) < 3.1) { const ku = p.dok * Math.sign(Math.sin(p.zebra ? kat(p.o.os.at(p.s).k + Math.PI / 2 - g.k) : 1)); if (Math.abs(bo) < 1.7 || bo * ku < 0) this.blad('pieszy', null, 9); } }
   },
   /* fizyczne zderzenia: przeszkody stałe i pojazdy */
   zderzenia(dt) {
-    const g = gracz, V = Math.abs(g.v); for (const [x, z, r] of kola3(g)) for (const q of przeszkodyPrzy(x, z)) { const p = wypchnij(q, x, z, r * .94); if (!p) continue; g.x += p[0]; g.z += p[1]; const l = Math.hypot(...p) || 1, wn = -(Math.cos(g.kv) * p[0] + Math.sin(g.kv) * p[1]) / l * g.v; if (wn > .2) { const mocno = wn > 2.2; g.v *= mocno ? .15 : .7; if (this.kolT <= 0) { this.kolT = 1; dzwiek.stuk(Math.min(1, wn / 9)); gra.wstrzas = Math.min(1, wn / 8); if (mocno) { this.blad('przeszkoda', null, 5); if (wn > 9) gra.wypadek({ typ: 'przeszkoda', wina: true, v: wn }); } } } }
+    const g = gracz, V = Math.abs(g.v);
+    for (const [x, z, r] of kola3(g)) for (const q of przeszkodyPrzy(x, z)) {
+      const p = wypchnij(q, x, z, r * .94); if (!p) continue; const l = Math.hypot(...p) || 1, nx = p[0] / l, nz = p[1] / l;
+      if (q.znak && V > 2.6) { przewrocZnak(q.znak, Math.cos(g.kv) * g.v, Math.sin(g.kv) * g.v); g.v *= .86; gra.wstrzas = Math.min(.6, V / 18); this.kolT = .5; this.blad('przeszkoda', { opis: '— znak drogowy' }, 5); continue; }
+      g.x += p[0]; g.z += p[1]; const A = brylaGracza(g), wn = odbij(A, null, x - nx * r, z - nz * r, nx, nz, V > 3 ? .16 : 0); if (wn < .05) continue; g.nadaj(A.vx, A.vz, A.om);
+      if (wn > .8 && this.kolT <= 0) { this.kolT = .5; dzwiek.stuk(Math.min(1, wn / 11)); gra.wstrzas = Math.min(1, wn / 9); if (q.drzewo && wn > 3) liscie(q.x, q.z, wn); if (wn > 2.2) { iskry(x - nx * r, .6, z - nz * r, nx, nz, wn); wgniec(g.G.userData, x - nx * r, z - nz * r, nx, nz, g.x, g.z, g.k, wn); g.uszk = (g.uszk || 0) + wn * .7; this.blad('przeszkoda', null, 5); if (wn > 9) gra.wypadek({ typ: 'przeszkoda', wina: true, v: wn }); } }
+    }
     const lista = [...ruch.auta]; for (const t of ruch.tramy) lista.push(...t.czl); if (ruch.pociag) lista.push(...ruch.pociag.czl);
-    for (const q of lista) { if (Math.abs(q.x - g.x) > 14 || Math.abs(q.z - g.z) > 14) continue; const naj = styk(g, q); if (!naj) continue; g.x += naj[0]; g.z += naj[1];
-      const wx = Math.cos(g.kv) * g.v - Math.cos(q.k) * q.v, wz = Math.sin(g.kv) * g.v - Math.sin(q.k) * q.v, sila = Math.hypot(wx, wz); if (sila < .6 || this.kolT > 0) { g.v *= .8; continue; } this.kolT = 2.5; dzwiek.stuk(Math.min(1, sila / 10)); gra.wstrzas = Math.min(1, sila / 9);
-      const dx = q.x - g.x, dz = q.z - g.z, przed = dx * Math.cos(g.k) + dz * Math.sin(g.k), wTyl = przed < -g.dl * .3 && Math.cos(kat(q.k - g.k)) > .6; const szyn = q.m, wina = szyn || !(wTyl || V < .4); g.v *= .2; if (q.tor) { q.v *= .3; q.a = -4; }
-      if (wina) this.blad('kolizja', { opis: szyn ? '— pojazd szynowy' : '' }, 6); gra.wypadek({ typ: szyn ? 'szynowy' : wTyl ? 'tyl' : V < .4 ? 'postoj' : 'auto', wina, v: sila, zpierw: this.wlot && gra.czas - this.wlot.t < 6 ? this.wlot.we.regula : null }); }
+    for (const q of lista) {
+      if (Math.abs(q.x - g.x) > 14 || Math.abs(q.z - g.z) > 14) continue; const naj = styk(g, q); if (!naj) continue; const l = Math.hypot(...naj) || 1, nx = naj[0] / l, nz = naj[1] / l, A = brylaGracza(g), B = brylaPojazdu(q), b0 = [B.vx, B.vz], [px, pz] = punktStyku(g, q); const vg = Math.abs(g.v), przed = (q.x - g.x) * Math.cos(g.k) + (q.z - g.z) * Math.sin(g.k); g.x += naj[0]; g.z += naj[1];
+      const sila = odbij(A, B, px, pz, nx, nz, .18); if (sila < .05) continue; g.nadaj(A.vx, A.vz, A.om); if (sila < .6) continue; if (q.tor && (sila > 1.4 || q.wrak)) { rozbij(q, B, B.vx - b0[0], B.vz - b0[1]); wgniec(q.G.userData, px, pz, -nx, -nz, q.x, q.z, q.k, sila); } else if (q.tor) { q.v *= .3; q.a = -4; }
+      if (this.kolT > 0) continue; this.kolT = .6; dzwiek.stuk(Math.min(1, sila / 11)); gra.wstrzas = Math.min(1, sila / 9); if (sila > 1.4) { iskry(px, .65, pz, nx, nz, sila); wgniec(g.G.userData, px, pz, nx, nz, g.x, g.z, g.k, sila); g.uszk = (g.uszk || 0) + sila * .7; if (q.tor && Math.hypot(q.x - g.x, q.z - g.z) < 30) setTimeout(() => { if (gra.stan !== 'menu') dzwiek.klaks(8); }, 900); }
+      const wTyl = przed < -g.dl * .3 && Math.cos(kat(q.k - g.k)) > .6, szyn = q.m, wina = szyn || !(wTyl || vg < .4); if (wina) this.blad('kolizja', { opis: szyn ? '— pojazd szynowy' : '' }, 6); gra.wypadek({ typ: szyn ? 'szynowy' : wTyl ? 'tyl' : vg < .4 ? 'postoj' : 'auto', wina, v: sila, zpierw: this.wlot && gra.czas - this.wlot.t < 6 ? this.wlot.we.regula : null });
+    }
   },
   luk(dt) {
     const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k), T = PLAC.tor; let zle = false; for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = g.x + c * a * (g.dl / 2 - .12) - s * b * (g.sz / 2 - .05), z = g.z + s * a * (g.dl / 2 - .12) + c * b * (g.sz / 2 - .05); let m = 1e9; for (let i = 0; i < T.L; i += .8) { const p = T.at(i), d = Math.hypot(p.x - x, p.z - z); if (d < m) m = d; } if (m > PLAC.pol + .12) zle = true; } if (zle) this.blad('linia', null, 5); this.zderzenia(dt);

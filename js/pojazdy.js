@@ -160,8 +160,8 @@ function zrobAutoL() {
 /* ---------- fizyka samochodu gracza ---------- */
 class AutoGracza {
   constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; }
-  ustaw(x, z, k) { Object.assign(this, { x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1 }); this.pokaz(0); }
-  przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .62 : .92; if (pogoda.rodzaj === 'snieg') m = lerp(.52, .27, kl(s * 1.7, 0, 1)); return poza ? m * .68 : m; }
+  ustaw(x, z, k) { Object.assign(this, { x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
+  przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .88 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); return poza ? m * .76 : m; }
   krok(dt, st, poza) {
     /* st: gaz 0..1, ham 0..1, skret −1..1, recz */
     const mu = this.przyczepnosc(poza), g = 9.81, przod = !this.wsteczny; let gaz = st.gaz, ham = st.ham;
@@ -170,17 +170,20 @@ class AutoGracza {
     if (this.wsteczny) { const t = gaz; gaz = ham; ham = t; }
     this.gaz += (gaz - this.gaz) * Math.min(1, dt * 6); this.ham += (ham - this.ham) * Math.min(1, dt * 9);
     /* kierownica wraca sama; przy większej prędkości skręca łagodniej */
-    const maxS = lerp(.6, .075, Math.pow(kl(Math.abs(this.v) / 30, 0, 1), .62)), cel = st.skret * maxS, tempo = (Math.abs(cel) > Math.abs(this.skret) ? .95 : 1.7) * (st.analog ? 2 : 1); this.skret += kl(cel - this.skret, -tempo * dt, tempo * dt);
-    const V = Math.abs(this.v), moc = 118000 / 1150, naped = this.gaz * Math.min(this.wsteczny ? 2.6 : 5.4, moc / Math.max(V, 3), mu * g * .55) * (this.wsteczny && V > 5 ? 0 : 1);
-    const opor = .12 + 0.00036 * V * V + (this.gaz < .05 ? .45 : 0) + (poza ? 1.1 : 0), hamow = this.ham * Math.min(8.6, mu * g * .96) + (st.recz ? Math.min(4.5, mu * g * .5) : 0), zn = this.wsteczny ? -1 : 1; let v = this.v * zn;
+    /* i nie prosi opon o więcej, niż mogą dać — chyba że zaciągniesz ręczny */
+    const maxS = Math.min(lerp(.6, .085, Math.pow(kl(Math.abs(this.v) / 30, 0, 1), .62)), st.recz ? 9 : Math.atan(mu * g * (pogoda.rodzaj === 'slonce' ? .94 : 1.12) * 2.48 / Math.max(4, this.v * this.v))), cel = st.skret * maxS, tempo = (Math.abs(cel) > Math.abs(this.skret) ? 1.15 : 2) * (st.analog ? 2 : 1); this.skret += kl(cel - this.skret, -tempo * dt, tempo * dt);
+    const V = Math.abs(this.v), moc = 214000 / 1150, chceN = this.gaz * Math.min(this.wsteczny ? 3.2 : lerp(4.4, 8.8, kl(V / 5, 0, 1)), moc / Math.max(V, 3)), naped = Math.min(chceN, mu * g * .74) * (this.wsteczny && V > 7 ? 0 : 1); this.buksuje = !this.wsteczny && this.gaz > .85 && V < 9 && V > .4 ? (pogoda.rodzaj === 'slonce' ? .34 : .6) * (1 - V / 9) : 0;
+    const opor = .12 + 0.00088 * V * V + (this.gaz < .05 ? .6 : 0) + (poza ? .9 : 0), hamow = this.ham * Math.min(11, mu * g * .93) + (st.recz ? Math.min(4, mu * g * .42) : 0), zn = this.wsteczny ? -1 : 1; let v = this.v * zn;
     v += naped * dt; const op = (opor + hamow) * dt; v = v > 0 ? Math.max(0, v - op) : Math.min(0, v + op); this.a = (v * zn - this.v) / Math.max(dt, .001); this.v = v * zn;
     /* skręt: model rowerowy ograniczony przyczepnością */
-    const om = this.v * Math.tan(this.skret) / 2.48, gr = mu * g * (this.ham > .8 && mu < .6 ? .55 : .92) / Math.max(V, 1.2), chce = om; this.k = kat(this.k + kl(chce, -gr * 1.25, gr * 1.25) * dt);
-    let sl = kat(this.k - this.kv); const mx = gr * dt; this.kv = kat(this.kv + kl(sl, -mx, mx)); sl = kat(this.k - this.kv); if (V < 2) this.kv = this.k; if (Math.abs(sl) > .5) this.k = kat(this.kv + Math.sign(sl) * .5); this.poslizg = Math.abs(chce) > gr * 1.03 || Math.abs(sl) > .07 ? Math.min(1, this.poslizg + dt * 4) : Math.max(0, this.poslizg - dt * 3);
+    const om = this.v * Math.tan(this.skret) / 2.48, gr = mu * g * (st.recz ? .5 : this.ham > .8 && mu < .8 ? .66 : .98) / Math.max(V, 1.2), chce = om, zakr = gr * (st.recz ? 2.7 : 1.25); this.k = kat(this.k + (kl(chce, -zakr, zakr) + (this.om || 0)) * dt); this.om = (this.om || 0) * Math.exp(-dt * 3.2);
+    let sl = kat(this.k - this.kv); const mx = gr * dt; this.kv = kat(this.kv + kl(sl, -mx, mx)); sl = kat(this.k - this.kv); if (V < 2) this.kv = this.k; const mxs = st.recz || Math.abs(this.om) > .3 ? .95 : .5; if (Math.abs(sl) > mxs) this.k = kat(this.kv + Math.sign(sl) * mxs); this.poslizg = Math.abs(chce) > gr * 1.03 || Math.abs(sl) > .07 ? Math.min(1, this.poslizg + dt * 4) : Math.max(0, this.poslizg - dt * 3);
     this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.przech += (kl(om * this.v, -7, 7) * .0065 - this.przech) * Math.min(1, dt * 5); this.poch += (kl(this.a || 0, -8, 5) * .0045 - this.poch) * Math.min(1, dt * 6);
     /* automatyczna skrzynia — do dźwięku i obrotomierza */
-    const kmh = V * 3.6, zm = [0, 18, 34, 52, 74], prog = this.bieg < 5 ? zm[this.bieg] + this.gaz * 9 : 999; if (kmh > prog) this.bieg++; else if (this.bieg > 1 && kmh < zm[this.bieg - 1] - 5) this.bieg--; const pr = [0, 118, 66, 45, 34, 27][this.bieg], obr = Math.max(850 + this.gaz * 500, kmh * pr); this.obroty += (Math.min(6200, obr) - this.obroty) * Math.min(1, dt * 8);
+    const kmh = V * 3.6, zm = [0, 20, 40, 64, 92, 126], prog = this.bieg < 6 ? zm[this.bieg] + this.gaz * 17 : 999; if (kmh > prog) this.bieg++; else if (this.bieg > 1 && kmh < zm[this.bieg - 1] - 5) this.bieg--; const pr = [0, 150, 95, 68, 51, 40, 30][this.bieg], obr = Math.max(850 + this.gaz * 500, kmh * pr); this.obroty += (Math.min(6200, obr) - this.obroty) * Math.min(1, dt * 8);
   }
+  /* prędkość po zderzeniu, podana w osiach mapy */
+  nadaj(vx, vz, om) { const c = Math.cos(this.k), s = Math.sin(this.k), f = vx * c + vz * s, b = -vx * s + vz * c, v = Math.hypot(f, b); this.v = (f < 0 ? -1 : 1) * Math.min(v, Math.abs(f) + Math.abs(b) * .5); this.kv = kat(this.k + (v > .4 ? kl(Math.atan2(b, Math.abs(f)) * (f < 0 ? -1 : 1), -.9, .9) : 0)); if (om !== undefined) this.om = kl(om, -3.4, 3.4); }
   pokaz(dt) {
     const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, 0); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } U.kierownica.rotation.z = -this.skret * 6.5;

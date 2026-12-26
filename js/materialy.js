@@ -100,7 +100,7 @@ const CIEN_RZUCAJA = new Set(['mur', 'kamienica', 'blok', 'cegla', 'biuro', 'par
 function wstawPartie(grupa) {
   for (const [k, p] of partie) {
     if (!p.i.length) continue;
-    const nm = k.split('|')[0], m = new THREE.Mesh(p.geometria(), MAT[nm]);
+    const nm = k.split('|')[0], m = p.mesh = new THREE.Mesh(p.geometria(), MAT[nm]);
     m.castShadow = CIEN_RZUCAJA.has(nm); m.receiveShadow = nm !== 'znak' && nm !== 'poswiata'; m.matrixAutoUpdate = false;
     if (nm === 'linie') m.renderOrder = 1;
     if (nm === 'poswiata') { m.renderOrder = 3; swiat.poswiaty.push(m); m.visible = false; }

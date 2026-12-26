@@ -21,6 +21,7 @@ const dzwiek = {
     for (const q of PRZEJAZDY) if (q.zapory && q.zamkniety && Math.hypot(q.x - g.x, q.z - g.z) < 90) { const m = Math.floor(ruch.t * 2.6); if (m !== this.dz) { this.dz = m; this.ton(1180, .12, .06 * (1 - Math.hypot(q.x - g.x, q.z - g.z) / 90), 'triangle'); } }
   },
   ton(f, dl, gl, typ) { if (!this.ctx) return; const C = this.ctx, o = C.createOscillator(), g = C.createGain(); o.type = typ || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(gl, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + dl); o.connect(g); g.connect(this.wy); o.start(); o.stop(C.currentTime + dl + .02); },
+  klaks(d) { const g = .12 * kl(1 - d / 60, 0, 1); if (g > 0) for (const f of [392, 494]) { this.ton(f, .34, g, 'square'); setTimeout(() => this.ton(f, .5, g, 'square'), 430); } },
   dzwonek() { this.ton(1250, .5, .12, 'triangle'); setTimeout(() => this.ton(1250, .5, .12, 'triangle'), 170); },
   dobrze() { this.ton(660, .18, .12); setTimeout(() => this.ton(990, .3, .12), 130); }, zle() { this.ton(240, .3, .14, 'triangle'); },
   stuk(s) { if (!this.ctx) return; const C = this.ctx, b = C.createBufferSource(), g = C.createGain(), f = C.createBiquadFilter(); b.buffer = this.szum; f.type = 'lowpass'; f.frequency.value = 900 + s * 1500; g.gain.setValueAtTime(.25 + s * .5, C.currentTime); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + .15 + s * .4); b.connect(f); f.connect(g); g.connect(this.wy); b.start(); b.stop(C.currentTime + .7); },
