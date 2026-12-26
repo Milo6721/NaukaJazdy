@@ -29,6 +29,21 @@ Słońce, deszcz albo śnieg oraz dzień albo noc wybierasz na górze zakładki 
 
 Na telefonie pojawiają się przyciski na ekranie. Działa też pad.
 
+## Skrzynia biegów
+
+W menu wybierasz skrzynię automatyczną albo manualną. W manualnej biegi wrzucasz klawiszami 1–6, wsteczny to B, a luz to 0. Dźwignię na ekranie można też kliknąć albo przesunąć. Sprzęgło działa samo.
+
+| Bieg | Do czego | Najwyższa prędkość |
+|---|---|---|
+| 1 | ruszanie | ok. 45 km/h |
+| 2 | skręty | ok. 70 km/h |
+| 3 | miasto | ok. 95 km/h |
+| 4 | szybsza jazda | ok. 130 km/h |
+| 5 | droga poza miastem | ok. 160 km/h |
+| 6 | bardzo szybka jazda | ok. 210 km/h |
+
+Gra podpowiada właściwy bieg na zielono. Ruszanie z trójki lub wyższego biegu gasi silnik, a zbyt niski bieg przy dużej prędkości nie wejdzie.
+
 ## Zderzenia
 
 Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
