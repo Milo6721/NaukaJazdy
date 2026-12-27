@@ -166,7 +166,7 @@ Włącznik jest w „Ustawieniach”, pod Racing mode. Nie ma pokoi ani startu: 
 
 ## Crash mode
 
-Włącznik jest w „Ustawieniach” i w pauzie. Nie ma wtedy punktów karnych, mandatów, limitów ani czerwonych uwag, a na ulicach jest dużo więcej pieszych. Rozbite auta zostają na drodze, przy mocnym zderzeniu czas na chwilę zwalnia, a na końcu widać koszt szkód. Działa w jeździe dowolnej i w lekcjach w mieście, na egzaminie i placu się wyłącza. Kod jest w `js/crash.js`.
+Włącznik jest w „Ustawieniach” i w pauzie. Nie ma wtedy punktów karnych, mandatów, limitów ani czerwonych uwag, a na ulicach jest dużo więcej pieszych. Rozbite auta zostają na drodze, przy mocnym zderzeniu czas na chwilę zwalnia, a licznik na górze pokazuje koszt szkód. Działa w jeździe dowolnej i w lekcjach w mieście, na egzaminie i placu się wyłącza. Kod jest w `js/crash.js`.
 
 ## Czołg mode
 
