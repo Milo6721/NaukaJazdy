@@ -17,7 +17,7 @@ const rada = {
   /* droga, na której trzeba już wiedzieć, co zrobić */
   blisko(d, min) { const v = Math.abs(gracz.v); return d > -1 && d < Math.max(min || 16, v * v / (5 * szalony.sliskosc()) + v * 1.3 + 8); },
   /* wszystkie rady na tę chwilę: najważniejsza, kierunkowskaz oraz prędkość albo bieg */
-  licz() { return { glowna: this.glowna(), kier: this.kierunek(), bieg: this.tempo() }; },
+  licz() { if (czolg.goni) return { glowna: { ik: 'stop', t: 'Czołg jedzie prosto na Ciebie. Uciekaj!', pilne: true }, kier: null, bieg: null }; return { glowna: this.glowna(), kier: this.kierunek(), bieg: this.tempo() }; },
   glowna() {
     const g = gracz, V = Math.abs(g.v), P = ruch.graczPas, R = (ik, t, pilne, k) => ({ ik, t, pilne: !!pilne, k }); if (g.manual && g.zgasl) return R('uwaga', 'Silnik zgasł. Wrzuć jedynkę i ruszaj.', 1, '1');
     if (gra.typ === 'luk') return R('ok', 'Jedź powoli i patrz na linie po obu stronach.'); if (gra.typ === 'gorka') return R('ok', 'Nie pozwól, żeby auto stoczyło się do tyłu.'); if (gra.mod) return this.modul(R); if (gra.typ !== 'miasto' && gra.typ !== 'parking') return null;

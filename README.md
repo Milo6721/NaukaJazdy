@@ -35,14 +35,15 @@ Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [OD
 
 ## Crazy lekcja
 
-Są cztery poziomy:
+Jest pięć poziomów:
 
 1. **Pechowy dzień**: 13 sytuacji, między innymi rogatki tuż przed maską, zajechana droga, czerwone światło bez żółtego i ciężarówki z przeciwka.
 2. **Tłumy i kaczki**: 9 sytuacji. Kilkadziesiąt osób wchodzi rzędem na przejście, za nimi idą kaczki, do tego szkolna wycieczka, dziecko z piłką i gęsi.
 3. **Godzina szczytu**: 11 sytuacji, między innymi kolumna elek, auto ruszające spod krawężnika, karetka i tłum z obu stron ulicy.
 4. **Koszmar instruktora**: 16 sytuacji w nocy i w ulewie.
+5. **Impossible ride**: tej trasy nie da się dojechać do końca. W losowym miejscu na drodze stoi czołg, który rusza prosto na gracza. Potem jest film w zwolnionym tempie: czołg wjeżdża na auto i powoli je zgniata. Film można pominąć albo obejrzeć jeszcze raz. Model czołgu, gniecenie blachy i ujęcia kamery są w `js/czolg.js`.
 
-Każdą sytuację da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Poziomy to listy scenek na końcu pliku `js/szalony.js`.
+Poza czołgiem każdą sytuację da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Poziomy to listy scenek na końcu pliku `js/szalony.js`.
 
 ## Zwierzęta i drzewa
 

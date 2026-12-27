@@ -26,6 +26,14 @@ const dzwiek = {
   zgrzyt() { for (let i = 0; i < 7; i++) setTimeout(() => this.ton(losuj(320, 560), .04, .05, 'sawtooth'), i * 38); },
   klaks(d) { const g = .12 * kl(1 - d / 60, 0, 1); if (g > 0) for (const f of [392, 494]) { this.ton(f, .34, g, 'square'); setTimeout(() => this.ton(f, .5, g, 'square'), 430); } },
   pech() { [392, 370, 349, 330].forEach((f, i) => setTimeout(() => this.ton(f, i === 3 ? .5 : .18, .07, 'triangle'), i * 190)); },
+  /* czołg: niski pomruk silnika i klekot gąsienic; m = głośność 0..1, v = prędkość */
+  czolg(m, v) {
+    if (!this.ctx) return; const C = this.ctx, t = C.currentTime; if (!this.cz) { if (!m) return; const G = C.createGain(), f = C.createBiquadFilter(), s = C.createBufferSource(), fs = C.createBiquadFilter(), k = this.czK = C.createGain(), a = this.czA = C.createOscillator(), b = this.czB = C.createOscillator(), l = this.czL = C.createOscillator(), lg = C.createGain(); G.gain.value = 0; G.connect(this.wy); f.type = 'lowpass'; f.frequency.value = 210; f.connect(G); a.type = 'sawtooth'; b.type = 'square'; a.connect(f); b.connect(f); s.buffer = this.szum; s.loop = true; fs.type = 'bandpass'; fs.frequency.value = 700; fs.Q.value = .8; k.gain.value = .3; s.connect(fs); fs.connect(k); k.connect(G); l.type = 'square'; lg.gain.value = .28; l.connect(lg); lg.connect(k.gain); for (const o of [a, b, l, s]) o.start(); this.cz = G; }
+    const s = (p, w) => p.setTargetAtTime(w, t, .09), V = Math.abs(v || 0); s(this.cz.gain, m * .5); s(this.czA.frequency, 34 + V * 2.2); s(this.czB.frequency, 51 + V * 3.1); s(this.czL.frequency, 1 + V * 3.4);
+  },
+  /* gnieciona blacha: trzask i jęk metalu */
+  zgniot(s) { if (!this.ctx) return; this.stuk(s * .8); const C = this.ctx, o = C.createOscillator(), g = C.createGain(), f = C.createBiquadFilter(), t = C.currentTime, d = losuj(.18, .5); o.type = 'sawtooth'; o.frequency.setValueAtTime(losuj(140, 420), t); o.frequency.exponentialRampToValueAtTime(losuj(60, 190), t + d); f.type = 'bandpass'; f.frequency.value = losuj(500, 1500); f.Q.value = 4; g.gain.setValueAtTime(.16 * s, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(f); f.connect(g); g.connect(this.wy); o.start(); o.stop(t + d + .02); },
+  szklo() { this.stuk(.5); for (let i = 0; i < 14; i++) setTimeout(() => this.ton(losuj(2300, 6200), losuj(.05, .2), .035, 'triangle'), i * i * 5 + losuj(0, 40)); },
   /* kwakanie, piski kaczątek i gęganie */
   ptak(t, n) { const p = t === 'kaczatko' ? [2700, .07, .022, 'sine'] : t === 'ges' ? [430, .2, .05, 'sawtooth'] : [330, .13, .04, 'sawtooth']; for (let i = 0; i < (t === 'kaczatko' ? 3 : 1) * (n || 1); i++) setTimeout(() => { this.ton(p[0] * losuj(.93, 1.08), p[1], p[2], p[3]); if (p[3] === 'sawtooth') this.ton(p[0] * 2.4 * losuj(.95, 1.05), p[1] * .7, p[2] * .5, 'square'); }, i * (t === 'kaczatko' ? 120 : 260)); },
   dzwonek() { this.ton(1250, .5, .12, 'triangle'); setTimeout(() => this.ton(1250, .5, .12, 'triangle'), 170); },

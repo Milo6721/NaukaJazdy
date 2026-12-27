@@ -496,3 +496,13 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 
 /* kamera pod wodą */
 #podwoda { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 20%, rgba(70, 130, 128, .72), rgba(12, 46, 54, .93)); }
+
+/* film z czołgiem: czarne pasy jak w kinie, napis na dole */
+#film-n,#film-p{display:none}
+#hud.film>*{display:none!important}
+#hud.film::before,#hud.film::after{content:'';position:absolute;left:0;right:0;height:11vh;background:#000}
+#hud.film::before{top:0}
+#hud.film::after{bottom:0}
+#hud.film>#film-n{display:grid!important;place-items:center;position:absolute;z-index:1;left:0;right:0;bottom:0;height:11vh;margin:0;padding:0 120px;text-align:center;font:600 clamp(15px,2.2vw,22px)/1.25 var(--nag);text-wrap:balance}
+#hud.film>#film-p{display:block!important;position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:calc(5.5vh - 20px);height:40px;padding:0 16px;border:0;border-radius:9px;background:#ffffff24;color:#fff;font:600 16px/1 var(--nag);cursor:pointer}
+@media (max-width:600px){#hud.film>#film-n{padding:0 96px 0 14px;text-align:left;place-items:center start}}

@@ -56,7 +56,7 @@ const sedzia = {
   zerowanie() { Object.assign(this, { ost: {}, lista: [], pkt: 100, vT: 0, vZgl: false, vEp: 0, lewaT: 0, chT: 0, wlot: null, wSkrz: null, minV: 99, kierB: 0, karT: 0, zielT: 0, odT: 0, toryMin: 99, prevD: null, prevO: null, kolT: 0, jazda: true, zebraB: null, prawyR: false }); },
   /* zapisuje błąd; ten sam rodzaj najwyżej raz na kilka sekund */
   blad(kod, dod, przerwa) {
-    const t = gra.czas, B = BLEDY[kod]; if (gra.cicho) { const j = this.ost[kod] === undefined || t - this.ost[kod] >= 1.2; if (j) this.ost[kod] = t; return j; } if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
+    const t = gra.czas, B = BLEDY[kod]; if (czolg.goni || czolg.film) return false; /* przed czołgiem wolno uciekać, jak się da */ if (gra.cicho) { const j = this.ost[kod] === undefined || t - this.ost[kod] >= 1.2; if (j) this.ost[kod] = t; return j; } if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
     const e = { kod, nazwa: B[0] + (dod && dod.opis ? ' ' + dod.opis : ''), pkt: B[1], kryt: !!B[2], mandat: dod && dod.mandat !== undefined ? dod.mandat : B[3], karne: dod && dod.karne !== undefined ? dod.karne : B[4], rada: B[5], czas: t }; this.lista.push(e); this.pkt = Math.max(0, this.pkt - e.pkt); gra.poBledzie(e); return true;
   },
   krok(dt) {
