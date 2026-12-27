@@ -2,6 +2,7 @@
 Użycie: python3 lodz2.py KATALOG_Z_DANYMI KATALOG_WYNIKOW [ix0 iz0 ix1 iz1]"""
 import sys, math, json, os, pickle, random, collections, multiprocessing as mp, time
 import pyarrow.parquet as pq, shapely, numpy as np
+from lodz_dod import lokale, przypnij, SKLEP
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring
@@ -12,6 +13,13 @@ def rzut(g): return shapely.transform(g, lambda c: np.column_stack([(c[:, 0] - L
 def wczytaj(f, kol):
     t = pq.read_table(D + f'L_{f}.parquet'); g = rzut(shapely.from_wkb(np.array(t['geometry'].to_pylist(), dtype=object))); w = shapely.intersects(OBSZAR, g); r = t.select(kol).to_pylist(); return [(a, b) for a, b, c in zip(r, g, w) if c]
 shapely.prepare(OBSZAR); shapely.prepare(MIASTO)
+# zieleń i pokrycie terenu z satelity, siatka 10 m (lodz_teren.py)
+_q = np.load(D + 'siatka10.npz'); ND, PO, GX0, GZ0 = _q['nd'], _q['po'], int(_q['X0']), int(_q['Z0'])
+def piks(x, y): i, j = int((x - GX0) // 10), int((y - GZ0) // 10); return (int(ND[j, i]), int(PO[j, i])) if 0 <= j < ND.shape[0] and 0 <= i < ND.shape[1] else (60, 30)
+def maska(X, Y, f):
+    i, j = int((X - GX0) // 10), int((Y - GZ0) // 10); a, b = max(0, i - 1), max(0, j - 1); W = f(ND[b:j + 26, a:i + 26], PO[b:j + 26, a:i + 26]); r, c = np.nonzero(W)
+    if not len(r): return Polygon()
+    x, y = GX0 + (c + a) * 10, GZ0 + (r + b) * 10; return shapely.union_all(shapely.box(x, y, x + 10, y + 10)).buffer(4, quad_segs=2).buffer(-8, quad_segs=2).buffer(3.6, quad_segs=2).simplify(1)
 # ---------- kodowanie liczb w tekście ----------
 ZN64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 def vi(n):
@@ -148,7 +156,7 @@ for r, q in S['inne']:
     elif k == 'path': PIESZE.append((q, .75))
     elif k == 'track': POLNE.append((q, 1.35))
     elif k in ('service', 'unknown', 'living_street'): SERW.append((q, 1.55 if s == 'driveway' else 2.5))
-LU = wczytaj('land_use', ['class', 'subtype', 'names']); LA = wczytaj('land', ['class', 'subtype', 'source_tags']); WA = wczytaj('water', ['class', 'subtype', 'level']); IN = wczytaj('infrastructure', ['class', 'subtype', 'source_tags', 'names', 'level']); BU = wczytaj('building', ['class', 'subtype', 'height', 'num_floors', 'is_underground', 'min_height', 'roof_shape', 'names', 'level'])
+LU = wczytaj('land_use', ['class', 'subtype', 'names']); LA = wczytaj('land', ['class', 'subtype', 'source_tags']); WA = wczytaj('water', ['class', 'subtype', 'level']); IN = wczytaj('infrastructure', ['class', 'subtype', 'source_tags', 'names', 'level']); BU = wczytaj('building', ['class', 'subtype', 'height', 'num_floors', 'is_underground', 'min_height', 'roof_shape', 'names', 'level', 'roof_color', 'facade_color', 'facade_material']); PL = wczytaj('place', ['taxonomy', 'confidence', 'names', 'operating_status'])
 pol = lambda q: q.geom_type in ('Polygon', 'MultiPolygon')
 P_ = lambda l: [shapely.make_valid(q).simplify(.4) for q in l]
 wars = {
@@ -205,9 +213,10 @@ for i, b in enumerate(B):   # dom nigdy nie stoi na jezdni
     if k:
         q = b[0].difference(shapely.union_all(k).buffer(.5)); q = max(q.geoms, key=lambda x: x.area) if hasattr(q, 'geoms') and len(q.geoms) else q
         b[0] = q if q.geom_type == 'Polygon' and q.area > 9 else None
-    n = (b[1]['names'] or {}).get('primary'); b.append(n)
+    n = (b[1]['names'] or {}).get('primary'); b.append(n); b.append(i)
 drz = {k: STRtree(v) for k, v in wars.items()}; T_PI, T_RO, T_SE, T_PO = [STRtree([q for q, _ in l]) for l in (PIESZE, ROWER, SERW, POLNE)]; T_DR = STRtree(DR); T_PL = STRtree([q for q, _ in PLOTY]); T_DB = STRtree([q for q, _, _ in DROB]); T_LA = STRtree(LAMP); T_PA, T_OS_ = STRtree(PARKI), STRtree(OSIEDLA); T_TR = STRtree([LineString(t[2]) for t in TO]); T_KO = STRtree([q for _, q in S['ko']]); LT = [LineString(t[2]) for t in TO]
 # po której stronie ulicy trzeba dorysować chodnik (gdy mapa nie ma osobnego)
+CHW = {}
 def chodnik(i, z):
     e = kr[i]
     if e['k'] in (0, 7) or e['h'] and max(map(abs, e['h'])) > 2 or e['r']: return 0
@@ -223,18 +232,62 @@ def chodnik(i, z):
     c = e['g'].interpolate(.5, normalized=True)
     if GESTE.contains(c): return 3.2
     return 2.0 if dom / n > .3 and (e['k'] < 5 or STARE.contains(c) or c.distance(Point(0, 0)) < 6500) else 0
-CH = []; CHl = []; SCI = []
+CH = []; CHl = []; SCI = []; AUTA = []; ZEK = collections.defaultdict(list)
+for z in Z: ZEK[z['e']].append(z)
 for i, e in enumerate(kr):
     for z in (1, -1):
-        w = chodnik(i, z)
+        w = CHW[(i, z)] = chodnik(i, z); pk = w > 3 and e['k'] in (4, 5) and (i % 2 == 0) == (z > 0) and e['L'] > 40
+        if pk:   # auta zaparkowane przy krawężniku, jak w śródmieściu
+            s = e['S'][0] + 9
+            while s < e['L'] - e['S'][1] - 9:
+                x, y, k = pkt(e, s, z * (e['w'] + 1.02)); P = Point(x, y); s += 5.9
+                if random.Random(int(x * 11 + y * 7)).random() < .62 and not any(abs(q['s'] - s + 5.9) < 8 for q in ZEK.get(i, ())) and not any(SERW[j][0].distance(P) < SERW[j][1] + 3.2 for j in T_SE.query(P.buffer(6))): AUTA.append((x, y, k if z > 0 else k + math.pi))
         if w:
             p = e['g'].buffer(z * -(e['w'] + w) if False else e['w'] + w, cap_style='flat', quad_segs=2); o = e['g'].buffer((e['w'] + w) * -z, single_sided=True, cap_style='flat', quad_segs=2)
             CH.append(o)
-            l = e['g'].offset_curve(-z * (e['w'] + min(w, 2.4) / 2 + .1)); 
+            l = e['g'].offset_curve(-z * (e['w'] + (2.7 if pk else min(w, 2.4) / 2 + .1))); 
             for q in (l.geoms if l.geom_type == 'MultiLineString' else [l]):
                 if q.length > 10: CHl.append(q)
 T_CH = STRtree(CH); print('chodniki', len(CH), round(time.time() - T0))
 T_CHl = STRtree(CHl)
+# ---------- posesje: płoty od ulicy, podjazdy i auta przed domami ----------
+DZI = collections.defaultdict(list); PLOT = []; PODJ = []; KRZ = []; cen = [(b[0].representative_point(), b[4]) for b in B if b[0] is not None and b[2][0] == 0]
+for (c, i), j in zip(cen, T_OS.nearest([c for c, _ in cen])):
+    e = kr[j]; g = e['g']
+    if e['k'] not in (3, 4, 5, 6) or e['h'] and max(map(abs, e['h'])) > 2: continue
+    f = g.project(c)
+    if g.interpolate(f).distance(c) > e['w'] + 32: continue
+    s = f / g.length * e['L']; x, y, k = pkt(e, s); C, Sn = math.cos(k), math.sin(k); bok = 1 if -(c.x - x) * Sn + (c.y - y) * C > 0 else -1; p = list(B[i][0].exterior.coords); la = [(-(a - x) * Sn + (b - y) * C) * bok for a, b in p]; wz = [(a - x) * C + (b - y) * Sn for a, b in p]; DZI[(int(j), bok)].append([s + min(wz), s + max(wz), min(la), max(la), i])
+for (j, bok), l in DZI.items():
+    e = kr[j]; l.sort(key=lambda q: q[0] + q[1]); m = []
+    for q in l:
+        if m and q[0] < m[-1][1] + 1.5:
+            if q[2] < m[-1][2]: m[-1] = q
+        else: m.append(q)
+    for a, q in enumerate(m):
+        s0, s1, l0, l1, i = q; los = random.Random(i * 31 + 7); P0 = m[a - 1][1] if a else -99; P1 = m[a + 1][0] if a + 1 < len(m) else 1e9; Lw = max(e['S'][0] + 1, s0 - min(9, (s0 - P0) / 2)); Pw = min(e['L'] - e['S'][1] - 1, s1 + min(9, (P1 - s1) / 2)); w = CHW.get((j, bok), 0); b0 = e['w'] + (w + .3 if w else 1.6); sr = (s0 + s1) / 2; at = lambda s, b: pkt(e, s, b * bok)[:2]
+        for _ in range(8):
+            P = Point(at(sr, b0))
+            if any(PCH[u].distance(P) < 1.5 for u in T_PCH.query(P.buffer(1.6))): b0 += .7
+            else: break
+        if l0 < e['w'] + .5 or Pw - Lw < 5: continue
+        gp, gl = Pw - s1, s0 - Lw; bok_ = max(gp, gl) >= 3.3; g = (s1 + min(gp, 6.5) / 2 if gp >= gl else s0 - min(gl, 6.5) / 2) if bok_ else sr; dg = l0 + 5 if bok_ else l0 - .2
+        if dg - e['w'] > 2.5: PODJ.append(LineString([at(g, e['w'] - .2), at(g, dg)]).buffer(1.5, cap_style='flat')); PODJ.append(LineString([at(sr, min(b0 + .5, l0)), at(sr, l0)]).buffer(.7, cap_style='flat')) if bok_ and l0 - b0 > 1.6 else None
+        if l0 - b0 > 1.1:
+            t = los.choice([4, 4, 4, 5, 5, 6, 7, 7, 2]); li = lambda a, b: [at(a + (b - a) * u / max(1, round((b - a) / 7)), b0) for u in range(max(1, round((b - a) / 7)) + 1)]
+            for a_, b_ in ((Lw, g - 1.75), (g + 1.75, Pw)):
+                if b_ - a_ > .6: PLOT.append((LineString(li(a_, b_)), t))
+            gleb = l1 + 9; PLOT.append((LineString([at(Pw, b0), at(Pw, gleb)]), 5 if t != 7 else 7))
+            if P0 < s0 - 24: PLOT.append((LineString([at(Lw, b0), at(Lw, gleb)]), 5))
+            for _ in range(los.randint(0, 4)): KRZ.append((*at(los.uniform(Lw + 1, Pw - 1), b0 + los.uniform(.9, max(1, l0 - b0 - 1))), los.random() < .55, los.uniform(.2, .5)))
+        if los.random() < .5 and dg - b0 > 5: x, y = at(g, dg - 2.6); AUTA.append((x, y, pkt(e, g)[2] + (math.pi / 2 if los.random() < .6 else -math.pi / 2)))
+T_PT, T_PD, T_KR, T_AU = STRtree([q for q, _ in PLOT]), STRtree(PODJ), STRtree([Point(q[:2]) for q in KRZ]), STRtree([Point(q[:2]) for q in AUTA])
+# ---------- prawdziwe lokale: nazwy na ścianach ----------
+LOK = lokale(PL); SZY, WOL = przypnij(LOK, B, CALE, PCH + [q.buffer(w) for q, w in SERW] + CH); WOLk = collections.defaultdict(list)
+for q in WOL: WOLk[(math.floor(q[0] / KOM), math.floor(q[1] / KOM))].append(q)
+print('posesje', len(PLOT), 'auta', len(AUTA), 'lokale', len(LOK), 'na ścianach', sum(map(len, SZY.values())), round(time.time() - T0))
+hexk = lambda t: (lambda v: 1 + ((v >> 20 & 15) << 8 | (v >> 12 & 15) << 4 | v >> 4 & 15))(int(t[1:7], 16)) if t and len(t) == 7 and t[0] == '#' else 0
+DACH = {'flat': 1, 'gabled': 2, 'half_hipped': 2, 'gambrel': 2, 'saltbox': 2, 'hipped': 3, 'pyramidal': 4, 'skillion': 5, 'round': 6, 'mansard': 7}
 ZNk = collections.defaultdict(list); TBk = collections.defaultdict(list)
 for z in ZNA: ZNk[(math.floor(z[0] / KOM), math.floor(z[1] / KOM))].append(z)
 for z in TAB: TBk[(math.floor(z[0] / KOM), math.floor(z[1] / KOM))].append(z)
@@ -273,12 +326,13 @@ def komorka(cx, cz):
     bud = [b for b in (B[j] for j in T_B.query(M)) if b[0] is not None]
     ro = R_(U(wst(T_RO, ROWER)), L0); pi = R_(R_(U(wst(T_PI, PIESZE) + [C_(CH[j], M) for j in T_CH.query(M)] + wrs('plac')), L0), ro); pi = R_(pi, dol)
     tl = [LT[j] for j in T_TR.query(M)] + [S['ko'][j][1] for j in T_KO.query(M)]; ba = R_(U([C_(q, M).buffer(1.45, quad_segs=1, cap_style='flat') for q in tl]), U([L0, pi, ro, dol])); pg = R_(U(wst(T_PO, POLNE)), U([L0, pi, ro, ba]))
-    zaj = U([L0, pi, ro, ba, pg, dol]); wyn = {}
+    zabP = U([b[0] for b in bud]); podj = R_(U([C_(PODJ[j], M) for j in T_PD.query(M)]), U([L0, pi, ro, ba, dol])) if len(T_PD.query(M)) else Polygon()
+    zaj = U([L0, pi, ro, ba, pg, dol, podj]); wyn = {}
     for n, k in (('woda', 'w'), ('boisko', 't'), ('piasek', 'i'), ('las', 'l'), ('pole', 'f'), ('laka', 'm'), ('trawnik', 'o')):
         g = R_(U(wrs(n)), zaj); wyn[k] = g; zaj = U([zaj, g]) if not g.is_empty else zaj
     gest = GESTE.contains(K.centroid); resz = R_(K, zaj); reszK = 'q' if gest else 'o'
-    if gest: wyn['q'] = resz
-    else: wyn['o'] = U([wyn['o'], resz])
+    if gest: zi_ = C_(resz, maska(X, Y, lambda n, p: (n > 57) & (p != 50) | (n > 66))); wyn['o'] = U([wyn['o'], zi_]); wyn['q'] = U([R_(resz, zi_), podj])
+    else: br_ = C_(resz, maska(X, Y, lambda n, p: (n < 40) & (p != 40) & (p != 80) & (p != 90))); wyn['q'] = U([br_, podj]); wyn['o'] = U([wyn['o'], R_(resz, br_)])
     wyn.update(a=as0, s=se, p=pi, c=ro, b=ba, g=pg)
     for k, g in wyn.items():
         t = kpola(C_(g, K), X, Y)
@@ -294,7 +348,10 @@ def komorka(cx, cz):
     # budynki należące do tej komórki
     bt = ''; nb = 0; zabr = U([b[0].buffer(1.0, quad_segs=1) for b in bud])
     chod = U([pi, L0]); shapely.prepare(chod)
-    for q, r, (rd, h), nz in bud:
+    sz_ = ''; TX = []; kT = {}
+    def tx(n, p):
+        t = n + ('|' + p if p else ''); kT.setdefault(t, len(TX)); TX.append(t) if kT[t] == len(TX) else None; return kT[t]
+    for q, r, (rd, h), nz, nrb in bud:
         c = q.representative_point()
         if not K.contains(c): continue
         q = shapely.geometry.polygon.orient(q, 1); p = list(q.exterior.coords)[:-1]; mas = 0
@@ -304,10 +361,23 @@ def komorka(cx, cz):
                 if d < 3.5: continue
                 nx, ny = (b[1] - a[1]) / d, -(b[0] - a[0]) / d; m = Point((a[0] + b[0]) / 2 + nx * 11, (a[1] + b[1]) / 2 + ny * 11); l = LineString([((a[0] + b[0]) / 2 + nx * .6, (a[1] + b[1]) / 2 + ny * .6), (m.x, m.y)])
                 if as0.intersects(l): mas |= 1 << i
-        dz_ = [list(i.coords)[:-1] for i in q.interiors]; bt += vi(rd) + vi(max(1, min(1000, round(h * 4)))) + vi(mas) + vi(1 + len(dz_)) + vi(len(p)) + kpkt([(x - X, y - Y) for x, y in p]) + ''.join(vi(len(d)) + kpkt([(x - X, y - Y) for x, y in d]) for d in dz_); nb += 1
+        dz_ = [list(i.coords)[:-1] for i in q.interiors]; sg = SZY.get(nrb, ()); fl = int(rd == 2 and (any(x[6] in SKLEP for x in sg) or gest and random.Random(nrb).random() < .3)) | DACH.get(r['roof_shape'], 0) << 1 | (16 if r['facade_material'] == 'brick' else 0) | min(15, r['num_floors'] or 0) << 5; bt += vi(rd) + vi(max(1, min(1000, round(h * 4)))) + vi(mas) + vi(fl) + vi(hexk(r['facade_color'])) + vi(hexk(r['roof_color'])) + vi(1 + len(dz_)) + vi(len(p)) + kpkt([(x - X, y - Y) for x, y in p]) + ''.join(vi(len(d)) + kpkt([(x - X, y - Y) for x, y in d]) for d in dz_); nb += 1
+        for a, b, d, u, sz, rz, t, n, p in sg: sz_ += vi(nb) + kpkt([(a[0] + (b[0] - a[0]) * u / d - X, a[1] + (b[1] - a[1]) * u / d - Y)]) + vi(round(math.atan2(-(b[0] - a[0]), b[1] - a[1]) % (2 * math.pi) * 40)) + vi(round(sz * 10)) + vi(rz) + vi(t) + vi(tx(n, p))
     if bt: o['B'] = bt
+    for x, y, t, n, p in WOLk.get((cx, cz), ()):   # stacje paliw i automaty paczkowe
+        P = Point(x, y); i = T_OS.nearest(P); e = kr[i]; s = e['g'].project(P) / e['g'].length * e['L']; x0, y0, k = pkt(e, s); bok = 1 if -(x - x0) * math.sin(k) + (y - y0) * math.cos(k) > 0 else -1
+        if t == 12: x, y, _ = pkt(e, s, bok * (e['w'] + 2.6)); k += math.pi / 2; d = 0; ok = math.hypot(x - P.x, y - P.y) < 70
+        else:
+            b_ = [b[0] for b in bud if b[0].distance(P) < 6]; ok = True
+            if b_:
+                q = min(b_, key=lambda q: q.distance(P)); g = q.exterior; f = g.project(P); a, b = g.interpolate(max(0, f - .3)), g.interpolate(min(g.length, f + .3)); m = g.interpolate(f); dx, dy = b.y - a.y, -(b.x - a.x); l = math.hypot(dx, dy) or 1; dx, dy = dx / l, dy / l
+                if q.contains(Point(m.x + dx * .3, m.y + dy * .3)): dx, dy = -dx, -dy
+                x, y, k = m.x + dx * .55, m.y + dy * .55, math.atan2(dy, dx)
+            else: k = math.atan2(y0 - y, x0 - x)
+        if ok and K.contains(Point(x, y)) and not L0.buffer(.3).contains(Point(x, y)): sz_ += vi(0) + kpkt([(x - X, y - Y)]) + vi(round(k % (2 * math.pi) * 40)) + vi(20) + vi(0) + vi(t) + vi(tx(n, p))
+    if sz_: o['R'] = sz_; o['T'] = TX
     # drzewa
-    nie = U([L0.buffer(1.0, quad_segs=1), zabr, pi.buffer(-.5, quad_segs=1), ro.buffer(.4, quad_segs=1), ba.buffer(1.2, quad_segs=1), dol.buffer(1, quad_segs=1), wyn['w'], wyn['t']]); shapely.prepare(nie); las = wyn['l']; shapely.prepare(las); dr = []; siatka = set()
+    nie = U([L0.buffer(1.0, quad_segs=1), zabr, pi.buffer(-.5, quad_segs=1), ro.buffer(.4, quad_segs=1), ba.buffer(1.2, quad_segs=1), dol.buffer(1, quad_segs=1), wyn['w'], wyn['t'], podj.buffer(.7, quad_segs=1)]); shapely.prepare(nie); las = wyn['l']; shapely.prepare(las); dr = []; siatka = set()
     def dodaj(x, y, t, s, od):
         kl = (int(x // od), int(y // od))
         if kl in siatka or not (X <= x < X + KOM and Y <= y < Y + KOM): return
@@ -317,13 +387,19 @@ def komorka(cx, cz):
     for j in T_DR.query(K):
         q = DR[j]
         if not las.contains(q): dodaj(q.x, q.y, 1 if (round(q.x, 1), round(q.y, 1)) in IGL else 0, los.uniform(.75, 1.1), 3)
+    for j in T_KR.query(K): x, y, ig, s_ = KRZ[j]; dodaj(x, y, int(ig), s_, 1.6)
+    i0, j0 = int((X - GX0) // 10), int((Y - GZ0) // 10); ig0 = .12 if MIASTO.contains(K.centroid) else .3
+    for j in range(max(0, j0), min(PO.shape[0], j0 + 25)):   # drzewa tam, gdzie widać je z satelity
+        for i in range(max(0, i0), min(PO.shape[1], i0 + 25)):
+            if PO[j, i] == 10 and not las.contains(Point(GX0 + i * 10 + 5, GZ0 + j * 10 + 5)):
+                for _ in range(1 + (los.random() < .45)): dodaj(GX0 + (i + los.random()) * 10, GZ0 + (j + los.random()) * 10, 1 if los.random() < ig0 else 0, los.uniform(.7, 1.2), 4.2)
     def siej(P, ile, od, igl, sk):
         for q in pola(C_(P, K), 40):
             a, b, c, d = q.bounds; shapely.prepare(q)
             for _ in range(int(q.area / ile + los.random())):
                 for _ in range(4):
                     x, y = los.uniform(a, c), los.uniform(b, d)
-                    if q.contains(Point(x, y)): dodaj(x, y, 1 if los.random() < igl else 0, los.uniform(*sk), od); break
+                    if q.contains(Point(x, y)): (lambda n, p: n > 52 and p != 10)(*piks(x, y)) and dodaj(x, y, 1 if los.random() < igl else 0, los.uniform(*sk), od); break
     siej(R_(U([PARKI[j] for j in T_PA.query(K)]), las), 190, 5, .12, (.8, 1.25))
     if not gest: siej(R_(U([OSIEDLA[j] for j in T_OS_.query(K)]), U([las, wyn['f']])), 430, 6, .35, (.4, .85))
     siej(wyn['m'], 1500, 8, .1, (.4, .9))
@@ -337,6 +413,11 @@ def komorka(cx, cz):
     for j in T_PL.query(K):
         q, t = PLOTY[j]
         for l in linie(R_(C_(q, K), nieP), 1.5): l = l.simplify(.3); pl += vi(t) + vi(len(l.coords)) + kpkt([(x - X, y - Y) for x, y in l.coords])
+    if len(T_PT.query(K)):
+        nieP = U([L0.buffer(.6, quad_segs=1), pi.buffer(.25, quad_segs=1), ro, zabP.buffer(.3, quad_segs=1), ba.buffer(.6, quad_segs=1), dol, wyn['w'], las] + [PLOTY[j][0].buffer(2.2, quad_segs=1) for j in T_PL.query(K)] + ([q.buffer(2.1, cap_style='flat') for q in []]))
+        for j in T_PT.query(K):
+            q, t = PLOT[j]
+            for l in linie(R_(C_(q, K), nieP), 2.3): pl += vi(t) + vi(len(l.coords)) + kpkt([(x - X, y - Y) for x, y in l.coords])
     if pl: o['F'] = pl
     # latarnie
     la = []
@@ -373,6 +454,9 @@ def komorka(cx, cz):
                         if los.random() < .42: continue
                         x, y = p.x - math.sin(k) * z * 5.4, p.y + math.cos(k) * z * 5.4; a = LineString([(x - math.sin(k) * 2.2, y + math.cos(k) * 2.2), (x + math.sin(k) * 2.2, y - math.cos(k) * 2.2)]).buffer(.9, cap_style='flat')
                         if K.contains(Point(x, y)) and park.contains(a) and ous.distance(a) > 1.6 and not zabr.intersects(a) and not as0.intersects(a) and all(math.hypot(x - u, y - v) > 2.6 for u, v in miejsca): miejsca.append((x, y)); pa += kpkt([(x - X, y - Y)]) + vi(round(((k + math.pi / 2 + (math.pi if los.random() < .5 else 0)) % (2 * math.pi)) * 20))
+    for j in T_AU.query(K):
+        x, y, k = AUTA[j]; c, s = math.cos(k) * 2.1, math.sin(k) * 2.1; a = LineString([(x - c, y - s), (x + c, y + s)]).buffer(.88, cap_style='flat')
+        if K.contains(Point(x, y)) and not zabP.buffer(.25).intersects(a) and not L0.intersects(a.buffer(-.15)) and all(math.hypot(x - u, y - v) > 2.6 for u, v in miejsca): miejsca.append((x, y)); pa += kpkt([(x - X, y - Y)]) + vi(128 + round((k % (2 * math.pi)) * 20))
     if pa: o['C'] = pa
     # którędy chodzą piesi
     sc = []; zak = U([L0.buffer(.2, quad_segs=1), U([b[0].buffer(.4) for b in bud])])
@@ -399,7 +483,7 @@ def kafel(t):
             try: o.append(komorka(kx * KAF + i, kz * KAF + j))
             except Exception as ex: o.append({}); bl += 1; print('błąd', kx * KAF + i, kz * KAF + j, repr(ex)[:200], flush=True)
     if not any(o): return t, 0, bl
-    tx = 'LODZ_K("%d_%d",%s);\n' % (kx, kz, json.dumps([x if x else 0 for x in o], separators=(',', ':'))); open(W + 'k%d_%d.js' % (kx, kz), 'w').write(tx); return t, len(tx), bl
+    tx = 'LODZ_K("%d_%d",%s);\n' % (kx, kz, json.dumps([x if x else 0 for x in o], separators=(',', ':'), ensure_ascii=False)); open(W + 'k%d_%d.js' % (kx, kz), 'w', encoding='utf-8').write(tx); return t, len(tx), bl
 if __name__ == '__main__':
     a, b, c, d = OBSZAR.bounds; R = [math.floor(q / KOM / KAF) for q in (a, b, c, d)]
     wyb = [tuple(map(int, q.split(','))) for q in sys.argv[3:] if ',' in q]
@@ -407,6 +491,11 @@ if __name__ == '__main__':
     zad = [(x, z) for x in range(R[0], R[2] + 1) for z in range(R[1], R[3] + 1) if OBSZAR.intersects(box(x * KOM * KAF, z * KOM * KAF, (x + 1) * KOM * KAF, (z + 1) * KOM * KAF))]; print('kafle', len(zad), round(time.time() - T0), flush=True)
     zad = wyb or zad
     with mp.Pool(4) as P: w = list(P.imap_unordered(kafel, zad))
+    # wysokości terenu co 50 m, w decymetrach, zapisane jako różnice
+    from scipy.ndimage import map_coordinates
+    q = np.load(D + 'teren10.npz'); T0_, T1_ = (R[0] - 1) * KOM * KAF, (R[1] - 1) * KOM * KAF; T2_, T3_ = (R[2] + 2) * KOM * KAF, (R[3] + 2) * KOM * KAF; xs = np.arange(T0_, T2_ + 1, 50); zs = np.arange(T1_, T3_ + 1, 50); A, B_ = np.meshgrid(xs, zs); h = np.rint(map_coordinates(q['g'], [(B_ - int(q['Z0']) - 5) / 10, (A - int(q['X0']) - 5) / 10], order=1, mode='nearest') * 10).astype(int); t = ''
+    for w_ in range(len(zs)): r = np.diff(h[w_], prepend=h[w_ - 1][0] if w_ else 0); t += ''.join(map(vz, r))
+    open(W + 'teren.js', 'w').write('const LODZ_WYS=' + json.dumps(dict(x0=int(T0_), z0=int(T1_), st=50, w=len(xs), h=len(zs), d=t), separators=(',', ':')) + ';\n'); print('teren', len(t), h.min() / 10, h.max() / 10)
     # sieć ulic
     E = []
     for e in kr:

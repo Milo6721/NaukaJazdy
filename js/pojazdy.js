@@ -130,7 +130,7 @@ function texSnop() { const c = plotno(128, 256), g = c.getContext('2d'), d = g.c
 function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P, ...q, 0xffffff)); const s = new THREE.Mesh(P.geometria(), m); s.visible = false; return s; }
 /* gotowy pojazd osobowy lub dostawczy */
 function zrobAuto(typ, kol, dod) {
-  const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c };
+  const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol };
   if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
   else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, .2, h - .135), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
   dodajSwiatla(G, L, h, 0, 0, t); if (dod === 'karetka') { G.userData.kog = swiatlo(MATP.niebieskie, [[.6, 2.21, .35, .31, .17, .5], [.6, 2.21, -.35, .31, .17, .5]]); G.add(G.userData.kog); } if (dod === 'policja') { G.userData.kog = swiatlo(MATP.niebieskie, [[-.25, t.kab[4] + .01, 0, .27, .13, 1.12]]); G.add(G.userData.kog); }

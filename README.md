@@ -37,15 +37,16 @@ Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [OD
 
 Karta „Miasta” to cała Łódź w skali 1:1, razem z Nowosolną, Kalonką, Janowem i Byszewami. Można zacząć z listy miejsc, wpisać nazwę ulicy albo wybrać punkt na dużej mapie (klawisz N): „Prowadź tutaj” włącza nawigację, a „Zacznij stąd” przenosi auto. Miasto wczytuje się kawałkami w czasie jazdy.
 
-Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, światła, przejścia dla pieszych, znaki, tory i trasy tramwajów, wiadukty, obrysy i wysokości budynków, chodniki, parki, lasy, woda i latarnie. Elewacje są narysowane w grze według rodzaju i wysokości budynku. Nie są to zdjęcia. Tam, gdzie mapa czegoś nie podaje, szerokość jezdni, liczba pasów, znaki i program świateł są dobrane do rodzaju drogi, więc mogą się różnić od prawdziwych.
+Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, światła, przejścia dla pieszych, znaki, tory i trasy tramwajów, wiadukty, obrysy i wysokości budynków, chodniki, parki, lasy, woda i latarnie. Z otwartych baz pochodzą też: nazwy prawdziwych lokali i firm (szyld wisi na budynku, w którym lokal jest naprawdę), wzniesienia terenu, ogrodzenia, zaparkowane auta, drzewa i to, gdzie jest trawa, a gdzie podwórko. Elewacje są narysowane w grze według rodzaju, wysokości, dachu i koloru budynku. Nie są to zdjęcia i nic nie pochodzi z Google Street View, bo regulamin Google na to nie pozwala. Tam, gdzie mapa czegoś nie podaje, szerokość jezdni, liczba pasów, znaki i program świateł są dobrane do rodzaju drogi, więc mogą się różnić od prawdziwych.
 
 - `js/lodz/`: dane mapy, `siec.js` (cała sieć ulic) i kafle `k*.js`,
 - `js/lodz.js`, `js/lodz-domy.js`: wczytywanie, teren, budynki i drobiazgi,
 - `js/lodz-jazda.js`, `js/lodz-ruch.js`: jazda, auta, tramwaje, piesi i ocena,
 - `js/lodz-plan.js`: nawigacja, duża mapa i karta „Miasta”,
-- `narzedzia/lodz1.py`, `narzedzia/lodz2.py`: skrypty, które robią pliki z danych mapy.
+- `js/wysokosc.js`: wzniesienia (dane w `js/lodz/teren.js`),
+- `narzedzia/lodz_teren.py`, `narzedzia/lodz_dod.py`, `narzedzia/lodz1.py`, `narzedzia/lodz2.py`: skrypty, które robią pliki z danych mapy (w tej kolejności).
 
-Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright). Pliki w `js/lodz/` są bazą pochodną i mają tę samą licencję.
+Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright). Pliki w `js/lodz/` są bazą pochodną i mają tę samą licencję. Lokale i firmy: OpenStreetMap oraz Overture Maps Places (CDLA-Permissive-2.0). Wysokości: Terrain Tiles (SRTM, EU-DEM; wyprodukowano z danych Copernicus finansowanych przez Unię Europejską). Rodzaj terenu: © ESA WorldCover 2021 (CC BY 4.0), zawiera zmodyfikowane dane Copernicus Sentinel.
 
 ## Ekran jazdy
 
@@ -123,6 +124,10 @@ W menu wybierasz skrzynię automatyczną albo manualną. W manualnej biegi wrzuc
 | 6 | bardzo szybka jazda | ok. 210 km/h |
 
 Gra podpowiada właściwy bieg na zielono. Ruszanie z trójki lub wyższego biegu gasi silnik, a zbyt niski bieg przy dużej prędkości nie wejdzie.
+
+## Uderzenie w budynek
+
+Budynki reagują na uderzenie. Mocne uderzenie wybija w ścianie dziurę: w kamienicy widać cegły, w bloku beton ze zbrojeniem. Odpada tynk, sypie się gruz, robią się pęknięcia, a na ścianie zostaje ślad lakieru i brud. Ślady zostają do końca jazdy. Kod jest w `js/skutki.js`.
 
 ## Tryb sportowy
 
