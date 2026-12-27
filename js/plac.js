@@ -13,7 +13,7 @@ function budujGorke(x0, z0) {
     for (const [z, zn] of [[z1, -1], [z2, 1]]) { const e = zn * .16, g = .14, q = (h, zz) => [[A, h === 0 ? 0 : ya + g, zz], [B, h === 0 ? 0 : yb + g, zz]]; const [d0, d1] = q(0, z + e), [g0, g1] = q(1, z + e), i0 = [A, ya, z], i1 = [B, yb, z], w0 = [A, ya + g, z], w1 = [B, yb + g, z]; if (zn > 0) { M.czworokat(d0, d1, g1, g0, 0xb9b6ae); M.czworokat(w0, g0, g1, w1, 0xf3c72b); M.czworokat(i1, i0, w0, w1, 0xb9b6ae); } else { M.czworokat(d1, d0, g0, g1, 0xb9b6ae); M.czworokat(g0, w0, w1, g1, 0xf3c72b); M.czworokat(i0, i1, w1, w0, 0xb9b6ae); } } }
   /* linie: gdzie się zatrzymać i gdzie kończy się podjazd */
   const L = partia('linie', x0, z0 + G.z); for (const x of [-9.2, -2.2]) { const a = x - .1, b = x + .1; L.czworokat([x0 + a, .045 + profilGorki(a), z1 + .1], [x0 + a, .045 + profilGorki(a), z2 - .1], [x0 + b, .045 + profilGorki(b), z2 - .1], [x0 + b, .045 + profilGorki(b), z1 + .1], 0xf6f6ef); }
-  for (const zn of [-1, 1]) dodajPrzeszkode({ x: x0 + (G.od + G.kon) / 2, z: z0 + G.z + zn * (G.pol + .1), k: 0, w: G.kon - G.od, d: .2, niski: 1 });
+  for (const zn of [-1, 1]) dodajPrzeszkode({ x: x0 + (G.od + G.kon) / 2, z: z0 + G.z + zn * (G.pol + .1), k: 0, w: G.kon - G.od, d: .2, niski: 1, siatka: 1 });
 }
 const naPlacu = () => gra.typ === 'luk' || gra.typ === 'gorka' || gra.typ === 'kontrola' || gra.typ === 'garaz';
 /* ustawia auto na nawierzchni placu: wysokość, pochylenie i siła ściągająca w dół */

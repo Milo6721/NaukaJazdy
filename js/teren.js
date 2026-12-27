@@ -17,7 +17,7 @@ function grunt(x, z) {
 function glebia(x, z) { if (Math.abs(x) > SWIAT_X / 2 || odlegloscOd(RZEKA, x, z) > RZEKA_SZER + 12) return 0; const y = grunt(x, z); return y < -.6 ? Math.max(0, POZIOM_WODY - y) : 0; }
 /* ustawia auto na ziemi czterema kołami */
 function poTerenie(g, dt, poza) {
-  const c = Math.cos(g.k), s = Math.sin(g.k), h = (a, b) => grunt(g.x + c * a - s * b, g.z + s * a + c * b), pl = h(1.26, -.72), pp = h(1.26, .72), tl = h(-1.22, -.72), tp = h(-1.22, .72), y = (pl + pp + tl + tp) / 4, po = Math.atan2((pl + pp - tl - tp) / 2, 2.48), pr = -Math.atan2((pp + tp - pl - tl) / 2, 1.44), f = dt ? Math.min(1, dt * 13) : 1, do0 = (v, w) => { v += (w - v) * f; return Math.abs(v - w) < .0004 ? w : v; };
+  const c = Math.cos(g.k), s = Math.sin(g.k), A = g.czolg ? 2.5 : 1.24, B = g.czolg ? 1.45 : .72, o = g.czolg ? 0 : .02, h = (a, b) => { const X = g.x + c * a - s * b, Z = g.z + s * a + c * b, y = grunt(X, Z) + (zawal.l.length ? zawal.wys(X, Z) : 0); return g.czolg && (y < POZIOM_WODY - ZANURZ || g.plynie && y > -.35 && y < .2 && odlegloscOd(RZEKA, X, Z) < RZEKA_SZER - 1) ? POZIOM_WODY - ZANURZ : y; }, pl = h(A + o, -B), pp = h(A + o, B), tl = h(o - A, -B), tp = h(o - A, B), y = (pl + pp + tl + tp) / 4, po = Math.atan2((pl + pp - tl - tp) / 2, 2 * A), pr = -Math.atan2((pp + tp - pl - tl) / 2, 2 * B), f = dt ? Math.min(1, dt * 13) : 1, do0 = (v, w) => { v += (w - v) * f; return Math.abs(v - w) < .0004 ? w : v; };
   g.wys = do0(g.wys || 0, y); g.pochyl = do0(g.pochyl || 0, po); g.bokiem = do0(g.bokiem || 0, pr); g.spad = poza && Math.abs(g.pochyl) > .012 ? Math.sin(g.pochyl) : 0;
 }
 
@@ -30,7 +30,19 @@ function wKrzakach(g, dt) {
 
 /* ---------- rzeka: rozbryzg, pływanie, tonięcie ---------- */
 function rozbryzg(x, z, sila, vx, vz) { const n = Math.min(90, 10 + sila * 7 | 0); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = losuj(.4, 1) * (1 + sila * .32); czastka(x + Math.cos(a) * losuj(.3, 1.3), POZIOM_WODY + .1, z + Math.sin(a) * losuj(.3, 1.3), Math.cos(a) * v + (vx || 0) * .4, losuj(.5, 1) * (1.4 + sila * .42), Math.sin(a) * v + (vz || 0) * .4, losuj(.6, 1.5), losuj(.1, .3), losuj(.4, 1.1), i % 3 ? K_WODA : K_SNIEG, .6, 8.5, .6, POZIOM_WODY + .02); } }
+const ZANURZ = 1.02; // czołg pływa: tyle kadłuba jest pod wodą
+function plywaCzolg(g, dt) {
+  const c = Math.cos(g.k), s = Math.sin(g.k), V = Math.abs(g.v), gl = glebia(g.x, g.z), p = glebia(g.x + c * 2.9, g.z + s * 2.9), W = p > .15 || gl > .15; if (!W) { g.mokre = 0; g.plynie = 0; g.suchy = [g.x, g.z]; return; }
+  const zn = Math.sign(g.v) || 1, x1 = g.x + c * zn * 3.4, z1 = g.z + s * zn * 3.4; if (!g.mokre) { g.mokre = 1; rozbryzg(g.x + c * 3, g.z + s * 3, 5 + V * 1.3, c * g.v, s * g.v); rozbryzg(g.x + c * 3.4, g.z + s * 3.4, 4 + V, c * g.v, s * g.v); dzwiek.plusk(1); gra.wstrzas = Math.max(gra.wstrzas || 0, Math.min(.6, V / 14)); }
+  const pl = gl > ZANURZ * .8; if (pl && !g.plynie) { g.plynie = 1; ui.komunikat(['Czołg płynie', 'Steruj jak na lądzie. Wyjedź na brzeg, gdzie jest łagodnie.'], 'ok', 3600); }
+  /* pod most się nie zmieści */
+  if (pl && glebia(x1, z1) < .1 && grunt(x1, z1) > -.35) { const n = najblizszaDroga(x1, z1, undefined, 12); if (n && n.odl < n.o.u.pol + 1.6) { g.x -= c * g.v * dt * 1.6; g.z -= s * g.v * dt * 1.6; if (V > 1.5) { dzwiek.stuk(.6); iskry(x1, .1, z1, -c * zn, -s * zn, 5); gra.wstrzas = .4; } g.v *= -.15; } }
+  g.v *= Math.exp(-dt * (pl ? .55 + V * .11 : .5)); if (pl && V > 6.5) g.v *= Math.exp(-dt * 1.4); const t = gra.czas; g.falaY = pl ? Math.sin(t * 1.9) * .045 + Math.sin(t * 3.1 + 1) * .02 : 0; g.falaP = pl ? Math.sin(t * 1.5) * .012 - Math.min(.05, g.gaz * .035) * zn * -1 : 0;
+  /* odkos przed dziobem, piana za gąsienicami */
+  if (V > .7) { for (const b of [-1, 1]) { if (Math.random() < dt * (10 + V * 7)) czastka(g.x + c * zn * 3.5 - s * b * 1.5, POZIOM_WODY + .08, g.z + s * zn * 3.5 + c * b * 1.5, c * g.v * .45 - s * b * losuj(.8, 2.2), losuj(.4, 1.1 + V * .16), s * g.v * .45 + c * b * losuj(.8, 2.2), losuj(.6, 1.2), .16, losuj(.5, 1), K_SNIEG, .5, 5, .8, POZIOM_WODY + .02); if (Math.random() < dt * (14 + V * 6)) czastka(g.x - c * zn * 3.7 - s * b * 1.35 + rozrzut(.3), POZIOM_WODY + .05, g.z - s * zn * 3.7 + c * b * 1.35 + rozrzut(.3), -c * zn * 1.4 + rozrzut(.5), 0, -s * zn * 1.4 + rozrzut(.5), losuj(1.8, 3.4), .35, losuj(1.1, 2), K_SNIEG, .34, 0, .7, POZIOM_WODY + .03); } if (Math.random() < dt * 1.4) dzwiek.plusk(.16 + V * .03); }
+}
 function krokWody(g, dt) {
+  if (g.czolg) { g.falaY = g.falaP = 0; plywaCzolg(g, dt); return; }
   const w = g.tonie; if (!w) {
     const c = Math.cos(g.k), s = Math.sin(g.k), a = glebia(g.x + c * 1.7, g.z + s * 1.7), b = glebia(g.x, g.z), V = Math.abs(g.v); if (a <= .02 && b <= .02) { g.mokre = 0; return; } const d = Math.max(b, a * .6);
     if (!g.mokre) { g.mokre = 1; rozbryzg(g.x + c * 1.8, g.z + s * 1.8, V, c * g.v, s * g.v); dzwiek.plusk(Math.min(1, .25 + V / 14)); gra.wstrzas = Math.min(.6, V / 18); } g.v *= Math.exp(-dt * (1.2 + d * 3)); if (V > 1 && Math.random() < dt * 30) rozbryzg(g.x + c * 1.6 + rozrzut(.8), g.z + s * 1.6 + rozrzut(.8), V * .18, c * g.v, s * g.v);
@@ -49,5 +61,5 @@ function texFale() {
 function plynieWoda(dt) { const m = MAT.woda; if (m && m.normalMap) { m.normalMap.offset.x = (m.normalMap.offset.x + dt * .021) % 1; m.normalMap.offset.y = (m.normalMap.offset.y + dt * .034) % 1; } const e = document.getElementById('podwoda'), p = kamera.position, w = swiat.miasto && swiat.miasto.visible && p.y < POZIOM_WODY + .02 && odlegloscOd(RZEKA, p.x, p.z) < RZEKA_SZER + 12; if (e && e.hidden === w) e.hidden = !w; }
 /* wszystko, co stoi na wysokości zderzaka, jest twarde: przybudówki, schody, ławki */
 function utwardz(R, W, D, fn) {
-  const zap = Rama.zapis, L = Rama.zapis = []; fn(); Rama.zapis = zap; if (zap) zap.push(...L); for (const q of L) { if (q.r !== R && q.r.k !== R.k) continue; const w = q.x1 - q.x0, d = q.z1 - q.z0; if (q.y0 > 1 || q.y1 < .42 || w * d < .015) continue; if (W && q.x0 > -W / 2 - .2 && q.x1 < W / 2 + .2 && q.z0 > -D / 2 - .2 && q.z1 < D / 2 + .2) continue; const m = q.r.p((q.x0 + q.x1) / 2, 0, (q.z0 + q.z1) / 2); dodajPrzeszkode({ x: m[0], z: m[2], k: q.r.k, w: Math.max(w, .08), d: Math.max(d, .08) }); }
+  const q0 = R.prz, dom = { x: R.x, z: R.z, k: R.k, y: R.y, rodz: q0 && q0.bud, q: [], p: q0 ? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const e = R.p(a * q0.w / 2, 0, b * q0.d / 2); return [e[0], e[2]]; }) : null }; if (q0 && R.stoi) { q0.dom = dom; dom.q.push(q0); } const zap = Rama.zapis, L = Rama.zapis = []; if (q0) zapamietajDom(dom, fn); else fn(); Rama.zapis = zap; if (zap) zap.push(...L); for (const q of L) { if (q.r !== R && q.r.k !== R.k) continue; const w = q.x1 - q.x0, d = q.z1 - q.z0; if (q.y0 > 1 || q.y1 < .42 || w * d < .015) continue; if (W && q.x0 > -W / 2 - .2 && q.x1 < W / 2 + .2 && q.z0 > -D / 2 - .2 && q.z1 < D / 2 + .2) continue; const m = q.r.p((q.x0 + q.x1) / 2, 0, (q.z0 + q.z1) / 2); const e = { x: m[0], z: m[2], k: q.r.k, w: Math.max(w, .08), d: Math.max(d, .08) }; if (q0) { e.dom = dom; dom.q.push(e); } dodajPrzeszkode(e); }
 }

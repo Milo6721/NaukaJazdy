@@ -4,10 +4,10 @@
    ============================================================ */
 'use strict';
 /* ---------- cząstki: jedna siatka punktów dla wszystkich efektów ---------- */
-const CZ_N = 900, czastki = { nr: 0, zywe: 0, m: null, d: new Float32Array(CZ_N * 11) }; // vx vy vz  wiek życie  r0 r1  krycie ciążenie opór podłoże
+const CZ_N = 1500, czastki = { nr: 0, zywe: 0, m: null, d: new Float32Array(CZ_N * 11) }; // vx vy vz  wiek życie  r0 r1  krycie ciążenie opór podłoże
 function przygotujCzastki() {
   const g = new THREE.BufferGeometry(), a = (n, k) => { const b = new THREE.BufferAttribute(new Float32Array(CZ_N * k), k); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); }; a('position', 3); a('aKol', 4); a('aRoz', 1);
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { sk: { value: 600 }, jas: { value: 1 }, ...WYS.u }, vertexShader: WYS_GLSL + 'attribute vec4 aKol; attribute float aRoz; uniform float sk; varying vec4 vK; void main(){ vK = aKol; vec4 q = modelViewMatrix * vec4(position.x, position.y + wysD(position.xz), position.z, 1.); gl_Position = projectionMatrix * q; gl_PointSize = aRoz <= 0. ? 0. : clamp(aRoz * sk / max(.2, -q.z), 1.5, 260.); }', fragmentShader: 'uniform float jas; varying vec4 vK; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1. || vK.a <= 0.) discard; gl_FragColor = vec4(vK.rgb * jas, vK.a * (1. - r * r)); }' });
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { sk: { value: 600 }, jas: { value: 1 }, ...WYS.u }, vertexShader: WYS_GLSL + 'attribute vec4 aKol; attribute float aRoz; uniform float sk; varying vec4 vK; void main(){ vK = aKol; vec4 q = modelViewMatrix * vec4(position.x, position.y + wysD(position.xz), position.z, 1.); if (aRoz > .7) vK.a *= .12 + .88 * smoothstep(3., 14., -q.z); gl_Position = projectionMatrix * q; gl_PointSize = aRoz <= 0. ? 0. : clamp(aRoz * sk / max(.2, -q.z), 1.5, 260.); }', fragmentShader: 'uniform float jas; varying vec4 vK; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1. || vK.a <= 0.) discard; gl_FragColor = vec4(vK.rgb * jas, vK.a * (1. - r * r)); }' });
   czastki.m = new THREE.Points(g, m); czastki.m.frustumCulled = false; czastki.m.renderOrder = 5; scena.add(czastki.m);
 }
 function czastka(x, y, z, vx, vy, vz, zycie, r0, r1, kol, krycie, ciaz, opor, dno) {
@@ -49,12 +49,12 @@ let _tCz = 0;
 function efektyJazdy(g, dt, poza) {
   const V = Math.abs(g.v), c = Math.cos(g.k), s = Math.sin(g.k), y = (g.wys || 0) + .02, sucho = pogoda.rodzaj === 'slonce', buks = g.buksuje || 0, sl = Math.max(g.poslizg > .35 ? g.poslizg : 0, g.ham > .92 && V > 7 ? .55 : 0, st.recz && V > 3 ? .8 : 0, buks);
   _tCz += dt; const czas = _tCz > .028; if (czas) _tCz = 0;
-  [-1, 1].forEach((b, i) => {
-    const x = g.x - c * 1.22 - s * b * .74, z = g.z - s * 1.22 + c * b * .74; slad(i, x, z, y, sl > 0 && !poza && pogoda.rodzaj !== 'snieg' ? sl * (sucho ? .62 : .25) : 0); if (!czas) return;
+  const cz = g.czolg, tl = cz ? 2.7 : 1.22, bk = cz ? 1.45 : .74, sG = cz && V > .6 ? .3 : 0; [-1, 1].forEach((b, i) => {
+    const x = g.x - c * tl - s * b * bk, z = g.z - s * tl + c * b * bk; slad(i, x, z, cz ? .02 + (g.wys || 0) - pancer.dy : y, sG && !poza && pogoda.rodzaj !== 'snieg' ? sG : sl > 0 && !poza && pogoda.rodzaj !== 'snieg' ? sl * (sucho ? .62 : .25) : 0); if (!czas) return;
     if (pogoda.rodzaj === 'snieg') { if (V > 5 || sl > .3 && V > 1) czastka(x, .15, z, rozrzut(.7) - c * V * .1, losuj(.4, 1.3) + V * .03, rozrzut(.7) - s * V * .1, losuj(.5, 1.1), .25, 1.1 + V * .03, K_SNIEG, .4, 1.2, 1); }
     else if (pogoda.rodzaj === 'deszcz') { if (V > 7) czastka(x, .15, z, rozrzut(.6) + c * V * .3, losuj(.4, 1.1) + V * .02, rozrzut(.6) + s * V * .3, .55, .2, 1 + V * .03, K_WODA, .16, 1.5, 1); }
     else if (poza) { if (V > 3) czastka(x, .15, z, rozrzut(.8), losuj(.3, 1.2), rozrzut(.8), losuj(.8, 1.6), .35, 1.9, K_KURZ, .34, -.1, .9); }
-    if (sucho && !poza && sl > .3 && (V > 3 || buks)) czastka(x, .14, z, rozrzut(.6) + c * g.v * .12, losuj(.25, .8), rozrzut(.6) + s * g.v * .12, losuj(.9, 1.8), .35, 2.4, K_DYM, .2 + sl * .2, -.25, 1);
+    if (sucho && !poza && !cz && sl > .3 && (V > 3 || buks)) czastka(x, .14, z, rozrzut(.6) + c * g.v * .12, losuj(.25, .8), rozrzut(.6) + s * g.v * .12, losuj(.9, 1.8), .35, 2.4, K_DYM, .2 + sl * .2, -.25, 1);
   });
   wKrzakach(g, dt);
   /* para spod maski po mocnym zderzeniu */

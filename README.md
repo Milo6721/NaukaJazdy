@@ -135,9 +135,13 @@ Tryb działa, gdy w ustawieniach wyłączysz „Przestrzegaj zasady”. Gdy jedz
 
 ## Zderzenia
 
-Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
+Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
 
-Potrącony pieszy albo rowerzysta upada jak prawdziwe ciało, chwilę leży, a potem wstaje i idzie albo jedzie dalej. Nie ma krwi (`js/cialo.js`).
+Potrącony pieszy albo rowerzysta upada jak prawdziwe ciało: nogi uginają się pod zderzakiem, człowiek kładzie się na masce, gubi drobne rzeczy, a szyba pęka. Chwilę leży, potem siada, wstaje, otrzepuje się i idzie dalej. Inni przechodnie stają, patrzą i odsuwają się. Nie ma krwi. Kod jest w `js/cialo.js` i `js/potracenia.js`.
+
+## Auta i ulice
+
+Po mieście jeździ kilkanaście różnych aut: hatchbacki, kombi, SUV-y, pickup, busy, taksówki i niskie sportowe coupé z silnikiem z tyłu. Modele są zrobione do tej gry i nie mają prawdziwych znaczków. Asfalt ma koleiny, łaty, pęknięcia i studzienki. Modele są w `js/auta.js`.
 
 ## Przestrzegaj zasady
 
@@ -159,6 +163,22 @@ Włącznik jest w „Ustawieniach”, pod Racing mode. Nie ma pokoi ani startu: 
 - Światła na skrzyżowaniach są wspólne. Auta sterowane przez komputer, piesi i pogoda są u każdego własne.
 - Stłuczka z innym graczem nie zabiera punktów.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
+
+## Crash mode
+
+Włącznik jest w „Ustawieniach” i w pauzie. Nie ma wtedy punktów karnych, mandatów, limitów ani czerwonych uwag, a na ulicach jest dużo więcej pieszych. Rozbite auta zostają na drodze, przy mocnym zderzeniu czas na chwilę zwalnia, a na końcu widać koszt szkód. Działa w jeździe dowolnej i w lekcjach w mieście, na egzaminie i placu się wyłącza. Kod jest w `js/crash.js`.
+
+## Czołg mode
+
+Karta z dźwignią jest w „Ustawieniach”, zaraz pod Racing mode, i prosi o kod. Potem w jeździe dowolnej, lekcjach w mieście, Łodzi i multiplayerze jedziesz czołgiem. Na egzaminie i na placu wraca elka.
+
+- Czołg zgniata auta, ścina drzewa i latarnie, rozrywa płoty i żywopłoty, a w multiplayerze może zgnieść innego gracza. Klawisz R daje mu nowe auto.
+- Budynki się walą: ściany rozpadają się na kawałki, a zostaje gruz, po którym da się przejechać. Z długiego bloku pada tylko uderzona część.
+- Przez rzekę czołg przepływa.
+- W multiplayerze przyspiesza i jeździ tak szybko jak zwykłe auto.
+- Nowa jazda odbudowuje wszystko.
+
+Kod jest w `js/jazda-czolg.js`, `js/burzenie.js` i `js/zawalenie.js`.
 
 ## Racing mode
 

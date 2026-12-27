@@ -12,7 +12,7 @@ function odbij(A, B, px, pz, nx, nz, e) {
   A.vx += J / A.m * nx; A.vz += J / A.m * nz; A.om += ax * J / A.I; if (B && B.m < 1e8) { B.vx -= J / B.m * nx; B.vz -= J / B.m * nz; B.om -= bx * J / B.I; } return -vn;
 }
 const bezwl = (m, dl) => m * dl * dl * .115;
-function brylaGracza(g) { const m = 1150; return { x: g.x, z: g.z, vx: Math.cos(g.kv) * g.v, vz: Math.sin(g.kv) * g.v, om: g.om || 0, m, I: bezwl(m, g.dl) }; }
+function brylaGracza(g) { const m = g.czolg ? 46000 : 1150; return { x: g.x, z: g.z, vx: Math.cos(g.kv) * g.v, vz: Math.sin(g.kv) * g.v, om: g.om || 0, m, I: bezwl(m, g.dl) }; }
 function brylaPojazdu(p) { if (!p.tor) return { x: p.x, z: p.z, vx: Math.cos(p.k) * (p.v || 0), vz: Math.sin(p.k) * (p.v || 0), om: 0, m: 1e9, I: 1e9 }; const m = MASY[p.rodzaj] || (p.dl > 5 ? 2300 : 1300), w = p.wrak; return { x: p.x, z: p.z, vx: w ? w.vx : Math.cos(p.k) * p.v, vz: w ? w.vz : Math.sin(p.k) * p.v, om: w ? w.om : 0, m, I: bezwl(m, p.dl) }; }
 /* punkt styku: środek narożników, które weszły w drugi pojazd */
 function punktStyku(a, b) { let x = 0, z = 0, n = 0; for (const [p, q] of [[a, b], [b, a]]) { const c = Math.cos(p.k), s = Math.sin(p.k); for (const i of [-1, 1]) for (const j of [-1, 1]) { const X = p.x + c * i * p.dl / 2 - s * j * p.sz / 2, Z = p.z + s * i * p.dl / 2 + c * j * p.sz / 2; if (wProstokacie(q, X, Z, .12)) { x += X; z += Z; n++; } } } return n ? [x / n, z / n] : [(a.x + b.x) / 2, (a.z + b.z) / 2]; }
@@ -28,13 +28,13 @@ function wyklep(U) { naprawSzyby(U); U.zgub = null; if (U.geoOryg) { U.nadwozie.
 
 /* ---------- auto po zderzeniu: ślizga się, obraca, a po mocnym uderzeniu w bok dachuje ---------- */
 function rozbij(p, B, dvx, dvz) {
-  if (!p.wrak) p.wrak = { vx: 0, vz: 0, om: 0, fi: 0, rv: 0, t: 0 }; const w = p.wrak; w.vx = B.vx; w.vz = B.vz; w.om = kl(B.om, -7, 7); w.t = 0; w.wraca = 0; w.sila = Math.max(w.sila || 0, Math.hypot(dvx, dvz)); p.v = 0; p.a = -3; const bok = -dvx * Math.sin(p.k) + dvz * Math.cos(p.k); if (p.sz < 2.2) w.rv += kl(bok * .44, -7.5, 7.5); else w.rv += bok * .12; p.G.rotation.order = 'YXZ';
+  if (!p.wrak) p.wrak = { vx: 0, vz: 0, om: 0, fi: 0, rv: 0, t: 0 }; const w = p.wrak; w.vx = B.vx; w.vz = B.vz; w.om = kl(B.om, -7, 7); w.t = 0; if (w.zgn) return; w.wraca = 0; w.sila = Math.max(w.sila || 0, Math.hypot(dvx, dvz)); p.v = 0; p.a = -3; const bok = -dvx * Math.sin(p.k) + dvz * Math.cos(p.k); if (p.sz < 2.2) w.rv += kl(bok * .44, -7.5, 7.5); else w.rv += bok * .12; p.G.rotation.order = 'YXZ';
 }
 /* najniższy punkt i środek ciężkości przechylonego nadwozia */
 function podniesienie(p, fi) { const a = p.sz / 2 - .06, H = p.sz > 2.2 ? 2.9 : 1.42, c = Math.cos(fi), s = Math.sin(fi); return -Math.min(-a * s, a * s, H * c - a * s, H * c + a * s); }
 const srodekM = (p, fi) => podniesienie(p, fi) + (p.sz > 2.2 ? 1.15 : .56) * Math.cos(fi);
 function krokWraka(p, dt) {
-  const w = p.wrak, c = Math.cos(p.k), s = Math.sin(p.k), dach = Math.cos(w.fi) < .8, sn = pogoda.rodzaj === 'snieg' ? .45 : pogoda.rodzaj === 'deszcz' ? .7 : 1; w.t += dt; p.kier = 0;
+  const w = p.wrak, c = Math.cos(p.k), s = Math.sin(p.k), dach = Math.cos(w.fi) < .8; if (w.zgn) { w.t += dt; w.wraca = 0; w.vx *= .8; w.vz *= .8; p.kier = 0; return true; } const sn = pogoda.rodzaj === 'snieg' ? .45 : pogoda.rodzaj === 'deszcz' ? .7 : 1; w.t += dt; p.kier = 0;
   if (w.wraca) { /* kierowca wraca na swój pas */
     if (Math.hypot(p.x - gracz.x, p.z - gracz.z) < 7) { pokazWraka(p, dt); return true; } w.wraca = Math.min(1, w.wraca + dt / 2.6); const f = w.wraca * w.wraca * (3 - 2 * w.wraca), q = p.tor.at(p.s); p.x = lerp(w.x0, q.x, f); p.z = lerp(w.z0, q.z, f); p.k = kat(w.k0 + kat(q.k - w.k0) * f); pokazWraka(p, dt); if (w.wraca >= 1) { p.wrak = null; p.v = 0; p.off = p.offC = 0; p.G.rotation.x = 0; p.G.position.y = 0; } return true;
   }

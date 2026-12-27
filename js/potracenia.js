@@ -73,12 +73,12 @@ function tracLezacego(p, a, vx, vz) {
 /* ---------- reakcje: uskakują, zasłaniają się, patrzą, pomagają ---------- */
 /* czy auto za chwilę uderzy w tę osobę */
 function zagrozenie(p) {
-  let naj = null; for (const g of [gracz, ...ruch.goscie]) { if (!g || g.duch || Math.abs(g.v) < 4) continue; const V = Math.abs(g.v), kv = g.kv === undefined ? g.k : g.kv, c = Math.cos(kv) * Math.sign(g.v), s = Math.sin(kv) * Math.sign(g.v), dx = p.x - g.x, dz = p.z - g.z, w = dx * c + dz * s - g.dl / 2; if (w < 0 || w > V * 1.15) continue; const b = -dx * s + dz * c; if (Math.abs(b) > g.sz / 2 + .55) continue; const t = w / V; if (!naj || t < naj.czas) naj = { czas: t, g, b, c, s }; } return naj;
+  let naj = null; for (const g of [gracz, ...ruch.goscie]) { if (!g || g.duch || Math.abs(g.v) < (g.czolg ? 1.2 : 4)) continue; const V = Math.abs(g.v), kv = g.kv === undefined ? g.k : g.kv, c = Math.cos(kv) * Math.sign(g.v), s = Math.sin(kv) * Math.sign(g.v), dx = p.x - g.x, dz = p.z - g.z, w = dx * c + dz * s - g.dl / 2; if (w < 0 || w > (g.czolg ? 5 + V * 1.9 : V * 1.15)) continue; const b = -dx * s + dz * c; if (Math.abs(b) > g.sz / 2 + (g.czolg ? 1 : .55)) continue; const t = w / V; if (!naj || t < naj.czas) naj = { czas: t, g, b, c, s }; } return naj;
 }
-function ruszOsobe(p, dx, dz) { let x = p.x + dx, z = p.z + dz; for (const q of przeszkodyPrzy(x, z)) { const e = wypchnij(q, x, z, .28); if (e) { x += e[0]; z += e[1]; } } p.x = x; p.z = z; }
+function ruszOsobe(p, dx, dz) { let x = p.x + dx, z = p.z + dz; for (const q of przeszkodyPrzy(x, z)) { const e = wypchnij(q, x, z, .28); if (e) { x += e[0]; z += e[1]; } } if (!Number.isFinite(x + z)) return; p.x = x; p.z = z; }
 /* zwraca true, gdy człowiek jest zajęty reakcją i nie idzie swoją drogą */
 function reaguje(p, dt) {
-  let R = p.rea; const o = ludzie[p.i]; if (!o || !p.jest || p.x === undefined || p.stan === 'stoi' || dt <= 0) return false;
+  let R = p.rea; const o = ludzie[p.i]; if (!o || !p.jest || !Number.isFinite(p.x + p.z) || p.stan === 'stoi' || dt <= 0) return false;
   if (!R || R.typ === 'gapi') { if (p.los === undefined || ruch.t - (p.losT || -9) > 4) { const Z = zagrozenie(p); if (Z) { p.losT = ruch.t; p.los = Math.random(); const unik = p.los < .42 && Z.czas > .5, sl = p.los > .84; if (!sl) R = p.rea = unik ? { typ: 'unik', t: losuj(.55, .8), zn: Math.sign(Z.b) || 1, c: Z.c, s: Z.s, zw: losuj(.08, .28) } : { typ: 'zaslania', t: 1.3, g: Z.g, zw: losuj(.1, .3) }; } } if (!R) return false; }
   R.t -= dt; R.w = (R.w || 0) + dt; let v = 0, k = p.k; const y = o.y === undefined ? 0 : o.y;
   if (R.typ === 'unik') { if (R.w > R.zw) { v = 4.1; const dx = -R.s * R.zn, dz = R.c * R.zn; ruszOsobe(p, dx * v * dt, dz * v * dt); k = Math.atan2(dz, dx); } if (R.t < 0) { p.rea = { typ: 'gapi', x: gracz.x, z: gracz.z, za: gracz, g: losEl(['grozi', 'glowa', '']), t: losuj(1.4, 3) }; } }

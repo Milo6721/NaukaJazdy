@@ -6,7 +6,7 @@
    Na egzaminie tryb sam się wyłącza.
    ============================================================ */
 'use strict';
-const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64 };
+const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64, czolg: 128, zgniot: 256 };
 const razem = Object.assign(Object.create(online), {
   stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '',
   jest() { return this.stan === 'jest'; },
@@ -48,7 +48,7 @@ const razem = Object.assign(Object.create(online), {
   /* ---------- moje położenie dla innych ---------- */
   paczka() {
     const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
-    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0), g.kier || 0, z(g.wys, 100), gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0];
+    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0), g.kier || 0, z(g.wys, 100), gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0];
   },
   przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
   /* ---------- co klatkę ---------- */
@@ -57,14 +57,14 @@ const razem = Object.assign(Object.create(online), {
     const g = gracz; if (Math.hypot(g.x - this.ox, g.z - this.oz) > 6 + Math.abs(g.v) * dt * 3 || gra.stan === 'pauza') for (const r of this.goscie) r.osobno = false; this.ox = g.x; this.oz = g.z;
     for (const r of this.goscie) r.krok(dt); ruch.goscie = this.goscie.filter(q => q.twardy);
     /* ruch w mieście każdy ma swój: auto, w które wjechał ktoś z graczy, znika */
-    if (gra.stan === 'jazda') for (const q of ruch.goscie) for (const p of ruch.auta.slice()) if (!p.wrak && !(gra.mod && gra.mod.tir === p) && Math.abs(p.x - q.x) < 9 && Math.abs(p.z - q.z) < 9) { const w = styk(p, q); if (w && Math.hypot(...w) > .3) usun(p); }
+    if (gra.stan === 'jazda') for (const q of ruch.goscie) if (!q.czolg) for (const p of ruch.auta.slice()) if (!p.wrak && !(gra.mod && gra.mod.tir === p) && Math.abs(p.x - q.x) < 9 && Math.abs(p.z - q.z) < 9) { const w = styk(p, q); if (w && Math.hypot(...w) > .3) usun(p); }
     this.krok(dt);
   },
   pasek() { const e = ui.$('h-razem'), t = this.stan === 'wolny' ? '' : this.stan === 'jest' ? 'W mieście: ' + this.osob(this.ile || 1) : this.blad ? 'Multiplayer: brak połączenia' : 'Multiplayer: łączę'; if (this.opisStanu === t) return; this.opisStanu = t; e.textContent = t; e.hidden = !t; },
   /* zderzenie z autem innego gracza: odbijamy się, ale bez punktów i bez policji, bo nie wiadomo, czyja to wina */
   zderzenia() {
     const g = gracz; for (const q of ruch.goscie) {
-      if (Math.abs(q.x - g.x) > 9 || Math.abs(q.z - g.z) > 9) continue; let w = styk(g, q), p = .6;
+      if (Math.abs(q.x - g.x) > 9 || Math.abs(q.z - g.z) > 9 || !!q.czolg !== !!g.czolg) continue; let w = styk(g, q), p = .6; /* czołg nie odbija się od auta, tylko je zgniata: patrz jazda-czolg.js */
       /* kto uderza, zatrzymuje się u siebie już przy styku, więc uderzony liczy zderzenie odrobinę wcześniej, inaczej by go nie poczuł */
       if (!w) { const dx = g.x - q.x, dz = g.z - q.z, jego = (Math.cos(q.kv) * dx + Math.sin(q.kv) * dz) * q.v, moja = -(Math.cos(g.kv) * dx + Math.sin(g.kv) * dz) * g.v; if (jego <= 0 || jego <= moja) continue; w = styk(g, { ...q, dl: q.dl + .5, sz: q.sz + .24 }); if (!w) continue; p = 0; } const l = Math.hypot(...w) || 1, nx = w[0] / l, nz = w[1] / l, A = brylaGracza(g), B = { x: q.x, z: q.z, vx: Math.cos(q.kv) * q.v, vz: Math.sin(q.kv) * q.v, om: 0, m: 1150, I: bezwl(1150, q.dl) }, [px, pz] = punktStyku(g, q); g.x += w[0] * p; g.z += w[1] * p;
       const si = odbij(A, B, px, pz, nx, nz, .18); if (si < .05) continue; g.nadaj(A.vx, A.vz, kl(A.om, -1.6, 1.6)); if (si < .8 || q.stukT > 0) continue; q.stukT = .6; dzwiek.stuk(Math.min(1, si / 11)); gra.wstrzas = Math.min(.8, si / 11); if (si > 1.6) { iskry(px, .6, pz, nx, nz, Math.min(si, 9)); wgniec(g.G.userData, px, pz, nx, nz, g.x, g.z, g.k, si); wgniec(q.G.userData, px, pz, -nx, -nz, q.x, q.z, q.k, si); this.powiedz('Stłuczka: Ty i ' + q.rej + '.'); }
@@ -94,22 +94,22 @@ function zjawa(G, tak) {
   G.traverse(o => { if (!o.isMesh || U.rej && U.rej.includes(o)) return; if (tak) { const m = o.material; if (m.isMeshBasicMaterial) return; o.userData.mo = m; o.material = Array.isArray(m) ? m.map(Z) : Z(m); } else if (o.userData.mo) { o.material = o.userData.mo; o.userData.mo = null; } });
 }
 class Gosc {
-  constructor(id) { Object.assign(this, { id, rej: '', x: 0, z: 0, k: 0, kv: 0, v: 0, sk: 0, d: 1e9, cisza: 0, pak: null, osobno: false, twardy: false, widac: false, stukT: 0, auta: {} }); this.wez(false); }
-  wez(sport) { const k = sport ? 's' : 'l'; if (this.G) this.G.visible = false; if (!this.auta[k]) { const G = this.auta[k] = sport ? zrobAuto('sport', 0xc9141a, 'sport') : zrobElke(); G.visible = false; scena.add(G); } this.G = this.auta[k]; this.sport = sport; this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; if (this.rej) { tablice(this.G, this.rej); this.G.add(this.napis); } }
+  constructor(id) { Object.assign(this, { id, rej: '', x: 0, z: 0, k: 0, kv: 0, v: 0, sk: 0, d: 1e9, cisza: 0, pak: null, osobno: false, twardy: false, widac: false, stukT: 0, auta: {} }); this.wez('l'); }
+  wez(k) { const sport = k === 's'; pancer.odgnij(this); if (this.G) this.G.visible = false; if (!this.auta[k]) { const G = this.auta[k] = k === 'c' ? zrobWozCzolgu() : sport ? zrobAuto('sport', 0xc9141a, 'sport') : zrobElke(); G.visible = false; scena.add(G); } this.G = this.auta[k]; this.rodz = k; this.sport = sport; this.czolg = k === 'c'; this.wysC = this.czolg ? 1.55 : 0; this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; if (this.rej) { tablice(this.G, this.rej); this.G.add(this.napis); } }
   nazwij(t) {
     const r = czystaRej(t) || 'NAUKA'; if (r === this.rej) return; this.rej = r; tablice(this.G, r); if (this.napis) { this.napis.parent.remove(this.napis); this.napis.material.map.dispose(); this.napis.material.dispose(); }
     const p = plotno(8, 8).getContext('2d'), cz = "700 44px 'Barlow Semi Condensed',Arial"; p.font = cz; const w = Math.ceil(p.measureText(r).width) + 40, c = plotno(w, 64), g = c.getContext('2d'); g.fillStyle = '#101a24e0'; g.beginPath(); g.moveTo(14, 0); g.arcTo(w, 0, w, 64, 14); g.arcTo(w, 64, 0, 64, 14); g.arcTo(0, 64, 0, 0, 14); g.arcTo(0, 0, w, 0, 14); g.fill(); g.fillStyle = '#fff'; g.font = cz; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r, w / 2, 34);
     const s = this.napis = new THREE.Sprite(new THREE.SpriteMaterial({ map: tekstura(c, false), transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.userData.b = w / 64; s.renderOrder = 6; this.G.add(s);
   }
-  dostal(p) { if (this.pak && p[0] <= this.pak[0]) return; const f = p[7]; if (!!(f & FL.sport) !== this.sport) this.wez(!this.sport); this.pak = p; this.cisza = 0; }
+  dostal(p) { if (this.pak && p[0] <= this.pak[0]) return; const f = p[7], k = f & FL.czolg ? 'c' : f & FL.sport ? 's' : 'l'; if (k !== this.rodz) this.wez(k); this.zgn = !!(f & FL.zgniot); this.pak = p; this.cisza = 0; }
   krok(dt) {
     this.cisza += dt; this.stukT -= dt; const p = this.pak, G = this.G, U = G.userData; if (!p) return; const f = p[7], cicho = this.cisza > 2.5, w = kl((razem.teraz() - p[0]) / 1000, 0, 1.3), v = kl(p[5], -20, 90), ob = Math.abs(v) > 2 ? kl(v * Math.tan(kl(p[6], -.6, .6)) / 2.48, -1.5, 1.5) : 0;
     /* między paczkami auto jedzie dalej po łuku, który wynika z prędkości i skrętu kół */
     const kk = p[4] + ob * w / 2, x = p[1] + Math.cos(kk) * v * w, z = p[2] + Math.sin(kk) * v * w, sk = Math.hypot(x - this.x, z - this.z) > 14; if (sk) { this.x = x; this.z = z; this.k = p[3]; this.osobno = false; } else { const e = Math.min(1, dt * 8); this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.x += (x - this.x) * e; this.z += (z - this.z) * e; this.k = kat(this.k + kat(p[3] + ob * w - this.k) * Math.min(1, dt * 10)); }
     this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === (gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0) && this.cisza < 13; G.visible = this.widac && this.d < 500;
     if (this.widac && !this.osobno && !styk(g, this)) this.osobno = true; this.twardy = this.widac && this.osobno && !cicho && !(f & (FL.pauza | FL.plac)) && !naPlacu(); if (!G.visible) return; zjawa(G, !this.twardy);
-    pokazRywala(this, dt, this.sk); G.position.y = kl(p[9], 0, 3); const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
-    const n = this.napis; if (n) { const q = kl(this.d / 15, 1, 6), h = .55 * q; n.visible = this.d < 220 && this.d > 1; n.scale.set(h * n.userData.b, h, 1); n.position.set(0, (this.sport ? 1.55 : 2.1) + h * .6, 0); }
+    pokazRywala(this, dt, this.sk); G.position.y = kl(p[9], 0, 3); if (this.czolg) { this.yC = lerp(this.yC === undefined ? p[9] : this.yC, kl(p[9], -3, 60), Math.min(1, dt * 7)); G.position.y = this.yC; ruszajCzolg(U.cz, this.v * dt); U.cz.W.rotation.y = lerp(U.cz.W.rotation.y, -this.sk * .55, Math.min(1, dt * 2)); } const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    const n = this.napis; if (n) { const q = kl(this.d / 15, 1, 6), h = .55 * q; n.visible = this.d < 220 && this.d > 1; n.scale.set(h * n.userData.b, h, 1); n.position.set(0, (this.czolg ? 3.2 : this.sport ? 1.55 : 2.1) + h * .6, 0); }
     if (f & FL.klakson && this.d < 60) { if ((this.klT = (this.klT || 0) - dt) <= 0) { this.klT = 1.1; dzwiek.klaks(this.d); } } else this.klT = 0;
   }
   zniknij() { for (const k in this.auta) { wyklep(this.auta[k].userData); scena.remove(this.auta[k]); } if (this.napis) { this.napis.material.map.dispose(); this.napis.material.dispose(); } }
