@@ -79,7 +79,7 @@ const rada = {
   /* na ekranie: rada zmienia się dopiero, gdy nowa utrzyma się przez chwilę, żeby napisy nie migały */
   wid: {}, zeruj() { this.wid = {}; this.tr = null; },
   hud() {
-    const E = ui.$('rada'); if (!this.jest()) { if (!E.hidden) { E.hidden = true; this.zeruj(); } return; } if ((this.n = (this.n || 0) + 1) % 5 && this.tr !== null) return; const L = this.licz(), t = gra.czas;
+    const E = ui.$('rada'), H = ui.$('hud'), j = !gra.cicho && !gra.lekcja.egzamin && gra.stan !== 'wyscig'; if (H.classList.contains('zrada') !== j) H.classList.toggle('zrada', j); /* miejsce na podpowiedzi jest stałe, żeby obraz nie skakał */ if (!this.jest()) { if (!E.hidden) { E.hidden = true; this.zeruj(); } return; } if ((this.n = (this.n || 0) + 1) % 5 && this.tr !== null) return; const L = this.licz(), t = gra.czas;
     for (const k of ['glowna', 'kier', 'bieg']) { const n = L[k], o = this.wid[k] || (this.wid[k] = { r: null, t: -9 }), a = n ? n.t : '', b = o.r ? o.r.t : ''; if (a === b) { o.kand = undefined; continue; } if (o.kand !== a) { o.kand = a; o.od = t; } if (n && n.pilne && t - o.od > .08 || t - o.od > (k === 'bieg' ? .35 : .22) && t - o.t > .9 || t < o.t) { o.r = n; o.t = t; o.kand = undefined; } }
     const W = ['glowna', 'kier', 'bieg'].map(k => this.wid[k] && this.wid[k].r).filter(Boolean), h = W.map(r => `<p class="${r.pilne ? 'pilne' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${RADA_IK[r.ik]}</svg><span>${r.t}</span>${r.k && !ui.dotyk() ? `<kbd>${r.k}</kbd>` : ''}</p>`).join(''); if (h !== this.tr) { this.tr = h; E.innerHTML = h; E.hidden = !h; }
   }

@@ -33,6 +33,10 @@ Trzy prawdziwe ulice: Piotrkowska w Łodzi, Nowy Świat z Krakowskim Przedmieśc
 
 Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright).
 
+## Czysty widok drogi
+
+Napisy, podpowiedzi, mapa i liczniki są na paskach obok obrazu, więc nic nie leży na drodze. Działa to w każdym trybie, na komputerze i na telefonie (koniec pliku `css/styl.css`). Prędkość, znak z limitem i bieg można wyświetlić na tylnej szybie auta, a w widoku kierowcy na dole przedniej: Ustawienia, pauza albo klawisz L (`js/szyba.js`).
+
 ## Crazy lekcja
 
 Jest pięć poziomów:
@@ -41,7 +45,7 @@ Jest pięć poziomów:
 2. **Tłumy i kaczki**: 9 sytuacji. Kilkadziesiąt osób wchodzi rzędem na przejście, za nimi idą kaczki, do tego szkolna wycieczka, dziecko z piłką i gęsi.
 3. **Godzina szczytu**: 11 sytuacji, między innymi kolumna elek, auto ruszające spod krawężnika, karetka i tłum z obu stron ulicy.
 4. **Koszmar instruktora**: 16 sytuacji w nocy i w ulewie.
-5. **Impossible ride**: tej trasy nie da się dojechać do końca. W losowym miejscu na drodze stoi czołg, który rusza prosto na gracza. Potem jest film w zwolnionym tempie: czołg wjeżdża na auto i powoli je zgniata. Film można pominąć albo obejrzeć jeszcze raz. Model czołgu, gniecenie blachy i ujęcia kamery są w `js/czolg.js`.
+5. **Impossible ride**: tej trasy nie da się dojechać do końca. W losowym miejscu na drodze stoi czołg, który rusza prosto na gracza. Gracz cały czas steruje i ma swoją kamerę, a czołg goni go i powoli przejeżdża po aucie. Po jeździe można obejrzeć to jeszcze raz jako film z boku. Model czołgu, gniecenie blachy i ujęcia kamery są w `js/czolg.js`.
 
 Poza czołgiem każdą sytuację da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Poziomy to listy scenek na końcu pliku `js/szalony.js`.
 
@@ -71,6 +75,7 @@ Słońce, deszcz albo śnieg oraz dzień albo noc wybierasz na górze zakładki 
 | Z, X, V | spójrz w lewo, w prawo, do tyłu |
 | H | klakson |
 | R | postaw auto na drodze |
+| L | prędkość i limit na szybie |
 | Spacja | hamulec ręczny, w zakręcie auto jedzie bokiem |
 | Esc | pauza |
 
