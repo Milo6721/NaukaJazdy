@@ -30,7 +30,7 @@ Object.assign(lodz, {
       if ([...ruch.auta, ...ruch.goscie, gracz].some(q => Math.hypot(q.x - p.x, q.z - p.z) < 11)) continue; return this.auto(e, zw, s, pas); } return null;
   },
   auto(e, zw, s, pas, rodzaj) {
-    const r = Math.random(), duzy = rodzaj || (e.kl < 4 && e.miasto && r < .05 ? 'autobus' : e.kl < 4 && r < .1 ? 'ciezarowka' : null); let G; if (duzy === 'autobus') G = zrobDuzy('autobus', 0xc8322b); else if (duzy === 'ciezarowka') G = zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a])); else { const t = r < .32 ? 'hatch' : r < .54 ? 'sedan' : r < .7 ? 'kombi' : r < .9 ? 'suv' : 'dostawczy'; G = zrobAuto(t, t === 'dostawczy' ? losEl([0xe8e8e4, 0xd9dadb, 0x1d4e89]) : losEl(KOLORY)); }
+    const r = Math.random(), duzy = rodzaj || (e.kl < 4 && e.miasto && r < .05 ? 'autobus' : e.kl < 4 && r < .1 ? 'ciezarowka' : null); let G; if (duzy === 'autobus') G = zrobDuzy('autobus', 0xc8322b); else if (duzy === 'ciezarowka') G = zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a])); else G = r > .988 ? zrobAuto('sedan', 0xd9dadb, 'policja') : losAuto();
     const p = { nr: ++ruch.nr, rodzaj: duzy || 'auto', G, dl: G.userData.dl, sz: G.userData.sz, tor: Ltor(e, zw, pas || 0), s, v: Math.min(8, e.lim / 3.6 * .7), a: 0, kier: 0, off: 0, offC: 0, temper: losuj(.86, 1.03), x: 0, z: 0, k: 0, kv: 0, wy: 0, plan: null, czekal: 0, bezruch: 0, stopT: 0 }; this.zaplanuj(p); scena.add(G); ruch.auta.push(p); this.stawAuto(p, 0); return p;
   },
   zaplanuj(p) {
@@ -108,10 +108,10 @@ Object.assign(lodz, {
   /* ---------- jeden krok całego ruchu ---------- */
   zapelnij() { this.cel = this.gestosc(); for (let i = 0; i < this.cel; i++) this.wpusc(18, 230); for (let i = 0; i < 4; i++) this.nowyTram(); },
   ruchy(dt) {
-    ruch.t += dt; this.sledz(); const OB = [...ruch.auta, ...ruch.goscie]; if (!gracz.duch) { OB.push(gracz); gracz.wy = gracz.wys || 0; } for (const T of ruch.tramy) OB.push(...T.czl); for (const p of ruch.piesi) if (p.upadek || p.stan === 'przechodzi') OB.push({ x: p.x, z: p.z, k: 0, dl: 1.4, sz: 1.4, v: 0 });
-    for (const p of ruch.auta.slice()) { if (p.wrak) { krokWraka(p, dt); if (p.wrak && p.wrak.t > 9 && Math.hypot(p.x - gracz.x, p.z - gracz.z) > 60) usun(p); continue; } const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d > 330 || p.bezruch > 60 && d > 70 || dt && !this.krokAuta(p, dt, OB)) { usun(p); continue; } if (p.zaGraczem && p.v < .3 && d < 16 && Math.abs(gracz.v) < .3 && gra.stan === 'jazda' && p.czekal > 4 && !this.stoiSlusznie && Math.random() < dt * .1) dzwiek.klaks(d); }
+    ruch.t += dt; this.sledz(); const OB = [...ruch.auta, ...ruch.goscie]; if (!gracz.duch) { OB.push(gracz); gracz.wy = gracz.wys || 0; } for (const T of ruch.tramy) OB.push(...T.czl); for (const p of ruch.piesi) if (p.upadek || p.stan === 'przechodzi' || gra.crash && p.jest) OB.push({ x: p.x, z: p.z, k: 0, dl: 1.4, sz: 1.4, v: 0 });
+    for (const p of ruch.auta.slice()) { if (p.wrak) { krokWraka(p, dt); if (p.wrak && p.wrak.t > 9 && Math.hypot(p.x - gracz.x, p.z - gracz.z) > (gra.crash ? 160 : 60)) usun(p); continue; } const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d > 330 || p.bezruch > 60 && d > 70 || dt && !this.krokAuta(p, dt, gra.crash && p.nieuw ? [] : OB)) { usun(p); continue; } if (p.zaGraczem && p.v < .3 && d < 16 && Math.abs(gracz.v) < .3 && gra.stan === 'jazda' && p.czekal > 4 && !this.stoiSlusznie && Math.random() < dt * .1) dzwiek.klaks(d); }
     for (const T of ruch.tramy.slice()) if (Math.hypot(T.x - gracz.x, T.z - gracz.z) > 420 || dt && !this.krokTram(T, dt, OB)) { T.czl.forEach(c => scena.remove(c.m)); ruch.tramy.splice(ruch.tramy.indexOf(T), 1); }
-    if (dt && (this.nowyT -= dt) < 0) { this.nowyT = .4; this.gT = (this.gT || 0) - 1; if (this.gT < 0) { this.gT = 5; this.cel = this.gestosc(); } if (ruch.auta.length < this.cel) this.wpusc(Math.abs(gracz.v) > 14 ? 150 : 105, 290); if ((this.tramT -= .4) < 0) { this.tramT = 5; if (ruch.tramy.length < 4) this.nowyTram(); } }
+    if (dt && (this.nowyT -= dt) < 0) { this.nowyT = .4; this.gT = (this.gT || 0) - 1; if (this.gT < 0) { this.gT = 5; this.cel = this.gestosc(); } if (ruch.auta.length - (gra.crash ? ruch.auta.filter(p => p.wrak).length : 0) < this.cel) this.wpusc(Math.abs(gracz.v) > 14 ? 150 : 105, 290); if ((this.tramT -= .4) < 0) { this.tramT = 5; if (ruch.tramy.length < 4) this.nowyTram(); } }
     for (const p of ruch.piesi) { if (!p.wlasny && !p.upadek) this.nowyPieszy(p); p.krok(dt); } fizyka.krok(dt); ludzieGotowi(); this.swiatla(dt);
   },
   /* ---------- ocena jazdy ---------- */

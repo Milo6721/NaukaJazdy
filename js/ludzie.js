@@ -6,7 +6,7 @@
    kręgosłup, barki, łokcie, dłonie i głowa.
    ============================================================ */
 'use strict';
-const LUDZIE_N = 46; let ludzie = null;
+const LUDZIE_N = 70; let ludzie = null;
 /* gniazda kolorów */
 const G_ = { skora: 0, usta: 1, brwi: 2, wlosy: 3, bialko: 4, oko: 5, czern: 6, gora: 7, spod: 8, dol: 9, but: 10, pod: 11, dod: 12, rajst: 13, metal: 14, akc: 15, rum: 16, skoraC: 17 };
 const kapsula = (a, b, r1, r2) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]; return [a[0], a[1], a[2], x, y, z, 1 / Math.max(1e-9, x * x + y * y + z * z), r1, r2 - r1]; };
@@ -305,15 +305,16 @@ function pozaStania(o, q) {
   rekaZajeta(o, q, 0);
 }
 
-/* ---------- 46 pieszych ---------- */
+/* ---------- piesi w mieście ---------- */
 function przygotujLudzi() { ludzie = Array.from({ length: LUDZIE_N }, () => null); }
 function ubierz(i, o) { const p = losujPostac(o), a = ludzie[i]; if (a) a.zmien(p); else ludzie[i] = new Postac(p); return p; }
 function ukryjCzlowieka(i) { if (ludzie[i]) ludzie[i].m.visible = false; }
 const _mb = new THREE.Matrix4(), _mc = new THREE.Matrix4(), _md = new THREE.Matrix4(), _psk = new THREE.Vector3(), _pz1 = new Float32Array(PZ.N), _pz2 = new Float32Array(PZ.N);
 function ustawCzlowieka(i, x, y, z, k, faza, zamach, sk, zaraz) {
-  if (!ludzie[i]) ubierz(i); const o = ludzie[i], s = o.p.wys * sk, dt = kl(ruch.t - (o.tr || 0), 0, .1); o.tr = ruch.t; o.ruch = zaraz ? zamach : o.ruch + kl(zamach - o.ruch, -dt * 3.6, dt * 3.6); const m = o.ruch * o.ruch * (3 - 2 * o.ruch), q = o.poza;
-  if (m > .001) pozaChodu(o, faza / o.p.wys, _pz1); if (m < .999) pozaStania(o, _pz2); for (let n = 0; n < PZ.N; n++) q[n] = m >= .999 ? _pz1[n] : m <= .001 ? _pz2[n] : _pz2[n] + (_pz1[n] - _pz2[n]) * m;
-  const d = o.kosci(q, 0); o.wyslij(-d); _mb.makeRotationY(-k); _mb.scale(_psk.set(s, s, s)); _mb.setPosition(x, y, z); o.miejsce(_mb);
+  if (!ludzie[i]) ubierz(i); const o = ludzie[i], s = o.p.wys * sk, dt = kl(ruch.t - (o.tr || 0), 0, .1); o.tr = ruch.t; const bg = zamach > 1.5 ? 1 : 0; zamach = Math.min(1, zamach); o.y = y; o.bieg = zaraz ? bg : kl(bg, (o.bieg || 0) - dt * 4, (o.bieg || 0) + dt * 4); o.ruch = zaraz ? zamach : o.ruch + kl(zamach - o.ruch, -dt * 3.6, dt * 3.6); const m = o.ruch * o.ruch * (3 - 2 * o.ruch), q = o.poza;
+  if (m > .001) { pozaChodu(o, faza / o.p.wys, _pz1); if (o.bieg > .001) { pozaBiegu(o, faza / o.p.wys, _pz3); for (let n = 0; n < PZ.N; n++) _pz1[n] = lerp(_pz1[n], _pz3[n], o.bieg); } } if (m < .999) pozaStania(o, _pz2); for (let n = 0; n < PZ.N; n++) q[n] = m >= .999 ? _pz1[n] : m <= .001 ? _pz2[n] : _pz2[n] + (_pz1[n] - _pz2[n]) * m;
+  if (o.gest || o.gw) gestykuluj(o, q, dt); if (o.kul > 0) utykaj(o, q, faza, dt); let lot = 0; if (o.bieg > .01) { const u = faza / o.p.wys / Math.PI, w = u - Math.floor(u); if (w > .76) lot = Math.sin((w - .76) / .24 * Math.PI) * .07 * o.bieg; }
+  const d = o.kosci(q, 0); o.wyslij(lot - d); _mb.makeRotationY(-k); _mb.scale(_psk.set(s, s, s)); _mb.setPosition(x, y, z); o.miejsce(_mb);
 }
 /* szczegółowość według odległości; brakujące siatki powstają po trochu, żeby obraz nie szarpał */
 let _kolLudzi = [];

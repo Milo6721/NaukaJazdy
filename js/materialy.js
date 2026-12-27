@@ -41,6 +41,18 @@ function zeSniegiem(m, droga, korona) {
         float nSn = szum(vWp.xz * 1.7) * .6 + szum(vWp.xz * 6.) * .4;
         ${korona ? `float li = szum(vWp.xz * 3. + vWp.y * 2.); diffuseColor.rgb *= .8 + .28 * li; if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.35, .55, .1))), diffuseColor.rgb, .7); if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34,.32,.3) * (.5 + .6 * li), uSnieg * (vColor.b > vColor.g * .285 ? .25 : .7)); float dg = 1.;` : ''}
         ${droga ? `
+        #ifdef USE_MAP
+        float dA = distance(cameraPosition, vWp), blA = 1. - smoothstep(10., 42., dA), daA = 1. - smoothstep(35., 130., dA);
+        /* drobne ziarno kruszywa z bliska i większe plamy, żeby wzór się nie powtarzał */
+        vec3 zi = texture2D(map, vUv * 4.7 + .37).rgb; diffuseColor.rgb *= mix(1., clamp(dot(zi, vec3(1.)) * 2.95, .45, 1.7), .5 * blA);
+        diffuseColor.rgb *= .9 + .2 * szum(vWp.xz * .11) + .08 * (szum(vWp.xz * .43 + 9.) - .5);
+        /* wyjeżdżone koleiny i ciemniejszy ślad oleju między nimi */
+        if (vBok.y > -.5) { float aK = abs(vBok.x), kol1 = min(abs(aK - vBok.y + .76), abs(aK - vBok.y - .76)); diffuseColor.rgb *= 1. + .1 * (1. - smoothstep(.12, .5, kol1)); diffuseColor.rgb *= 1. - .16 * (1. - smoothstep(.1, .42, abs(aK - vBok.y))) * (.5 + .7 * szum(vWp.xz * .7)); }
+        /* łaty po naprawach ze smołą na brzegu, zalane pęknięcia i włazy studzienek */
+        { vec2 kA = floor(vWp.xz / 13.), rA = vec2(h2(kA + 3.1), h2(kA + 7.7)); if (h2(kA) < .3) { float an = rA.x * 3.14; mat2 mA = mat2(cos(an), -sin(an), sin(an), cos(an)); vec2 qA = mA * (vWp.xz - (kA + .5) * 13.) + (rA - .5) * 3., wA = vec2(.6 + rA.y * 2.4, .5 + rA.x * .9); vec2 eA = abs(qA) - wA + .05 * (szum(vWp.xz * 5.) - .5); float dL = max(eA.x, eA.y), wn = 1. - smoothstep(-.02, .02, dL); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(.7, 1.12, rA.y) * vec3(.99, 1., 1.02), wn * .85 * daA); diffuseColor.rgb *= 1. - .5 * daA * (1. - smoothstep(.015, .05, abs(dL + .01))); } }
+        for (int w = 0; w < 2; w++) { float fw = float(w), bo = 17. - 6. * fw; vec2 kC = floor(vWp.xz / bo + fw * .37), rC = vec2(h2(kC + 21.3 + fw), h2(kC + 5.9 + fw)); if (h2(kC + 40. + fw) < .42) { float an = rC.x * 6.28; vec2 qC = mat2(cos(an), -sin(an), sin(an), cos(an)) * (vWp.xz - (kC + .5 - fw * .37) * bo); float li = qC.y - (szum(vec2(qC.x * .55, rC.y * 90.)) - .5) * 1.7 - (szum(vec2(qC.x * 2.7, rC.x * 70.)) - .5) * .42 - (szum(vec2(qC.x * 11., rC.x * 40.)) - .5) * .09, ko = 1. - smoothstep(bo * .22, bo * .4, abs(qC.x) + .6 * rC.y); diffuseColor.rgb *= 1. - ko * (w == 0 ? .5 * daA * (1. - smoothstep(.02, .042, abs(li) + .02 * (szum(qC * 6.) - .5))) : .62 * blA * (1. - smoothstep(.002, .013 + .008 * szum(qC * 3.), abs(li)))); } }
+        { vec2 kB = floor(vWp.xz / 31.); if (h2(kB + 11.) < .55) { vec2 qB = vWp.xz - (kB + .5) * 31. - (vec2(h2(kB + 1.7), h2(kB + 4.2)) - .5) * 24.; float rB = length(qB); if (rB < .5) { float kr = step(.5, fract(qB.x * 11.)) * step(.5, fract(qB.y * 11.)); vec3 zel = vec3(.075, .073, .07) * (.75 + .5 * kr); diffuseColor.rgb = mix(diffuseColor.rgb * .62, zel, 1. - smoothstep(.33, .345, rB)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03), (1. - smoothstep(.006, .016, abs(rB - .3)))); if (rB > .43) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.6, smoothstep(.43, .5, rB)); } } }
+        #endif
         diffuseColor.rgb *= 1. - .5 * uMokro * (.75 + .25 * szum(vWp.xz * .25));
         float lv = texture2D(uMapa, vec2(vWp.x / ${SWIAT_X}. + .5, vWp.z / ${SWIAT_Z}. + .5)).r;
         float ab = abs(vBok.x);
@@ -112,12 +124,12 @@ function wstawPartie(grupa) {
 /* ---------- tekstury ---------- */
 function ziarnuj(g, w, h, n, kolory, r) { for (let i = 0; i < n; i++) { g.fillStyle = losEl(kolory); const s = losuj(r * .5, r); g.fillRect(Math.random() * w, Math.random() * h, s, s); } }
 function texAsfalt() {
-  const c = plotno(512), g = c.getContext('2d');
-  g.fillStyle = '#5b5d60'; g.fillRect(0, 0, 512, 512);
+  const c = plotno(1024), g = c.getContext('2d');
+  g.fillStyle = '#5b5d60'; g.fillRect(0, 0, 1024, 1024); g.save(); g.scale(2, 2);
   for (let i = 0; i < 26; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = losuj(40, 120), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, Math.random() < .5 ? 'rgba(40,42,45,.16)' : 'rgba(130,130,128,.12)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); }
-  ziarnuj(g, 512, 512, 22000, ['rgba(30,31,34,.5)', 'rgba(150,150,146,.35)', 'rgba(90,92,95,.6)', 'rgba(60,61,64,.6)'], 2.6);
-  g.strokeStyle = 'rgba(30,31,33,.55)'; g.lineWidth = 1.4;
-  for (let i = 0; i < 5; i++) { let x = Math.random() * 512, y = Math.random() * 512; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) g.lineTo(x += losuj(-26, 26), y += losuj(4, 26)); g.stroke(); }
+  ziarnuj(g, 512, 512, 60000, ['rgba(38,39,42,.42)', 'rgba(140,140,136,.3)', 'rgba(92,94,97,.5)', 'rgba(66,67,70,.5)', 'rgba(120,116,108,.3)'], 1.25);
+  g.strokeStyle = 'rgba(30,31,33,.4)'; g.lineWidth = .7;
+  for (let i = 0; i < 4; i++) { let x = Math.random() * 512, y = Math.random() * 512; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) g.lineTo(x += losuj(-14, 14), y += losuj(2, 16)); g.stroke(); } g.restore();
   return tekstura(c);
 }
 function texKostka() {
@@ -147,7 +159,7 @@ function przygotujMaterialy() {
   const L = o => zeSniegiem(new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o)));
   const dane = new Uint8Array(MAPA_N * MAPA_N).fill(205);
   mapaSniegu = new THREE.DataTexture(dane, MAPA_N, MAPA_N, THREE.LuminanceFormat); mapaSniegu.magFilter = mapaSniegu.minFilter = THREE.LinearFilter; mapaSniegu.needsUpdate = true; POGODA.uMapa.value = mapaSniegu;
-  MAT.droga = zeSniegiem(new THREE.MeshStandardMaterial({ vertexColors: true, map: texAsfalt(), roughness: .92, metalness: 0, envMapIntensity: .55 }), true);
+  MAT.droga = zeSniegiem(new THREE.MeshStandardMaterial({ vertexColors: true, map: texAsfalt(), roughness: .92, metalness: 0, envMapIntensity: .22 }), true);
   MAT.linie = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), true);
   MAT.kostka = L({ map: texKostka() }); MAT.teren = L({ map: texTrawa() }); { const st = MAT.teren.onBeforeCompile, U = { uSciolka: { value: texSciolka() } }; MAT.teren.onBeforeCompile = s => { st(s); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLas; varying float vLas;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLas = aLas;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLas; uniform sampler2D uSciolka;').replace('#include <color_fragment>', `diffuseColor.rgb *= .55 + .62 * mapTexelToLinear(texture2D(map, vUv * 4.7)).rgb;\n#include <color_fragment>\nif (vLas > .01) { vec3 sc = sRGBToLinear(texture2D(uSciolka, vWp.xz * .31)).rgb * .62 + sRGBToLinear(texture2D(uSciolka, vWp.zx * .083 + .4)).rgb * .4; float me = smoothstep(.45, .75, szum(vWp.xz * .35) * .7 + szum(vWp.xz * 1.9) * .4); sc = mix(sc, vec3(dot(sc, vec3(.6))) * vec3(.62, .95, .3), me * .75); diffuseColor.rgb = mix(diffuseColor.rgb, sc * .82, smoothstep(.2, .7, vLas + (szum(vWp.xz * .9) - .5) * .5)); }`); }; MAT.teren.customProgramCacheKey = () => 'teren'; } MAT.mur = jakSciana(L({})); MAT.metal = L({}); MAT.krata = L({ map: texKrata(), alphaTest: .45, side: THREE.DoubleSide });
   const noc = ({ map, emissiveMap, maska }, gdzie) => jakSciana(L({ emissive: 0xffffff, emissiveIntensity: 0, map, emissiveMap }), maska, gdzie);

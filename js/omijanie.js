@@ -51,5 +51,5 @@ function ominAuta(p, v, dt) {
 }
 /* stawia pieszego na ekranie; ch = wysokość chodnika */
 function postawPieszego(p, v, ch) {
-  const N = [p.x, p.z], dt = p.dtR || 0, f = p.faza, vr = ominAuta(p, v, dt); if (p.ob) { p.faza = (p.f0 === undefined ? f : p.f0) + vr * dt * 4.1; if (p.ob.czeka) p.v = 0; } const k = p.o.os.at(p.s).k, b = p.bok - (p.x - N[0]) * Math.sin(k) + (p.z - N[1]) * Math.cos(k); ustawCzlowieka(p.i, p.x, Math.abs(b) > p.o.u.pol ? ch : .01, p.z, p.k, p.faza, vr > .1 ? 1 : 0, p.sk);
+  const N = [p.x, p.z], dt = p.dtR || 0, f = p.faza, vr = ominAuta(p, v, dt); if (p.ob) { p.faza = (p.f0 === undefined ? f : p.f0) + vr * dt * tempoKrokow(vr); if (p.ob.czeka) p.v = 0; } const k = p.o.os.at(p.s).k, b = p.bok - (p.x - N[0]) * Math.sin(k) + (p.z - N[1]) * Math.cos(k); ustawCzlowieka(p.i, p.x, Math.abs(b) > p.o.u.pol ? ch : .01, p.z, p.k, p.faza, vr > 2.6 ? 2 : vr > .1 ? 1 : 0, p.sk);
 }
