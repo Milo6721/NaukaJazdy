@@ -26,6 +26,8 @@ const dzwiek = {
   zgrzyt() { for (let i = 0; i < 7; i++) setTimeout(() => this.ton(losuj(320, 560), .04, .05, 'sawtooth'), i * 38); },
   klaks(d) { const g = .12 * kl(1 - d / 60, 0, 1); if (g > 0) for (const f of [392, 494]) { this.ton(f, .34, g, 'square'); setTimeout(() => this.ton(f, .5, g, 'square'), 430); } },
   pech() { [392, 370, 349, 330].forEach((f, i) => setTimeout(() => this.ton(f, i === 3 ? .5 : .18, .07, 'triangle'), i * 190)); },
+  /* kwakanie, piski kaczątek i gęganie */
+  ptak(t, n) { const p = t === 'kaczatko' ? [2700, .07, .022, 'sine'] : t === 'ges' ? [430, .2, .05, 'sawtooth'] : [330, .13, .04, 'sawtooth']; for (let i = 0; i < (t === 'kaczatko' ? 3 : 1) * (n || 1); i++) setTimeout(() => { this.ton(p[0] * losuj(.93, 1.08), p[1], p[2], p[3]); if (p[3] === 'sawtooth') this.ton(p[0] * 2.4 * losuj(.95, 1.05), p[1] * .7, p[2] * .5, 'square'); }, i * (t === 'kaczatko' ? 120 : 260)); },
   dzwonek() { this.ton(1250, .5, .12, 'triangle'); setTimeout(() => this.ton(1250, .5, .12, 'triangle'), 170); },
   dobrze() { this.ton(660, .18, .12); setTimeout(() => this.ton(990, .3, .12), 130); }, zle() { this.ton(240, .3, .14, 'triangle'); },
   stuk(s) { if (!this.ctx) return; const C = this.ctx, b = C.createBufferSource(), g = C.createGain(), f = C.createBiquadFilter(); b.buffer = this.szum; f.type = 'lowpass'; f.frequency.value = 900 + s * 1500; g.gain.setValueAtTime(.25 + s * .5, C.currentTime); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + .15 + s * .4); b.connect(f); f.connect(g); g.connect(this.wy); b.start(); b.stop(C.currentTime + .7); },

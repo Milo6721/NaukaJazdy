@@ -180,7 +180,7 @@ class Pieszy {
   }
   odst() { return this.od || (this.od = losuj(1.15, 1.95)); }
   krok(dt) {
-    if (this.upadek) return krokUpadku(this, dt); if (this.stan === 'stoi') { if (gracz && Math.hypot(this.x - gracz.x, this.z - gracz.z) > 90) this.wylosuj(); return; }
+    if (this.wlasny) { this.wlasny(dt); if (this.wlasny || !this.upadek) return; } if (this.upadek) return krokUpadku(this, dt); if (this.stan === 'stoi') { if (gracz && Math.hypot(this.x - gracz.x, this.z - gracz.z) > 90) this.wylosuj(); return; }
     if (!this.jest) { if (Math.random() < dt * .5) this.wylosuj(); return; } const o = this.o; let v = 0, k;
     if (this.stan === 'idzie') { v = this.tempo; this.s += this.kier * v * dt; k = o.os.at(this.s).k + (this.kier < 0 ? Math.PI : 0); let cel = this.str * (o.u.pol + this.od), szyb = 2; if (this.strach > 0) { this.strach -= dt; cel = this.str * (o.u.pol + CHOD - .15); szyb = 6; v = 3.6; this.s += this.kier * (v - this.tempo) * dt; } else if (gracz && !gracz.duch && Math.abs(gracz.v) > 5) { const dx = this.x - gracz.x, dz = this.z - gracz.z, wz = (dx * Math.cos(gracz.kv) + dz * Math.sin(gracz.kv)) * Math.sign(gracz.v), po = Math.abs(-dx * Math.sin(gracz.kv) + dz * Math.cos(gracz.kv)); if (wz > 0 && wz < Math.abs(gracz.v) * 1.3 && po < 1.7) this.strach = 1.2; } this.bok += (cel - this.bok) * Math.min(1, dt * szyb); const w = wezly[this.kier > 0 ? o.b : o.a], r = ramieOd(w, o); const kon = r.z ? r.z.s : this.kier > 0 ? o.L - r.S : r.S; if ((kon - this.s) * this.kier < losuj(-1, .4)) { if (r.z) { this.zebra = r.z; r.z.osoby.add(this); this.stan = 'czeka'; this.czas = 0; this.cierp = losuj(.7, 2); this.s = kon + losuj(-1.2, 1.2); } else this.kier *= -1; } }
     else if (this.stan === 'czeka') { this.czas += dt; const cel = this.str * (o.u.pol + .55); this.bok += (cel - this.bok) * Math.min(1, dt * 3); v = Math.abs(cel - this.bok) > .1 ? .8 : 0; k = o.os.at(this.s).k - this.str * Math.PI / 2; const z = this.zebra, w = z.w; let moze = this.czas > this.cierp; if (w.stan) moze = moze && w.pieszyIdzie && w.pieszyIdzie[z.r.grupa]; else moze = moze && !this.nadjezdza(z); if (moze) { this.stan = 'przechodzi'; this.dok = -this.str; this.czas = 0; } else if (this.czas > 45) { this.zebra.osoby.delete(this); this.zebra = null; this.stan = 'idzie'; this.kier *= -1; } }
@@ -190,7 +190,7 @@ class Pieszy {
   }
   miejsce(b) { const p = this.o.os.at(this.s); return { x: p.x - Math.sin(p.k) * b, z: p.z + Math.cos(p.k) * b }; }
   /* czy nadjeżdża auto, które nie zdąży łagodnie wyhamować */
-  nadjezdza(z) { for (const p of [...ruch.auta, ...ruch.goscie, ...(gracz ? [gracz] : [])]) { const dx = z.x - p.x, dz = z.z - p.z, d = Math.hypot(dx, dz); if (d > 60 || Math.abs(p.v) < .7) continue; const wz = (dx * Math.cos(p.k) + dz * Math.sin(p.k)); if (wz < -p.dl / 2 || Math.abs(-dx * Math.sin(p.k) + dz * Math.cos(p.k)) > 8 + d * .12) continue; if (d - p.dl / 2 - 3 < drogaHam(p.v, 2.7) + 1.5) return true; } return false; }
+  nadjezdza(z) { for (const p of [...ruch.auta, ...ruch.goscie, ...(gracz ? [gracz] : [])]) { const dx = z.x - p.x, dz = z.z - p.z, d = Math.hypot(dx, dz); if (d > 60 || Math.abs(p.v) < .7) continue; const wz = (dx * Math.cos(p.k) + dz * Math.sin(p.k)); if (wz < -p.dl / 2 || Math.abs(-dx * Math.sin(p.k) + dz * Math.cos(p.k)) > 8 + d * .12) continue; if (d - p.dl / 2 - 3 < drogaHam(p.v, 2.7 * szalony.sliskosc()) + 1.5) return true; } return false; }
 }
 
 /* ---------- start, krok, sprzątanie ---------- */

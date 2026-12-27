@@ -39,7 +39,7 @@ function zeSniegiem(m, droga, korona) {
           return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float nSn = szum(vWp.xz * 1.7) * .6 + szum(vWp.xz * 6.) * .4;
-        ${korona ? `float li = szum(vWp.xz * 3. + vWp.y * 2.); diffuseColor.rgb *= .85 + .3 * li; if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34,.32,.3) * (.5 + .6 * li), uSnieg * (vColor.g - vColor.r > .045 && vColor.g < .24 ? .25 : .7)); float dg = 1.;` : ''}
+        ${korona ? `float li = szum(vWp.xz * 3. + vWp.y * 2.); diffuseColor.rgb *= .8 + .28 * li; if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.35, .55, .1))), diffuseColor.rgb, .7); if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34,.32,.3) * (.5 + .6 * li), uSnieg * (vColor.b > vColor.g * .285 ? .25 : .7)); float dg = 1.;` : ''}
         ${droga ? `
         diffuseColor.rgb *= 1. - .5 * uMokro * (.75 + .25 * szum(vWp.xz * .25));
         float lv = texture2D(uMapa, vec2(vWp.x / ${SWIAT_X}. + .5, vWp.z / ${SWIAT_Z}. + .5)).r;
@@ -50,7 +50,7 @@ function zeSniegiem(m, droga, korona) {
         : `float sn = uSnieg * smoothstep(.32, .7, vSn + (nSn - .5) * ${korona ? '1.1' : '.35'}) ${korona ? '* .7' : ''};
         diffuseColor.rgb = mix(diffuseColor.rgb, uBiel * (.9 + .1 * nSn), sn);`}`);
   };
-  if (korona) { const st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace(/gl_FrontFacing/g, 'true').replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1. + .7 * smoothstep(30., 200., distance(cameraPosition, vWp)); if (diffuseColor.a < .42) discard; diffuseColor.a = 1.;'); }; }
+  if (korona) { const st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '( vLightFront + vLightBack * .7 )').replace(/gl_FrontFacing/g, 'true').replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1. + .7 * smoothstep(30., 200., distance(cameraPosition, vWp)); if (diffuseColor.a < .42) discard; diffuseColor.a = 1.;'); }; }
   m.customProgramCacheKey = () => (droga ? 'droga' : korona ? 'korona' : 'snieg');
   return m;
 }

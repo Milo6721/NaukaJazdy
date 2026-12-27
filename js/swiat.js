@@ -42,7 +42,7 @@ function wysokosc(x, z, d) {
 }
 function budujTeren(G) {
   const nx = 200, nz = 187, p = new Partia(), W = nx + 1, dane = [];
-  const KOL = { las: [0x55683a, 0x4a5c33, 0x635f3c], pole: [0xb7a65c, 0x7f9a4d, 0x92a653], inne: [0x74984a, 0x6a8f45, 0x7da052] };
+  const KOL = { las: [0x566341, 0x4c583a, 0x625d41], pole: [0xb3a56f, 0x7b8a5a, 0x8c9864], inne: [0x70815a, 0x687953, 0x788962] };
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const x = (i / nx - .5) * SWIAT_X, z = (j / nz - .5) * SWIAT_Z, d = najblizszaDroga(x, z, undefined, 70), h = wysokosc(x, z, d), s = strefa(x, z, d);
     const t = KOL[s] || KOL.inne, q = s === 'pole' ? Math.abs(Math.floor(x / 95) + Math.floor((z + x * .3) / 70)) % 3 : (Math.floor((szumT(x * 4, z * 4) + 2) * 2.2)) % 3;
@@ -322,7 +322,7 @@ const kolejkaDrzew = []; const drzewkoPrzy = (...a) => kolejkaDrzew.push(a), KOR
 function zasadz(o, zw, s, bok, t, sk) { const q = punktDrogi(o, zw, s, bok); if (odlegloscOd(RZEKA, q.x, q.z) < RZEKA_SZER + 5 || odlegloscOd(KOLEJ, q.x, q.z) < 6) return; sk = sk || rndZ(.7, 1.1); const kr = KORONA[t] * sk, n = najblizszaDroga(q.x, q.z); if (n && n.odl < n.o.u.pol + (n.o.u.chodnik ? CHOD : 1) + .5 + kr * .3) return; if (wezelW(q.x, q.z)) return; for (const b of obrysy) if (Math.hypot(b.x - q.x, b.z - q.z) < 34) { const c = Math.cos(b.k), e = Math.sin(b.k), dx = q.x - b.x, dz = q.z - b.z; if (Math.abs(dx * c + dz * e) < b.w / 2 + kr + .5 && Math.abs(-dx * e + dz * c) < b.d / 2 + kr + .5) return; } posadz(t, q.x, wysokosc(q.x, q.z) - .05, q.z, sk); }
 function ogrodzenie(o, zw, a, b, typ, drz) {
   const bk = o.u.pol + CHOD + .35; for (let s = a; s < b - .1; s += 2) { if (Math.abs(s + 1 - drz) < 1.9 || glebokoscZatoki(o, zw, zw > 0 ? s : o.L - s)) continue; const e = Math.min(2, b - s), q = punktDrogi(o, zw, s + e / 2, bk), R = new Rama(q.x, -.05, q.z, q.k); if (najblizszaDroga(q.x, q.z).odl < o.u.pol + 2 || odlegloscOd(RZEKA, q.x, q.z) < 19) continue;
-    if (typ === 0) R.pudlo('lisc', odcien(0x4c7a3c, rndZ(.85, 1.1)), 0, 0, 0, e + .05, rndZ(1.1, 1.35), .7, {}); else if (typ === 1) { for (let i = 0; i < 6; i++) R.pudlo('mur', 0x9b6b42, -e / 2 + (i + .5) * e / 6, .1, 0, .14, 1.15, .04, {}); R.pudlo('mur', 0x7f5533, 0, .4, .05, e, .08, .04, {}); R.pudlo('mur', 0x7f5533, 0, .95, .05, e, .08, .04, {}); }
+    if (typ === 0) { const od = rndZ(.85, 1.1), wy = rndZ(1.1, 1.35); R.pudlo('lisc', odcien(0x3a5232, od), 0, 0, 0, e + .05, wy - .16, .46, {}); posadz('zywoplot', q.x, -.05, q.z, wy, q.k); } else if (typ === 1) { for (let i = 0; i < 6; i++) R.pudlo('mur', 0x9b6b42, -e / 2 + (i + .5) * e / 6, .1, 0, .14, 1.15, .04, {}); R.pudlo('mur', 0x7f5533, 0, .4, .05, e, .08, .04, {}); R.pudlo('mur', 0x7f5533, 0, .95, .05, e, .08, .04, {}); }
     else if (typ === 2) { R.pudlo('mur', 0xd9d4c8, 0, 0, 0, e, .5, .25, {}); R.pudlo('mur', 0xcfc8ba, -e / 2, 0, 0, .35, 1.5, .35, {}); for (let i = 0; i < 5; i++) R.pudlo('metal', 0x2e3236, -e / 2 + (i + .7) * e / 5, .5, 0, .05, .8, .05, {}); } else { R.pudlo('mur', 0xf3f3ee, 0, .75, 0, e, .1, .05, {}); for (let i = 0; i < 7; i++) R.pudlo('mur', 0xf3f3ee, -e / 2 + (i + .5) * e / 7, .05, 0, .12, .95, .04, {}); } }
 }
 function zabuduj() {

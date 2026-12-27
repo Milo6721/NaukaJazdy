@@ -20,11 +20,26 @@ Zakładka „Jazda” ma pięć części:
 4. **Egzamin**: plac z losowaniem zadań, a potem losowa trasa po mieście. Kończy go błąd zagrażający bezpieczeństwu albo dwa razy ten sam błąd.
 5. **Crazy lekcja**: wszystkie przepisy obowiązują, ale świat robi kierowcy na złość.
 
+## Podpowiedzi podczas jazdy
+
+Na środku u góry ekranu jest niebieskie pole z kierunkiem jazdy, a pod nim pomarańczowe pole z podpowiedziami: co mówi przepis w tym miejscu, komu ustąpić, kiedy włączyć kierunkowskaz, kiedy zwolnić i na jaki bieg zmienić. Podpowiedzi zależą od ustawienia „Przestrzegaj zasady”: po jego wyłączeniu znikają. Na egzaminie nie ma ich nigdy. Reguły są w pliku `js/rada.js`.
+
+Przy wyłączonych zasadach bardzo szybka jazda zmienia auto w sportowe.
+
 ## Crazy lekcja
 
-Trasa ma 2 km i trzynaście ustawionych sytuacji: rogatki tuż przed maską, zajechana droga, światło czerwone bez żółtego dokładnie dla gracza, kurier na środku pasa, czerwona fala, niezdecydowany pieszy, kolega z kursu z gasnącym silnikiem, wolny kierowca i ciężarówki z przeciwka, auto skręcające w lewo podczas wyprzedzania, ciężarówka z pola, kacza rodzina, auta krążące po rondzie i zajęta meta.
+Są cztery poziomy:
 
-Każdą z nich da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Scenki są w pliku `js/szalony.js`.
+1. **Pechowy dzień**: 13 sytuacji, między innymi rogatki tuż przed maską, zajechana droga, czerwone światło bez żółtego i ciężarówki z przeciwka.
+2. **Tłumy i kaczki**: 9 sytuacji. Kilkadziesiąt osób wchodzi rzędem na przejście, za nimi idą kaczki, do tego szkolna wycieczka, dziecko z piłką i gęsi.
+3. **Godzina szczytu**: 11 sytuacji, między innymi kolumna elek, auto ruszające spod krawężnika, karetka i tłum z obu stron ulicy.
+4. **Koszmar instruktora**: 16 sytuacji w nocy i w ulewie.
+
+Każdą sytuację da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Poziomy to listy scenek na końcu pliku `js/szalony.js`.
+
+## Zwierzęta i drzewa
+
+Kaczki, kaczory, kaczątka i gęsi mają własne modele z piórami, chodzą gęsiego, rozglądają się i odlatują, gdy ktoś podjedzie za blisko (`js/zwierzeta.js`). Drzewa, krzaki i żywopłoty są zbudowane z gałązek z liśćmi albo igłami (`js/drzewa.js`).
 
 ## Piesi
 

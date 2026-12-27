@@ -83,7 +83,7 @@ const sedzia = {
     } else if (w) {
       if (!this.wSkrz) this.wSkrz = { w, we: null, t: gra.czas, kier: this.kierB, wjV: V }; if (w.rodzaj === 'r' && g.kier > 0) this.prawyR = true; if (g.kier) this.wSkrz.kierT = g.kier;
       const r = this.wlot && this.wlot.w === w ? this.wlot : null;
-      if (r && gra.czas - r.t < 9) for (const p of ruch.auta) if (p.zaGraczem && p.a < (p.krazy ? -5.8 : -3.6) && p.v > 2.5 && Math.hypot(p.x - g.x, p.z - g.z) < 26 && (p.tor.we || p.tor.o !== r.we.o)) { const pl = p.tor.we ? p.tor : p.plan; if (!pl || pl.w !== w || pl.we === r.we) continue; if (r.we.regula === 'glowna' && this.kierB >= 0) continue; if (w.stan && this.kierB >= 0 && r.zielone) continue; this.blad('wymuszenie', null, 10); }
+      if (r && gra.czas - r.t < 9) for (const p of ruch.auta) if (p.zaGraczem && p.a < (p.kolo ? -5.8 : -3.6) && p.v > 2.5 && Math.hypot(p.x - g.x, p.z - g.z) < 26 && (p.tor.we || p.tor.o !== r.we.o)) { const pl = p.tor.we ? p.tor : p.plan; if (!pl || pl.w !== w || pl.we === r.we) continue; if (r.we.regula === 'glowna' && this.kierB >= 0) continue; if (w.stan && this.kierB >= 0 && r.zielone) continue; this.blad('wymuszenie', null, 10); }
     }
     ocenRowery(g, V); this.piesi(V); this.zderzenia(dt);
   },
