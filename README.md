@@ -26,6 +26,12 @@ Na środku u góry ekranu jest niebieskie pole z kierunkiem jazdy, a pod nim pom
 
 Przy wyłączonych zasadach bardzo szybka jazda zmienia auto w sportowe.
 
+## Znane ulice
+
+Trzy prawdziwe ulice: Piotrkowska w Łodzi, Nowy Świat z Krakowskim Przedmieściem w Warszawie oraz Grodzka, Rynek i Floriańska w Krakowie. Przebieg ulic, obrysy domów, latarnie, ławki i drzewa pochodzą z mapy (`js/ulice-dane.js`), a elewacje i zabytki są narysowane w grze (`js/ulice.js`). Nie ma tu żadnych zdjęć. Kolory domów i nazwy sklepów są wymyślone.
+
+Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright).
+
 ## Crazy lekcja
 
 Są cztery poziomy:
@@ -40,6 +46,10 @@ Każdą sytuację da się przejechać bez błędu, a gra zawsze zostawia drogę 
 ## Zwierzęta i drzewa
 
 Kaczki, kaczory, kaczątka i gęsi mają własne modele z piórami, chodzą gęsiego, rozglądają się i odlatują, gdy ktoś podjedzie za blisko (`js/zwierzeta.js`). Drzewa, krzaki i żywopłoty są zbudowane z gałązek z liśćmi albo igłami (`js/drzewa.js`).
+
+## Budynki, las i woda
+
+Szyby odbijają ulicę i niebo z danego miejsca i pory dnia (`js/elewacje.js`). Las ma gęste drzewa, młodniki, kłody, pniaki i poszycie (`js/las.js`). Płoty, ławki, garaże i słupki są twarde, a drewniany płot może się przewrócić. Auto, które wjedzie do rzeki, tonie i wraca na drogę (`js/teren.js`).
 
 ## Piesi
 
@@ -98,6 +108,8 @@ Tryb działa, gdy w ustawieniach wyłączysz „Przestrzegaj zasady”. Gdy jedz
 ## Zderzenia
 
 Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
+
+Potrącony pieszy albo rowerzysta upada jak prawdziwe ciało, chwilę leży, a potem wstaje i idzie albo jedzie dalej. Nie ma krwi (`js/cialo.js`).
 
 ## Przestrzegaj zasady
 

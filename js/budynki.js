@@ -47,6 +47,7 @@ class Rama {
   }
   walec(mat, kol, x, y, z, r1, r2, h, n) {
     const g = new THREE.CylinderGeometry(r1, r2, h, n || 8), q = this.p(x, y + h / 2, z);
+    if (mat === 'cegly') { const u = g.attributes.uv, a = Math.round((r1 + r2) * 3.14 / 4), b = h / 4; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * a, u.getY(i) * b); }
     partia(mat, this.x, this.z).siatka(g, new THREE.Matrix4().makeTranslation(...q), kol); g.dispose();
   }
 }
