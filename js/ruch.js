@@ -198,7 +198,7 @@ class Pieszy {
 function uruchomRuch(ile, piesi, opcje) {
   opcje = opcje || {}; zatrzymajRuch(); ruch.cel = ile; ruch.celPieszych = Math.min(LUDZIE_N, piesi); ruch.t = 0; ruch.opcje = opcje; ruch.karCzas = opcje.karetka ? losuj(35, 60) : 1e9; ruch.pociag = ruch.pociag || { czl: [] }; Object.assign(ruch.pociag, { jedzie: false, czas: opcje.kolej ? opcje.kolejCzas || 9 : losuj(40, 80) });
   if (!ruch.zebry.length) przygotujZebry(); if (!ludzie) przygotujLudzi(); indeksuj();
-  if (pogoda.rodzaj === 'snieg') { wpusc('plug', 35, 130); wpusc('plug', 90, 300); } for (let i = 0; i < ile; i++) wpusc(Math.random() < .06 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 32, 230);
+  if (pogoda.rodzaj === 'snieg' && ile) { wpusc('plug', 35, 130); wpusc('plug', 90, 300); } for (let i = 0; i < ile; i++) wpusc(Math.random() < .06 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 32, 230);
   nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else ukryjCzlowieka(i); }
   pustRowery(opcje);
 }

@@ -90,9 +90,9 @@ class Partia {
   }
 }
 /* partie dzielone na sektory, żeby karta graficzna pomijała to, czego nie widać */
-const SEKTOR = 190, partie = new Map();
+const SEKTOR = 190, partie = new Map(), partieRazem = { wl: false };   // wl: cała komórka mapy Łodzi w jednej siatce
 function partia(mat, x, z) {
-  const k = mat + '|' + Math.floor(x / SEKTOR) + '|' + Math.floor(z / SEKTOR);
+  const k = partieRazem.wl ? mat : mat + '|' + Math.floor(x / SEKTOR) + '|' + Math.floor(z / SEKTOR);
   if (!partie.has(k)) partie.set(k, new Partia());
   return partie.get(k);
 }

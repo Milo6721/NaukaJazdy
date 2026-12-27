@@ -48,7 +48,7 @@ const razem = Object.assign(Object.create(online), {
   /* ---------- moje położenie dla innych ---------- */
   paczka() {
     const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
-    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0), g.kier || 0, z(g.wys, 100), gra.mod && gra.mod.swiat ? 1 : 0];
+    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0), g.kier || 0, z(g.wys, 100), gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0];
   },
   przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
   /* ---------- co klatkę ---------- */
@@ -106,7 +106,7 @@ class Gosc {
     this.cisza += dt; this.stukT -= dt; const p = this.pak, G = this.G, U = G.userData; if (!p) return; const f = p[7], cicho = this.cisza > 2.5, w = kl((razem.teraz() - p[0]) / 1000, 0, 1.3), v = kl(p[5], -20, 90), ob = Math.abs(v) > 2 ? kl(v * Math.tan(kl(p[6], -.6, .6)) / 2.48, -1.5, 1.5) : 0;
     /* między paczkami auto jedzie dalej po łuku, który wynika z prędkości i skrętu kół */
     const kk = p[4] + ob * w / 2, x = p[1] + Math.cos(kk) * v * w, z = p[2] + Math.sin(kk) * v * w, sk = Math.hypot(x - this.x, z - this.z) > 14; if (sk) { this.x = x; this.z = z; this.k = p[3]; this.osobno = false; } else { const e = Math.min(1, dt * 8); this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.x += (x - this.x) * e; this.z += (z - this.z) * e; this.k = kat(this.k + kat(p[3] + ob * w - this.k) * Math.min(1, dt * 10)); }
-    this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === (gra.mod && gra.mod.swiat ? 1 : 0) && this.cisza < 13; G.visible = this.widac && this.d < 500;
+    this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === (gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0) && this.cisza < 13; G.visible = this.widac && this.d < 500;
     if (this.widac && !this.osobno && !styk(g, this)) this.osobno = true; this.twardy = this.widac && this.osobno && !cicho && !(f & (FL.pauza | FL.plac)) && !naPlacu(); if (!G.visible) return; zjawa(G, !this.twardy);
     pokazRywala(this, dt, this.sk); G.position.y = kl(p[9], 0, 3); const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     const n = this.napis; if (n) { const q = kl(this.d / 15, 1, 6), h = .55 * q; n.visible = this.d < 220 && this.d > 1; n.scale.set(h * n.userData.b, h, 1); n.position.set(0, (this.sport ? 1.55 : 2.1) + h * .6, 0); }

@@ -24,8 +24,8 @@ p{margin:0}
 #menu header{background:var(--nieb);color:#fff;padding:max(16px,env(safe-area-inset-top)) 24px 0}
 #menu h1{font-size:28px;display:flex;align-items:center;gap:12px}
 .lka{width:34px;height:34px;font-size:25px}
-#karty{display:flex;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
-#karty button{border:0;background:none;color:#dbe7f6;font:600 17px/1 var(--nag);padding:14px 14px 13px;border-radius:8px 8px 0 0;white-space:nowrap}
+#karty{display:flex;gap:2px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+#karty button{border:0;background:none;color:#dbe7f6;font:600 17px/1 var(--nag);padding:14px 9px 13px;border-radius:8px 8px 0 0;white-space:nowrap}
 #karty button:hover{background:#ffffff1f}
 #karty button[aria-current]{background:var(--tlo);color:var(--nieb)}
 #tresc{flex:1;overflow-y:auto;padding:22px 24px max(28px,env(safe-area-inset-bottom));outline:0;overscroll-behavior:contain}
@@ -241,7 +241,8 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
   #menu{width:100%}
   #menu header{padding-left:16px;padding-right:16px}
   #menu h1{font-size:24px}
-  #karty button{padding:14px 11px;font-size:16px}
+  #karty{gap:0;margin-left:-6px;margin-right:-6px}
+  #karty button{padding:14px 6px;font-size:15px;flex:1 0 auto}
   .dlugi{display:none}
   #tresc{padding:18px 16px 28px}
   .warunki{grid-template-columns:1fr}
@@ -554,3 +555,16 @@ body:has(#hud.wauto:not([hidden])){--hp:0px}
   #hud.gorka #d-recz{display:block;position:absolute;left:8px;width:92px;height:102px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 100px)}
 }
 #hud.film{background:none}
+
+/* karta „Miasta” */
+.mi-szukaj{margin:18px 0 22px;background:var(--jasny);border-radius:12px;padding:14px 16px 16px}
+.mi-szukaj label{display:block;font:600 17px/1.2 var(--nag);margin-bottom:8px}
+.mi-szukaj div{display:flex;gap:8px}
+.mi-szukaj input{flex:1;min-width:0;height:48px;border:1px solid #aebac6;border-radius:9px;background:#fff;color:var(--tekst);font:400 16px/1 var(--tresc);padding:0 14px}
+.miejsca{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0 20px}
+.miejsca button{border:1px solid var(--linia);background:var(--karta);border-radius:10px;padding:12px 14px;text-align:left;min-height:62px}
+.miejsca button:hover{border-color:var(--nieb);background:var(--jasny)}
+.miejsca b{display:block;font:600 17px/1.2 var(--nag)}
+.miejsca span{display:block;color:var(--cichy);font-size:14.5px;line-height:1.35;margin-top:3px}
+.blad{background:#fdeceb;color:#8f0f13;border-radius:9px;padding:10px 14px;margin:12px 0}
+.mi-zas{margin-bottom:14px}

@@ -33,6 +33,20 @@ Trzy prawdziwe ulice: Piotrkowska w Łodzi, Nowy Świat z Krakowskim Przedmieśc
 
 Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright).
 
+## Miasta: Łódź
+
+Karta „Miasta” to cała Łódź w skali 1:1, razem z Nowosolną, Kalonką, Janowem i Byszewami. Można zacząć z listy miejsc, wpisać nazwę ulicy albo wybrać punkt na dużej mapie (klawisz N): „Prowadź tutaj” włącza nawigację, a „Zacznij stąd” przenosi auto. Miasto wczytuje się kawałkami w czasie jazdy.
+
+Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, światła, przejścia dla pieszych, znaki, tory i trasy tramwajów, wiadukty, obrysy i wysokości budynków, chodniki, parki, lasy, woda i latarnie. Elewacje są narysowane w grze według rodzaju i wysokości budynku. Nie są to zdjęcia. Tam, gdzie mapa czegoś nie podaje, szerokość jezdni, liczba pasów, znaki i program świateł są dobrane do rodzaju drogi, więc mogą się różnić od prawdziwych.
+
+- `js/lodz/`: dane mapy, `siec.js` (cała sieć ulic) i kafle `k*.js`,
+- `js/lodz.js`, `js/lodz-domy.js`: wczytywanie, teren, budynki i drobiazgi,
+- `js/lodz-jazda.js`, `js/lodz-ruch.js`: jazda, auta, tramwaje, piesi i ocena,
+- `js/lodz-plan.js`: nawigacja, duża mapa i karta „Miasta”,
+- `narzedzia/lodz1.py`, `narzedzia/lodz2.py`: skrypty, które robią pliki z danych mapy.
+
+Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright). Pliki w `js/lodz/` są bazą pochodną i mają tę samą licencję.
+
 ## Czysty widok drogi
 
 Napisy, podpowiedzi, mapa i liczniki są na paskach obok obrazu, więc nic nie leży na drodze. Działa to w każdym trybie, na komputerze i na telefonie (koniec pliku `css/styl.css`). Prędkość, znak z limitem i bieg można wyświetlić na tylnej szybie auta, a w widoku kierowcy na dole przedniej: Ustawienia, pauza albo klawisz L (`js/szyba.js`).
@@ -166,7 +180,11 @@ npm test
 npm install && npx playwright install chromium && npm run test:gra
 ```
 
-Pierwsze sprawdza sieć dróg, lekcje, pytania, znaki i nazwy w bazie. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe.
+```bash
+npm run test:lodz
+```
+
+Pierwsze sprawdza sieć dróg, lekcje, pytania, znaki i nazwy w bazie. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe. Trzecie sprawdza Łódź: dane, ruch, światła, nawigację i przejazdy.
 
 Oba zestawy można dzielić na części, na przykład `CZESC=0/3`. `NARAZ=1` otwiera w każdej części tylko jedną przeglądarkę.
 
