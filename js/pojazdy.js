@@ -261,21 +261,3 @@ class AutoGracza {
     const m = performance.now() % 760 < 400; U.lewy.visible = m && (this.kier < 0 || this.awar); U.prawy.visible = m && (this.kier > 0 || this.awar); U.stop.visible = this.ham > .08; U.wst.visible = this.wsteczny; U.refl.visible = true; U.snop.visible = pogoda.noc;
   }
 }
-
-/* ---------- piesi: po jednej siatce na część ciała dla wszystkich ---------- */
-const LUDZIE_N = 46; let czesci = null;
-function przygotujLudzi() {
-  const S = (r, y, sx, sy, sz) => { const g = new THREE.SphereGeometry(r, 10, 8); g.scale(sx || 1, sy || 1, sz || 1); g.translate(0, y, 0); return g; }, C = (a, b, h, y) => { const g = new THREE.CylinderGeometry(a, b, h, 8); g.translate(0, y, 0); return g; };
-  const tul = C(.17, .15, .58, 1.12); tul.scale(.8, 1, 1.25); const kur = new Partia(); kur.siatka(tul, new THREE.Matrix4(), 0xffffff); kur.siatka(S(.2, 1.4, .78, .5, 1.15), new THREE.Matrix4(), 0xffffff);
-  const noga = new Partia(); noga.siatka(C(.085, .065, .84, -.42), new THREE.Matrix4(), 0xffffff); pudloP(noga, .05, -.88, 0, .25, .08, .1, 0x30271f); const reka = C(.055, .045, .6, -.28), M = () => new THREE.MeshLambertMaterial({ vertexColors: false }), V = () => new THREE.MeshLambertMaterial({ vertexColors: true });
-  const I = (g, m) => { const i = new THREE.InstancedMesh(g, m, LUDZIE_N); i.castShadow = true; i.frustumCulled = false; for (let n = 0; n < LUDZIE_N; n++) i.setColorAt(n, new THREE.Color(1, 1, 1)); scena.add(i); return i; };
-  czesci = { glowa: I(S(.115, 1.62, 1, 1.18, .95), M()), wlosy: I(S(.125, 1.66, 1, 1.1, 1), M()), tul: I(kur.geometria(), V()), nL: I(noga.geometria(), V()), nP: I(noga.geometria(), V()), rL: I(reka, M()), rP: I(reka, M()) };
-}
-const SKORA = [0xe8b998, 0xd9a47f, 0xf0c8a8, 0xa8704a, 0xc68b62], WLOSY = [0x2b1d14, 0x5a3a1f, 0xa9793f, 0x1a1817, 0x9c9a96], KURTKI = [0x8c2f39, 0x2f4858, 0x3f6f4a, 0xd1a23a, 0x55585c, 0x274690, 0xa65b38, 0xd9d4c7, 0x6b4c7a], SPODNIE = [0x26303d, 0x3a3f45, 0x57493b, 0x1e2226, 0x44586e];
-function ubierz(i) { const c = new THREE.Color(), U = (k, t) => { czesci[k].setColorAt(i, c.copy(kolLin(losEl(t)))); czesci[k].instanceColor.needsUpdate = true; }; U('glowa', SKORA); U('wlosy', WLOSY); const kur = losEl(KURTKI), sp = losEl(SPODNIE); for (const k of ['tul', 'rL', 'rP']) { czesci[k].setColorAt(i, c.copy(kolLin(kur))); czesci[k].instanceColor.needsUpdate = true; } for (const k of ['nL', 'nP']) { czesci[k].setColorAt(i, c.copy(kolLin(sp))); czesci[k].instanceColor.needsUpdate = true; } }
-const _mb = new THREE.Matrix4(), _mc = new THREE.Matrix4(), _md = new THREE.Matrix4();
-function ustawCzlowieka(i, x, y, z, k, faza, zamach, sk) {
-  _mb.makeRotationY(-k); _mb.scale(new THREE.Vector3(sk, sk, sk)); _mb.setPosition(x, y + Math.abs(Math.sin(faza)) * .025 * zamach, z); for (const n of ['glowa', 'tul']) czesci[n].setMatrixAt(i, _mb); _mc.makeTranslation(-.025, .02, 0); czesci.wlosy.setMatrixAt(i, _md.multiplyMatrices(_mb, _mc));
-  const K = (n, py, pz, a) => { _mc.makeRotationZ(a); _mc.setPosition(0, py, pz); czesci[n].setMatrixAt(i, _md.multiplyMatrices(_mb, _mc)); }, s = Math.sin(faza) * .55 * zamach; K('nL', .9, -.09, s); K('nP', .9, .09, -s); K('rL', 1.4, -.235, -s * .8); K('rP', 1.4, .235, s * .8);
-}
-function ludzieGotowi() { for (const k in czesci) czesci[k].instanceMatrix.needsUpdate = true; }

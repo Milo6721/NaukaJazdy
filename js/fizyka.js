@@ -65,13 +65,9 @@ function krokUpadku(p, dt) {
   } else if (u.faza === 'lezy') { if (wProstokacie(gracz, p.x, p.z, .75)) { const c = Math.cos(gracz.k), s = Math.sin(gracz.k), b = -(p.x - gracz.x) * s + (p.z - gracz.z) * c, z = b < 0 ? -1 : 1; p.x -= s * z * 3 * dt; p.z += c * z * 3 * dt; u.t = Math.min(u.t, .5); } if (u.t > u.lez) { u.faza = 'wstaje'; u.t = 0; } }
   else if (u.faza === 'wstaje') { u.a = Math.PI / 2 * (1 - gladko(0, 1.5, u.t)); if (u.t > 1.6) { u.faza = 'idzie'; const m = n || { o: p.o, s: p.s, bok: p.bok }; p.o = m.o; p.s = m.s; p.bok = m.bok; p.str = m.bok < 0 ? -1 : 1; if (!m.o.u.chodnik) p.od = 1.6; } }
   else { const cel = p.str * (p.o.u.pol + (p.od || 1.4)), d = cel - p.bok, v = p.tempo * 1.15; p.bok += kl(d, -v * dt, v * dt); const q = p.miejsce(p.bok); p.x = q.x; p.z = q.z; p.k = kat(p.k + kat(p.o.os.at(p.s).k + (d > 0 ? 1 : -1) * Math.PI / 2 - p.k) * Math.min(1, dt * 6)); p.faza += v * dt * 4.1; ustawCzlowieka(p.i, p.x, Math.abs(p.bok) > p.o.u.pol && p.o.u.chodnik ? .14 : .01, p.z, p.k, p.faza, 1, p.sk); if (Math.abs(d) < .08) { p.upadek = null; ruch.leza.delete(p); if (p.o.u.chodnik) { p.stan = 'idzie'; p.kier = Math.random() < .5 ? 1 : -1; } else { p.stan = 'stoi'; } } return; }
-  const lot = u.faza === 'lot' && u.y > .02, m = Math.sin(u.t * 15); ustawLezacego(p, gr + u.y, u, lot ? [2.2 + m * .5, -1.6 - m * .5, .7 + m * .3, -.5 - m * .3] : u.faza === 'wstaje' ? [1.2 * Math.sin(u.a), 1.5 * Math.sin(u.a), 1.1 * Math.sin(u.a * 2), .3] : [2.3, .7, .28, -.22]);
+  const lot = u.faza === 'lot' && u.y > .02; ustawLezacego(p, gr + u.y, u, null, lot);
 }
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _m1 = new THREE.Matrix4();
-function ustawLezacego(p, y, u, kon) {
-  _q1.setFromAxisAngle(_v1.set(u.dz, 0, -u.dx), u.a); _q2.setFromAxisAngle(_v2.set(0, 1, 0), -p.k); _q1.multiply(_q2); _mb.compose(_v1.set(p.x, y + lerp(.9 * p.sk, .19, Math.sin(u.a)), p.z), _q1, _v2.set(p.sk, p.sk, p.sk)); _mb.multiply(_m1.makeTranslation(0, -.9, 0)); for (const n of ['glowa', 'tul']) czesci[n].setMatrixAt(p.i, _mb); _mc.makeTranslation(-.025, .02, 0); czesci.wlosy.setMatrixAt(p.i, _md.multiplyMatrices(_mb, _mc));
-  [['rL', 1.4, -.235, kon[0]], ['rP', 1.4, .235, kon[1]], ['nL', .9, -.09, kon[2]], ['nP', .9, .09, kon[3]]].forEach(([n, py, pz, a]) => { _mc.makeRotationZ(a); _mc.setPosition(0, py, pz); czesci[n].setMatrixAt(p.i, _md.multiplyMatrices(_mb, _mc)); });
-}
 
 /* ---------- lekkie przedmioty przy drodze ---------- */
 const LUZNE = {

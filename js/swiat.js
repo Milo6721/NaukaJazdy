@@ -418,7 +418,7 @@ function inicjujScene() {
   scena = new THREE.Scene(); scena.fog = new THREE.Fog(0xffffff, 200, 700); kamera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .3, 1600);
   render = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); render.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); render.setSize(innerWidth, innerHeight);
   render.outputEncoding = THREE.sRGBEncoding; render.toneMapping = THREE.ACESFilmicToneMapping; render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap; document.getElementById('scena').appendChild(render.domElement);
-  otocz = new THREE.HemisphereLight(0xffffff, 0x888888, .6); scena.add(otocz); slonce = new THREE.DirectionalLight(0xffffff, 2); slonce.castShadow = true; slonce.shadow.mapSize.set(2048, 2048); const c = slonce.shadow.camera; c.left = c.bottom = -75; c.right = c.top = 75; c.near = 20; c.far = 420; slonce.shadow.bias = -.0006; slonce.shadow.normalBias = .05; scena.add(slonce, slonce.target);
+  otocz = new THREE.HemisphereLight(0xffffff, 0x888888, .6); scena.add(otocz); slonce = new THREE.DirectionalLight(0xffffff, 2); slonce.castShadow = true; slonce.shadow.mapSize.set(2048, 2048); const c = slonce.shadow.camera; c.left = c.bottom = -75; c.right = c.top = 75; c.near = 20; c.far = 420; slonce.shadow.bias = -.00015; slonce.shadow.normalBias = .03; slonce.shadow.normalBias = .05; scena.add(slonce, slonce.target);
   przygotujMaterialy(); budujNiebo(); pmrem = new THREE.PMREMGenerator(render);
   addEventListener('resize', dopasujObraz);
 }

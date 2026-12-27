@@ -194,9 +194,9 @@ class Pieszy {
 /* ---------- start, krok, sprzątanie ---------- */
 function uruchomRuch(ile, piesi, opcje) {
   opcje = opcje || {}; zatrzymajRuch(); ruch.cel = ile; ruch.celPieszych = Math.min(LUDZIE_N, piesi); ruch.t = 0; ruch.opcje = opcje; ruch.karCzas = opcje.karetka ? losuj(35, 60) : 1e9; ruch.pociag = ruch.pociag || { czl: [] }; Object.assign(ruch.pociag, { jedzie: false, czas: opcje.kolej ? opcje.kolejCzas || 9 : losuj(40, 80) });
-  if (!ruch.zebry.length) przygotujZebry(); if (!czesci) przygotujLudzi(); indeksuj();
+  if (!ruch.zebry.length) przygotujZebry(); if (!ludzie) przygotujLudzi(); indeksuj();
   if (pogoda.rodzaj === 'snieg') { wpusc('plug', 35, 130); wpusc('plug', 90, 300); } for (let i = 0; i < ile; i++) wpusc(Math.random() < .06 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 32, 230);
-  nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else for (const k in czesci) czesci[k].setMatrixAt(i, _mb.makeScale(0, 0, 0)); }
+  nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else ukryjCzlowieka(i); }
   pustRowery(opcje);
 }
 function zatrzymajRuch() { while (ruch.auta.length) usun(ruch.auta[0]); sprzatnijRowery(); ruch.celR = 0; ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
