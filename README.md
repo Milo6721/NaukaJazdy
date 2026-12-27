@@ -47,9 +47,11 @@ Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, świat�
 
 Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright). Pliki w `js/lodz/` są bazą pochodną i mają tę samą licencję.
 
-## Czysty widok drogi
+## Ekran jazdy
 
-Napisy, podpowiedzi, mapa i liczniki są na paskach obok obrazu, więc nic nie leży na drodze. Działa to w każdym trybie, na komputerze i na telefonie (koniec pliku `css/styl.css`). Prędkość, znak z limitem i bieg można wyświetlić na tylnej szybie auta, a w widoku kierowcy na dole przedniej: Ustawienia, pauza albo klawisz L (`js/szyba.js`).
+Obraz zajmuje cały ekran. Na górze jest niebieska nawigacja, a pod nią pomarańczowe podpowiedzi. Przekroczenia przepisów to dwa małe czerwone napisy w górnych rogach: w lewym widać, co się stało, a w prawym, co za to grozi (`ui.naroza`). Omijają mapkę, nawigację i licznik.
+
+Prędkość, znak z limitem i bieg można dodatkowo wyświetlić na tylnej szybie auta, a w widoku kierowcy na dole przedniej: Ustawienia, pauza albo klawisz L (`js/szyba.js`).
 
 ## Crazy lekcja
 
