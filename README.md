@@ -12,13 +12,14 @@ npm start
 
 ## Kurs
 
-Zakładka „Jazda” ma pięć części:
+Zakładka „Jazda” ma sześć części:
 
 1. **Plac manewrowy**: sprawdzenie auta pod otwartą maską (olej, płyn chłodzący, hamulcowy i do spryskiwaczy), klakson, światła, przygotowanie do jazdy, łuk, cofanie po łuku ruszanie na wzniesieniu i wjazd tyłem do garażu. Można też zrobić cały plac naraz.
 2. **Jazda po mieście**: krótkie lekcje, parkowanie i jazda dowolna. Są też rowerzyści, zawracanie na trzy razy i droga ekspresowa z pasem rozbiegowym, wyprzedzaniem i zjazdem.
 3. **Trasy egzaminacyjne**: siedem dłuższych tras z podpowiedziami. Miasto jest zmyślone, więc nie są to trasy żadnego prawdziwego ośrodka.
 4. **Egzamin**: plac z losowaniem zadań, a potem losowa trasa po mieście. Kończy go błąd zagrażający bezpieczeństwu albo dwa razy ten sam błąd.
-5. **Crazy lekcja**: wszystkie przepisy obowiązują, ale świat robi kierowcy na złość.
+5. **Znane ulice**: Piotrkowska, Nowy Świat z Krakowskim Przedmieściem i krakowska Droga Królewska.
+6. **Crazy lekcja**: wszystkie przepisy obowiązują, ale świat robi kierowcy na złość.
 
 ## Podpowiedzi podczas jazdy
 
