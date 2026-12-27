@@ -16,12 +16,12 @@
 <div id="ladowanie" role="status"><div class="l-srodek"><div class="l-znak"><span>L</span></div><p id="l-tekst">wczytywanie</p><div class="l-pas"><i id="l-pasek"></i></div></div></div>
 
 <div id="hud" hidden>
-  <div id="h-gora"><span id="h-pkt"></span><button id="b-pauza" type="button" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+  <div id="h-gora"><span id="h-pkt"></span><button id="b-mapa" type="button" data-a="planOtworz" aria-label="Duża mapa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg></button><button id="b-pauza" type="button" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
   <div id="w-gora"><p><b id="w-poz"></b><span id="w-ile"></span></p><div><span id="w-okr"></span><b id="w-czas"></b><span id="w-rek"></span></div></div>
   <ol id="w-lista"></ol>
   <div id="licznik" aria-live="assertive"></div>
   <div id="komunikaty" aria-live="polite"></div>
-  <div id="mapka"><div id="nawig"><svg id="n-strz" viewBox="0 0 48 48" aria-hidden="true"></svg><div><b id="n-odl"></b><span id="n-txt"></span></div></div><canvas id="mapa" width="480" height="400" aria-hidden="true"></canvas><span id="h-razem" role="status" hidden></span></div>
+  <div id="mapka"><div id="nawig"><svg id="n-strz" viewBox="0 0 48 48" aria-hidden="true"></svg><div><b id="n-odl"></b><span id="n-txt"></span></div></div><canvas id="mapa" width="480" height="400" aria-hidden="true"></canvas><span id="h-razem" role="status" hidden></span><i id="m-ikona" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></i></div>
   <div id="dol">
   <div id="skrzynia" hidden><div id="s-obr" aria-hidden="true"><i></i></div><svg id="s-tor" viewBox="0 0 168 124" role="img" aria-label="Dźwignia zmiany biegów"></svg><p id="s-rada"></p></div>
   <div id="zegar"><div id="w-obr" aria-hidden="true"><i></i></div><div id="limit"><span></span></div><div id="kmh"><b>0</b><small>km/h</small></div><div id="kontrolki"><svg id="k-l" viewBox="0 0 24 24"><path d="M11 4 2 12l9 8v-5h11V9H11z"/></svg><span id="bieg">N</span><svg id="k-p" viewBox="0 0 24 24"><path d="m13 4 9 8-9 8v-5H2V9h11z"/></svg></div></div>
@@ -34,6 +34,12 @@
   </div>
 </div>
 
+<section id="plan" role="dialog" aria-modal="true" aria-label="Mapa miasta" hidden>
+  <canvas id="plan-c" aria-hidden="true"></canvas>
+  <div id="plan-gora"><h2>Mapa miasta</h2><select id="plan-ul" aria-label="Wybierz ulicę"></select><button type="button" id="plan-x" data-a="planX" aria-label="Zamknij mapę"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div id="plan-lupa"><button type="button" data-a="planPlus" aria-label="Przybliż"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-a="planMinus" aria-label="Oddal"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" data-a="planJa" aria-label="Pokaż moje auto"><svg viewBox="0 0 24 24"><path d="M12 4l7 16-7-4-7 4z"/></svg></button><button type="button" data-a="planCale" aria-label="Pokaż całe miasto"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  <div id="plan-dol" aria-live="polite"></div>
+</section>
 <div id="kontrola" hidden><div id="punkty"></div><section id="kontrola-k" aria-label="Sprawdzenie auta"></section></div>
 
 <main id="menu" hidden>
@@ -74,5 +80,6 @@
 <script src="js/online.js"></script>
 <script src="js/razem.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/plan.js"></script>
 </body>
 </html>

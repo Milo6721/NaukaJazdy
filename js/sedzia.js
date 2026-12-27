@@ -49,7 +49,7 @@ function styk(a, b) {
   return naj;
 }
 const sedzia = {
-  zerowanie() { Object.assign(this, { ost: {}, lista: [], pkt: 100, vT: 0, vEp: 0, lewaT: 0, chT: 0, wlot: null, wSkrz: null, minV: 99, kierB: 0, karT: 0, zielT: 0, odT: 0, toryMin: 99, prevD: null, prevO: null, kolT: 0, jazda: true, zebraB: null, prawyR: false }); },
+  zerowanie() { Object.assign(this, { ost: {}, lista: [], pkt: 100, vT: 0, vZgl: false, vEp: 0, lewaT: 0, chT: 0, wlot: null, wSkrz: null, minV: 99, kierB: 0, karT: 0, zielT: 0, odT: 0, toryMin: 99, prevD: null, prevO: null, kolT: 0, jazda: true, zebraB: null, prawyR: false }); },
   /* zapisuje błąd; ten sam rodzaj najwyżej raz na kilka sekund */
   blad(kod, dod, przerwa) {
     const t = gra.czas, B = BLEDY[kod]; if (gra.cicho) { const j = this.ost[kod] === undefined || t - this.ost[kod] >= 1.2; if (j) this.ost[kod] = t; return j; } if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
@@ -65,7 +65,7 @@ const sedzia = {
         const zi = P.wezel.stan && P.wezel.stan[we.grupa] === 'zielone' && V < .3 && P.d < 6 && P.d > -1 && ![...ruch.goscie, ...ruch.auta].some(q => wProstokacie(q, g.x + Math.cos(g.k) * 7, g.z + Math.sin(g.k) * 7, 2)) && !(we.z && pieszyNa(we.z)) && planGracza() && !mozeWjechac({ plan: planGracza(), rodzaj: 'auto', czekal: 0, v: 0, dl: g.dl, sz: g.sz, nr: 0 }, 1) && !(ruch.wezel.get(P.wezel.id) || []).length; this.zielT = zi ? this.zielT + dt : 0; if (this.zielT > 9) { this.zielT = 0; this.blad('tamowanie', null, 20); } }
       if (this.wSkrz) this.poSkrzyzowaniu(P);
       /* ---- prędkość ---- */
-      const lim = u.limit, nad = gra.lekcja.egzamin ? kmh - lim : 0; /* prędkość oceniamy tylko na egzaminie */ if (nad > 4) { this.vT += dt; this.vEp = Math.max(this.vEp, nad); if (this.vT > 1.6 && !this.vZgl) { this.vZgl = true; const m = mandatV(Math.round(nad)); this.blad(nad > 30 ? 'predkosc2' : 'predkosc', { opis: 'o ' + Math.round(nad) + ' km/h', mandat: m[0], karne: m[1] }, 8); } else if (this.vZgl && nad > 32 && this.ost.predkosc2 === undefined) { const m = mandatV(Math.round(nad)); this.blad('predkosc2', { opis: 'o ' + Math.round(nad) + ' km/h', mandat: m[0], karne: m[1] }); } } else if (nad < 1) { this.vT = 0; this.vZgl = false; }
+      const lim = u.limit, nad = kmh - lim; if (nad > 4) { this.vT += dt; this.vEp = Math.max(this.vEp, nad); if (this.vT > 1.6 && !this.vZgl) { this.vZgl = true; const m = mandatV(Math.round(nad)); this.blad(nad > 30 ? 'predkosc2' : 'predkosc', { opis: 'o ' + Math.round(nad) + ' km/h', mandat: m[0], karne: m[1] }, 8); } else if (this.vZgl && nad > 32 && this.ost.predkosc2 === undefined) { const m = mandatV(Math.round(nad)); this.blad('predkosc2', { opis: 'o ' + Math.round(nad) + ' km/h', mandat: m[0], karne: m[1] }); } } else if (nad < 1) { this.vT = 0; this.vZgl = false; }
       /* ---- tor jazdy ---- */
       const zat = swiat.miejsca.some(m => Math.hypot(m.x - g.x, m.z - g.z) < 7), rob = o === ZWEZENIE.o && P.sOs > ZWEZENIE.od - 24 && P.sOs < ZWEZENIE.do + 24, stoi = [...ruch.goscie, ...ruch.auta].some(q => (q.v < 1 || q.rodzaj === 'rower') && Math.hypot(q.x - g.x, q.z - g.z) < 14);
       if (!u.jedno && P.bok < -.55 && V > 1 && !rob && !stoi && P.d > 1 && !g.wsteczny) { this.lewaT += dt; if (this.lewaT > 2.4) { this.lewaT = 0; this.blad('lewa', null, 9); } if (u.las && this.lewaT > .5 && Math.abs(kat(o.os.at(P.sOs + 10).k - o.os.at(P.sOs - 4).k)) > .22) this.blad('ciagla', null, 12); } else this.lewaT = 0;

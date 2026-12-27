@@ -67,13 +67,19 @@ Gra podpowiada właściwy bieg na zielono. Ruszanie z trójki lub wyższego bieg
 
 ## Tryb sportowy
 
-Gdy jedziesz o ponad 12 km/h za szybko, elka zmienia się w płaskie sportowe auto: jest szybsze, lepiej trzyma się drogi i nie dostajesz punktów karnych za prędkość. Po zwolnieniu do limitu wraca elka. Na placu i na egzaminie ten tryb nie działa, a na egzaminie prędkość jest oceniana.
+Tryb działa, gdy w ustawieniach wyłączysz „Przestrzegaj zasady”. Gdy jedziesz wtedy o ponad 12 km/h za szybko, elka zmienia się w płaskie sportowe auto: jest szybsze i lepiej trzyma się drogi. Po zwolnieniu do limitu wraca elka. Na placu i na egzaminie ten tryb nie działa, a na egzaminie prędkość jest oceniana.
 
 ## Zderzenia
 
 Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijają się, gną, a po mocnym uderzeniu w bok dachują. Znaki, pachołki, słupki i kosze da się przewrócić. W jeździe dowolnej gra toczy się dalej, a w lekcjach przyjeżdża patrol. Klawisz R stawia naprawione auto na drodze.
 
-Mandaty i uwagi w jeździe dowolnej włącza pole „Instruktor pilnuje przepisów”.
+## Przestrzegaj zasady
+
+Przełącznik jest w ustawieniach, przy jeździe dowolnej i w oknie pauzy. Włączony pilnuje wszystkich przepisów naraz: kierunkowskazów, znaków, świateł, pierwszeństwa, pieszych, prędkości i odstępu. Przed skrętem na trasie przypomina też o kierunkowskazie. Wyłączony daje jazdę na luzie, bez uwag, mandatów i oceny. Egzamin i plac są oceniane zawsze.
+
+## Duża mapa
+
+Kliknij małą mapę, ekran w aucie albo naciśnij N. Mapę przesuwasz myszą lub palcem, a przybliżasz kółkiem, dwoma palcami albo przyciskami. W jeździe dowolnej kliknij ulicę i wybierz „Prowadź tutaj” albo „Zacznij stąd”. Na czas oglądania mapy jazda się zatrzymuje.
 
 ## Własna rejestracja
 

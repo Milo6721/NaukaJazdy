@@ -2,7 +2,7 @@
    GRA — stan jazdy, nawigacja, sterowanie, kamera, pętla główna
    ============================================================ */
 'use strict';
-const zapis = (() => { const d = { wyniki: {}, testy: [], bledneP: [], znaneP: [], ust: { dzwiek: true, glos: true, trasa: true, jakosc: 'auto', pogoda: 'slonce', noc: false, zasady: false, uwagi: false, skrzynia: 'auto', dzial: 'plac', rejestracja: '', razem: false } }; try { const z = JSON.parse(localStorage.getItem('autoszkola3d') || '{}'); Object.assign(d, z, { ust: Object.assign(d.ust, z.ust) }); } catch (e) { /* tryb prywatny — gramy bez zapisu */ } return d; })();
+const zapis = (() => { const d = { wyniki: {}, testy: [], bledneP: [], znaneP: [], ust: { dzwiek: true, glos: true, trasa: true, jakosc: 'auto', pogoda: 'slonce', noc: false, przepisy: true, skrzynia: 'auto', dzial: 'plac', rejestracja: '', razem: false } }; try { const z = JSON.parse(localStorage.getItem('autoszkola3d') || '{}'); Object.assign(d, z, { ust: Object.assign(d.ust, z.ust) }); } catch (e) { /* tryb prywatny — gramy bez zapisu */ } return d; })();
 function zapisz() { try { localStorage.setItem('autoszkola3d', JSON.stringify(zapis)); } catch (e) { /* brak miejsca lub dostępu */ } }
 const gra = { stan: 'menu', lekcja: JAZDA_DOWOLNA, nr: -1, czas: 0, celNr: 0, trasa: [], cel: null, kamera: 'za', wstrzas: 0, stoi: 0, dyst: 0, duch: true };
 const st = { gaz: 0, ham: 0, skret: 0, recz: false, analog: false }, klaw = {};
@@ -24,13 +24,15 @@ function rysujStrzalki() {
 /* ---------- start lekcji ---------- */
 let autaParking = [];
 function zacznij(L, nr) {
-  dzwiek.start(); kontrola.sprzataj(); gra.lekcja = L; gra.etapy = etapyLekcji(L); gra.etap = 0; const T = L.trasy ? losEl(LEKCJE.filter(q => q.dz === 'trasy' && !q.kolej)) : L; gra.cele = T.cele || []; gra.start = T.start; gra.nr = nr; gra.czas = 0; gra.celNr = 0; gra.stoi = 0; gra.dyst = 0; gra.przezSkrzyzowanie = 0; gra.trasa = []; gra.cel = gra.celP = null; gra.podp = {}; gra.radaT = 6; gra.radaNr = 0; gra.wynik = null; gra.duch = false; gra.trudne = 0; gra.awT = 0; gra.cicho = !!L.dowolna && !zapis.ust.uwagi; fizyka.odNowa();
+  dzwiek.start(); kontrola.sprzataj(); gra.lekcja = L; gra.etapy = etapyLekcji(L); gra.etap = 0; const T = L.trasy ? losEl(LEKCJE.filter(q => q.dz === 'trasy' && !q.kolej)) : L; gra.cele = T.cele || []; gra.start = T.start; gra.nr = nr; gra.czas = 0; gra.celNr = 0; gra.stoi = 0; gra.dyst = 0; gra.przezSkrzyzowanie = 0; gra.trasa = []; gra.cel = gra.celP = null; gra.podp = {}; gra.radaT = 6; gra.radaNr = 0; gra.wynik = null; gra.duch = false; gra.trudne = 0; gra.awT = 0; fizyka.odNowa();
   const pg = L.pogoda || zapis.ust.pogoda, noc = L.noc || zapis.ust.noc; if (pogoda.rodzaj !== pg || pogoda.noc !== !!noc || pg === 'snieg') ustawPogode(pg, noc);
   sedzia.zerowanie(); ustawEtap(); if (gra.stan !== 'kontrola') { ui.jazda(L); dzwiek.wlacz(true); }
 }
+/* „Przestrzegaj zasady” w ustawieniach: po wyłączeniu nikt nie ocenia jazdy. Egzamin i plac oceniają zawsze */
+function ustalZasady() { gra.cicho = !gra.lekcja.egzamin && !zapis.ust.przepisy && !naPlacu(); }
 /* ustawia auto i ruch do bieżącego zadania: placu albo jazdy po mieście */
 function ustawEtap() {
-  if (gra.mod && gra.mod.schowaj) gra.mod.schowaj();  const L = gra.lekcja, typ = gra.typ = gra.etapy[gra.etap], M = gra.mod = MODULY[typ] || null; gra.luk = L.typ === 'tylem' ? 1 : 0; gra.stoi = 0; gra.celPark = false; gra.trasa = []; gra.cel = gra.celP = gra.man = null; gracz.duch = false; gracz.bezWst = typ === 'gorka';
+  if (gra.mod && gra.mod.schowaj) gra.mod.schowaj();  const L = gra.lekcja, typ = gra.typ = gra.etapy[gra.etap], M = gra.mod = MODULY[typ] || null; ustalZasady(); gra.luk = L.typ === 'tylem' ? 1 : 0; gra.stoi = 0; gra.celPark = false; gra.trasa = []; gra.cel = gra.celP = gra.man = null; gracz.duch = false; gracz.bezWst = typ === 'gorka';
   if (typ === 'luk') { const q = PLAC.tor.at(gra.luk ? PLAC.tor.L - 2.9 : 2.9); gracz.ustaw(q.x, q.z, q.k); } else if (typ === 'miasto' || typ === 'parking') { const { o, zw } = odcinekMiedzy(gra.start[0], gra.start[1]), q = punktDrogi(o, zw, gra.start[2], o.u.pas); gracz.ustaw(q.x, q.z, q.k); gracz.wys = 0; }
   gracz.manual = zapis.ust.skrzynia === 'man'; if (gracz.manual) { gracz.bieg = gracz.nowy = 0; gracz.galka = [...KULISA[0]]; gracz.galka0 = KULISA[0]; } gra.luzT = 0; gracz.awar = false; gracz.G.visible = true; _wg = null; sedzia.prevD = sedzia.prevO = sedzia.wSkrz = sedzia.wlot = null; ruch.graczPas = null; ruch.graczTrasa = p => { const i = gra.trasa.findIndex(q => q.o === p.o && q.zw === p.zw), n = gra.trasa[i + 1]; return i >= 0 && n ? ramieOd(p.wezel, n.o) : null; };
   const pl = naPlacu(); uruchomRuch(pl ? 0 : L.ruch, pl ? 0 : L.piesi, { kolej: !pl && L.kolej, karetka: !pl && L.karetka, kolejCzas: 7, rowery: !pl && !M && L.rowery, rowerG: L.rowerG }); if (L.karSzybko) ruch.karCzas = 14;
@@ -47,28 +49,31 @@ function nastepnyCel() {
   else { const { o, zw } = odcinekMiedzy(c[0], c[1]), q = punktDrogi(o, zw, c[2], o.u.pol - 1.2); gra.celP = { o, zw, s: c[2], x: q.x, z: q.z, k: q.k }; ustawZnacznik(q.x, q.z, q.k, 11, 2.5); }
   przeliczTrase();
 }
-function przeliczTrase() { if (!gra.celP) return; const P = ruch.graczPas || pasGracza(); if (!P) return; let t = wyznaczTrase({ o: P.o, zw: P.zw }, gra.celP); if (P.o === gra.celP.o && P.zw === gra.celP.zw && P.s > gra.celP.s + 9) { /* cel został z tyłu: objazd */ const w = wezelKonca(P.o, P.zw), r = wyjazdy(w, ramieOd(w, P.o)); let naj = null; for (const e of r) { const u = wyznaczTrase({ o: e.o, zw: e.zw }, gra.celP), d = u.reduce((a, q) => a + q.o.L, 0); if (u.length && (!naj || d < naj.d)) naj = { d, u }; } t = naj ? [{ o: P.o, zw: P.zw }, ...naj.u] : t; } gra.trasa = t; }
+function przeliczTrase() { if (!gra.celP) return; const P = ruch.graczPas || pasGracza(); if (!P) return; const t = trasaDo(P, gra.celP); gra.trasa = t.length ? t : [{ o: P.o, zw: P.zw }]; }
 
 /* ---------- nawigacja: następny manewr ---------- */
 const SLOWA = { prawo: 'skręć w prawo', lewo: 'skręć w lewo', prosto: 'jedź prosto', zawracanie: 'zawróć' };
 function manewr() {
   const P = ruch.graczPas, T = gra.trasa; if (!P || !T.length) return null; const i = T.findIndex(q => q.o === P.o && q.zw === P.zw); if (i < 0) { if (gra.czas - (gra.przel || -9) > 1.2) { gra.przel = gra.czas; przeliczTrase(); } return null; }
+  if (!i && T.length > 2 && T[T.length - 1].o === P.o && T[T.length - 1].zw === P.zw && P.s <= gra.celP.s + 9) { przeliczTrase(); return null; }
   if (i === T.length - 1) { const d = gra.celP.s - P.s; if (d < -11) { przeliczTrase(); return null; } return { typ: 'cel', d: Math.max(0, d) }; } const w = P.wezel, a = ramieOd(w, P.o), b = ramieOd(w, T[i + 1].o), typ = rodzajSkretu(a, b); let zjazd = 0; if (w.rodzaj === 'r') { const n = w.ramiona.length; zjazd = ((a.nr - b.nr) % n + n) % n || n; } return { typ, d: Math.max(0, P.d), zjazd, ulica: T[i + 1].o.u.nazwa, w };
 }
+/* gdy zasady są włączone, przed skrętem przypomina o kierunkowskazie; na egzaminie trzeba pamiętać samemu */
+function przypomnijKierunek(m) { const k = m.typ === 'prawo' ? 1 : m.typ === 'lewo' ? -1 : 0; if (!k || m.zjazd || gra.cicho || gra.lekcja.egzamin || m.d > Math.max(32, Math.abs(gracz.v) * 3) || Math.abs(gracz.v) < 1 || gracz.kier === k) return; const kl0 = m.w.id + k; if (gra.przyp === kl0 && gra.czas - gra.przypT < 25) return; gra.przyp = kl0; gra.przypT = gra.czas; ui.komunikat('Włącz ' + (k > 0 ? 'prawy' : 'lewy') + ' kierunkowskaz' + (ui.dotyk() ? '.' : ': klawisz ' + (k > 0 ? 'E' : 'Q') + '.'), '', 3200); }
 function krokNawigacji() {
-  const m = gra.man = manewr(); if (!m) return; const L = gra.lekcja, klucz = (m.w ? m.w.id : 'cel') + gra.celNr + (ruch.graczPas ? ruch.graczPas.o.id : ''); const prog = Math.max(70, Math.abs(gracz.v) * 7); if (m.d < prog && gra.podp.k !== klucz) { gra.podp.k = klucz; if (m.typ === 'cel') { if (!gra.celPark) dzwiek.powiedz('Zatrzymaj się przy prawej krawędzi, w zielonym polu.'); else dzwiek.powiedz('Zaparkuj w oznaczonym miejscu.'); } else dzwiek.powiedz(m.zjazd ? 'Na rondzie ' + ['', 'pierwszy', 'drugi', 'trzeci', 'czwarty'][m.zjazd] + ' zjazd.' : 'Na najbliższym skrzyżowaniu ' + SLOWA[m.typ] + '.'); }
+  const m = gra.man = manewr(); if (!m) return; przypomnijKierunek(m); const L = gra.lekcja, klucz = (m.w ? m.w.id : 'cel') + gra.celNr + (ruch.graczPas ? ruch.graczPas.o.id : ''); const prog = Math.max(70, Math.abs(gracz.v) * 7); if (m.d < prog && gra.podp.k !== klucz) { gra.podp.k = klucz; if (m.typ === 'cel') { if (!gra.celPark) dzwiek.powiedz('Zatrzymaj się przy prawej krawędzi, w zielonym polu.'); else dzwiek.powiedz('Zaparkuj w oznaczonym miejscu.'); } else dzwiek.powiedz(m.zjazd ? 'Na rondzie ' + ['', 'pierwszy', 'drugi', 'trzeci', 'czwarty'][m.zjazd] + ' zjazd.' : 'Na najbliższym skrzyżowaniu ' + SLOWA[m.typ] + '.'); }
 }
 
 /* ---------- zaliczanie celu ---------- */
 function krokCelu(dt) {
-  if (gra.mod) { gra.mod.krok(dt); return; }  if (gra.typ === 'gorka') { wzniesienie.krok(dt); return; } const g = gracz, L = gra.lekcja, c = Math.cos(g.k), s = Math.sin(g.k); if (L.dowolna) return; const wPolu = (x, z, k, dl, sz, kat0) => { const C = Math.cos(k), S = Math.sin(k); for (const a of [-1, 1]) for (const b of [-1, 1]) { const px = g.x + c * a * g.dl / 2 - s * b * g.sz / 2 - x, pz = g.z + s * a * g.dl / 2 + c * b * g.sz / 2 - z; if (Math.abs(px * C + pz * S) > dl / 2 || Math.abs(-px * S + pz * C) > sz / 2) return false; } return true; };
+  if (gra.mod) { gra.mod.krok(dt); return; }  if (gra.typ === 'gorka') { wzniesienie.krok(dt); return; } const g = gracz, L = gra.lekcja, c = Math.cos(g.k), s = Math.sin(g.k); if (L.dowolna) { krokCeluWolnego(); return; } const wPolu = (x, z, k, dl, sz, kat0) => { const C = Math.cos(k), S = Math.sin(k); for (const a of [-1, 1]) for (const b of [-1, 1]) { const px = g.x + c * a * g.dl / 2 - s * b * g.sz / 2 - x, pz = g.z + s * a * g.dl / 2 + c * b * g.sz / 2 - z; if (Math.abs(px * C + pz * S) > dl / 2 || Math.abs(-px * S + pz * C) > sz / 2) return false; } return true; };
   let ok = false; if (gra.typ === 'luk') { const q = PLAC.tor.at(gra.luk ? 2.9 : PLAC.tor.L - 2.9); ok = wPolu(q.x, q.z, q.k, 6.1, 3.7); } else if (gra.celPark) { const m = gra.miejsce; ok = wPolu(m.x, m.z, m.k, m.dl + .25, m.szer + .25); } else { const p = gra.celP; ok = wPolu(p.x, p.z, p.k, 12, 4.6) && Math.cos(g.k - p.k) > .8; }
   gra.wPolu = ok; gra.stoi = ok && Math.abs(g.v) < .12 ? gra.stoi + dt : 0; if (gra.stoi < .7) return; gra.stoi = 0;
   if (gra.typ === 'luk' && !gra.luk) { gra.luk = 1; dzwiek.dobrze(); ui.komunikat('Dobrze. Teraz wróć tyłem do pola startowego.', 'ok'); nastepnyCel(); return; }
   if (gra.typ === 'luk') { etapZaliczony(); return; } gra.celNr++; if (gra.celNr < gra.cele.length) { dzwiek.dobrze(); ui.komunikat('Punkt ' + gra.celNr + ' z ' + gra.cele.length + ' zaliczony. Jedź dalej.', 'ok'); nastepnyCel(); return; } zakoncz(true);
 }
 function zakoncz(dojechal, powod) {
-  if (gra.stan === 'koniec') return; const L = gra.lekcja, l = sedzia.lista, kryt = l.some(e => e.kryt), prog = 60, dwa = l.some((e, i) => l.findIndex(q => q.kod === e.kod) !== i), zal = dojechal && (L.egzamin ? !kryt && !dwa : sedzia.pkt >= prog); kontrola.sprzataj(); gra.stan = 'koniec'; gra.wynik = { zal, pkt: sedzia.pkt, czas: gra.czas, dyst: gra.dyst, bledy: l, powod, prog }; gracz.kier = 0; dzwiek.wlacz(false); if (zal) { const k = L.nazwa, p = zapis.wyniki[k]; if (!p || p.pkt < sedzia.pkt) zapis.wyniki[k] = { pkt: sedzia.pkt, czas: Math.round(gra.czas) }; } zapisz(); ui.koniec(gra.wynik);
+  if (gra.stan === 'koniec') return; const L = gra.lekcja, l = sedzia.lista, kryt = l.some(e => e.kryt), prog = 60, dwa = l.some((e, i) => l.findIndex(q => q.kod === e.kod) !== i), zal = dojechal && (L.egzamin ? !kryt && !dwa : sedzia.pkt >= prog); kontrola.sprzataj(); gra.stan = 'koniec'; gra.wynik = { zal, pkt: sedzia.pkt, czas: gra.czas, dyst: gra.dyst, bledy: l, powod, prog }; gracz.kier = 0; dzwiek.wlacz(false); if (zal && !gra.cicho) { const k = L.nazwa, p = zapis.wyniki[k]; if (!p || p.pkt < sedzia.pkt) zapis.wyniki[k] = { pkt: sedzia.pkt, czas: Math.round(gra.czas) }; } zapisz(); ui.koniec(gra.wynik);
 }
 gra.poBledzie = e => { dzwiek.zle(); ui.blad(e); if (gra.lekcja.egzamin) { const dwa = sedzia.lista.filter(q => q.kod === e.kod).length > 1; if (e.kryt || dwa) setTimeout(() => { if (gra.stan === 'jazda' || gra.stan === 'kontrola') zakoncz(false, e.kryt ? 'Egzamin przerwany: ' + e.nazwa.toLowerCase() + '.' : 'Dwa razy ten sam błąd: ' + e.nazwa.toLowerCase() + '.'); }, 1600); else if (gra.typ === 'luk') setTimeout(() => { if (gra.stan === 'jazda' && gra.typ === 'luk') { gra.luk = 0; ustawNaPasie(); nastepnyCel(); ui.komunikat('Druga i ostatnia próba. Zacznij od początku.', 'zle', 5000); } }, 1500); } };
 gra.wypadek = w => { if (gra.stan !== 'jazda' || gra.lekcja.egzamin && w.wina) return; if (gra.cicho) { if (w.typ === 'rower') ui.komunikat(losEl(['Uważaj na rowerzystę! Na szczęście wstaje.', 'Rowerzysta upadł, ale zaraz pojedzie dalej.']), 'zle'); if (w.typ === 'pieszy') ui.komunikat(losEl(['Uważaj, człowiek! Na szczęście wstaje.', 'Pieszy upadł, ale nic mu nie jest.', 'Oj. Zwolnij przy pieszych.']), 'zle'); return; } gra.stan = 'wypadek'; gra.awaria = w; gra.awT = w.typ === 'pieszy' ? 3.2 : 2.6; gracz.awar = true; };
@@ -115,7 +120,7 @@ function zmienBieg(b) { if (!jedzie()) return; if (!gracz.manual) { ui.komunikat
 /* podpowiedzi, gdy auto nie jedzie, bo nie ma biegu albo zgasł silnik */
 function pilnujSkrzyni(dt) { const g = gracz; if (!g.manual) return; const zle = g.zgasl ? 'zgasl' : !g.nowy && g.gaz > .3 && Math.abs(g.v) < 1 ? 'luz' : ''; gra.luzT = zle ? gra.luzT + dt : 0; if (zle && (gra.luzT > .5 && gra.luzN !== zle)) { gra.luzN = zle; ui.komunikat(zle === 'zgasl' ? 'Silnik zgasł. Ruszaj z jedynki: naciśnij 1.' : 'Skrzynia jest na luzie. Naciśnij 1, żeby ruszyć.', 'zle', 3600); } if (!zle) gra.luzN = ''; }
 function kierunkowskaz(k) { if (gra.stan === 'wyscig') return; gracz.kier = gracz.kier === k ? 0 : k; } function zmienKamere() { ustawKamere(KAMERY[(KAMERY.indexOf(gra.kamera) + 1) % KAMERY.length]); ui.komunikat(NAZWY_KAMER[gra.kamera]); }
-function pauza() { if (gra.stan === 'wyscig') { if (wyscig.menu) wyscig.dalej(); else wyscig.pauza(); return; } if (gra.stan !== 'jazda') return; gra.stan = 'pauza'; dzwiek.wlacz(false); ui.pauza(); } function wznow() { if (gra.stan !== 'pauza') return; if (gra.wroc === 'wyscig') { wyscig.dalej(); return; } gra.stan = 'jazda'; ostT = performance.now(); ui.wznow(); dzwiek.wlacz(true); }
+function pauza() { if (gra.stan === 'wyscig') { if (wyscig.menu) wyscig.dalej(); else wyscig.pauza(); return; } if (gra.stan !== 'jazda') return; gra.stan = 'pauza'; dzwiek.wlacz(false); ui.pauza(); } function wznow() { if (duzaMapa.otw) { duzaMapa.zamknij(); return; } if (gra.stan !== 'pauza') return; if (gra.wroc === 'wyscig') { wyscig.dalej(); return; } gra.stan = 'jazda'; ostT = performance.now(); ui.wznow(); dzwiek.wlacz(true); }
 function doMenu() { kontrola.sprzataj(); if (gra.mod && gra.mod.schowaj) gra.mod.schowaj(); gra.mod = null; gra.stan = 'menu'; gra.typ = ''; dzwiek.wlacz(false); if (window.speechSynthesis) speechSynthesis.cancel(); zatrzymajRuch(); tloMenu(); ui.menu(); }
 
 /* ---------- tło menu: miasto widziane z przelotu ---------- */
@@ -125,11 +130,11 @@ function kameraMenu(dt) { ujT += dt; if (ujT > 17) { ujT = 0; ujN = (ujN + 1) % 
 
 /* ---------- pętla ---------- */
 let ostT = 0, zalegle = 0, klatki = 0, czasFps = 0, skala = 1; const KROK = 1 / 60;
-/* kto w lekcji albo w jeździe dowolnej przekroczy limit o ponad 12 km/h, jedzie sportowym autem; na egzaminie i na placu nie */
+/* gdy zasady są wyłączone, kto przekroczy limit o ponad 12 km/h, jedzie sportowym autem; na egzaminie i na placu nie */
 const TRYB_OD = 12; let trybT = 0, trybLim = 50;
 function pilnujTrybu(dt) {
-  const g = gracz, P = ruch.graczPas; if (naPlacu() || gra.typ === 'zawracanie' || gra.lekcja.egzamin || gra.stan !== 'jazda') { trybT = 0; return; } if (P) trybLim = P.o.u.limit; if (gra.mod) trybLim = 120; const nad = Math.abs(g.v) * 3.6 - trybLim;
-  trybT = (g.sport ? nad < 2 : nad > TRYB_OD && !g.wsteczny) ? trybT + dt : 0; if (trybT < (g.sport ? 1.6 : .3)) return; trybT = 0; g.tryb(!g.sport); dymTrybu(g); if (g.sport) { dzwiek.sport(); ui.komunikat('Tryb sportowy! Za prędkość nie ma punktów karnych.', 'ok', 3200); } else ui.komunikat('Zwykła jazda. Znów masz elkę.', '', 2200);
+  const g = gracz, P = ruch.graczPas; if (naPlacu() || gra.typ === 'zawracanie' || gra.stan !== 'jazda') { trybT = 0; return; } if (!gra.cicho) { trybT = 0; if (gracz.sport) { gracz.tryb(false); dymTrybu(gracz); } return; } if (P) trybLim = P.o.u.limit; if (gra.mod) trybLim = 120; const nad = Math.abs(g.v) * 3.6 - trybLim;
+  trybT = (g.sport ? nad < 2 : nad > TRYB_OD && !g.wsteczny) ? trybT + dt : 0; if (trybT < (g.sport ? 1.6 : .3)) return; trybT = 0; g.tryb(!g.sport); dymTrybu(g); if (g.sport) { dzwiek.sport(); ui.komunikat('Tryb sportowy!', 'ok', 3200); } else ui.komunikat('Zwykła jazda. Znów masz elkę.', '', 2200);
 }
 /* lekcja z własnym światem sama prowadzi ruch */
 const krokSwiata = dt => (gra.mod && gra.mod.ruchy ? gra.mod.ruchy(dt) : krokRuchu(dt));
