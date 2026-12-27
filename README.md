@@ -97,11 +97,13 @@ Wyścigi online działają na Vercelu z podłączoną bazą Postgres. Bez bazy w
 ## Vercel i baza
 
 1. Na vercel.com wybierz „Add New…”, „Project” i zaimportuj to repozytorium. Framework: „Other”. Niczego nie zmieniaj i kliknij „Deploy”.
-2. Wejdź w „Storage”, otwórz swoją bazę Postgres i wybierz „Connect Project”. Wskaż ten projekt.
-3. W projekcie otwórz „Deployments” i przy ostatnim wdrożeniu wybierz „Redeploy”.
+2. W projekcie otwórz „Storage”, kliknij „Connect Database” i wybierz swoją bazę Upstash for Redis. Zostaw zaznaczone „Production”.
+3. Otwórz „Deployments” i przy ostatnim wdrożeniu wybierz „Redeploy”.
 4. Otwórz `/api/wyscig` na adresie strony. Napis `"baza":"działa"` oznacza, że online jest gotowe.
 
-Baza może być wspólna z innymi projektami. Gra sama tworzy pięć tabel: `autoszkola_pokoje`, `autoszkola_gracze`, `autoszkola_sygnaly`, `autoszkola_miasto` i `autoszkola_miasto_sygnaly`, i nie dotyka żadnych innych. Jeśli projekt ma kilka baz, adres właściwej wpisz w zmiennej `AUTOSZKOLA_DATABASE_URL`.
+Baza może być wspólna z innymi projektami. Gra używa tylko kluczy `autoszkola_miasto`, `autoszkola_publiczne` i `autoszkola_pokoj:…`, a serwer odrzuca każde polecenie na innym kluczu.
+
+Darmowy Upstash ma limit 500 tysięcy poleceń na miesiąc, wspólny dla całej bazy. Gra zużywa około 1200 poleceń na godzinę jazdy jednej osoby. Po 300 tysiącach w miesiącu multiplayer sam się wyłącza, żeby reszta została dla innych projektów. Tę liczbę zmienisz zmienną `AUTOSZKOLA_LIMIT`, a bieżące zużycie widać pod `/api/wyscig`.
 
 ## Testy
 

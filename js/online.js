@@ -13,17 +13,17 @@ const online = {
     if (j.teraz && t1 - t0 < this.rtt * 1.15) { this.rtt = Math.min(this.rtt, t1 - t0); this.przes = j.teraz - (t0 + t1) / 2; } return j;
   },
   teraz() { return Date.now() + (this.przes || 0); },
-  opisBledu(e) { return ({ brak: 'Gra online działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj możesz ścigać się z botami.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', 'nie-ma': 'Nie ma pokoju z takim kodem.', pelny: 'Ten pokój jest pełny.', trwa: 'W tym pokoju wyścig już trwa. Spróbuj za chwilę.', wyrzucony: 'Połączenie z pokojem wygasło.', tlok: 'Za dużo pokoi naraz. Spróbuj za chwilę.', nick: 'Wpisz nick, od 2 do 16 znaków.' })[e.message || e] || 'Coś poszło nie tak. Spróbuj jeszcze raz.'; },
+  opisBledu(e) { return ({ brak: 'Gra online działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj możesz ścigać się z botami.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', 'nie-ma': 'Nie ma pokoju z takim kodem.', pelny: 'Ten pokój jest pełny.', trwa: 'W tym pokoju wyścig już trwa. Spróbuj za chwilę.', wyrzucony: 'Połączenie z pokojem wygasło.', tlok: 'Za dużo pokoi naraz. Spróbuj za chwilę.', nick: 'Wpisz nick, od 2 do 16 znaków.', polaczenie: 'Baza chwilowo nie odpowiada. Spróbuj jeszcze raz.', limit: 'Gra online wykorzystała już swój limit na ten miesiąc. Wróci pierwszego dnia następnego miesiąca.' })[e.message || e] || 'Coś poszło nie tak. Spróbuj jeszcze raz.'; },
   async wejdz(a, d) {
     const w = zapis.ust.wyscig; if ((w.nick || '').trim().length < 2) { this.blad = this.opisBledu('nick'); racingUI.rysuj(); return; } if (this.stan === 'laczy') return; this.blad = ''; this.stan = 'laczy'; racingUI.rysuj(); const nr = ++this.nr;
     try { const j = await this.api(a, { nick: w.nick, rej: czystaRej(zapis.ust.rejestracja) || w.nick, auto: w.auto, kolor: w.kolor, tor: w.tor, okr: w.okr, ...d }); if (nr !== this.nr) { this.api('wyjdz', { kod: j.pokoj, id: j.id, token: j.token }).catch(() => {}); return; } Object.assign(this, { stan: 'pokoj', kod: j.pokoj, id: j.id, token: j.token, gracze: [], lacza: {}, poz: {}, widziane: new Set(), startNr: 0, bledySieci: 0 }); wyscig.online = true; this.petla(nr); } catch (e) { if (nr !== this.nr) return; this.stan = 'wolny'; this.blad = this.opisBledu(e); racingUI.rysuj(); }
   },
-  /* odpytuje serwer: w pokoju co 1,2 s, w wyścigu rzadko, a bez łączy bezpośrednich często */
+  /* odpytuje serwer: w pokoju co 2 s, w wyścigu rzadko, a bez łączy bezpośrednich często */
   async petla(nr) {
     while (nr === this.nr && this.stan !== 'wolny') {
       const bez = this.stan === 'wyscig' && this.gracze.some(g => g.id !== this.id && !this.polaczony(g.id)), d = { kod: this.kod, id: this.id, token: this.token }; if (bez && wyscig.T) d.poz = this.paczka(); if (this.dane) { const w = wyscig.wu; Object.assign(d, { auto: w.auto, kolor: w.kolor }); if (this.gospodarz) Object.assign(d, { tor: w.tor, okr: w.okr }); }
       try { const j = await this.api('stan', d); if (nr !== this.nr) return; this.bledySieci = 0; this.dane = false; await this.odbierz(j); } catch (e) { if (nr !== this.nr) return; if (e.message === 'wyrzucony' || e.message === 'nie-ma' || ++this.bledySieci > 8) { this.blad = this.opisBledu(e.message === 'brak' ? 'wyrzucony' : e); this.zamknij(); if (gra.stan === 'wyscig' || gra.stan === 'garaz') wyscig.garaz('online'); return; } }
-      await new Promise(r => setTimeout(r, this.stan === 'pokoj' ? 1200 : bez ? 350 : 4000));
+      await new Promise(r => setTimeout(r, this.stan === 'pokoj' ? 2000 : bez ? 350 : 5000));
     }
   },
   async odbierz(j) {

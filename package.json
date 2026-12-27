@@ -1,15 +1,12 @@
 {
   "name": "autoszkola-3d",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "description": "Symulator nauki jazdy w 3D z trybem wyścigów",
   "scripts": {
-    "test": "node --test testy/logika.test.js",
+    "test": "node --test testy/logika.test.js testy/serwer.test.js",
     "test:gra": "node --test testy/gra.test.js testy/lekcje.test.js",
     "start": "npx --yes http-server -c-1 ."
-  },
-  "dependencies": {
-    "pg": "^8.13.0"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

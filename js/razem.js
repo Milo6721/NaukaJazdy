@@ -12,24 +12,25 @@ const razem = Object.assign(Object.create(online), {
   jest() { return this.stan === 'jest'; },
   /* jazda dowolna i zwykłe lekcje; egzamin, menu, garaż i wyścig nie */
   moze() { return !!zapis.ust.razem && !gra.lekcja.egzamin && ['jazda', 'pauza', 'wypadek', 'koniec'].includes(gra.stan) && gra.typ !== 'kontrola' && !(gra.stan === 'pauza' && gra.wroc === 'wyscig'); },
-  opisBledu(e) { return ({ brak: 'Multiplayer działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj jeździsz bez innych.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', tlok: 'W mieście jest teraz komplet. Spróbuj za chwilę.' })[e.message || e] || 'Nie udało się połączyć. Próbuję dalej.'; },
+  opisBledu(e) { return ({ brak: 'Multiplayer działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj jeździsz bez innych.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', tlok: 'W mieście jest teraz komplet. Spróbuj za chwilę.', polaczenie: 'Baza chwilowo nie odpowiada. Próbuję dalej.', limit: 'Multiplayer wykorzystał już swój limit na ten miesiąc. Wróci pierwszego dnia następnego miesiąca.' })[e.message || e] || 'Nie udało się połączyć. Próbuję dalej.'; },
   osob(n) { return n + (n === 1 ? ' osoba' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? ' osoby' : ' osób'); },
   /* ---------- łączenie ---------- */
-  wejdz() { Object.assign(this, { stan: 'laczy', blad: '', id: '', token: '', lacza: {}, ile: 0, pierwszy: true, zlych: 0 }); this.petla(++this.nr); },
+  wejdz() { Object.assign(this, { odKiedy: Date.now(), stan: 'laczy', blad: '', id: '', token: '', lacza: {}, ile: 0, pierwszy: true, zlych: 0 }); this.petla(++this.nr); },
   async petla(nr) {
     while (nr === this.nr) {
       let czek; try {
         const j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka() }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
         this.zlych = 0; this.blad = ''; this.id = j.id; if (j.token) { this.token = j.token; for (const id in this.lacza) this.rozlacz(id); } this.stan = 'jest'; await this.odbierz(j); czek = this.przerwa();
-      } catch (e) { if (nr !== this.nr) return; this.zlych++; if (this.stan !== 'jest' || this.zlych > 5) { if (!this.blad && this.zlych < 9) ui.komunikat(this.opisBledu(e), 'zle', 6500); this.blad = this.opisBledu(e); this.stan = 'laczy'; this.sprzatnij(); } czek = Math.min(30000, 2500 * this.zlych); }
+      } catch (e) { if (nr !== this.nr) return; this.zlych++; if (this.stan !== 'jest' || this.zlych > 5) { if (!this.blad && this.zlych < 9) ui.komunikat(this.opisBledu(e), 'zle', 6500); this.blad = this.opisBledu(e); this.stan = 'laczy'; this.sprzatnij(); } czek = e.message === 'limit' || e.message === 'baza' ? 600000 : Math.min(30000, 2500 * this.zlych); }
       await new Promise(r => setTimeout(r, czek));
     }
   },
-  /* sam w mieście pyta rzadko; często tylko wtedy, gdy ktoś jest blisko i nie ma z nim łącza bezpośredniego */
-  przerwa() { if (document.hidden) return 4000; const bez = this.goscie.filter(q => !this.polaczony(q.id)); return !this.goscie.length ? 3000 : !bez.length ? 2500 : bez.some(q => q.d < 300) ? 350 : 1000; },
+  /* darmowa baza ma miesięczny limit pytań: sam w mieście i przy łączach bezpośrednich gra pyta rzadko, często tylko
+     przez chwilę po wejściu, po dołączeniu kogoś nowego albo gdy ktoś jest blisko i nie ma z nim łącza bezpośredniego */
+  przerwa() { if (document.hidden) return 8000; const bez = this.goscie.filter(q => !this.polaczony(q.id)); return !bez.length ? (Date.now() - this.odKiedy < 30000 ? 2000 : 6000) : bez.some(q => q.d < 300) ? 500 : bez.some(q => Date.now() - q.odkad < 20000) ? 1000 : 2000; },
   async odbierz(j) {
     this.ile = j.ile; for (const g of j.gracze) {
-      let r = this.goscie.find(q => q.id === g.id); const nowy = !r; if (nowy) this.goscie.push(r = new Gosc(g.id)); r.nazwij(g.rej); this.przyjmij(g.id, g.poz); if (nowy && !this.pierwszy) this.powiedz(r.rej + ' dołącza do jazdy.');
+      let r = this.goscie.find(q => q.id === g.id); const nowy = !r; if (nowy) { this.goscie.push(r = new Gosc(g.id)); r.odkad = Date.now(); } r.nazwij(g.rej); this.przyjmij(g.id, g.poz); if (nowy && !this.pierwszy) this.powiedz(r.rej + ' dołącza do jazdy.');
     }
     for (const r of this.goscie.slice()) if (!j.gracze.some(g => g.id === r.id) && !(this.polaczony(r.id) && r.cisza < 3)) { this.usunGoscia(r); this.powiedz(r.rej + ' kończy jazdę.'); }
     if (this.pierwszy) { this.pierwszy = false; const l = this.goscie; this.powiedz(!l.length ? 'Multiplayer działa. Na razie nie ma tu nikogo więcej.' : 'W mieście ' + (l.length > 4 ? 'jest już ' + this.osob(l.length) + '.' : (l.length > 1 ? 'są już: ' : 'jest już ') + l.map(q => q.rej).join(', ') + '.'), 5000); this.zrobMiejsce(); }

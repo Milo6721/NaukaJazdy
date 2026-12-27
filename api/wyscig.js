@@ -1,128 +1,127 @@
 /* ============================================================
    SERWER GRY ONLINE (funkcja Vercela): wyścigi i wspólne miasto
-   Baza jest wspólna z innymi projektami, dlatego każda tabela, indeks
-   i sekwencja zaczyna się od „autoszkola_”. Ten plik nie czyta ani nie
-   zmienia niczego poza nimi.
+   Baza to Redis (Upstash) podłączony w panelu Vercela. Jest wspólna
+   z innymi projektami, dlatego każdy klucz zaczyna się od „autoszkola_”,
+   a funkcja baza() nie przepuści polecenia na żadnym innym kluczu.
+   Darmowa baza ma miesięczny limit poleceń, też wspólny. Zwykłe pytanie
+   gry kosztuje dwa polecenia, a po przekroczeniu LIMIT_GRY multiplayer
+   sam się wyłącza, żeby reszta limitu została dla innych projektów.
    ============================================================ */
 'use strict';
-const { Pool } = require('pg'), { randomBytes, createHash, timingSafeEqual } = require('crypto');
-
-/* adres bazy: Vercel ustawia go sam po podłączeniu bazy do projektu */
-function adresBazy(env) {
-  const k = ['AUTOSZKOLA_DATABASE_URL', 'autoszkola_DATABASE_URL', 'AUTOSZKOLA_POSTGRES_URL', 'autoszkola_POSTGRES_URL', 'DATABASE_URL', 'POSTGRES_URL'].find(q => env[q]) || Object.keys(env).sort().find(q => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(q) && /^postgres(ql)?:/.test(env[q])); if (!k) return null;
-  let u = env[k]; /* Supabase podpisuje połączenie własnym certyfikatem; reszta jest sprawdzana normalnie */
-  if (/\.supabase\.(com|co)[:/]/.test(u) && !/uselibpqcompat/.test(u)) u = u.replace(/([?&])sslmode=[^&]*/, '$1sslmode=require') + (u.includes('?') ? '&' : '?') + 'uselibpqcompat=true'; return u;
-}
-let pula = null, gotowe = null;
-const baza = () => { if (!pula) { const u = adresBazy(process.env); if (!u) throw new Blad('baza', 503); pula = new Pool({ connectionString: u, max: 3, idleTimeoutMillis: 10000, connectionTimeoutMillis: 8000 }); pula.on('error', () => {}); } return pula; };
-const q = (s, p) => baza().query(s, p);
+const { randomBytes, createHmac, timingSafeEqual } = require('crypto');
+const PRE = 'autoszkola_', MIASTO = PRE + 'miasto', PUBLICZNE = PRE + 'publiczne', POLECENIA = new Set(['HGETALL', 'HGET', 'HKEYS', 'HSET', 'HSETNX', 'HDEL', 'HINCRBY', 'PEXPIRE']);
+const LIMIT_GRY = +process.env.AUTOSZKOLA_LIMIT || 300000, ZYJE = 20000, POKOJ_MS = 600000, MIEJSC = 6, W_MIESCIE = 150, OBOK = 24;
 class Blad extends Error { constructor(kod, status) { super(kod); this.kod = kod; this.status = status || 400; } }
 
-const TABELE = `
-CREATE TABLE IF NOT EXISTS autoszkola_pokoje (
-  kod text PRIMARY KEY, publiczny boolean NOT NULL, tor text NOT NULL, okr int NOT NULL, gospodarz text,
-  start_at timestamptz, start_nr int NOT NULL DEFAULT 0, licz_od timestamptz, ruch timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS autoszkola_gracze (
-  id text PRIMARY KEY, kod text NOT NULL REFERENCES autoszkola_pokoje(kod) ON DELETE CASCADE, token text NOT NULL,
-  nick text NOT NULL, auto text NOT NULL, kolor int NOT NULL, nr bigserial, poz jsonb, wynik real, widziany timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS autoszkola_sygnaly (
-  id bigserial PRIMARY KEY, kod text NOT NULL REFERENCES autoszkola_pokoje(kod) ON DELETE CASCADE,
-  od text NOT NULL, dokogo text NOT NULL, dane jsonb NOT NULL);
-CREATE TABLE IF NOT EXISTS autoszkola_miasto (
-  id text PRIMARY KEY, token text NOT NULL, rej text NOT NULL, poz jsonb NOT NULL, widziany timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS autoszkola_miasto_sygnaly (
-  id bigserial PRIMARY KEY, od text NOT NULL, dokogo text NOT NULL, dane jsonb NOT NULL, kiedy timestamptz NOT NULL DEFAULT now());
-CREATE INDEX IF NOT EXISTS autoszkola_miasto_dokogo ON autoszkola_miasto_sygnaly (dokogo);
-CREATE INDEX IF NOT EXISTS autoszkola_gracze_kod ON autoszkola_gracze (kod);
-CREATE INDEX IF NOT EXISTS autoszkola_sygnaly_dokogo ON autoszkola_sygnaly (dokogo);`;
-/* tabele tworzą się same przy pierwszym użyciu; blokada pilnuje, żeby dwie funkcje nie robiły tego naraz */
-function przygotuj() {
-  if (!gotowe) gotowe = (async () => { const c = await baza().connect(); try { await c.query('BEGIN'); await c.query("SELECT pg_advisory_xact_lock(hashtext('autoszkola_tabele'))"); await c.query(TABELE);
-    /* rejestracja doszła później, więc do starszej tabeli graczy dopisujemy kolumnę (tylko raz) */
-    const { rowCount } = await c.query("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'autoszkola_gracze' AND column_name = 'rej'"); if (!rowCount) await c.query('ALTER TABLE autoszkola_gracze ADD COLUMN IF NOT EXISTS rej text'); await c.query('COMMIT'); } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); } })().catch(e => { gotowe = null; throw e; }); return gotowe;
+/* adres i hasło bazy: Vercel ustawia je sam po podłączeniu bazy do projektu, czasem z własnym przedrostkiem */
+function daneBazy(env) {
+  const pary = [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']], ok = (u, t) => /^https?:\/\//.test(env[u] || '') && env[t] && { url: env[u].replace(/\/+$/, ''), token: env[t] };
+  for (const p of ['AUTOSZKOLA_', 'autoszkola_', '']) for (const [u, t] of pary) { const w = ok(p + u, p + t); if (w) return w; }
+  for (const k of Object.keys(env).sort()) for (const [u, t] of pary) if (k.endsWith('_' + u)) { const w = ok(k, k.slice(0, -u.length) + t); if (w) return w; } return null;
 }
+const dostep = () => { const d = daneBazy(process.env); if (!d) throw new Blad('baza', 503); return d; };
+/* kilka poleceń jednym połączeniem; każde musi dotyczyć naszego klucza */
+async function baza(...p) {
+  const d = dostep(); for (const [c, k] of p) if (!POLECENIA.has(c) || typeof k !== 'string' || !k.startsWith(PRE)) throw new Error('niedozwolone polecenie: ' + c); let r, j;
+  try { r = await fetch(d.url + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + d.token, 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: AbortSignal.timeout(8000) }); j = await r.json(); } catch (e) { console.error('autoszkola_baza', e.message); throw new Blad('polaczenie', 503); }
+  const zle = Array.isArray(j) ? j.find(e => e.error) : j; if (!r.ok || zle) { const t = String((zle && zle.error) || r.status); console.error('autoszkola_baza', t); throw new Blad(/limit exceeded/i.test(t) ? 'limit' : 'polaczenie', 503); } return j.map(e => e.result);
+}
+const mapa = t => { const m = {}; if (Array.isArray(t)) for (let i = 0; i < t.length; i += 2) m[t[i]] = String(t[i + 1]); else Object.assign(m, t); return m; };
 
 /* ---------- sprawdzanie danych od graczy ---------- */
-const AUTA = ['sokol', 'zefir', 'husaria', 'piorun', 'rekin'], TORY = ['dolina', 'nocne'], MIEJSC = 6, ZYJE = "interval '12 seconds'", ZNAKI = 'ABCDEFGHJKLMNPRSTUWXYZ';
+const AUTA = ['sokol', 'zefir', 'husaria', 'piorun', 'rekin'], TORY = ['dolina', 'nocne'], ZNAKI = 'ABCDEFGHJKLMNPRSTUWXYZ', ID = /^[0-9a-f]{16}$/;
 const wsrod = (v, t) => (t.includes(v) ? v : t[0]), okrazen = v => ([1, 3, 5].includes(+v) ? +v : 3), kolor = v => (Number.isInteger(v) && v >= 0 && v <= 0xffffff ? v : 0xc9141a);
 const nick = v => { const t = String(v || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 16); if (t.length < 2) throw new Blad('nick'); return t; };
 /* rejestracja: dowolny napis do 10 znaków, bez znaków sterujących */
 const rej = v => [...String(v === null || v === undefined ? '' : v).normalize('NFC').replace(/[\p{C}\p{M}<>]/gu, '').replace(/\s+/g, ' ').trim().toUpperCase()].slice(0, 10).join('').trim() || 'NAUKA';
 const paczka = v => (Array.isArray(v) && v.length === 11 && v.every(Number.isFinite) ? v : null);
 const kodPokoju = v => { const t = String(v || '').toUpperCase().trim(); if (!/^[A-Z]{4}$/.test(t)) throw new Blad('nie-ma', 404); return t; };
-const skrot = t => createHash('sha256').update(String(t)).digest('hex'), los = n => randomBytes(n).toString('hex');
-const nowyKod = () => [...randomBytes(4)].map(b => ZNAKI[b % ZNAKI.length]).join('');
-async function kto(d) { const { rows: [g] } = await q('SELECT id, kod, token FROM autoszkola_gracze WHERE id = $1', [String(d.id || '')]); if (!g || g.kod !== String(d.kod || '')) throw new Blad('wyrzucony', 401); const a = Buffer.from(g.token), b = Buffer.from(skrot(d.token || '')); if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Blad('wyrzucony', 401); return g; }
-
-/* w mieście mieści się 150 osób naraz, a każda dostaje 24 najbliższe */
-const W_MIESCIE = 150, OBOK = 24;
+const los = n => randomBytes(n).toString('hex'), nowyKod = () => [...randomBytes(4)].map(b => ZNAKI[b % ZNAKI.length]).join('');
+/* przepustka gracza jest podpisana hasłem bazy, więc nie trzeba jej nigdzie zapisywać ani odczytywać */
+const przepustka = (gdzie, id) => createHmac('sha256', dostep().token).update(PRE + gdzie + '|' + id).digest('hex').slice(0, 40);
+const zna = (gdzie, id, token) => { if (!ID.test(id) || typeof token !== 'string') return false; const a = Buffer.from(przepustka(gdzie, id)), b = Buffer.from(token); return a.length === b.length && timingSafeEqual(a, b); };
 /* wiadomość, od której zaczyna się łącze bezpośrednie między graczami */
-const sygnalP2P = t => { if (!t || !['offer', 'answer'].includes(t.type) || typeof t.sdp !== 'string' || t.sdp.length > 12000) throw new Blad('dane'); return JSON.stringify({ type: t.type, sdp: t.sdp }); };
+const sygnalP2P = t => { if (!t || !['offer', 'answer'].includes(t.type) || typeof t.sdp !== 'string' || t.sdp.length > 12000) throw new Blad('dane'); return { type: t.type, sdp: t.sdp }; };
+const poleSygnalu = (dokogo, teraz) => 's:' + dokogo + ':' + teraz + ':' + los(3), czasSygnalu = f => +f.split(':')[2];
+const sygnalyDla = (h, id) => Object.keys(h).filter(f => f.startsWith('s:' + id + ':')).sort().map(f => ({ f, ...JSON.parse(h[f]) }));
+
+/* ---------- licznik zużycia: jedno pole na miesiąc, dopisywane raz na minutę przez każdego gracza ---------- */
+const miesiac = t => '#' + new Date(t).toISOString().slice(0, 7), minuta = t => Math.floor(t / 60000);
+const dolicz = (teraz, przed) => ['HINCRBY', MIASTO, miesiac(teraz), przed ? Math.round(120000 / Math.min(60000, Math.max(300, teraz - przed))) + 3 : 6];
+const pilnujLimitu = n => { if (+n >= LIMIT_GRY) throw new Blad('limit', 503); };
+
+/* ---------- pokój wyścigu: jeden klucz, który sam znika 10 minut po ostatnim ruchu ----------
+   p: ustawienia, g:<id>: gracz, w:<id>: kiedy widziany, z:<id>: położenie, l: od kiedy odliczanie,
+   start:<nr>: chwila startu, r:<nr>:<id>: wynik, s:<do kogo>:<czas>: wiadomość */
+const klucz = kod => PRE + 'pokoj:' + kod;
+function pokoj(h, teraz) {
+  if (!h.p) return null; const P = { ...JSON.parse(h.p), gracze: [], stare: [], nr: 0, start: 0, licz: +h.l || 0 }; for (const f in h) if (f.startsWith('start:') && +f.slice(6) > P.nr) { P.nr = +f.slice(6); P.start = +h[f]; }
+  for (const f in h) if (f.startsWith('g:')) { const id = f.slice(2); if (+(h['w:' + id] || 0) < teraz - ZYJE) { P.stare.push(f, 'w:' + id, 'z:' + id); continue; } const z = h['z:' + id] ? JSON.parse(h['z:' + id]) : null, w = P.nr ? h['r:' + P.nr + ':' + id] : null; P.gracze.push({ ...JSON.parse(h[f]), id, wynik: w ? +w : null, poz: z && z.w > P.start - 6000 ? z.p : null }); }
+  P.gracze.sort((a, b) => a.nr - b.nr || (a.id < b.id ? -1 : 1)); P.gospodarz = P.gracze.length ? P.gracze[0].id : null; P.jada = !!P.start && teraz - P.start < 1200000 && P.gracze.some(q => q.od < P.start && q.wynik === null); return P;
+}
+async function nowyPokoj(d, publiczny) {
+  const [n] = await baza(['HGET', MIASTO, miesiac(Date.now())]); pilnujLimitu(n); const p = JSON.stringify({ publiczny, tor: wsrod(d.tor, TORY), okr: okrazen(d.okr) });
+  for (let i = 0; i < 8; i++) { const kod = nowyKod(), [jest] = await baza(['HSETNX', klucz(kod), 'p', p], ['PEXPIRE', klucz(kod), POKOJ_MS]); if (jest) return kod; } throw new Blad('tlok', 503);
+}
+const miejsce = (P, pusty) => { if (!P || (!pusty && !P.gracze.length)) throw new Blad('nie-ma', 404); if (P.gracze.length >= MIEJSC) throw new Blad('pelny', 409); if (P.jada) throw new Blad('trwa', 409); };
+/* kolejność nadaje baza, więc gdy dwie osoby wejdą naraz na ostatnie miejsce, druga dostaje odmowę */
+async function dopisz(kod, d, pusty) {
+  const n = nick(d.nick), k = klucz(kod), teraz = Date.now(); miejsce(pokoj(mapa((await baza(['HGETALL', k]))[0]), teraz), pusty); const [nr] = await baza(['HINCRBY', k, 'nr', 1]), id = los(8), g = { nick: n, auto: wsrod(d.auto, AUTA), kolor: kolor(d.kolor), rej: rej(d.rej || n), nr, od: teraz };
+  const [, , ile, h] = await baza(['HSET', k, 'g:' + id, JSON.stringify(g), 'w:' + id, teraz], ['PEXPIRE', k, POKOJ_MS], dolicz(teraz), ['HGETALL', k]), P = pokoj(mapa(h), teraz), zle = +ile >= LIMIT_GRY ? 'limit' : !P ? 'nie-ma' : P.gracze.findIndex(q => q.id === id) >= MIEJSC ? 'pelny' : P.jada && g.od > P.start - 6000 ? 'trwa' : '';
+  if (zle) { await baza(['HDEL', k, 'g:' + id, 'w:' + id]); throw new Blad(zle, zle === 'limit' ? 503 : 409); } if (P.publiczny) await baza(['HSET', PUBLICZNE, kod, teraz]); return { pokoj: kod, id, token: przepustka(kod, id) };
+}
+const kto = d => { const kod = kodPokoju(d.kod); if (!zna(kod, d.id, d.token)) throw new Blad('wyrzucony', 401); return { kod, k: klucz(kod), id: d.id }; };
+/* wspólny start za 6 sekund; gdy poprosi o niego kilka osób naraz, liczy się pierwsza */
+const ruszaj = (k, P, teraz) => ['HSETNX', k, 'start:' + (P.nr + 1), teraz + 6000];
 
 /* ---------- czynności ---------- */
-async function sprzataj() { await q("DELETE FROM autoszkola_pokoje WHERE ruch < now() - interval '3 minutes'"); }
-async function nowyPokoj(d, publiczny) {
-  await sprzataj(); const { rows: [{ n }] } = await q('SELECT count(*)::int AS n FROM autoszkola_pokoje'); if (n >= 200) throw new Blad('tlok', 503);
-  for (let i = 0; i < 8; i++) { const kod = nowyKod(), r = await q('INSERT INTO autoszkola_pokoje (kod, publiczny, tor, okr) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [kod, publiczny, wsrod(d.tor, TORY), okrazen(d.okr)]); if (r.rowCount) return kod; } throw new Blad('tlok', 503);
-}
-/* dopisanie gracza; blokada wiersza pokoju nie pozwala przekroczyć limitu miejsc */
-async function dopisz(kod, d) {
-  const n = nick(d.nick), c = await baza().connect(); try {
-    await c.query('BEGIN'); const { rows: [p] } = await c.query('SELECT start_at > now() - interval \'20 minutes\' AS trwa FROM autoszkola_pokoje WHERE kod = $1 FOR UPDATE', [kod]); if (!p) throw new Blad('nie-ma', 404); await c.query(`DELETE FROM autoszkola_gracze WHERE kod = $1 AND widziany < now() - ${ZYJE}`, [kod]);
-    const { rows: [{ ile, wolni }] } = await c.query('SELECT count(*)::int AS ile, count(*) FILTER (WHERE wynik IS NULL)::int AS wolni FROM autoszkola_gracze WHERE kod = $1', [kod]); if (ile >= MIEJSC) throw new Blad('pelny', 409); if (p.trwa && wolni) throw new Blad('trwa', 409);
-    const id = los(8), token = los(20); await c.query('INSERT INTO autoszkola_gracze (id, kod, token, nick, auto, kolor, rej) VALUES ($1, $2, $3, $4, $5, $6, $7)', [id, kod, skrot(token), n, wsrod(d.auto, AUTA), kolor(d.kolor), rej(d.rej || n)]); await c.query('UPDATE autoszkola_pokoje SET ruch = now(), gospodarz = COALESCE(gospodarz, $2) WHERE kod = $1', [kod, id]); await c.query('COMMIT'); return { pokoj: kod, id, token };
-  } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
-}
 const CZYNNOSCI = {
-  test: async () => ({}),
-  nowy: async d => { nick(d.nick); return dopisz(await nowyPokoj(d, false), d); },
+  test: async () => { const [n] = await baza(['HGET', MIASTO, miesiac(Date.now())]); return { baza: 'działa', zuzyto: +n || 0, limit: LIMIT_GRY }; },
+  nowy: async d => { nick(d.nick); return dopisz(await nowyPokoj(d, false), d, true); },
   dolacz: async d => dopisz(kodPokoju(d.kod), d),
   /* szybki wyścig: pokój publiczny, w którym ktoś czeka, a jeśli takiego nie ma, nowy */
   szybki: async d => {
-    nick(d.nick); const { rows } = await q(`SELECT p.kod FROM autoszkola_pokoje p JOIN autoszkola_gracze g ON g.kod = p.kod AND g.widziany > now() - ${ZYJE} WHERE p.publiczny AND (p.start_at IS NULL OR p.start_at < now() - interval '20 minutes') GROUP BY p.kod HAVING count(*) < ${MIEJSC} ORDER BY count(*) DESC LIMIT 3`); for (const r of rows) try { return await dopisz(r.kod, d); } catch (e) { if (!(e instanceof Blad)) throw e; } return dopisz(await nowyPokoj(d, true), d);
+    nick(d.nick); const teraz = Date.now(), h = mapa((await baza(['HGETALL', PUBLICZNE]))[0]), stare = Object.keys(h).filter(q => +h[q] < teraz - 180000); if (stare.length) await baza(['HDEL', PUBLICZNE, ...stare]);
+    for (const kod of Object.keys(h).filter(q => !stare.includes(q)).sort((a, b) => h[b] - h[a]).slice(0, 4)) try { return await dopisz(kod, d); } catch (e) { if (!(e instanceof Blad) || e.status === 503) throw e; } return dopisz(await nowyPokoj(d, true), d, true);
   },
   stan: async d => {
-    const g = await kto(d), poz = paczka(d.poz) && JSON.stringify(d.poz); await q('UPDATE autoszkola_gracze SET widziany = now(), poz = COALESCE($2::jsonb, poz), auto = COALESCE($3, auto), kolor = COALESCE($4, kolor) WHERE id = $1', [g.id, poz, AUTA.includes(d.auto) ? d.auto : null, d.kolor === undefined ? null : kolor(d.kolor)]);
-    await q(`DELETE FROM autoszkola_gracze WHERE kod = $1 AND widziany < now() - ${ZYJE}`, [g.kod]); if (d.tor || d.okr) await q('UPDATE autoszkola_pokoje SET tor = $3, okr = $4 WHERE kod = $1 AND gospodarz = $2 AND NOT publiczny', [g.kod, g.id, wsrod(d.tor, TORY), okrazen(d.okr)]);
-    /* gospodarzem zostaje najdłużej obecny; wyścig publiczny rusza sam 20 s po dołączeniu drugiego gracza */
-    const { rows: [p] } = await q(`UPDATE autoszkola_pokoje p SET ruch = now(), gospodarz = CASE WHEN p.gospodarz IN (SELECT id FROM autoszkola_gracze WHERE kod = p.kod) THEN p.gospodarz ELSE (SELECT id FROM autoszkola_gracze WHERE kod = p.kod ORDER BY nr LIMIT 1) END,
-      licz_od = CASE WHEN p.publiczny AND s.n > 1 AND NOT s.jada THEN COALESCE(p.licz_od, now()) END FROM (SELECT count(*)::int AS n, bool_or(q.start_at IS NOT NULL AND g.wynik IS NULL) AS jada FROM autoszkola_gracze g JOIN autoszkola_pokoje q ON q.kod = g.kod WHERE g.kod = $1) s
-      WHERE p.kod = $1 RETURNING p.*, extract(epoch FROM now()) * 1000 AS teraz, extract(epoch FROM p.start_at) * 1000 AS start_ms, 20000 - extract(epoch FROM now() - p.licz_od) * 1000 AS za`, [g.kod]); if (!p) throw new Blad('nie-ma', 404); if (p.publiczny && p.licz_od && p.za <= 0) { const s = await ruszaj(g.kod, true); if (s) Object.assign(p, s); }
-    const [{ rows: l }, { rows: s }] = await Promise.all([q('SELECT id, nick, auto, kolor, rej, nr::int AS nr, wynik, poz FROM autoszkola_gracze WHERE kod = $1 ORDER BY nr', [g.kod]), q('DELETE FROM autoszkola_sygnaly WHERE dokogo = $1 RETURNING id, od, dane', [g.id])]);
-    return { gospodarz: p.gospodarz, tor: p.tor, okr: p.okr, publiczny: p.publiczny, start: p.start_ms ? Math.round(p.start_ms) : null, startNr: p.start_nr, startZa: p.licz_od ? Math.max(0, Math.round(p.za)) : null, gracze: l, sygnaly: s.sort((a, b) => a.id - b.id).map(e => ({ od: e.od, dane: e.dane })) };
+    const { k, kod, id } = kto(d), teraz = Date.now(), poz = paczka(d.poz), [t] = await baza(['HGETALL', k], ['HSET', k, 'w:' + id, teraz, ...(poz ? ['z:' + id, JSON.stringify({ w: teraz, p: poz })] : [])]), h = mapa(t), przed = +h['w:' + id] || 0;
+    if (!h.p || !h['g:' + id]) { await baza(['HDEL', k, 'w:' + id, 'z:' + id]); throw new Blad('wyrzucony', 401); } h['w:' + id] = teraz; if (poz) h['z:' + id] = JSON.stringify({ w: teraz, p: poz });
+    const P = pokoj(h, teraz), ja = P.gracze.find(q => q.id === id), syg = sygnalyDla(h, id), kosz = [...P.stare, ...syg.map(s => s.f)], zapis = [], zm = []; let start = -1;
+    if ((AUTA.includes(d.auto) && d.auto !== ja.auto) || (d.kolor !== undefined && kolor(d.kolor) !== ja.kolor)) { if (AUTA.includes(d.auto)) ja.auto = d.auto; if (d.kolor !== undefined) ja.kolor = kolor(d.kolor); const { nick, auto, kolor: kol, rej, nr, od } = ja; zm.push('g:' + id, JSON.stringify({ nick, auto, kolor: kol, rej, nr, od })); }
+    if ((d.tor || d.okr) && P.gospodarz === id && !P.publiczny) { const tor = wsrod(d.tor, TORY), okr = okrazen(d.okr); if (tor !== P.tor || okr !== P.okr) { Object.assign(P, { tor, okr }); zm.push('p', JSON.stringify({ publiczny: false, tor, okr })); } }
+    /* wyścig publiczny rusza sam 20 s po dołączeniu drugiego gracza */
+    if (P.publiczny && P.gracze.length > 1 && !P.jada) { if (!P.licz) { P.licz = teraz; zm.push('l', teraz); } else if (teraz - P.licz >= 20000 && (!P.start || P.start < teraz - 8000)) { start = zapis.push(ruszaj(k, P, teraz), ['HGET', k, 'start:' + (P.nr + 1)]) - 1; kosz.push('l'); } } else if (P.licz) { P.licz = 0; kosz.push('l'); }
+    if (zm.length) zapis.push(['HSET', k, ...zm]); if (kosz.length) zapis.push(['HDEL', k, ...kosz]); if (minuta(przed) !== minuta(teraz)) { zapis.push(['PEXPIRE', k, POKOJ_MS], dolicz(teraz, przed)); if (P.publiczny) zapis.push(['HSET', PUBLICZNE, kod, teraz]); }
+    const w = zapis.length ? await baza(...zapis) : []; if (start >= 0) { P.start = +w[start]; P.nr++; P.licz = 0; for (const q of P.gracze) q.wynik = q.poz = null; }
+    return { gospodarz: P.gospodarz, tor: P.tor, okr: P.okr, publiczny: P.publiczny, start: P.start || null, startNr: P.nr, startZa: P.licz ? Math.max(0, 20000 - (teraz - P.licz)) : null, gracze: P.gracze.map(({ id, nick, auto, kolor, rej, nr, wynik, poz }) => ({ id, nick, auto, kolor, rej, nr, wynik, poz })), sygnaly: syg.map(s => ({ od: s.od, dane: s.dane })) };
   },
-  start: async d => { const g = await kto(d), { rows: [p] } = await q('SELECT gospodarz, publiczny, (SELECT count(*)::int FROM autoszkola_gracze WHERE kod = $1) AS n FROM autoszkola_pokoje WHERE kod = $1', [g.kod]); if (!p || p.publiczny || p.gospodarz !== g.id || p.n < 2) throw new Blad('nie-wolno', 403); await ruszaj(g.kod); return {}; },
-  sygnal: async d => { const g = await kto(d), t = sygnalP2P(d.dane), r = await q('INSERT INTO autoszkola_sygnaly (kod, od, dokogo, dane) SELECT $1, $2, id, $4 FROM autoszkola_gracze WHERE id = $3 AND kod = $1 AND (SELECT count(*) FROM autoszkola_sygnaly WHERE kod = $1) < 120', [g.kod, g.id, String(d.do || ''), t]); if (!r.rowCount) throw new Blad('dane'); return {}; },
-  wynik: async d => { const g = await kto(d), t = +d.wynik; if (!(t > 20 && t < 3600)) throw new Blad('dane'); await q('UPDATE autoszkola_gracze SET wynik = COALESCE(wynik, $2) WHERE id = $1', [g.id, t]); return {}; },
-  wyjdz: async d => { const g = await kto(d); await q('DELETE FROM autoszkola_gracze WHERE id = $1', [g.id]); await q('DELETE FROM autoszkola_pokoje p WHERE kod = $1 AND NOT EXISTS (SELECT 1 FROM autoszkola_gracze WHERE kod = p.kod)', [g.kod]); return {}; },
+  start: async d => { const { k, id } = kto(d), teraz = Date.now(), P = pokoj(mapa((await baza(['HGETALL', k]))[0]), teraz); if (!P || P.publiczny || P.gospodarz !== id || P.gracze.length < 2) throw new Blad('nie-wolno', 403); if (!P.start || P.start < teraz - 8000) await baza(ruszaj(k, P, teraz)); return {}; },
+  sygnal: async d => { const { k, id } = kto(d), dane = sygnalP2P(d.dane), kom = String(d.do || ''), [f] = await baza(['HKEYS', k]); if (!f.includes('g:' + id) || !f.includes('g:' + kom) || f.filter(q => q.startsWith('s:')).length >= 120) throw new Blad('dane'); await baza(['HSET', k, poleSygnalu(kom, Date.now()), JSON.stringify({ od: id, dane })]); return {}; },
+  wynik: async d => { const { k, id } = kto(d), t = +d.wynik; if (!(t > 20 && t < 3600)) throw new Blad('dane'); const [f] = await baza(['HKEYS', k]), nr = Math.max(0, ...f.filter(q => q.startsWith('start:')).map(q => +q.slice(6))); if (!nr || !f.includes('g:' + id)) throw new Blad('dane'); await baza(['HSETNX', k, 'r:' + nr + ':' + id, t]); return {}; },
+  wyjdz: async d => { const { k, kod, id } = kto(d), [, f] = await baza(['HDEL', k, 'g:' + id, 'w:' + id, 'z:' + id], ['HKEYS', k]); if (f.length && !f.some(q => q.startsWith('g:'))) await baza(['PEXPIRE', k, 1], ['HDEL', PUBLICZNE, kod]); return {}; },
   /* ---------- wspólne miasto: bez pokoi, każdy widzi każdego ----------
-     Jedno zapytanie wystarcza do wszystkiego: melduje położenie, dopisuje
-     nową osobę i oddaje najbliższych kierowców. Kto zamilknie na 12 s, znika. */
+     Wszyscy są w jednym kluczu: pole gracza to jego położenie, a s:<do kogo> to
+     wiadomość. Dwa polecenia oddają wszystko naraz. Kto zamilknie na 20 s, znika. */
   jazda: async d => {
-    const poz = paczka(d.poz); if (!poz) throw new Blad('dane'); const r = rej(d.rej), p = JSON.stringify(poz); let id = String(d.id || ''), token = String(d.token || ''), nowy = false;
-    const u = id && token ? await q(`UPDATE autoszkola_miasto SET widziany = now(), poz = $3::jsonb, rej = $4 WHERE id = $1 AND token = $2`, [id, skrot(token), p, r]) : null;
-    if (!u || !u.rowCount) {
-      await q(`DELETE FROM autoszkola_miasto WHERE widziany < now() - ${ZYJE}`); await q("DELETE FROM autoszkola_miasto_sygnaly WHERE kiedy < now() - interval '1 minute'"); const { rows: [{ n }] } = await q('SELECT count(*)::int AS n FROM autoszkola_miasto'); if (n >= W_MIESCIE) throw new Blad('tlok', 503);
-      id = los(8); token = los(20); nowy = true; await q('INSERT INTO autoszkola_miasto (id, token, rej, poz) VALUES ($1, $2, $3, $4::jsonb)', [id, skrot(token), r, p]);
-    }
-    const [{ rows: l }, { rows: s }] = await Promise.all([q(`SELECT id, rej, poz FROM autoszkola_miasto WHERE widziany > now() - ${ZYJE} AND id <> $1 LIMIT ${W_MIESCIE}`, [id]), q('DELETE FROM autoszkola_miasto_sygnaly WHERE dokogo = $1 RETURNING id, od, dane', [id])]);
-    const dal = g => (g.poz[10] === poz[10] ? 0 : 1e6) + Math.hypot(g.poz[1] - poz[1], g.poz[2] - poz[2]); return { id, ...(nowy ? { token } : {}), ile: l.length + 1, gracze: l.sort((a, b) => dal(a) - dal(b)).slice(0, OBOK), sygnaly: s.sort((a, b) => a.id - b.id).map(e => ({ od: e.od, dane: e.dane })) };
+    const poz = paczka(d.poz); if (!poz) throw new Blad('dane'); const teraz = Date.now(), stary = zna('miasto', d.id, d.token), id = stary ? d.id : los(8), wpis = ['HSET', MIASTO, id, JSON.stringify({ w: teraz, r: rej(d.rej), p: poz })];
+    const h = mapa((await baza(['HGETALL', MIASTO], ...(stary ? [wpis] : [])))[0]), przed = h[id] ? JSON.parse(h[id]).w : 0, M = miesiac(teraz), l = [], syg = sygnalyDla(h, id), kosz = syg.map(s => s.f), zapis = [];
+    for (const f in h) { if (f[0] === '#') { if (f < M) kosz.push(f); } else if (f.startsWith('s:')) { if (czasSygnalu(f) < teraz - 60000) kosz.push(f); } else if (f !== id) { const q = JSON.parse(h[f]); if (q.w < teraz - ZYJE) kosz.push(f); else l.push({ id: f, rej: q.r, poz: q.p }); } }
+    if (+h[M] >= LIMIT_GRY) { if (stary) await baza(['HDEL', MIASTO, id]); throw new Blad('limit', 503); } if (!stary) { if (l.length >= W_MIESCIE) throw new Blad('tlok', 503); zapis.push(wpis); }
+    if (kosz.length) zapis.push(['HDEL', MIASTO, ...new Set(kosz)]); if (minuta(przed) !== minuta(teraz)) zapis.push(dolicz(teraz, przed)); if (zapis.length) await baza(...zapis);
+    const dal = g => (g.poz[10] === poz[10] ? 0 : 1e6) + Math.hypot(g.poz[1] - poz[1], g.poz[2] - poz[2]); return { id, ...(stary ? {} : { token: przepustka('miasto', id) }), ile: l.length + 1, gracze: l.sort((a, b) => dal(a) - dal(b)).slice(0, OBOK), sygnaly: syg.map(s => ({ od: s.od, dane: s.dane })) };
   },
-  jazdaSygnal: async d => { const r = await q('INSERT INTO autoszkola_miasto_sygnaly (od, dokogo, dane) SELECT a.id, b.id, $4::jsonb FROM autoszkola_miasto a, autoszkola_miasto b WHERE a.id = $1 AND a.token = $2 AND b.id = $3 AND b.id <> a.id AND (SELECT count(*) FROM autoszkola_miasto_sygnaly WHERE dokogo = b.id) < 60', [String(d.id || ''), skrot(d.token || ''), String(d.do || ''), sygnalP2P(d.dane)]); if (!r.rowCount) throw new Blad('dane'); return {}; },
-  jazdaWyjdz: async d => { await q('DELETE FROM autoszkola_miasto WHERE id = $1 AND token = $2', [String(d.id || ''), skrot(d.token || '')]); return {}; },
-  jazdaIle: async () => { const { rows: [{ n }] } = await q(`SELECT count(*)::int AS n FROM autoszkola_miasto WHERE widziany > now() - ${ZYJE}`); return { ile: n }; }
+  jazdaSygnal: async d => { const kom = String(d.do || ''); if (!zna('miasto', d.id, d.token) || !ID.test(kom) || kom === d.id) throw new Blad('dane'); const dane = sygnalP2P(d.dane), [f] = await baza(['HKEYS', MIASTO]); if (!f.includes(d.id) || !f.includes(kom) || f.filter(q => q.startsWith('s:' + kom + ':')).length >= 60) throw new Blad('dane'); await baza(['HSET', MIASTO, poleSygnalu(kom, Date.now()), JSON.stringify({ od: d.id, dane })]); return {}; },
+  jazdaWyjdz: async d => { if (zna('miasto', d.id, d.token)) await baza(['HDEL', MIASTO, d.id]); return {}; },
+  jazdaIle: async () => { const h = mapa((await baza(['HGETALL', MIASTO]))[0]), teraz = Date.now(); return { ile: Object.keys(h).filter(f => ID.test(f) && JSON.parse(h[f]).w > teraz - ZYJE).length }; }
 };
-/* wspólny start za 6 sekund; drugi raz w tym samym momencie już się nie wykona */
-async function ruszaj(kod, licz) {
-  const { rows: [p] } = await q(`UPDATE autoszkola_pokoje SET start_at = now() + interval '6 seconds', start_nr = start_nr + 1, licz_od = NULL WHERE kod = $1 AND (start_at IS NULL OR start_at < now() - interval '8 seconds') ${licz ? "AND licz_od < now() - interval '19 seconds'" : ''} RETURNING start_nr, licz_od, extract(epoch FROM start_at) * 1000 AS start_ms`, [kod]); if (p) await q('UPDATE autoszkola_gracze SET wynik = NULL, poz = NULL WHERE kod = $1', [kod]); return p;
-}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); const wyslij = (s, d) => { res.statusCode = s; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(d)); };
   /* otwarcie adresu w przeglądarce sprawdza, czy baza jest podłączona */
   try {
     let d = { a: 'test' }; if (req.method === 'POST') { d = req.body; if (typeof d === 'string' || Buffer.isBuffer(d)) { if (d.length > 20000) throw new Blad('dane', 413); try { d = JSON.parse(d); } catch (e) { throw new Blad('dane'); } } if (!d || typeof d !== 'object') throw new Blad('dane'); } else if (req.method !== 'GET') throw new Blad('dane', 405);
-    if (!Object.prototype.hasOwnProperty.call(CZYNNOSCI, d.a)) throw new Blad('dane'); await przygotuj(); const w = await CZYNNOSCI[d.a](d); wyslij(200, { ok: true, teraz: Date.now(), ...(d.a === 'test' ? { baza: 'działa' } : {}), ...w });
-  } catch (e) { if (e instanceof Blad) return wyslij(e.status, { ok: false, kod: e.kod }); console.error('autoszkola_wyscig', e.code || '', e.message); wyslij(503, { ok: false, kod: 'baza' }); }
+    if (!Object.prototype.hasOwnProperty.call(CZYNNOSCI, d.a)) throw new Blad('dane'); const w = await CZYNNOSCI[d.a](d); wyslij(200, { ok: true, teraz: Date.now(), ...w });
+  } catch (e) { if (e instanceof Blad) return wyslij(e.status, { ok: false, kod: e.kod, ...(e.kod === 'baza' ? { opis: 'Brak zmiennych KV_REST_API_URL i KV_REST_API_TOKEN. Podłącz bazę Upstash for Redis do tego projektu w Vercelu i wdróż stronę jeszcze raz.' } : {}) }); console.error('autoszkola_wyscig', e.message); wyslij(503, { ok: false, kod: 'polaczenie' }); }
 };
-module.exports.adresBazy = adresBazy; module.exports.TABELE = TABELE;
+module.exports.daneBazy = daneBazy; module.exports.baza = baza;

@@ -122,7 +122,7 @@ const kontrola = {
   zle(kod, t) { this.uwaga = t; sedzia.blad(kod, null, .01); this.rysuj(); },
   klik(a, w) {
     if (gra.stan !== 'kontrola') return; const z = this.zad[this.nr];
-    if (a === 'maska') { this.katCel = .98; dzwiek.stuk(.12); this.faza = 'szukaj'; this.uwaga = ''; this.widok('maska'); this.rysuj(); }
+    if (a === 'maska') { if (this.faza !== 'maska') return; this.katCel = .98; dzwiek.stuk(.12); this.faza = 'szukaj'; this.uwaga = ''; this.widok('maska'); this.rysuj(); }
     else if (a === 'punkt' && this.faza === 'szukaj') { this.znane.add(w); if (w === z[1]) { this.faza = 'poziom'; this.uwaga = ''; dzwiek.dobrze(); } else { const n = (PLYNY[w] || INNE_POD_MASKA[w]).nazwa; this.zle('plyn', 'To jest: ' + n[0].toLowerCase() + n.slice(1) + '. Szukaj dalej.'); } this.punkty(); this.rysuj(); }
     else if (a === 'poziom') { if ((w === 'ok') === this.dobry) { this.faza = 'wynik'; this.uwaga = ''; dzwiek.dobrze(); this.rysuj(); } else this.zle('plyn', this.dobry ? 'Spójrz jeszcze raz: poziom jest między MIN a MAX.' : 'Spójrz jeszcze raz: poziom jest poniżej MIN.'); }
     else if (a === 'klakson') { dzwiek.klaks(3); this.faza = 'wynik'; this.uwaga = ''; this.rysuj(); }
