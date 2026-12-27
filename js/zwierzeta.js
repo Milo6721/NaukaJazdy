@@ -54,7 +54,7 @@ function przygotujPtaka(typ) {
 }
 function zrobPtaka(typ) {
   if (!matPtaka) matPtaka = new THREE.MeshStandardMaterial({ vertexColors: true, map: texPior(), roughness: .72, metalness: 0, envMapIntensity: .45, side: THREE.DoubleSide }); const g = przygotujPtaka(typ), K = PTAKI[typ], G = new THREE.Group(), C = new THREE.Group(), M = (q, r) => { const m = new THREE.Mesh(q, matPtaka); m.castShadow = true; m.receiveShadow = true; r.add(m); return m; };
-  G.add(C); M(g.cialo, C); const zloz = M(g.zloz, C), gl = M(g.glowa, C); gl.position.set(.152, .262, 0); const skrz = [1, -1].map(s => { const m = M(g.skrzydlo, C); m.position.set(.02, .285, s * .07); m.scale.z = s; m.visible = false; return m; }), lapy = [1, -1].map(s => { const m = M(g.lapa, G); m.position.set(-.012, g.wysN + .002, s * .046); return m; }); G.scale.setScalar(K.sk * lzD(.95, 1.05)); G.userData = { C, gl, zloz, skrz, lapy, typ, fz: lsD() * 9, wzr: 0, wz: 0, ob: 0 }; scena.add(G); return G;
+  G.add(C); M(g.cialo, C); const zloz = M(g.zloz, C), gl = M(g.glowa, C); gl.position.set(.152, .262, 0); const skrz = [1, -1].map(s => { const m = M(g.skrzydlo, C); m.position.set(.02, .285, s * .07); m.scale.z = s; m.visible = false; return m; }), lapy = [1, -1].map(s => { const m = M(g.lapa, G); m.position.set(-.012, g.wysN + .002, s * .046); return m; }); G.scale.setScalar(K.sk * lzD(.89, .96)); G.userData = { C, gl, zloz, skrz, lapy, typ, fz: lsD() * 9, wzr: 0, wz: 0, ob: 0 }; scena.add(G); return G;
 }
 /* ruch ptaka: v = prędkość, lot = czas od poderwania się (0 = na ziemi) */
 function krokPtaka(G, dt, v, lot) {

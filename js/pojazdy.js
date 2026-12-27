@@ -122,7 +122,7 @@ function geoKolo(r, sz, rozstaw) {
 }
 const MATP = {};
 function przygotujMatPojazdow() {
-  MATP.lakier = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .22, envMapIntensity: .95 }); MATP.kolo = new THREE.MeshLambertMaterial({ vertexColors: true });
+  MATP.lakier = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .22, envMapIntensity: .95 }); MATP.lakier.onBeforeCompile = s => { /* szyby aut są gładkie jak lustro, lakier trochę mniej */ s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat szA = 1. - smoothstep(.0045, .011, distance(vColor, vec3(.0091, .0159, .0242))); roughnessFactor = mix(roughnessFactor, .03, szA);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0., szA);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = mix(material.specularColor, vec3(.24), szA);'); }; MATP.kolo = new THREE.MeshLambertMaterial({ vertexColors: true });
   const b = (k, m) => { const c = kolLin(k); c.multiplyScalar(m || 1); return new THREE.MeshBasicMaterial({ color: c }); }; MATP.stop = b(0xff1c12, 2.2); MATP.kier = b(0xff9a10, 2.4); MATP.wst = b(0xffffff, 1.6); MATP.reflektor = b(0xfff3d6, 2.2); MATP.niebieskie = b(0x3f7dff, 3); MATP.zolte = b(0xffa915, 3);
   MATP.snop = new THREE.MeshBasicMaterial({ map: texSnop(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, fog: false });
 }

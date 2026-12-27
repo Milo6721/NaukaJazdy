@@ -50,7 +50,7 @@ function zeSniegiem(m, droga, korona) {
         : `float sn = uSnieg * smoothstep(.32, .7, vSn + (nSn - .5) * ${korona ? '1.1' : '.35'}) ${korona ? '* .7' : ''};
         diffuseColor.rgb = mix(diffuseColor.rgb, uBiel * (.9 + .1 * nSn), sn);`}`);
   };
-  if (korona) { const st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '( vLightFront + vLightBack * .7 )').replace(/gl_FrontFacing/g, 'true').replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1. + .7 * smoothstep(30., 200., distance(cameraPosition, vWp)); if (diffuseColor.a < .42) discard; diffuseColor.a = 1.;'); }; }
+  if (korona) { const st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '( vLightFront + vLightBack * .7 )').replace(/gl_FrontFacing/g, 'true').replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1. + .7 * smoothstep(30., 200., distance(-transpose(mat3(viewMatrix)) * viewMatrix[3].xyz, vWp)); if (diffuseColor.a < .42) discard; diffuseColor.a = 1.;'); }; }
   m.customProgramCacheKey = () => (droga ? 'droga' : korona ? 'korona' : 'snieg');
   return m;
 }
@@ -130,78 +130,16 @@ function texTrawa() {
   for (let i = 0; i < 15000; i++) { const v = 150 + Math.random() * 100 | 0; g.strokeStyle = `rgba(${v},${v},${v - 34 | 0},.5)`; const x = Math.random() * 512, y = Math.random() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + losuj(-3, 3), y - losuj(3, 9)); g.stroke(); }
   return tekstura(c);
 }
-/* elewacja: 4 × 4 pola okienne; zwraca też mapę świecących okien na noc */
-function texElewacja(rys) {
-  const c = plotno(1024), g = c.getContext('2d'), e = plotno(512), h = e.getContext('2d');
-  g.fillStyle = '#f4f2ee'; g.fillRect(0, 0, 1024, 1024); ziarnuj(g, 1024, 1024, 9000, ['rgba(120,115,105,.07)', 'rgba(255,255,255,.2)'], 6);
-  h.fillStyle = '#000'; h.fillRect(0, 0, 512, 512); h.scale(.5, .5);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-    g.save(); g.translate(x * 256, y * 256); const o = rys(g, x, y); g.restore();
-    if (Math.random() < .42) { h.fillStyle = losEl(['#ffd890', '#ffe6b8', '#ffcf7a', '#dfe8ff']); for (const [a, b, w, k] of o) h.fillRect(x * 256 + a, y * 256 + b, w, k); }
-  }
-  return { map: tekstura(c), emissiveMap: tekstura(e) };
-}
-function szyba(g, x, y, w, h, rama, podz) {
-  g.fillStyle = 'rgba(60,55,48,.28)'; g.fillRect(x - 6, y - 4, w + 14, h + 12);
-  g.fillStyle = rama; g.fillRect(x - 5, y - 5, w + 10, h + 10);
-  const q = g.createLinearGradient(x, y, x + w, y + h); q.addColorStop(0, '#3c4c5c'); q.addColorStop(.45, '#7d93a6'); q.addColorStop(.55, '#50626f'); q.addColorStop(1, '#2a3540'); g.fillStyle = q; g.fillRect(x, y, w, h);
-  if (Math.random() < .55) { g.fillStyle = 'rgba(244,240,230,.62)'; g.fillRect(x, y, w * .2, h); g.fillRect(x + w * .8, y, w * .2, h); }
-  g.fillStyle = rama; for (let i = 1; i < podz; i++) g.fillRect(x + w * i / podz - 3, y, 6, h);
-}
-function texKamienica() {
-  return texElewacja((g, x, y) => { const w = 112, h = 156, a = 72, b = 52;
-    g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(a - 18, b - 18, w + 36, h + 34); g.fillStyle = 'rgba(90,80,70,.22)'; g.fillRect(a - 18, b + h + 14, w + 36, 5);
-    if (y % 2) { g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(a - 24, b - 18); g.lineTo(a + w / 2, b - 42); g.lineTo(a + w + 24, b - 18); g.fill(); g.strokeStyle = 'rgba(90,80,70,.35)'; g.lineWidth = 3; g.stroke(); }
-    else { g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(a - 26, b - 30, w + 52, 12); }
-    szyba(g, a, b, w, h, '#fbfaf6', 2); g.fillStyle = '#fbfaf6'; g.fillRect(a, b + 48, w, 6);
-    g.fillStyle = 'rgba(110,100,90,.16)'; g.fillRect(0, 246, 256, 7); return [[a, b, w, h]]; });
-}
-function texBlok() {
-  return texElewacja((g, x, y) => {
-    g.strokeStyle = 'rgba(90,90,90,.3)'; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256);
-    if (x === 1) { g.fillStyle = 'rgba(70,74,80,.55)'; g.fillRect(18, 34, 220, 214); szyba(g, 36, 60, 90, 186, '#f4f4f2', 1); szyba(g, 140, 60, 80, 110, '#f4f4f2', 1); return [[36, 60, 90, 186]]; }
-    const w = x === 3 ? 90 : 142, a = 128 - w / 2; szyba(g, a, 70, w, 118, '#f6f6f4', x === 3 ? 1 : 2); g.fillStyle = 'rgba(120,120,120,.5)'; g.fillRect(a - 8, 200, w + 16, 6); return [[a, 70, w, 118]]; });
-}
-function texCegla() {
-  return texElewacja((g, x, y) => {
-    for (let r = 0; r < 24; r++) for (let k = -1; k < 11; k++) { const v = losuj(.82, 1.08); g.fillStyle = `rgb(${168 * v | 0},${84 * v | 0},${62 * v | 0})`; g.fillRect(k * 25.6 + (r % 2) * 12.8, r * 10.67 + 1, 24, 9); }
-    g.fillStyle = '#8f3f2c'; g.beginPath(); g.arc(128, 78, 58, Math.PI, 0); g.fill(); szyba(g, 78, 66, 100, 134, '#efe9dc', 2); return [[78, 66, 100, 134]]; });
-}
-function texBiuro() {
-  return texElewacja((g, x, y) => {
-    const q = g.createLinearGradient(0, 0, 256, 256); q.addColorStop(0, '#86a9bd'); q.addColorStop(.5, losEl(['#c2d8e2', '#a9c6d5'])); q.addColorStop(1, '#5f8197'); g.fillStyle = q; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = '#dfe4e6'; g.fillRect(0, 214, 256, 42); g.fillRect(0, 0, 9, 256); g.fillRect(124, 0, 7, 214); return [[12, 4, 110, 206], [134, 4, 118, 206]]; });
-}
 const SKLEPY = [['Piekarnia', '#8a4b1f', '#fff3dc'], ['Apteka', '#0c7a4b', '#ffffff'], ['Kwiaciarnia', '#b0376c', '#fff0f6'], ['Księgarnia', '#1f4e79', '#ffffff'], ['Fryzjer', '#303338', '#ffe27a'],
   ['Warzywa i owoce', '#3f7d20', '#ffffff'], ['Cukiernia', '#7b3f61', '#ffe9f3'], ['Pierogarnia', '#a62c21', '#fff4e2'], ['Optyk', '#0f5e7e', '#ffffff'], ['Rowery', '#d2571c', '#ffffff'], ['Kawiarnia', '#4a332a', '#f7e7cf'],
   ['Obuwie', '#5c5346', '#ffffff'], ['Lodziarnia', '#e08fa8', '#5a1f36'], ['Sklep spożywczy', '#b01e23', '#ffffff'], ['Poczta', '#c8181f', '#ffd400'], ['Bank', '#163a6b', '#ffffff']];
-function texParter() {
-  const c = plotno(2048, 1024), g = c.getContext('2d');
-  SKLEPY.forEach(([n, k, t], i) => { const x = (i % 4) * 512, y = (i >> 2) * 256; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, 512, 256); g.clip();
-    g.fillStyle = losEl(['#d9d3c6', '#c9c2b6', '#b9b4ab', '#e1ddd2']); g.fillRect(0, 0, 512, 256);
-    g.fillStyle = k; g.fillRect(0, 14, 512, 46); g.fillStyle = t; g.font = "600 36px 'Barlow Semi Condensed',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 256, 39);
-    for (const [a, w] of [[24, 176], [312, 176]]) { szyba(g, a, 78, w, 140, k, 1); for (let s = 0; s < 7; s++) { g.fillStyle = losEl(['#e8c27a', '#c96f4a', '#8fb38a', '#e9e4d6', '#7a94b8', '#d88fa0']); const h = losuj(14, 40); g.fillRect(a + 10 + s * (w - 20) / 7, 214 - h, 16, h); } }
-    szyba(g, 224, 78, 64, 172, k, 1); g.fillStyle = 'rgba(80,75,68,.8)'; g.fillRect(0, 232, 210, 24); g.fillRect(302, 232, 210, 24);
-    if (i % 3 === 0) for (let s = 0; s < 16; s++) { g.fillStyle = s % 2 ? '#fff' : k; g.fillRect(s * 32, 60, 32, 16); }
-    g.restore(); });
-  const e = plotno(1024, 512), h = e.getContext('2d'); h.fillStyle = '#000'; h.fillRect(0, 0, 1024, 512); h.fillStyle = '#ffdca0';
-  for (let i = 0; i < 16; i++) if (i % 5) { const x = (i % 4) * 256, y = (i >> 2) * 128; h.fillRect(x + 12, y + 39, 88, 70); h.fillRect(x + 156, y + 39, 88, 70); h.fillRect(x, y + 7, 256, 23); }
-  return { map: tekstura(c), emissiveMap: tekstura(e) };
-}
 function texDachowka() {
-  const c = plotno(256), g = c.getContext('2d'); g.fillStyle = '#d8d4d0'; g.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 8; y++) for (let x = -1; x < 9; x++) { const v = 196 + Math.random() * 56 | 0; g.fillStyle = `rgb(${v},${v},${v})`; const a = x * 32 + (y % 2) * 16, b = y * 32; g.beginPath(); g.moveTo(a + 1, b); g.lineTo(a + 31, b); g.lineTo(a + 31, b + 20); g.quadraticCurveTo(a + 16, b + 38, a + 1, b + 20); g.fill(); g.fillStyle = 'rgba(40,30,25,.3)'; g.fillRect(a, b, 32, 4); }
-  return tekstura(c);
+  const c = plotno(512), g = c.getContext('2d'); g.fillStyle = '#8a8482'; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 8; y++) for (let x = -1; x < 9; x++) { const v = losuj(205, 255) * (Math.random() < .1 ? .84 : 1), a = x * 64 + (y % 2) * 32, b = y * 64, q = g.createLinearGradient(a, 0, a + 64, 0); q.addColorStop(0, `rgb(${v * .78 | 0},${v * .78 | 0},${v * .78 | 0})`); q.addColorStop(.35, `rgb(${v | 0},${v | 0},${v | 0})`); q.addColorStop(1, `rgb(${v * .84 | 0},${v * .84 | 0},${v * .84 | 0})`); g.fillStyle = q; g.beginPath(); g.moveTo(a + 2, b); g.lineTo(a + 62, b); g.lineTo(a + 62, b + 44); g.quadraticCurveTo(a + 32, b + 74, a + 2, b + 44); g.fill(); const r = g.createLinearGradient(0, b, 0, b + 20); r.addColorStop(0, 'rgba(20,14,12,.5)'); r.addColorStop(1, 'rgba(20,14,12,0)'); g.fillStyle = r; g.fillRect(a, b, 64, 20); }
+  for (let i = 0; i < 26; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = losuj(12, 50), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(70,82,52,.2)'); q.addColorStop(1, 'rgba(70,82,52,0)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); } return tekstura(c);
 }
 /* okna, drzwi, brama garażowa — pojedyncze elementy do domków */
 const ELEMENTY = { okno2: 0, okno1: 1, drzwi: 2, garaz: 3 };
-function texOkna() {
-  const c = plotno(1024, 256), g = c.getContext('2d'); szyba(g, 14, 14, 228, 228, '#fbfbf8', 2); g.save(); g.translate(256, 0); szyba(g, 14, 14, 228, 228, '#5a3a24', 1); g.restore();
-  g.fillStyle = '#6b4326'; g.fillRect(512, 0, 256, 256); g.fillStyle = '#7d5232'; for (const [x, y, w, h] of [[34, 24, 188, 90], [34, 136, 188, 96]]) g.fillRect(512 + x, y, w, h); g.fillStyle = '#d9c27a'; g.fillRect(724, 122, 12, 26); szyba(g, 580, 34, 120, 66, '#7d5232', 1);
-  g.fillStyle = '#e4e3de'; g.fillRect(768, 0, 256, 256); g.fillStyle = 'rgba(90,90,90,.35)'; for (let i = 1; i < 6; i++) g.fillRect(768, i * 43, 256, 4);
-  const e = plotno(512, 128), h = e.getContext('2d'); h.fillStyle = '#000'; h.fillRect(0, 0, 512, 128); h.fillStyle = '#ffd48a'; h.fillRect(8, 8, 112, 112);
-  return { map: tekstura(c, false), emissiveMap: tekstura(e, false) };
-}
 function texPoswiata() { const c = plotno(128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,214,140,.62)'); q.addColorStop(.5, 'rgba(255,200,120,.2)'); q.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return tekstura(c, false); }
 
 const MAT = {};
@@ -211,9 +149,9 @@ function przygotujMaterialy() {
   mapaSniegu = new THREE.DataTexture(dane, MAPA_N, MAPA_N, THREE.LuminanceFormat); mapaSniegu.magFilter = mapaSniegu.minFilter = THREE.LinearFilter; mapaSniegu.needsUpdate = true; POGODA.uMapa.value = mapaSniegu;
   MAT.droga = zeSniegiem(new THREE.MeshStandardMaterial({ vertexColors: true, map: texAsfalt(), roughness: .92, metalness: 0, envMapIntensity: .55 }), true);
   MAT.linie = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), true);
-  MAT.kostka = L({ map: texKostka() }); MAT.teren = L({ map: texTrawa() }); MAT.mur = L({}); MAT.metal = L({});
-  const noc = t => L(Object.assign({ emissive: 0xffffff, emissiveIntensity: 0 }, t));
-  MAT.kamienica = noc(texKamienica()); MAT.blok = noc(texBlok()); MAT.cegla = noc(texCegla()); MAT.biuro = noc(texBiuro()); MAT.parter = noc(texParter()); MAT.okno = noc(texOkna());
+  MAT.kostka = L({ map: texKostka() }); MAT.teren = L({ map: texTrawa() }); { const st = MAT.teren.onBeforeCompile, U = { uSciolka: { value: texSciolka() } }; MAT.teren.onBeforeCompile = s => { st(s); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLas; varying float vLas;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLas = aLas;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLas; uniform sampler2D uSciolka;').replace('#include <color_fragment>', `diffuseColor.rgb *= .55 + .62 * mapTexelToLinear(texture2D(map, vUv * 4.7)).rgb;\n#include <color_fragment>\nif (vLas > .01) { vec3 sc = sRGBToLinear(texture2D(uSciolka, vWp.xz * .31)).rgb * .62 + sRGBToLinear(texture2D(uSciolka, vWp.zx * .083 + .4)).rgb * .4; float me = smoothstep(.45, .75, szum(vWp.xz * .35) * .7 + szum(vWp.xz * 1.9) * .4); sc = mix(sc, vec3(dot(sc, vec3(.6))) * vec3(.62, .95, .3), me * .75); diffuseColor.rgb = mix(diffuseColor.rgb, sc * .82, smoothstep(.2, .7, vLas + (szum(vWp.xz * .9) - .5) * .5)); }`); }; MAT.teren.customProgramCacheKey = () => 'teren'; } MAT.mur = jakSciana(L({})); MAT.metal = L({}); MAT.krata = L({ map: texKrata(), alphaTest: .45, side: THREE.DoubleSide });
+  const noc = ({ map, emissiveMap, maska }, gdzie) => jakSciana(L({ emissive: 0xffffff, emissiveIntensity: 0, map, emissiveMap }), maska, gdzie);
+  MAT.kamienica = noc(texKamienica()); MAT.blok = noc(texBlok(), 'uOsiedle'); MAT.cegla = noc(texCegla()); MAT.biuro = noc(texBiuro(), 'uOsiedle'); MAT.parter = noc(texParter()); MAT.okno = noc(texOkna(), 'uOsiedle');
   MAT.dachowka = L({ map: texDachowka() });
   MAT.lampa = new THREE.MeshBasicMaterial({ color: 0xd8d6cf });
   MAT.poswiata = new THREE.MeshBasicMaterial({ map: texPoswiata(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });

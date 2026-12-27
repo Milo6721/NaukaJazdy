@@ -47,12 +47,12 @@ function budujTeren(G) {
     const x = (i / nx - .5) * SWIAT_X, z = (j / nz - .5) * SWIAT_Z, d = najblizszaDroga(x, z, undefined, 70), h = wysokosc(x, z, d), s = strefa(x, z, d);
     const t = KOL[s] || KOL.inne, q = s === 'pole' ? Math.abs(Math.floor(x / 95) + Math.floor((z + x * .3) / 70)) % 3 : (Math.floor((szumT(x * 4, z * 4) + 2) * 2.2)) % 3;
     let c = rgb(t[q]); const v = .9 + .12 * Math.sin(x * .3) * Math.cos(z * .27); c = h < -1.6 ? odcien(0x7b6f54, v) : c.map(a => a * v);
-    dane.push([x, h, z, c]);
+    dane.push([x, h, z, c, s === 'las' ? 1 : 0]);
   }
   for (const [x, h, z, c] of dane) { p.p.push(x, h, z); p.u.push(x / 7, z / 7); p.c.push(...c); }
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const H = (a, b) => dane[kl(b, 0, nz) * W + kl(a, 0, nx)][1], ax = H(i - 1, j) - H(i + 1, j), az = H(i, j - 1) - H(i, j + 1), l = Math.hypot(ax, 15, az); p.n.push(ax / l, 15 / l, az / l); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * W + i; p.i.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
-  swiat.teren = { nx, nz, d: dane }; const m = new THREE.Mesh(p.geometria(), MAT.teren); m.receiveShadow = true; G.add(m);
+  swiat.teren = { nx, nz, d: dane }; const gT = p.geometria(); gT.setAttribute('aLas', new THREE.Float32BufferAttribute(dane.map(q => q[4]), 1)); const m = new THREE.Mesh(gT, MAT.teren); m.receiveShadow = true; G.add(m);
   const w = new Partia(); wstega(w, RZEKA.p, () => [-RZEKA_SZER - 9, RZEKA_SZER + 9], -1.55, 0xffffff); const r = new THREE.Mesh(w.geometria(), MAT.woda); r.receiveShadow = true; G.add(r);
 }
 /* wstęga wzdłuż łamanej; bok(i) → [lewo, prawo] */
@@ -344,6 +344,7 @@ function zabuduj() {
     if (odlegloscOd(KOLEJ, a, b) < 6.5 || odlegloscOd(RZEKA, a, b) < RZEKA_SZER + 6 || obrysy.some(q => Math.hypot(q.x - a, q.z - b) < Math.hypot(q.w, q.d) / 2 + 3.5)) continue;
     const m = szumT(a * 2.2, b * 2.2) + rndZ(-.4, .4); posadz(m > .35 ? 'sosna' : m > -.35 ? 'swierk' : m > -.8 ? 'brzoza' : 'lipa', a, wysokosc(a, b, d) - .1, b, rndZ(.85, 1.45)); if (rnd() < .22) posadz('krzak', a + 1.8, wysokosc(a, b, d) - .1, b + 1.4, rndZ(.6, 1.2));
   }
+  zageszczLas();
 }
 /* plac manewrowy: jazda po łuku */
 const PLAC = { x: -66, z: 292, tor: null };
@@ -392,7 +393,7 @@ function ustawPogode(rodzaj, noc, wlasne) {
   POGODA.uSnieg.value = rodzaj === 'snieg' ? 1 : 0; POGODA.uMokro.value = rodzaj === 'deszcz' ? 1 : 0; MAT.droga.roughness = rodzaj === 'deszcz' ? .32 : .92; mapaSniegu.image.data.fill(150); mapaSniegu.needsUpdate = true;
   MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
   render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? .82 : .9;
-  if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; }
+  if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; } otoczka.stare = true;
   ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
 }
 /* deszcz i śnieg wokół kamery */
@@ -408,7 +409,7 @@ function ustawOpad(rodzaj) {
   opad = sn ? new THREE.Points(g, m) : new THREE.LineSegments(g, m); opad.frustumCulled = false; opad.renderOrder = 6; scena.add(opad);
 }
 function aktualizujPogode(dt, cx, cz) {
-  wybierzDrzewa(cx, cz); plynieWoda(dt);
+  if (gra.gotowe !== false) odswiezOdbicia(); wybierzDrzewa(cx, cz); plynieWoda(dt);
   niebo.position.set(kamera.position.x, 0, kamera.position.z); niebo.material.uniforms.t.value += dt; if (opad) { opad.material.uniforms.t.value += dt; opad.material.uniforms.sr.value.copy(kamera.position); }
   const k = 2048 / 150, x = Math.round(cx * k / 8) * 8 / k, z = Math.round(cz * k / 8) * 8 / k; slonce.target.position.set(x, 0, z); slonce.position.set(x, 0, z).addScaledVector(swiat.kieSlonca, 190);
 }
@@ -423,4 +424,4 @@ function inicjujScene() {
   addEventListener('resize', dopasujObraz);
 }
 function dopasujObraz() { const e = render.domElement.parentElement, w = Math.max(50, e.clientWidth), h = Math.max(50, e.clientHeight); kamera.aspect = w / h; kamera.fov = kamera.userData.fov = w / h < .8 ? 72 : 58; kamera.updateProjectionMatrix(); render.setSize(w, h); if (kabina.gotowa) kabina.hud(); }
-const ETAPY_BUDOWY = [['układanie jezdni i chodników', G => { przygotujZatoki(); przygotujDrzewa(); budujTeren(G); budujJezdnie(); budujLinie(); }], ['tory, mosty i sygnalizacja', G => { budujPlac(G); budujKolej(G); budujMosty(); budujTramwajowe(); budujRoboty(); budujSygnalizacje(G); }], ['stawianie domów i sadzenie lasu', G => { zabuduj(); budujLatarnie(); }], ['znaki drogowe', G => { rozstawZnaki(); budujPrzejazdyR(); wstawPartie(G); wstawDrzewa(G); rozstawLuzne(); przygotujCzastki(); przygotujSlady(); przygotujTrawe(); }]];
+const ETAPY_BUDOWY = [['układanie jezdni i chodników', G => { przygotujZatoki(); przygotujDrzewa(); budujTeren(G); budujJezdnie(); budujLinie(); }], ['tory, mosty i sygnalizacja', G => { budujPlac(G); budujKolej(G); budujMosty(); budujTramwajowe(); budujRoboty(); budujSygnalizacje(G); }], ['stawianie domów i sadzenie lasu', G => { zabuduj(); budujLatarnie(); }], ['znaki drogowe', G => { rozstawZnaki(); budujPrzejazdyR(); wstawPartie(G); wstawDrzewa(G); rozstawLuzne(); przygotujCzastki(); przygotujSlady(); przygotujTrawe(); przygotujPoszycie(); }]];
