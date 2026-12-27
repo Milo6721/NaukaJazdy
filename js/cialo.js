@@ -78,7 +78,7 @@ function wstawaj(C, u) {
 function idzCzlowiek(o, x, y, z, k, faza, m, s) { if (m > .001) pozaChodu(o, faza / o.p.wys, _pz1); pozaStania(o, _pz2); const q = o.poza; for (let n = 0; n < PZ.N; n++) q[n] = _pz2[n] + (_pz1[n] - _pz2[n]) * m; const d = o.kosci(q, 0); o.wyslij(-d); _mb.makeRotationY(-k); _mb.scale(_psk.set(s, s, s)); _mb.setPosition(x, y, z); o.miejsce(_mb); }
 
 /* ---------- pieszy ---------- */
-function powalPieszego(p, vx, vz, auto) {
+function powalPieszego(p, vx, vz, auto) { p.ob = null; p.px = p.nx = undefined;
   if (p.upadek) return; const V = Math.hypot(vx, vz) || .1; if (p.zebra) { p.zebra.osoby.delete(p); p.zebra = null; } if (!ludzie[p.i]) ubierz(p.i); const o = ludzie[p.i], s = o.p.wys * p.sk, v = p.v || 0, C = new Cialo(o, s, p.x, grunt(p.x, p.z) + .94 * s, p.z, p.k || 0, Math.cos(p.k || 0) * v, Math.sin(p.k || 0) * v);
   p.upadek = { t: 0, faza: 'lot', C, a: 0, lez: losuj(1.3, 2.2), auto: auto || gracz, vx, vz, V }; C.gr = .01; p.v = 0; p.dl = p.sz = 1.9; ruch.leza.add(p);
 }

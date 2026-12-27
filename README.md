@@ -54,7 +54,7 @@ Szyby odbijają ulicę i niebo z danego miejsca i pory dnia (`js/elewacje.js`). 
 
 ## Piesi
 
-Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają do pogody. Ich modele i ruch są w pliku `js/ludzie.js`.
+Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają do pogody. Ich modele i ruch są w pliku `js/ludzie.js`. Gdy auto stoi im na drodze, obchodzą je dookoła (`js/omijanie.js`).
 
 ## Pogoda
 
