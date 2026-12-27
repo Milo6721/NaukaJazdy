@@ -1,0 +1,110 @@
+/* ============================================================
+   MULTIPLAYER MODE — jedno wspólne miasto dla wszystkich.
+   Nie ma pokoi ani startu: kto ma ten tryb włączony i jedzie, ten jest
+   widoczny dla reszty. Każdy steruje tylko swoim autem; położenia lecą
+   prosto między graczami, a gdy się nie da, przez /api/wyscig.
+   Na egzaminie tryb sam się wyłącza.
+   ============================================================ */
+'use strict';
+const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64 };
+const razem = Object.assign(Object.create(online), {
+  stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '',
+  jest() { return this.stan === 'jest'; },
+  /* jazda dowolna i zwykłe lekcje; egzamin, menu, garaż i wyścig nie */
+  moze() { return !!zapis.ust.razem && !gra.lekcja.egzamin && ['jazda', 'pauza', 'wypadek', 'koniec'].includes(gra.stan) && gra.typ !== 'kontrola' && !(gra.stan === 'pauza' && gra.wroc === 'wyscig'); },
+  opisBledu(e) { return ({ brak: 'Multiplayer działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj jeździsz bez innych.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', tlok: 'W mieście jest teraz komplet. Spróbuj za chwilę.' })[e.message || e] || 'Nie udało się połączyć. Próbuję dalej.'; },
+  osob(n) { return n + (n === 1 ? ' osoba' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? ' osoby' : ' osób'); },
+  /* ---------- łączenie ---------- */
+  wejdz() { Object.assign(this, { stan: 'laczy', blad: '', id: '', token: '', lacza: {}, ile: 0, pierwszy: true, zlych: 0 }); this.petla(++this.nr); },
+  async petla(nr) {
+    while (nr === this.nr) {
+      let czek; try {
+        const j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka() }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
+        this.zlych = 0; this.blad = ''; this.id = j.id; if (j.token) { this.token = j.token; for (const id in this.lacza) this.rozlacz(id); } this.stan = 'jest'; await this.odbierz(j); czek = this.przerwa();
+      } catch (e) { if (nr !== this.nr) return; this.zlych++; if (this.stan !== 'jest' || this.zlych > 5) { if (!this.blad && this.zlych < 9) ui.komunikat(this.opisBledu(e), 'zle', 6500); this.blad = this.opisBledu(e); this.stan = 'laczy'; this.sprzatnij(); } czek = Math.min(30000, 2500 * this.zlych); }
+      await new Promise(r => setTimeout(r, czek));
+    }
+  },
+  /* sam w mieście pyta rzadko; często tylko wtedy, gdy ktoś jest blisko i nie ma z nim łącza bezpośredniego */
+  przerwa() { if (document.hidden) return 4000; const bez = this.goscie.filter(q => !this.polaczony(q.id)); return !this.goscie.length ? 3000 : !bez.length ? 2500 : bez.some(q => q.d < 300) ? 350 : 1000; },
+  async odbierz(j) {
+    this.ile = j.ile; for (const g of j.gracze) {
+      let r = this.goscie.find(q => q.id === g.id); const nowy = !r; if (nowy) this.goscie.push(r = new Gosc(g.id)); r.nazwij(g.rej); this.przyjmij(g.id, g.poz); if (nowy && !this.pierwszy) this.powiedz(r.rej + ' dołącza do jazdy.');
+    }
+    for (const r of this.goscie.slice()) if (!j.gracze.some(g => g.id === r.id) && !(this.polaczony(r.id) && r.cisza < 3)) { this.usunGoscia(r); this.powiedz(r.rej + ' kończy jazdę.'); }
+    if (this.pierwszy) { this.pierwszy = false; const l = this.goscie; this.powiedz(!l.length ? 'Multiplayer działa. Na razie nie ma tu nikogo więcej.' : 'W mieście ' + (l.length > 4 ? 'jest już ' + this.osob(l.length) + '.' : (l.length > 1 ? 'są już: ' : 'jest już ') + l.map(q => q.rej).join(', ') + '.'), 5000); this.zrobMiejsce(); }
+    /* łącza bezpośrednie z ośmioma najbliższymi; zaczyna strona z mniejszym numerem */
+    for (const g of j.gracze.slice(0, 8)) if (!this.lacza[g.id] && Object.keys(this.lacza).length < 12) this.polacz(g.id, this.id < g.id); for (const id in this.lacza) if (!this.goscie.some(q => q.id === id)) this.rozlacz(id); for (const s of j.sygnaly || []) if (this.goscie.some(q => q.id === s.od)) await this.sygnal(s.od, s.dane);
+  },
+  nadaj(id, d) { return this.api('jazdaSygnal', { id: this.id, token: this.token, do: id, dane: { type: d.type, sdp: d.sdp } }).catch(() => {}); },
+  powiedz(t, ms) { if (gra.stan === 'jazda') ui.komunikat(t, 'ok', ms || 3500); },
+  /* wszyscy zaczynają w tym samym miejscu, więc na starcie stajemy za tymi, którzy już tam są */
+  zrobMiejsce() { const g = gracz; if (gra.stan !== 'jazda' || gra.mod || gra.typ !== 'miasto' || gra.czas > 9 || Math.abs(g.v) > .5) return; if (!this.goscie.some(q => q.pak && !(q.pak[7] & (FL.pauza | FL.plac)) && Math.hypot(q.pak[1] - g.x, q.pak[2] - g.z) < 7)) return; const s = ruch.goscie; ruch.goscie = this.goscie.map(q => ({ x: q.pak[1], z: q.pak[2] })); ustawNaPasie(); ruch.goscie = s; },
+  usunGoscia(r) { this.rozlacz(r.id); r.zniknij(); const i = this.goscie.indexOf(r); if (i >= 0) this.goscie.splice(i, 1); ruch.goscie = ruch.goscie.filter(q => q !== r); },
+  sprzatnij() { for (const id in this.lacza) this.rozlacz(id); while (this.goscie.length) this.usunGoscia(this.goscie[0]); ruch.goscie = []; },
+  zamknij() { this.nr++; this.sprzatnij(); this.stan = 'wolny'; this.id = this.token = ''; this.ile = 0; this.blad = ''; },
+  wyjdz() { if (this.stan === 'wolny') return; if (this.id) { const d = JSON.stringify({ a: 'jazdaWyjdz', id: this.id, token: this.token }); try { if (!navigator.sendBeacon || !navigator.sendBeacon(this.adres, new Blob([d], { type: 'application/json' }))) throw 0; } catch (e) { fetch(this.adres, { method: 'POST', headers: { 'content-type': 'application/json' }, body: d, keepalive: true }).catch(() => {}); } } this.zamknij(); },
+  /* ---------- moje położenie dla innych ---------- */
+  paczka() {
+    const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
+    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0), g.kier || 0, z(g.wys, 100), gra.mod && gra.mod.swiat ? 1 : 0];
+  },
+  przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
+  /* ---------- co klatkę ---------- */
+  klatka(dt) {
+    const m = this.moze(); if (m && this.stan === 'wolny') this.wejdz(); else if (!m && this.stan !== 'wolny') this.wyjdz(); this.pasek(); if (this.stan !== 'jest') return;
+    const g = gracz; if (Math.hypot(g.x - this.ox, g.z - this.oz) > 6 + Math.abs(g.v) * dt * 3 || gra.stan === 'pauza') for (const r of this.goscie) r.osobno = false; this.ox = g.x; this.oz = g.z;
+    for (const r of this.goscie) r.krok(dt); ruch.goscie = this.goscie.filter(q => q.twardy);
+    /* ruch w mieście każdy ma swój: auto, w które wjechał ktoś z graczy, znika */
+    if (gra.stan === 'jazda') for (const q of ruch.goscie) for (const p of ruch.auta.slice()) if (!p.wrak && !(gra.mod && gra.mod.tir === p) && Math.abs(p.x - q.x) < 9 && Math.abs(p.z - q.z) < 9) { const w = styk(p, q); if (w && Math.hypot(...w) > .3) usun(p); }
+    this.krok(dt);
+  },
+  pasek() { const e = ui.$('h-razem'), t = this.stan === 'wolny' ? '' : this.stan === 'jest' ? 'W mieście: ' + this.osob(this.ile || 1) : this.blad ? 'Multiplayer: brak połączenia' : 'Multiplayer: łączę'; if (this.opisStanu === t) return; this.opisStanu = t; e.textContent = t; e.hidden = !t; },
+  /* zderzenie z autem innego gracza: odbijamy się, ale bez punktów i bez policji, bo nie wiadomo, czyja to wina */
+  zderzenia() {
+    const g = gracz; for (const q of ruch.goscie) {
+      if (Math.abs(q.x - g.x) > 9 || Math.abs(q.z - g.z) > 9) continue; let w = styk(g, q), p = .6;
+      /* kto uderza, zatrzymuje się u siebie już przy styku, więc uderzony liczy zderzenie odrobinę wcześniej, inaczej by go nie poczuł */
+      if (!w) { const dx = g.x - q.x, dz = g.z - q.z, jego = (Math.cos(q.kv) * dx + Math.sin(q.kv) * dz) * q.v, moja = -(Math.cos(g.kv) * dx + Math.sin(g.kv) * dz) * g.v; if (jego <= 0 || jego <= moja) continue; w = styk(g, { ...q, dl: q.dl + .5, sz: q.sz + .24 }); if (!w) continue; p = 0; } const l = Math.hypot(...w) || 1, nx = w[0] / l, nz = w[1] / l, A = brylaGracza(g), B = { x: q.x, z: q.z, vx: Math.cos(q.kv) * q.v, vz: Math.sin(q.kv) * q.v, om: 0, m: 1150, I: bezwl(1150, q.dl) }, [px, pz] = punktStyku(g, q); g.x += w[0] * p; g.z += w[1] * p;
+      const si = odbij(A, B, px, pz, nx, nz, .18); if (si < .05) continue; g.nadaj(A.vx, A.vz, kl(A.om, -1.6, 1.6)); if (si < .8 || q.stukT > 0) continue; q.stukT = .6; dzwiek.stuk(Math.min(1, si / 11)); gra.wstrzas = Math.min(.8, si / 11); if (si > 1.6) { iskry(px, .6, pz, nx, nz, Math.min(si, 9)); wgniec(g.G.userData, px, pz, nx, nz, g.x, g.z, g.k, si); wgniec(q.G.userData, px, pz, -nx, -nz, q.x, q.z, q.k, si); this.powiedz('Stłuczka: Ty i ' + q.rej + '.'); }
+    }
+  },
+  /* punkt na mapce z rejestracją obok; gdy auta są ciasno, podpis ma tylko najbliższe */
+  kropka(g, x, y, Q, p, brzeg) { g.fillStyle = '#ff8a00'; g.strokeStyle = '#fff'; g.lineWidth = Q * 1.6; g.beginPath(); g.arc(x, y, Q * (brzeg ? 4 : 5.5), 0, 7); g.fill(); g.stroke(); if (brzeg) return; g.font = `700 ${Math.round(Q * 12)}px 'Barlow Semi Condensed',Arial`; const w = g.measureText(p.rej).width / 2 + Q * 2; if (this.napisy.some(e => Math.abs(e[0] - x) < e[2] + w && Math.abs(e[1] - y) < Q * 13)) return; this.napisy.push([x, y, w]); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = Q * 3; g.strokeText(p.rej, x, y - Q * 9); g.fillStyle = '#1b2733'; g.fillText(p.rej, x, y - Q * 9); },
+  /* ---------- karta w ustawieniach ---------- */
+  karta() {
+    const w = zapis.ust.razem; return `<div class="razem-w ${w ? 'wl' : ''}"><button type="button" data-a="razem" aria-pressed="${w}"><b>Multiplayer mode</b><span>Jedno wspólne miasto. Jeździsz razem z każdym, kto też ma to włączone.</span><i aria-hidden="true"></i></button>${w ? `<p id="razem-st" role="status">${this.sprT || 'Sprawdzam połączenie.'}</p><p>Inni widzą Twoją rejestrację, więc wpisz ją niżej. Działa w jeździe dowolnej i w lekcjach. Na egzaminie jedziesz bez innych.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>` : ''}</div>`;
+  },
+  async sprawdz() { if (!zapis.ust.razem) return; let t; try { const j = await this.api('jazdaIle', {}); t = 'Działa. ' + (j.ile ? 'Teraz w mieście: ' + this.osob(j.ile) + '.' : 'Teraz w mieście nie ma nikogo.'); } catch (e) { t = e.message === 'brak' || e.message === 'baza' ? this.opisBledu(e) : 'Nie udało się sprawdzić połączenia.'; } this.sprT = t; const e = ui.$('razem-st'); if (e) e.textContent = t; },
+  przelacz() { zapis.ust.razem = !zapis.ust.razem; zapisz(); this.sprT = ''; const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; t.querySelector('[data-a=razem]').focus({ preventScroll: true }); }
+});
+
+/* ---------- auto innego gracza w mieście ---------- */
+const matZj = new Map();
+/* auto, które na razie nie może się z nami zderzyć, jest półprzezroczyste */
+function zjawa(G, tak) {
+  const U = G.userData; if (!!U.zj === tak) return; U.zj = tak; const Z = m => { let k = matZj.get(m); if (!k) { k = m.clone(); k.transparent = true; k.opacity = .42; matZj.set(m, k); } return k; };
+  G.traverse(o => { if (!o.isMesh || U.rej && U.rej.includes(o)) return; if (tak) { const m = o.material; if (m.isMeshBasicMaterial) return; o.userData.mo = m; o.material = Array.isArray(m) ? m.map(Z) : Z(m); } else if (o.userData.mo) { o.material = o.userData.mo; o.userData.mo = null; } });
+}
+class Gosc {
+  constructor(id) { Object.assign(this, { id, rej: '', x: 0, z: 0, k: 0, kv: 0, v: 0, sk: 0, d: 1e9, cisza: 0, pak: null, osobno: false, twardy: false, widac: false, stukT: 0, auta: {} }); this.wez(false); }
+  wez(sport) { const k = sport ? 's' : 'l'; if (this.G) this.G.visible = false; if (!this.auta[k]) { const G = this.auta[k] = sport ? zrobAuto('sport', 0xc9141a, 'sport') : zrobElke(); G.visible = false; scena.add(G); } this.G = this.auta[k]; this.sport = sport; this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; if (this.rej) { tablice(this.G, this.rej); this.G.add(this.napis); } }
+  nazwij(t) {
+    const r = czystaRej(t) || 'NAUKA'; if (r === this.rej) return; this.rej = r; tablice(this.G, r); if (this.napis) { this.napis.parent.remove(this.napis); this.napis.material.map.dispose(); this.napis.material.dispose(); }
+    const p = plotno(8, 8).getContext('2d'), cz = "700 44px 'Barlow Semi Condensed',Arial"; p.font = cz; const w = Math.ceil(p.measureText(r).width) + 40, c = plotno(w, 64), g = c.getContext('2d'); g.fillStyle = '#101a24e0'; g.beginPath(); g.moveTo(14, 0); g.arcTo(w, 0, w, 64, 14); g.arcTo(w, 64, 0, 64, 14); g.arcTo(0, 64, 0, 0, 14); g.arcTo(0, 0, w, 0, 14); g.fill(); g.fillStyle = '#fff'; g.font = cz; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r, w / 2, 34);
+    const s = this.napis = new THREE.Sprite(new THREE.SpriteMaterial({ map: tekstura(c, false), transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.userData.b = w / 64; s.renderOrder = 6; this.G.add(s);
+  }
+  dostal(p) { if (this.pak && p[0] <= this.pak[0]) return; const f = p[7]; if (!!(f & FL.sport) !== this.sport) this.wez(!this.sport); this.pak = p; this.cisza = 0; }
+  krok(dt) {
+    this.cisza += dt; this.stukT -= dt; const p = this.pak, G = this.G, U = G.userData; if (!p) return; const f = p[7], cicho = this.cisza > 2.5, w = kl((razem.teraz() - p[0]) / 1000, 0, 1.3), v = kl(p[5], -20, 90), ob = Math.abs(v) > 2 ? kl(v * Math.tan(kl(p[6], -.6, .6)) / 2.48, -1.5, 1.5) : 0;
+    /* między paczkami auto jedzie dalej po łuku, który wynika z prędkości i skrętu kół */
+    const kk = p[4] + ob * w / 2, x = p[1] + Math.cos(kk) * v * w, z = p[2] + Math.sin(kk) * v * w, sk = Math.hypot(x - this.x, z - this.z) > 14; if (sk) { this.x = x; this.z = z; this.k = p[3]; this.osobno = false; } else { const e = Math.min(1, dt * 8); this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.x += (x - this.x) * e; this.z += (z - this.z) * e; this.k = kat(this.k + kat(p[3] + ob * w - this.k) * Math.min(1, dt * 10)); }
+    this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === (gra.mod && gra.mod.swiat ? 1 : 0) && this.cisza < 13; G.visible = this.widac && this.d < 500;
+    if (this.widac && !this.osobno && !styk(g, this)) this.osobno = true; this.twardy = this.widac && this.osobno && !cicho && !(f & (FL.pauza | FL.plac)) && !naPlacu(); if (!G.visible) return; zjawa(G, !this.twardy);
+    pokazRywala(this, dt, this.sk); G.position.y = kl(p[9], 0, 3); const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    const n = this.napis; if (n) { const q = kl(this.d / 15, 1, 6), h = .55 * q; n.visible = this.d < 220 && this.d > 1; n.scale.set(h * n.userData.b, h, 1); n.position.set(0, (this.sport ? 1.55 : 2.1) + h * .6, 0); }
+    if (f & FL.klakson && this.d < 60) { if ((this.klT = (this.klT || 0) - dt) <= 0) { this.klT = 1.1; dzwiek.klaks(this.d); } } else this.klT = 0;
+  }
+  zniknij() { for (const k in this.auta) { wyklep(this.auta[k].userData); scena.remove(this.auta[k]); } if (this.napis) { this.napis.material.map.dispose(); this.napis.material.dispose(); } }
+}
+addEventListener('pagehide', () => razem.wyjdz());

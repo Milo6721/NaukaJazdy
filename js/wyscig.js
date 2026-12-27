@@ -82,7 +82,7 @@ function pokazRywala(r, dt, skret) { const G = r.G, U = G.userData; G.position.s
 /* ---------- bot: jedzie linią wyścigową, wyprzedza i broni miejsca na torze ---------- */
 class Bot {
   constructor(T, nr, imie, f) {
-    const A = SUPERAUTA[(nr + Math.floor(Math.random() * 5)) % 5]; this.T = T; this.imie = imie; this.typ = A.id; this.os = A.os; this.kolor = LAKIERY[(nr * 3 + 1) % LAKIERY.length]; this.f = f; this.G = zrobSuper(A.id, this.kolor); scena.add(this.G); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.vp = profilWyscigu(T.petla, T.linia, A.os, f * f); const q = T.pole(nr); this.s = T.petla.mod(q.s); this.post = q.s - T.start; this.bok = q.b; this.v = 0; this.vb = 0; this.om = 0; this.dk = 0; this.linia = 0; this.reakcja = losuj(.12, .4); this.wynik = null; this.bledy = losuj(18, 50); this.krok(0, true);
+    const A = SUPERAUTA[(nr + Math.floor(Math.random() * 5)) % 5]; this.T = T; this.imie = imie; this.typ = A.id; this.os = A.os; this.kolor = LAKIERY[(nr * 3 + 1) % LAKIERY.length]; this.f = f; this.G = zrobSuper(A.id, this.kolor); tablice(this.G, czystaRej(imie)); scena.add(this.G); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.vp = profilWyscigu(T.petla, T.linia, A.os, f * f); const q = T.pole(nr); this.s = T.petla.mod(q.s); this.post = q.s - T.start; this.bok = q.b; this.v = 0; this.vb = 0; this.om = 0; this.dk = 0; this.linia = 0; this.reakcja = losuj(.12, .4); this.wynik = null; this.bledy = losuj(18, 50); this.krok(0, true);
   }
   krok(dt, stoi) {
     const T = this.T, P = T.petla, L = T.linia, i = Math.floor(this.s / P.ds) % P.n, V = this.v; if (!stoi && (this.reakcja -= dt) > 0) stoi = true;

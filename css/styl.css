@@ -176,6 +176,7 @@ td.l,th.l{text-align:right;white-space:nowrap}
 #nawig span{font-size:15px;line-height:1.2;display:block;opacity:.9;margin-top:2px}
 #h-gora{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:10px;align-items:center}
 #h-pkt{background:#101a24d9;border-radius:9px;padding:12px 14px;font-weight:600;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
+#h-razem{position:absolute;left:0;right:0;bottom:0;background:#101a24e0;padding:6px 14px 7px;font-weight:600;font-size:15px;line-height:1.2;color:#ffc27a}
 #b-pauza{width:46px;height:46px;border:0;border-radius:9px;background:#101a24d9;display:grid;place-items:center}
 #b-pauza svg{width:24px;fill:#fff}
 #komunikaty{position:absolute;top:max(18px,calc(env(safe-area-inset-top) + 18px));left:50%;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;width:min(480px,92vw)}
@@ -296,6 +297,30 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .racing-w:hover{background:#1f252c}
 .racing-w b{font:700 22px/1.15 var(--nag)}
 .racing-w span{color:#b9c3cd;font-size:15px}
+/* multiplayer mode i rejestracja */
+.razem-w{border-radius:12px;margin-bottom:26px;color:#fff;background:#0b4a8f;box-shadow:inset 6px 0 0 #ff8a00;overflow:hidden}
+.racing-w+.razem-w{margin-top:-12px}
+.razem-w>button[data-a=razem]{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;padding:15px 18px;min-height:64px}
+.razem-w>button[data-a=razem]:hover{background:#ffffff14}
+.razem-w b{font:700 22px/1.15 var(--nag)}
+.razem-w span{grid-column:1;color:#d3e2f2;font-size:15px}
+.razem-w i{grid-column:2;grid-row:1/3;width:54px;height:30px;border-radius:15px;background:#ffffff40;position:relative;transition:background .18s}
+.razem-w i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s}
+.razem-w.wl i{background:#ff8a00}
+.razem-w.wl i:after{transform:translateX(24px)}
+.razem-w p{padding:0 18px;margin:0 0 10px;font-size:15px;color:#d3e2f2;max-width:60ch}
+.razem-w #razem-st{color:#fff;font-weight:600}
+.razem-w .przyc{margin:4px 18px 18px}
+.rej label{display:block;font:600 15px/1 var(--nag);margin-bottom:8px;color:var(--cichy)}
+.tablica{display:flex;align-items:stretch;width:min(320px,100%);height:68px;border:3px solid #15181b;border-radius:9px;background:#f7f7f2;overflow:hidden}
+.tablica i{width:38px;flex:none;background:#1d4fae;color:#fff;font:700 17px/1 var(--nag);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;box-sizing:border-box}
+.tablica input{flex:1;min-width:0;border:0;background:none;color:#16191c;font:700 40px/1 var(--nag);text-align:center;text-transform:uppercase;padding:0 8px}
+.tablica input::placeholder{color:#8a9096;opacity:1}
+.tablica input:focus{outline:none}
+.tablica:focus-within{box-shadow:0 0 0 3px var(--nieb2)}
+.rej p{margin-top:9px;font-size:15px}
+.w-miescie{margin-top:8px}
+.w-miescie b{display:inline-block;background:#f7f7f2;color:#16191c;border:2px solid #15181b;border-radius:5px;padding:2px 8px;margin:0 4px 4px 0;font:700 16px/1.2 var(--nag)}
 #przejscie{position:fixed;inset:0;z-index:30;background:#0b0e12;transform:translateX(-100%)}
 #przejscie.idzie{transform:none;transition:transform .45s cubic-bezier(.7,0,.2,1)}
 #przejscie.schodzi{transform:translateX(100%);transition:transform .45s cubic-bezier(.7,0,.2,1)}

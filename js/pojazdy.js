@@ -83,7 +83,7 @@ function geoAuta(typ, kol, dod) {
     const lx = t.kab[0] - .3, ly = t.pas + .03; pudloP(P, lx, ly, z * (h + .02), .05, .05, .14, ciemny); P.siatka(new THREE.BoxGeometry(.13, .14, .2), new THREE.Matrix4().makeRotationY(z * .16).setPosition(lx, ly + .09, z * (h + .1)), kol === 0xf4f5f4 ? 0x222426 : kol); }
   /* przód: atrapa, dolny wlot, listwa; tył: zderzak, linia klapy, tablice */
   const X = L + .024, wy = S.w(L) * 1.72; plaskie(P, X, ay - .03, wy * .62, .085, ciemny, 1); plaskie(P, X + .004, ay + .005, wy * .6, .012, 0xb9bec2, 1); plaskie(P, X, S.d(L) + .02, wy * .8, .11, ciemny, 1); plaskie(P, -X, S.d(-L) + .01, wy * .86, .1, ciemny, -1); plaskie(P, -X, by + bh + .015, wy * .98, .012, ciemny, -1); plaskie(P, -X, by - bh * .3, wy * .5, .014, 0xb9bec2, -1);
-  const ty = by - bh - .16; for (const [x, y, z] of [[X + .008, S.d(L) + .13, 1], [-X - .008, Math.max(ty, S.d(-L) + .13), -1]]) { plaskie(P, x - z * .003, y - .012, .55, .134, 0x222426, z); plaskie(P, x, y, .52, .11, 0xf5f5f0, z); pudloP(P, x, y + .001, z > 0 ? .235 : -.235, .004, .108, .05, 0x1d4fae); for (let i = 0; i < 6; i++) pudloP(P, x, y + .025, (z > 0 ? 1 : -1) * (.16 - i * .068 - (i > 1 ? .02 : 0)), .005, .06, .035, 0x24272a); }
+  const ty = by - bh - .16; t.tabl = [[X + .008, S.d(L) + .13, 1], [-X - .008, Math.max(ty, S.d(-L) + .13), -1]]; for (const [x, y, z] of t.tabl) { plaskie(P, x - z * .003, y - .012, .55, .134, 0x222426, z); plaskie(P, x, y, .52, .11, 0xf5f5f0, z); if (dod === 'L' || dod === 'sport' || dod === 'super') continue; /* te auta mają tablicę z napisem, patrz tablice() */ pudloP(P, x, y + .001, z > 0 ? .235 : -.235, .004, .108, .05, 0x1d4fae); for (let i = 0; i < 6; i++) pudloP(P, x, y + .025, (z > 0 ? 1 : -1) * (.16 - i * .068 - (i > 1 ? .02 : 0)), .005, .06, .035, 0x24272a); }
   if (dod === 'karetka') { for (const z of [-1, 1]) { latka(P, S, -2.5, 1.2, x => Math.max(.74, S.luk(x) + .04), .92, z, .006, 0xd22020); pudloP(P, -.7, 1.55, z * (h - .035), .5, .14, .03, 0xd22020); pudloP(P, -.7, 1.37, z * (h - .035), .14, .5, .03, 0xd22020); } pudloP(P, .6, 2.2, 0, .3, .16, 1.3, 0x2a63d6); }
   if (dod === 'policja') { for (const z of [-1, 1]) latka(P, S, -L + .35, L - .42, x => Math.max(.62, S.luk(x) + .02), x => Math.max(.63, Math.min(.8, S.g(x) - .06)), z, .005, 0x1b4fae); pudloP(P, -.25, t.kab[4], 0, .26, .13, 1.1, 0x2a63d6); }
   if (dod === 'sport') { /* spojler, progi, pasy przez maskę i dach */
@@ -94,6 +94,26 @@ function geoAuta(typ, kol, dod) {
   if (dod === 'L') { for (const z of [-1, 1]) latka(P, S, -.85, .82, .5, .62, z, .005, 0x0d4fa3); pudloP(P, .02, t.kab[4], 0, .1, .05, .62, 0x25272a); }
   return (geoAut[id] = P.geometria());
 }
+/* ---------- własna rejestracja: napis gracza na tablicy z przodu i z tyłu ---------- */
+const REJ_MAX = 10, czystaRej = v => [...String(v === null || v === undefined ? '' : v).normalize('NFC').replace(/[\p{C}\p{M}<>]/gu, '').replace(/\s+/g, ' ').trim().toUpperCase()].slice(0, REJ_MAX).join('').trim();
+/* rysuje tablicę: niebieski pasek z „PL” i napis dopasowany do szerokości */
+function rysujTablice(g, W, H, tekst) {
+  const r = H * .1, p = H * .055; g.fillStyle = '#15181b'; g.fillRect(0, 0, W, H); g.fillStyle = '#f7f7f2'; g.beginPath(); g.moveTo(p + r, p); g.arcTo(W - p, p, W - p, H - p, r); g.arcTo(W - p, H - p, p, H - p, r); g.arcTo(p, H - p, p, p, r); g.arcTo(p, p, W - p, p, r); g.fill(); const nw = H * .42; g.fillStyle = '#1d4fae'; g.fillRect(p, p, nw, H - 2 * p);
+  g.fillStyle = '#ffd200'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(p + nw / 2 + Math.cos(a) * nw * .29, H * .33 + Math.sin(a) * nw * .29, H * .018, 0, 7); g.fill(); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `700 ${Math.round(H * .26)}px 'Barlow Semi Condensed',Arial`; g.fillText('PL', p + nw / 2, H * .76);
+  const x0 = p + nw, szer = W - x0 - p, mx = szer * .92; g.fillStyle = '#16191c'; g.font = `700 ${Math.round(H * .82)}px 'Barlow Semi Condensed',Arial`; const w = g.measureText(tekst).width || 1, k = Math.min(1.12, mx / w), ky = Math.max(k < .72 ? .72 + (k - .72) * .5 : 1, .5); g.save(); g.translate(x0 + szer / 2, H * .54); g.scale(k, ky); g.fillText(tekst, 0, 0); g.restore();
+}
+const matRej = new Map();
+function matTablicy(tekst) {
+  let m = matRej.get(tekst); if (m) return m; const c = plotno(512, 108); rysujTablice(c.getContext('2d'), 512, 108, tekst); const t = tekstura(c, false); m = new THREE.MeshLambertMaterial({ map: t, emissive: 0x2c2c2c, emissiveMap: t }); if (matRej.size > 60) { const [k, s] = matRej.entries().next().value; matRej.delete(k); s.map.dispose(); s.dispose(); } matRej.set(tekst, m); return m;
+}
+function tablice(G, tekst) {
+  const U = G.userData, t = U.t; if (!t || !t.tabl || U.rejT === tekst) return; U.rejT = tekst; const m = matTablicy(tekst); if (U.rej) { for (const p of U.rej) p.material = m; return; }
+  if (!t.tablG) t.tablG = t.tabl.map(([x, y, z]) => { const g = new THREE.PlaneGeometry(.52, .11); g.rotateY(z * Math.PI / 2); g.translate(x + z * .007, y + .055, 0); return g; }); U.rej = t.tablG.map(g => { const p = new THREE.Mesh(g, m); U.nadwozie.add(p); return p; });
+}
+/* napis z ustawień; kto nic nie wpisze, ma wylosowaną tablicę szkoleniową */
+const mojaRej = () => czystaRej(zapis.ust.rejestracja) || zapis.ust.rejLos || (zapis.ust.rejLos = 'NAUKA ' + Math.floor(losuj(10, 999)), zapisz(), zapis.ust.rejLos);
+function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG])) if (G) tablice(G, mojaRej()); }
+
 const geoKola = {};
 function geoKolo(r, sz, rozstaw) {
   const id = r + '_' + sz + '_' + (rozstaw || 0); if (geoKola[id]) return geoKola[id]; const P = new Partia();
@@ -149,10 +169,16 @@ function czlonSzynowy(typ, nr, ile) {
 }
 
 /* ---------- auto szkoleniowe z wnętrzem ---------- */
-function zrobAutoL() {
-  const G = zrobAuto('hatch', 0xf4f5f4, 'L'), U = G.userData, t = TYPY.hatch;
+let daszek = null;
+/* elka widziana z zewnątrz: auto z „L” na dachu */
+function zrobElke() {
+  const G = zrobAuto('hatch', 0xf4f5f4, 'L'), t = TYPY.hatch; if (!daszek) {
   const c = plotno(256, 128), g = c.getContext('2d'); g.fillStyle = '#0d4fa3'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.fillRect(8, 8, 240, 112); g.fillStyle = '#0d4fa3'; g.fillRect(14, 14, 228, 100); g.fillStyle = '#fff'; g.font = "700 104px 'Barlow Semi Condensed',Arial"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L', 128, 68);
-  const b = new THREE.MeshLambertMaterial({ map: tekstura(c, false) }), s = new THREE.MeshLambertMaterial({ color: kolLin(0x0d4fa3) }), L = new THREE.Mesh(new THREE.BoxGeometry(.12, .3, .62), [b, b, s, s, s, s]); L.position.set(.02, t.kab[4] + .2, 0); G.add(L); U.tablica = L;
+  const b = new THREE.MeshLambertMaterial({ map: tekstura(c, false) }), s = new THREE.MeshLambertMaterial({ color: kolLin(0x0d4fa3) }); daszek = [new THREE.BoxGeometry(.12, .3, .62), [b, b, s, s, s, s]]; }
+  const L = new THREE.Mesh(...daszek); L.position.set(.02, t.kab[4] + .2, 0); G.add(L); G.userData.tablica = L; return G;
+}
+function zrobAutoL() {
+  const G = zrobElke(), U = G.userData;
   /* wnętrze: widoczne tylko z kabiny */
   const W = new THREE.Group(), P = new Partia(), K = 0x4b5157; P.siatka(new THREE.BoxGeometry(.5, .3, 1.5), new THREE.Matrix4().makeTranslation(.72, .8, 0), K); P.siatka(new THREE.BoxGeometry(.3, .1, .5), new THREE.Matrix4().makeRotationZ(-.25).setPosition(.56, .98, -.36), 0x3a3f45); pudloP(P, .1, .3, 0, 1.2, .28, .24, K); for (const z of [-1, 1]) { pudloP(P, .1, .4, z * .78, 1.5, .5, .06, 0x565c62); const m = new THREE.Matrix4().lookAt(new THREE.Vector3(.95, .92, z * .78), new THREE.Vector3(.2, 1.42, z * .6), new THREE.Vector3(0, 1, 0)); m.setPosition(.58, 1.17, z * .69); P.siatka(new THREE.BoxGeometry(.045, .03, .95), m, 0x6b7177); } pudloP(P, -.35, 1.4, 0, 1.15, .03, 1.3, 0xb9b8b2); pudloP(P, .24, 1.37, 0, .06, .06, 1.24, 0x9f9e98);
   pudloP(P, .1, .962, 0, 1.5, .01, 1.64, 0x2b2f34); /* zegary i nawiewy na desce */
@@ -182,14 +208,14 @@ const OSIAGI = {
   sport: { moc: 430, gran: 13, mu: 1.4, prz: .7, ciag: .36, opor: .00068, zm: 1.45, trawa: .9 }
 };
 class AutoGracza {
-  constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; this.zwykle = this.G; this.sport = false; this.zm = 1; this.os = OSIAGI.zwykle; }
+  constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; this.zwykle = this.G; this.sport = false; this.zm = 1; this.os = OSIAGI.zwykle; tablice(this.G, mojaRej()); }
   /* zamienia zwykłe auto na sportowe i z powrotem */
   tryb(sport) {
     if (this.sport === sport) return; if (sport && !this.spG) scena.add(this.spG = zrobSport(this.zwykle)); this.sport = sport; this.zamien(sport ? this.spG : this.zwykle, sport ? OSIAGI.sport : OSIAGI.zwykle);
   }
   /* przesiadka do innego modelu: wnętrze i dźwignia przechodzą razem z kierowcą */
   zamien(B, os) {
-    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
+    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
   }
   ustaw(x, z, k, zostaw) { if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .88 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); m *= this.os.mu; return poza ? m * .76 : m; }

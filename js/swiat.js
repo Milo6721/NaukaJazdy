@@ -245,7 +245,7 @@ async function wczytajAtlas() {
 function budujSygnalizacje(G) {
   for (const w of Object.values(wezly)) {
     if (w.rodzaj !== 's') continue;
-    w.faza = rnd() * 40; w.stan = ['zielone', 'czerwone']; w.lampy = [0, 1].map(() => ['#ff2a1f', '#ffb300', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; })); w.pieszy = [0, 1].map(() => ['#ff2a1f', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; }));
+    w.faza = w.faza0 = rnd() * 40; w.stan = ['zielone', 'czerwone']; w.lampy = [0, 1].map(() => ['#ff2a1f', '#ffb300', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; })); w.pieszy = [0, 1].map(() => ['#ff2a1f', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; }));
     const siatki = {}, daj = m => siatki[m.uuid] || (siatki[m.uuid] = { m, p: new Partia() });
     for (const r of w.ramiona) {
       const o = r.o, zw = -r.zw, q = punktDrogi(o, zw, o.L - r.S + .6, o.u.pol + .7), R = new Rama(q.x, 0, q.z, q.k); /* z ramy: prawo od kierunku jazdy */
@@ -259,10 +259,10 @@ function budujSygnalizacje(G) {
     swiat.sygnaly.push(w);
   }
 }
-/* cykl: zielone 16 s, żółte 3 s, całe czerwone 2 s, czerwone z żółtym 1 s */
+/* cykl: zielone 16 s, żółte 3 s, całe czerwone 2 s, czerwone z żółtym 1 s; w multiplayerze idzie według wspólnego zegara */
 function aktualizujSwiatla(dt) {
   for (const w of swiat.sygnaly) {
-    w.faza = (w.faza + dt) % 44; const st = f => (f < 16 ? 'zielone' : f < 19 ? 'zolte' : f < 43 ? 'czerwone' : 'czerwonezolte'), a = st(w.faza), b = st((w.faza + 22) % 44);
+    w.faza = (razem.jest() ? w.faza0 + razem.teraz() / 1000 : w.faza + dt) % 44; const st = f => (f < 16 ? 'zielone' : f < 19 ? 'zolte' : f < 43 ? 'czerwone' : 'czerwonezolte'), a = st(w.faza), b = st((w.faza + 22) % 44);
     if (w.wymus) { w.stan = w.wymus; } else w.stan = [a, b];
     w.stan.forEach((s, g) => { const on = { zielone: [0, 0, 1], zolte: [0, 1, 0], czerwone: [1, 0, 0], czerwonezolte: [1, 1, 0] }[s]; w.lampy[g].forEach((m, i) => { if (on[i]) m.color.copy(m.userData.k); else m.color.copy(m.userData.k).multiplyScalar(.09); });
       /* pieszy idzie w poprzek ramienia, gdy to ramię ma czerwone od dawna */

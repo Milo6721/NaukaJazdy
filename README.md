@@ -1,6 +1,6 @@
 # Autoszkoła 3D
 
-Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach jest też ukryty Racing mode: superauta, dwa tory, boty i wyścigi online.
+Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach są też Racing mode (superauta, dwa tory, boty i wyścigi online), Multiplayer mode (wspólna jazda po mieście) i własna rejestracja.
 
 ## Jak uruchomić
 
@@ -63,6 +63,19 @@ Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijaj�
 
 Mandaty i uwagi w jeździe dowolnej włącza pole „Instruktor pilnuje przepisów”.
 
+## Własna rejestracja
+
+„Ustawienia”, pole „Rejestracja”: dowolny napis do 10 znaków. Jest na każdym aucie i w każdym trybie, a online widzą go inni.
+
+## Multiplayer mode
+
+Włącznik jest w „Ustawieniach”, pod Racing mode. Nie ma pokoi ani startu: jest jedno wspólne miasto i widać w nim każdego, kto ma ten tryb włączony i akurat jedzie. Działa w jeździe dowolnej i w lekcjach, a na egzaminie sam się wyłącza.
+
+- Nad autem i na mapce widać rejestrację. Kto stoi na pauzie albo ćwiczy na placu, jest półprzezroczysty i nie da się w niego uderzyć.
+- Światła na skrzyżowaniach są wspólne. Auta sterowane przez komputer, piesi i pogoda są u każdego własne.
+- Stłuczka z innym graczem nie zabiera punktów.
+- Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
+
 ## Racing mode
 
 Wejście: „Ustawienia”, przycisk „Racing mode” na samej górze. Wybierasz jedno z pięciu superaut, lakier, skrzynię (automatyczna albo biegi 1–6 bez sprzęgła), tor, liczbę rywali i ich poziom. Klawisz R stawia auto z powrotem na torze.
@@ -76,7 +89,7 @@ Wyścigi online działają na Vercelu z podłączoną bazą Postgres. Bez bazy w
 3. W projekcie otwórz „Deployments” i przy ostatnim wdrożeniu wybierz „Redeploy”.
 4. Otwórz `/api/wyscig` na adresie strony. Napis `"baza":"działa"` oznacza, że online jest gotowe.
 
-Baza może być wspólna z innymi projektami. Gra sama tworzy trzy tabele: `autoszkola_pokoje`, `autoszkola_gracze` i `autoszkola_sygnaly`, i nie dotyka żadnych innych. Jeśli projekt ma kilka baz, adres właściwej wpisz w zmiennej `AUTOSZKOLA_DATABASE_URL`.
+Baza może być wspólna z innymi projektami. Gra sama tworzy pięć tabel: `autoszkola_pokoje`, `autoszkola_gracze`, `autoszkola_sygnaly`, `autoszkola_miasto` i `autoszkola_miasto_sygnaly`, i nie dotyka żadnych innych. Jeśli projekt ma kilka baz, adres właściwej wpisz w zmiennej `AUTOSZKOLA_DATABASE_URL`.
 
 ## Testy
 
