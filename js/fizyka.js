@@ -36,7 +36,15 @@ const srodekM = (p, fi) => podniesienie(p, fi) + (p.sz > 2.2 ? 1.15 : .56) * Mat
 function krokWraka(p, dt) {
   const w = p.wrak, c = Math.cos(p.k), s = Math.sin(p.k), dach = Math.cos(w.fi) < .8; if (w.zgn) { w.t += dt; w.wraca = 0; w.vx *= .8; w.vz *= .8; p.kier = 0; return true; } const sn = pogoda.rodzaj === 'snieg' ? .45 : pogoda.rodzaj === 'deszcz' ? .7 : 1; w.t += dt; p.kier = 0;
   if (w.wraca) { /* kierowca wraca na swój pas */
-    if (Math.hypot(p.x - gracz.x, p.z - gracz.z) < 7) { pokazWraka(p, dt); return true; } w.wraca = Math.min(1, w.wraca + dt / 2.6); const f = w.wraca * w.wraca * (3 - 2 * w.wraca), q = p.tor.at(p.s); p.x = lerp(w.x0, q.x, f); p.z = lerp(w.z0, q.z, f); p.k = kat(w.k0 + kat(q.k - w.k0) * f); pokazWraka(p, dt); if (w.wraca >= 1) { p.wrak = null; p.v = 0; p.off = p.offC = 0; p.G.rotation.x = 0; p.G.position.y = 0; } return true;
+    /* czeka tylko wtedy, gdy gracz stoi mu na drodze albo właśnie obok przejeżdża; po chwili szuka innego wyjazdu */
+    let q = p.tor.at(p.s); const G = gracz, bl = Math.hypot(p.x - G.x, p.z - G.z); if (bl < 14 && !G.duch) {
+      const gleb = (e, u) => { const f = u * u * (3 - 2 * u), s = styk({ x: lerp(w.x0, e.x, f), z: lerp(w.z0, e.z, f), k: kat(w.k0 + kat(e.k - w.k0) * f), dl: p.dl + .5, sz: p.sz + .4 }, G); return s ? Math.hypot(s[0], s[1]) : 0; }, wolny = e => { const m = gleb(e, w.wraca) + .06; return [.12, .25, .4, .6, .8].every(u => gleb(e, Math.min(1, w.wraca + u)) < m) && gleb(e, 1) < .01; };
+      if (Math.abs(G.v) > .5 && bl < 8 || !wolny(q)) {
+        w.blok = (w.blok || 0) + dt; if (w.blok > 3 && w.wraca < .3) { w.blok = 1.5; w.x0 = p.x; w.z0 = p.z; w.k0 = p.k; w.wraca = .001; for (const d of [3, 6, 9, 12, 16, -4, -8]) { const s = p.s + d; if (s < 0 || s > p.tor.L) continue; const e = p.tor.at(s); if (wolny(e) && !ruch.auta.some(o => o !== p && Math.hypot(o.x - e.x, o.z - e.z) < (o.dl + p.dl) / 2 + .4)) { p.s = s; q = e; break; } } }
+        pokazWraka(p, dt); return true;
+      }
+    }
+    w.wraca = Math.min(1, w.wraca + dt / 2.6); const f = w.wraca * w.wraca * (3 - 2 * w.wraca); p.x = lerp(w.x0, q.x, f); p.z = lerp(w.z0, q.z, f); p.k = kat(w.k0 + kat(q.k - w.k0) * f); pokazWraka(p, dt); if (w.wraca >= 1) { p.wrak = null; p.v = 0; p.off = p.offC = 0; p.G.rotation.x = 0; p.G.position.y = 0; } return true;
   }
   let f = w.vx * c + w.vz * s, b = -w.vx * s + w.vz * c; const zw = (v, a) => (v > 0 ? Math.max(0, v - a * dt) : Math.min(0, v + a * dt)); if (dach) { const v = Math.hypot(f, b), n = zw(v, 4.6 * sn) / (v || 1); f *= n; b *= n; } else { f = zw(f, w.t > .5 ? 5.5 * sn : 1.5); b = zw(b, 7.2 * sn); } w.om = zw(w.om * Math.exp(-dt * .7), dach ? 1.6 : 3.4 * sn); w.vx = f * c - b * s; w.vz = f * s + b * c; p.x += w.vx * dt; p.z += w.vz * dt; p.k = kat(p.k + w.om * dt);
   /* przechył: siła ciężkości stawia auto na kołach, na boku albo na dachu */
