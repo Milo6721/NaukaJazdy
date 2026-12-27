@@ -40,4 +40,4 @@ function detaleSuper(P, t, S, L, h) {
   if (f.pasy === 1) for (const z of [-.2, .2]) pas(z - .09, z + .09, 0xf4f4f0); if (f.pasy === 2) pas(-.26, .26, 0xf4f4f0); if (f.pasy === 3) pas(-.5, -.34, 0x15171a);
 }
 /* gotowe superauto; z = auto gracza, którego wnętrze i kierownicę przejmuje */
-function zrobSuper(id, kol, z) { const G = zrobAuto(id, kol, 'super'), U = G.userData; if (z) for (const k of ['kierownica', 'lewarek', 'wnetrze', 'matWn', 'lustroRT']) U[k] = z.userData[k]; return G; }
+function zrobSuper(id, kol, z) { const G = zrobAuto(id, kol, 'super'), U = G.userData; if (z) for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = z.userData[k]; return G; }

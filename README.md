@@ -38,6 +38,18 @@ Słońce, deszcz albo śnieg oraz dzień albo noc wybierasz na górze zakładki 
 
 Na telefonie pojawiają się przyciski na ekranie. Działa też pad.
 
+## Widok kierowcy
+
+Klawisz C przełącza kamerę, także na widok zza kierownicy.
+
+- Ręce w sportowych rękawicach trzymają kierownicę i skręcają razem z nią. Przy dużym skręcie przekładają się po kolei, tak jak w prawdziwym aucie.
+- Prawa ręka sięga do dźwigni, przesuwa ją na wybrany bieg i wraca na kierownicę. W automacie przestawia dźwignię między D a R.
+- Zegary za kierownicą pokazują prędkość, obroty, bieg, ograniczenie, kierunkowskazy i kontrolki.
+- Ekran na desce pokazuje nawigację, trasę i innych graczy, a na torze mapę toru i miejsce w wyścigu.
+- Na komputerze mapa i prędkość znikają wtedy z rogów ekranu, bo pokazuje je auto. Na telefonie zostają, bo tam ekran w aucie jest mały.
+
+Dłonie i rękawice są w `js/dlon.js`, a wnętrze auta w `js/kabina.js`.
+
 ## Skrzynia biegów
 
 W menu wybierasz skrzynię automatyczną albo manualną. W manualnej biegi wrzucasz klawiszami 1–6, wsteczny to B, a luz to 0. Dźwignię na ekranie można też kliknąć albo przesunąć. Sprzęgło działa samo.

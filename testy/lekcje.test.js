@@ -1,7 +1,7 @@
 /* Automatyczny kierowca przejeżdża lekcje drogowe według przepisów. Ruch jest losowy, więc lekcja ma do pięciu prób. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const { LEKCJE } = require('../js/lekcje.js'), DOM = path.join(__dirname, '..'), ile = Math.max(1, Math.min(4, require('os').cpus().length));
+const { LEKCJE } = require('../js/lekcje.js'), DOM = path.join(__dirname, '..'), ile = +process.env.NARAZ || Math.max(1, Math.min(4, require('os').cpus().length));
 for (const [skrzynia, opis] of [['auto', 'automatem'], ['man', 'skrzynią manualną']]) test('każdą lekcję da się przejechać i zaliczyć ' + opis, async t => {
   const srv = http.createServer((q, r) => fs.readFile(path.join(DOM, q.url.split('?')[0].replace(/\/$/, '/index.html')), (e, d) => { const x = path.extname(q.url); r.writeHead(e ? 404 : 200, { 'content-type': x === '.js' ? 'text/javascript' : x === '.css' ? 'text/css' : 'text/html; charset=utf-8' }); r.end(e ? '' : d); })).listen(0), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const kol = LEKCJE.map((l, i) => i).filter(i => LEKCJE[i].typ !== 'parking').filter((q, i) => { const [a, z] = (process.env.CZESC || '0/1').split('/').map(Number); return i % z === a; }), wyn = [];

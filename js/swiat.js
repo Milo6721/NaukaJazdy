@@ -393,7 +393,7 @@ function ustawPogode(rodzaj, noc, wlasne) {
   MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
   render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? .82 : .9;
   if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; }
-  ustawOpad(rodzaj);
+  ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
 }
 /* deszcz i śnieg wokół kamery */
 let opad = null; const OPAD_R = 34;
@@ -422,5 +422,5 @@ function inicjujScene() {
   przygotujMaterialy(); budujNiebo(); pmrem = new THREE.PMREMGenerator(render);
   addEventListener('resize', dopasujObraz);
 }
-function dopasujObraz() { const e = render.domElement.parentElement, w = Math.max(50, e.clientWidth), h = Math.max(50, e.clientHeight); kamera.aspect = w / h; kamera.fov = kamera.userData.fov = w / h < .8 ? 72 : 58; kamera.updateProjectionMatrix(); render.setSize(w, h); }
+function dopasujObraz() { const e = render.domElement.parentElement, w = Math.max(50, e.clientWidth), h = Math.max(50, e.clientHeight); kamera.aspect = w / h; kamera.fov = kamera.userData.fov = w / h < .8 ? 72 : 58; kamera.updateProjectionMatrix(); render.setSize(w, h); if (kabina.gotowa) kabina.hud(); }
 const ETAPY_BUDOWY = [['układanie jezdni i chodników', G => { przygotujZatoki(); przygotujDrzewa(); budujTeren(G); budujJezdnie(); budujLinie(); }], ['tory, mosty i sygnalizacja', G => { budujPlac(G); budujKolej(G); budujMosty(); budujTramwajowe(); budujRoboty(); budujSygnalizacje(G); }], ['stawianie domów i sadzenie lasu', G => { zabuduj(); budujLatarnie(); }], ['znaki drogowe', G => { rozstawZnaki(); budujPrzejazdyR(); wstawPartie(G); wstawDrzewa(G); rozstawLuzne(); przygotujCzastki(); przygotujSlady(); przygotujTrawe(); }]];

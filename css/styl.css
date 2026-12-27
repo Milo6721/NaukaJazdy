@@ -168,6 +168,8 @@ td.l,th.l{text-align:right;white-space:nowrap}
 #hud{position:fixed;inset:0;z-index:3;pointer-events:none;color:#fff;font-family:var(--nag)}
 #hud button{pointer-events:auto}
 #mapka{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:270px;border-radius:14px;overflow:hidden;background:var(--nieb);box-shadow:0 0 0 2px #fff,0 3px 14px #0006}
+/* widok kierowcy na dużym ekranie: mapę, prędkość i biegi pokazuje samo auto */
+#hud.wauto #mapka,#hud.wauto #zegar,#hud.wauto #skrzynia{visibility:hidden}
 #nawig{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;min-height:80px;box-sizing:border-box}
 #nawig svg{width:44px;height:44px;flex:none;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 #nawig.bez svg{display:none}

@@ -58,7 +58,7 @@ function skorupa(P, prof, kol, dolny) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(p.length / 3 * 2).fill(0), 2)); g.setIndex(ix); P.siatka(zZagieciami(g, 32), new THREE.Matrix4());
 }
 /* kabina: słupki i dach w kolorze lakieru, szyby lekko wysunięte */
-function kabina(P, t, kol, dachKol) {
+function kabinaZew(P, t, kol, dachKol) {
   const [x1, x2, x3, x4, h] = t.kab, y = t.pas - .02, wb = t.sz / 2 * .93, wt = t.sz / 2 * .74, D = kol, r = .05;
   const L = z => [[x1, y, z * wb], [x2, h - .04, z * wt], [x3, h - .04, z * wt], [x4, y, z * wb]], a = L(-1), b = L(1);
   kwadA(P, a[0], b[0], b[1], a[1], D); kwadA(P, b[3], a[3], a[2], b[2], D); kwadA(P, b[0], b[3], b[2], b[1], D); kwadA(P, a[3], a[0], a[1], a[2], D);
@@ -72,7 +72,7 @@ function kabina(P, t, kol, dachKol) {
 const geoAut = {};
 function geoAuta(typ, kol, dod) {
   const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id];
-  const t = TYPY[typ], P = new Partia(), h = t.sz / 2, S = t.S || (t.S = ksztalt(t)), L = t.dl / 2, ciemny = 0x15171a; nadwozie(P, t, kol, S); kabina(P, t, kol);
+  const t = TYPY[typ], P = new Partia(), h = t.sz / 2, S = t.S || (t.S = ksztalt(t)), L = t.dl / 2, ciemny = 0x15171a; nadwozie(P, t, kol, S); kabinaZew(P, t, kol);
   if (t.buda) { skorupa(P, [[-2.66, 1.05, 2.16, .93], [-2.6, 1.02, 2.22, .965], [0, 1.02, 2.24, .97], [1.12, 1.02, 2.2, .95], [1.22, 1.04, 2.1, .9]], kol, kol); plaskie(P, -2.668, 1.3, 1.5, .62, SZYBA, -1); }
   const Q = lampy(t, S), [a0, a1, ay, ah] = Q.p, [b0, b1, by, bh] = Q.t, gd = x => S.g(x) - .02, prog = x => S.d(x) + (S.g(x) - S.d(x)) * .1 + .02;
   for (const z of [-1, 1]) {
@@ -179,20 +179,12 @@ function zrobElke() {
 }
 function zrobAutoL() {
   const G = zrobElke(), U = G.userData;
-  /* wnętrze: widoczne tylko z kabiny */
-  const W = new THREE.Group(), P = new Partia(), K = 0x4b5157; P.siatka(new THREE.BoxGeometry(.5, .3, 1.5), new THREE.Matrix4().makeTranslation(.72, .8, 0), K); P.siatka(new THREE.BoxGeometry(.3, .1, .5), new THREE.Matrix4().makeRotationZ(-.25).setPosition(.56, .98, -.36), 0x3a3f45); pudloP(P, .1, .3, 0, 1.2, .28, .24, K); for (const z of [-1, 1]) { pudloP(P, .1, .4, z * .78, 1.5, .5, .06, 0x565c62); const m = new THREE.Matrix4().lookAt(new THREE.Vector3(.95, .92, z * .78), new THREE.Vector3(.2, 1.42, z * .6), new THREE.Vector3(0, 1, 0)); m.setPosition(.58, 1.17, z * .69); P.siatka(new THREE.BoxGeometry(.045, .03, .95), m, 0x6b7177); } pudloP(P, -.35, 1.4, 0, 1.15, .03, 1.3, 0xb9b8b2); pudloP(P, .24, 1.37, 0, .06, .06, 1.24, 0x9f9e98);
-  pudloP(P, .1, .962, 0, 1.5, .01, 1.64, 0x2b2f34); /* zegary i nawiewy na desce */
-  pudloP(P, .5, .985, -.36, .03, .11, .36, 0x0a0c0e); for (const z of [-.45, -.27]) P.siatka(new THREE.CylinderGeometry(.048, .048, .012, 20), new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(.482, 1.04, z), 0xe8ecef); for (const z of [-.45, -.27]) P.siatka(new THREE.CylinderGeometry(.039, .039, .016, 20), new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(.482, 1.04, z), 0x14181c); pudloP(P, .463, .84, .1, .02, .13, .24, 0x2f6fae); for (const z of [-.68, .3, .55]) pudloP(P, .465, .86, z, .02, .06, .14, 0x0a0b0c);
-  const cien = gg => { const n = gg.attributes.normal, c = gg.attributes.color; for (let i = 0; i < n.count; i++) { const q = .62 + .5 * Math.max(0, n.getY(i)) + .22 * Math.max(0, -n.getX(i)) - .18 * Math.max(0, -n.getY(i)); c.setXYZ(i, c.getX(i) * q, c.getY(i) * q, c.getZ(i) * q); } return gg; }, mw = U.matWn = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), wn = new THREE.Mesh(cien(P.geometria()), mw); W.add(wn);
-  const ki = new THREE.Group(), kp = new Partia(); kp.siatka(new THREE.TorusGeometry(.185, .018, 8, 30), new THREE.Matrix4(), 0x2c3035); kp.siatka(new THREE.CylinderGeometry(.06, .06, .04, 14), new THREE.Matrix4().makeRotationX(Math.PI / 2), 0x33383d); for (const k of [0, Math.PI, -Math.PI / 2]) kp.siatka(new THREE.BoxGeometry(.15, .03, .02), new THREE.Matrix4().makeRotationZ(k).multiply(new THREE.Matrix4().makeTranslation(.11, 0, 0)), 0x33383d); ki.add(new THREE.Mesh(cien(kp.geometria()), mw)); const kg = new THREE.Group(); kg.add(ki); kg.position.set(.42, .93, -.36); kg.rotation.set(0, -Math.PI / 2, 0); const pochyl = new THREE.Group(); kg.remove(ki); pochyl.rotation.x = -.38; pochyl.add(ki); kg.add(pochyl); W.add(kg); U.kierownica = ki;
-  U.lustroRT = new THREE.WebGLRenderTarget(384, 112); const lg = new THREE.PlaneGeometry(.27, .075), lu = lg.attributes.uv; for (let i = 0; i < 4; i++) lu.setX(i, 1 - lu.getX(i)); const lus = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ map: U.lustroRT.texture, toneMapped: false })), ram = new THREE.Mesh(new THREE.BoxGeometry(.03, .095, .29), new THREE.MeshLambertMaterial({ color: 0x0c0d0e })); lus.rotation.y = -Math.PI / 2; lus.position.x = -.018; const lg2 = new THREE.Group(); lg2.add(lus, ram); lg2.position.set(.5, 1.375, .0); lg2.rotation.y = .3; W.add(lg2);
-  /* dźwignia zmiany biegów na tunelu */
-  const lw = new THREE.Group(), lp = new Partia(); lp.siatka(new THREE.CylinderGeometry(.012, .016, .27, 10), new THREE.Matrix4().makeTranslation(0, .135, 0), 0xb9bec2); lp.siatka(new THREE.SphereGeometry(.036, 14, 10), new THREE.Matrix4().makeTranslation(0, .285, 0), 0x2b2f34); lp.siatka(new THREE.ConeGeometry(.075, .11, 12), new THREE.Matrix4().makeTranslation(0, .05, 0), 0x23272b); lw.add(new THREE.Mesh(cien(lp.geometria()), mw)); const lk = new Partia(); pudloP(lk, .4, .56, 0, .3, .12, .2, 0x3a3f45); W.add(new THREE.Mesh(cien(lk.geometria()), mw)); lw.position.set(.39, .68, .02); W.add(lw); U.lewarek = lw;
-  W.visible = false; G.add(W); U.wnetrze = W; return G;
+  /* wnętrze: widoczne tylko z kabiny, patrz kabina.js */
+  U.wnetrze = kabina.zbuduj(U); G.add(U.wnetrze); return G;
 }
 
 /* sportowe auto gracza: ma wspólne wnętrze ze zwykłym, tylko niżej */
-function zrobSport(A) { const G = zrobAuto('sport', 0xc9141a, 'sport'), U = G.userData, B = A.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'matWn', 'lustroRT']) U[k] = B[k]; G.visible = false; return G; }
+function zrobSport(A) { const G = zrobAuto('sport', 0xc9141a, 'sport'), U = G.userData, B = A.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = B[k]; G.visible = false; return G; }
 
 /* ---------- fizyka samochodu gracza ---------- */
 /* skrzynia: obroty silnika na 1 km/h na kolejnych biegach (zero to luz) */
@@ -265,7 +257,7 @@ class AutoGracza {
   nadaj(vx, vz, om) { const c = Math.cos(this.k), s = Math.sin(this.k), f = vx * c + vz * s, b = -vx * s + vz * c, v = Math.hypot(f, b); this.v = (f < 0 ? -1 : 1) * Math.min(v, Math.abs(f) + Math.abs(b) * .5); this.kv = kat(this.k + (v > .4 ? kl(Math.atan2(b, Math.abs(f)) * (f < 0 ? -1 : 1), -.9, .9) : 0)); if (om !== undefined) this.om = kl(om, -3.4, 3.4); }
   pokaz(dt) {
     const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, this.pochyl || 0); if (this.zm < 1) { this.zm = Math.min(1, this.zm + dt * 2.8); const e = 1 - (1 - this.zm) ** 3, w = this.sport ? 1.3 : .76; G.scale.set(lerp(this.sport ? .92 : 1.08, 1, e), lerp(w, 1, e), 1); } else G.scale.set(1, 1, 1); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
-    for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } U.kierownica.rotation.z = -this.skret * 6.5; { const q = this.manual ? this.galka : [.5, .6], z = this.zgrzyt > 0 ? Math.sin(this.zgrzyt * 90) * .05 : 0; U.lewarek.rotation.set(q[0] * .17 + z, 0, q[1] * .24); }
+    for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } kabina.klatka(dt || 0);
     const m = performance.now() % 760 < 400; U.lewy.visible = m && (this.kier < 0 || this.awar); U.prawy.visible = m && (this.kier > 0 || this.awar); U.stop.visible = this.ham > .08; U.wst.visible = this.wsteczny; U.refl.visible = true; U.snop.visible = pogoda.noc;
   }
 }
