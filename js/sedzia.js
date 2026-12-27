@@ -89,7 +89,7 @@ const sedzia = {
   },
   naLinii(w, we, V) {
     this.wlot = { w, we, t: gra.czas }; this.wSkrz = { w, we, t: gra.czas, kier: this.kierB }; this.prawyR = false; const s = w.stan && w.stan[we.grupa];
-    if (we.regula === 'swiatla') { this.wlot.zielone = s === 'zielone'; const q = w.skok, nieDalo = q && gra.czas - q.t < 5 && q.d < q.v * q.v / 7.5 + q.v * .7; if ((s === 'czerwone' || s === 'czerwonezolte') && !nieDalo) this.blad('czerwone', null, 6); else if (s === 'zolte' && (w.faza + (we.grupa ? 22 : 0)) % 44 - 16 > V / 4.2 + .8) this.blad('zolte', null, 6); }
+    if (we.regula === 'swiatla') { this.wlot.zielone = s === 'zielone'; const q = w.skok, nieDalo = q && gra.czas - q.t < 5 && q.d < q.v * q.v / (7.5 * szalony.sliskosc()) + q.v * .7; if ((s === 'czerwone' || s === 'czerwonezolte') && !nieDalo) this.blad('czerwone', null, 6); else if (s === 'zolte' && (w.faza + (we.grupa ? 22 : 0)) % 44 - 16 > V / 4.2 + .8) this.blad('zolte', null, 6); }
     if (we.regula === 'stop' && this.minV > .35) this.blad('stop', null, 6); gra.przezSkrzyzowanie = (gra.przezSkrzyzowanie || 0) + 1;
   },
   poSkrzyzowaniu(P) {
