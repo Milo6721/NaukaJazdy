@@ -93,7 +93,7 @@ const ui = {
       g.fillStyle = '#14803f'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(gra.celP.x), Z(gra.celP.z), 7, 0, 7); g.fill(); g.stroke();
     }
     if (ruch.karetka) { g.fillStyle = '#c4161c'; g.beginPath(); g.arc(X(ruch.karetka.x), Z(ruch.karetka.z), 5, 0, 7); g.fill(); }
-    if (razem.goscie.length) { g.setTransform(1, 0, 0, 1, 0, 0); const a = -this.mapK - Math.PI / 2, ca = Math.cos(a) * S * sk, sa = Math.sin(a) * S * sk, m = 9 * Q; razem.napisy = []; for (const p of razem.goscie.slice().sort((a, b) => a.d - b.d)) if (p.widac) { const dx = p.x - gracz.x, dz = p.z - gracz.z, x = ox + dx * ca - dz * sa, y = oy + dx * sa + dz * ca, X1 = kl(x, m, W - m), Y1 = kl(y, m, H - m); razem.kropka(g, X1, Y1, Q, p, X1 !== x || Y1 !== y); } }
+    if (razem.goscie.length) { g.setTransform(1, 0, 0, 1, 0, 0); const a = -this.mapK - Math.PI / 2, ca = Math.cos(a) * S * sk, sa = Math.sin(a) * S * sk; for (const p of razem.naMapce()) { const dx = p.x - gracz.x, dz = p.z - gracz.z; razem.kropka(g, ox + dx * ca - dz * sa, oy + dx * sa + dz * ca, W, H, Q, p); } }
     g.setTransform(Q, 0, 0, Q, ox, oy); g.rotate(kat(gracz.k - this.mapK)); g.fillStyle = '#c4161c'; g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 9); g.lineTo(0, 4.5); g.lineTo(-9, 9); g.closePath(); g.stroke(); g.fill();
   },
   /* ---- dźwignia zmiany biegów ---- */

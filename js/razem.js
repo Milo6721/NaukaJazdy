@@ -69,8 +69,14 @@ const razem = Object.assign(Object.create(online), {
       const si = odbij(A, B, px, pz, nx, nz, .18); if (si < .05) continue; g.nadaj(A.vx, A.vz, kl(A.om, -1.6, 1.6)); if (si < .8 || q.stukT > 0) continue; q.stukT = .6; dzwiek.stuk(Math.min(1, si / 11)); gra.wstrzas = Math.min(.8, si / 11); if (si > 1.6) { iskry(px, .6, pz, nx, nz, Math.min(si, 9)); wgniec(g.G.userData, px, pz, nx, nz, g.x, g.z, g.k, si); wgniec(q.G.userData, px, pz, -nx, -nz, q.x, q.z, q.k, si); this.powiedz('Stłuczka: Ty i ' + q.rej + '.'); }
     }
   },
-  /* punkt na mapce z rejestracją obok; gdy auta są ciasno, podpis ma tylko najbliższe */
-  kropka(g, x, y, Q, p, brzeg) { g.fillStyle = '#ff8a00'; g.strokeStyle = '#fff'; g.lineWidth = Q * 1.6; g.beginPath(); g.arc(x, y, Q * (brzeg ? 4 : 5.5), 0, 7); g.fill(); g.stroke(); if (brzeg) return; g.font = `700 ${Math.round(Q * 12)}px 'Barlow Semi Condensed',Arial`; const w = g.measureText(p.rej).width / 2 + Q * 2; if (this.napisy.some(e => Math.abs(e[0] - x) < e[2] + w && Math.abs(e[1] - y) < Q * 13)) return; this.napisy.push([x, y, w]); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = Q * 3; g.strokeText(p.rej, x, y - Q * 9); g.fillStyle = '#1b2733'; g.fillText(p.rej, x, y - Q * 9); },
+  /* gracz na mapce: kropka z rejestracją. Kto jest poza mapką, ma kropkę na jej brzegu, po swojej stronie, i podpis z odległością.
+     Na dole zostaje miejsce na pasek z liczbą osób; gdy auta są ciasno, podpis ma tylko najbliższe */
+  kropka(g, x0, y0, W, H, Q, p) {
+    const m = 8 * Q, x = kl(x0, m, W - m), y = kl(y0, m, H - 31 * Q - m), brzeg = x !== x0 || y !== y0, d = p.d, t = brzeg ? p.rej + ' ' + (d < 950 ? Math.max(10, Math.round(d / 10) * 10) + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km') : p.rej;
+    g.fillStyle = '#ff8a00'; g.strokeStyle = '#fff'; g.lineWidth = Q * 1.8; g.beginPath(); g.arc(x, y, Q * 6, 0, 7); g.stroke(); g.fill();
+    g.font = `700 ${Math.round(Q * 12)}px 'Barlow Semi Condensed',Arial`; const w = g.measureText(t).width / 2 + Q * 3, dol = y0 > y, tx = kl(dol ? x + (x > W * .6 ? -1 : 1) * (w + 6 * Q) : x, w, W - w), ty = dol ? y + 4 * Q : y < 24 * Q ? y + 19 * Q : y - 10 * Q; if (this.napisy.some(e => Math.abs(e[0] - tx) < e[2] + w && Math.abs(e[1] - ty) < Q * 13)) return; this.napisy.push([tx, ty, w, t]); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = Q * 3; g.strokeText(t, tx, ty); g.fillStyle = '#1b2733'; g.fillText(t, tx, ty);
+  },
+  naMapce() { this.napisy = []; return this.goscie.filter(p => p.widac && p.pak).sort((a, b) => a.d - b.d); },
   /* ---------- karta w ustawieniach ---------- */
   karta() {
     const w = zapis.ust.razem; return `<div class="razem-w ${w ? 'wl' : ''}"><button type="button" data-a="razem" aria-pressed="${w}"><b>Multiplayer mode</b><span>Jedno wspólne miasto. Jeździsz razem z każdym, kto też ma to włączone.</span><i aria-hidden="true"></i></button>${w ? `<p id="razem-st" role="status">${this.sprT || 'Sprawdzam połączenie.'}</p><p>Inni widzą Twoją rejestrację, więc wpisz ją niżej. Działa w jeździe dowolnej i w lekcjach. Na egzaminie jedziesz bez innych.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>` : ''}</div>`;

@@ -71,7 +71,7 @@ Mandaty i uwagi w jeździe dowolnej włącza pole „Instruktor pilnuje przepis�
 
 Włącznik jest w „Ustawieniach”, pod Racing mode. Nie ma pokoi ani startu: jest jedno wspólne miasto i widać w nim każdego, kto ma ten tryb włączony i akurat jedzie. Działa w jeździe dowolnej i w lekcjach, a na egzaminie sam się wyłącza.
 
-- Nad autem i na mapce widać rejestrację. Kto stoi na pauzie albo ćwiczy na placu, jest półprzezroczysty i nie da się w niego uderzyć.
+- Na mapce każdy gracz to pomarańczowa kropka z rejestracją. Kto jest dalej, ma kropkę na brzegu mapki, po swojej stronie, z odległością. Rejestrację widać też nad autem. Kto stoi na pauzie albo ćwiczy na placu, jest półprzezroczysty i nie da się w niego uderzyć.
 - Światła na skrzyżowaniach są wspólne. Auta sterowane przez komputer, piesi i pogoda są u każdego własne.
 - Stłuczka z innym graczem nie zabiera punktów.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
