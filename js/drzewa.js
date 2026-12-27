@@ -74,7 +74,7 @@ function przygotujDrzewa() {
     P = new Partia(); { const sr = w(0, -.4, 0), n = bl ? 92 : 24, q = UVD.gesty; for (let i = 0; i < n; i++) { const u = lzD(-1.02, 1.02), f = i % 4 === 0 ? 0 : i % 2 ? 1 : -1, p = f ? w(u, lzD(.1, .98), f * lzD(.25, .31)) : w(u, 1.02, lzD(-.26, .26)), N = f ? w(lzD(-.35, .35), lzD(-.2, .5), f) : w(lzD(-.4, .4), 1, lzD(-.4, .4)), S = bl ? lzD(.5, .68) : .95, a = w().crossVectors(N, w(lzD(-1, 1), lzD(-1, 1), .3)).normalize(), b = w().crossVectors(N, a).normalize(), b0 = P.p.length / 3, j = (f ? lerp(.62, 1, p.y) : 1.08) * lzD(.88, 1.1), C = rgb([0x58734a, 0x617d50][i % 2]).map(v => v * j), nn = N.normalize().addScaledVector(GORA, .5).normalize(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, y]) => wierz(w().copy(p).addScaledVector(a, x * S / 2).addScaledVector(b, y * S / 2), nn, x < 0 ? q[0] : q[2], y < 0 ? q[1] : q[3], C)); P.i.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); } } D('zywoplot');
   }
 }
-function posadz(t, x, y, z, s, kat0) { const k = t + '|' + Math.floor(x / 160) + '|' + Math.floor(z / 160); (sadzonki[k] || (sadzonki[k] = [])).push([x, y, z, s, kat0]); if (t !== 'krzak' && kat0 === undefined) dodajPrzeszkode({ x, z, r: .34 * s, drzewo: 1 }); }
+function posadz(t, x, y, z, s, kat0) { const k = t + '|' + Math.floor(x / 160) + '|' + Math.floor(z / 160); (sadzonki[k] || (sadzonki[k] = [])).push([x, y, z, s, kat0]); if (t === 'krzak') dodajKrzak(x, z, .85 * s); if (t !== 'krzak' && kat0 === undefined) dodajPrzeszkode({ x, z, r: .34 * s, drzewo: 1 }); }
 const gajeDrzew = [];
 function wstawDrzewa(G) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color();

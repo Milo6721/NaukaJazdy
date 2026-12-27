@@ -200,7 +200,7 @@ const OSIAGI = {
   sport: { moc: 430, gran: 13, mu: 1.4, prz: .7, ciag: .36, opor: .00068, zm: 1.45, trawa: .9 }
 };
 class AutoGracza {
-  constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.poslizg = 0; this.recz = false; this.zwykle = this.G; this.sport = false; this.zm = 1; this.os = OSIAGI.zwykle; tablice(this.G, mojaRej()); }
+  constructor() { this.x = this.z = this.k = this.kv = this.v = this.skret = this.gaz = this.ham = 0; this.bieg = 1; this.obroty = 900; this.wsteczny = false; this.kier = 0; this.G = zrobAutoL(); this.dl = this.G.userData.dl; this.sz = this.G.userData.sz; this.przech = 0; this.poch = 0; this.wys = this.pochyl = this.bokiem = this.spad = 0; this.tonie = null; this.poslizg = 0; this.recz = false; this.zwykle = this.G; this.sport = false; this.zm = 1; this.os = OSIAGI.zwykle; tablice(this.G, mojaRej()); }
   /* zamienia zwykłe auto na sportowe i z powrotem */
   tryb(sport) {
     if (this.sport === sport) return; if (sport && !this.spG) scena.add(this.spG = zrobSport(this.zwykle)); this.sport = sport; this.zamien(sport ? this.spG : this.zwykle, sport ? OSIAGI.sport : OSIAGI.zwykle);
@@ -209,7 +209,7 @@ class AutoGracza {
   zamien(B, os) {
     const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
   }
-  ustaw(x, z, k, zostaw) { if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
+  ustaw(x, z, k, zostaw) { if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0, bokiem: 0, tonie: null, mokre: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'deszcz' ? .88 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); m *= this.os.mu; return poza ? m * .76 : m; }
   /* przełożenie biegu; sportowa skrzynia jest dłuższa */
   prz(b) { return PRZEL[b] * this.os.prz; }
@@ -256,7 +256,7 @@ class AutoGracza {
   /* prędkość po zderzeniu, podana w osiach mapy */
   nadaj(vx, vz, om) { const c = Math.cos(this.k), s = Math.sin(this.k), f = vx * c + vz * s, b = -vx * s + vz * c, v = Math.hypot(f, b); this.v = (f < 0 ? -1 : 1) * Math.min(v, Math.abs(f) + Math.abs(b) * .5); this.kv = kat(this.k + (v > .4 ? kl(Math.atan2(b, Math.abs(f)) * (f < 0 ? -1 : 1), -.9, .9) : 0)); if (om !== undefined) this.om = kl(om, -3.4, 3.4); }
   pokaz(dt) {
-    const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(0, -this.k, this.pochyl || 0); if (this.zm < 1) { this.zm = Math.min(1, this.zm + dt * 2.8); const e = 1 - (1 - this.zm) ** 3, w = this.sport ? 1.3 : .76; G.scale.set(lerp(this.sport ? .92 : 1.08, 1, e), lerp(w, 1, e), 1); } else G.scale.set(1, 1, 1); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(this.bokiem || 0, -this.k, this.pochyl || 0, 'YXZ'); if (this.zm < 1) { this.zm = Math.min(1, this.zm + dt * 2.8); const e = 1 - (1 - this.zm) ** 3, w = this.sport ? 1.3 : .76; G.scale.set(lerp(this.sport ? .92 : 1.08, 1, e), lerp(w, 1, e), 1); } else G.scale.set(1, 1, 1); U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } kabina.klatka(dt || 0);
     const m = performance.now() % 760 < 400; U.lewy.visible = m && (this.kier < 0 || this.awar); U.prawy.visible = m && (this.kier > 0 || this.awar); U.stop.visible = this.ham > .08; U.wst.visible = this.wsteczny; U.refl.visible = true; U.snop.visible = pogoda.noc;
   }

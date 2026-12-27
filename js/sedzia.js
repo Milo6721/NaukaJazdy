@@ -15,6 +15,7 @@ const BLEDY = {
   stop:       ['Brak zatrzymania przed znakiem STOP', 30, 1, 300, 0, 'Znak B-20 wymaga całkowitego zatrzymania — prędkościomierz musi pokazać 0.'],
   wymuszenie: ['Wymuszenie pierwszeństwa', 30, 1, 0, 0, 'Inny kierujący musiał przez Ciebie gwałtownie hamować.'],
   pieszy:     ['Nieustąpienie pierwszeństwa pieszemu', 30, 1, 1500, 15, 'Pieszy na przejściu i wchodzący na nie ma pierwszeństwo.'],
+  woda: ['Wjazd do rzeki', 60, 1, 0, 0, 'Przy wodzie zwolnij wcześniej i patrz, dokąd prowadzi droga. Za poboczem jest stroma skarpa.'],
   potracenie: ['Potrącenie pieszego', 60, 1, 0, 0, 'Przed przejściem zawsze zdejmij nogę z gazu i patrz na oba chodniki.'],
   kolizja:    ['Kolizja z Twojej winy', 40, 1, 0, 0, 'Utrzymuj odstęp co najmniej 2 sekund i upewnij się, że masz wolną drogę.'],
   przeszkoda: ['Uderzenie w przeszkodę', 25, 1, 0, 0, 'Zwolnij przed zakrętem — auto jadące zbyt szybko wypada na zewnątrz łuku.'],
@@ -109,7 +110,7 @@ const sedzia = {
     const g = gracz, V = Math.abs(g.v);
     for (const [x, z, r] of kola3(g)) for (const q of przeszkodyPrzy(x, z)) {
       const p = wypchnij(q, x, z, r * .94); if (!p) continue; const l = Math.hypot(...p) || 1, nx = p[0] / l, nz = p[1] / l;
-      if (q.znak && V > 2.6) { przewrocZnak(q.znak, Math.cos(g.kv) * g.v, Math.sin(g.kv) * g.v); g.v *= .86; gra.wstrzas = Math.min(.6, V / 18); this.kolT = .5; this.blad('przeszkoda', { opis: '— znak drogowy' }, 5); continue; }
+      if (q.znak && V > (q.znak.plot ? 4.5 : 2.6)) { const pl = q.znak.plot; if (pl) deski(q.x, q.z, Math.cos(g.kv) * g.v, Math.sin(g.kv) * g.v, pl === 3); przewrocZnak(q.znak, Math.cos(g.kv) * g.v, Math.sin(g.kv) * g.v); g.v *= pl ? .8 : .86; gra.wstrzas = Math.min(.6, V / 18); this.kolT = .5; this.blad('przeszkoda', { opis: pl ? '— ogrodzenie' : '— znak drogowy' }, 5); continue; }
       g.x += p[0]; g.z += p[1]; const A = brylaGracza(g), wn = odbij(A, null, x - nx * r, z - nz * r, nx, nz, V > 3 ? .16 : 0); if (wn < .05) continue; g.nadaj(A.vx, A.vz, A.om);
       if (wn > .8 && this.kolT <= 0) { this.kolT = .5; dzwiek.stuk(Math.min(1, wn / 11)); gra.wstrzas = Math.min(1, wn / 9); if (q.drzewo && wn > 3) liscie(q.x, q.z, wn); if (wn > 2.2) { iskry(x - nx * r, .6, z - nz * r, nx, nz, wn); wgniec(g.G.userData, x - nx * r, z - nz * r, nx, nz, g.x, g.z, g.k, wn); g.uszk = (g.uszk || 0) + wn * .7; this.blad('przeszkoda', null, 5); if (wn > 9) gra.wypadek({ typ: 'przeszkoda', wina: true, v: wn }); } }
     }

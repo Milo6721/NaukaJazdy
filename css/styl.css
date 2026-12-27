@@ -490,3 +490,6 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 #plan-dol span{color:var(--cichy);font-size:15px}
 #plan-dol .przyc{min-height:44px;padding:10px 16px;font-size:17px}
 @media (max-width:480px){#plan-dol p{flex-basis:100%}#plan-dol .przyc{flex:1;padding:10px 8px}}
+
+/* kamera pod wodą */
+#podwoda { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 20%, rgba(70, 130, 128, .72), rgba(12, 46, 54, .93)); }

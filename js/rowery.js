@@ -31,13 +31,6 @@ function pozaRowerzysty(o, faza) {
   _mb.makeScale(s, s, s).setPosition(sx, sy - (S.hY + .04) * s, 0); o.miejsce(_mb);
 }
 
-/* ---------- upadek: ślizg, chwila na ziemi, wstanie i dalsza jazda ---------- */
-function przewrocRower(p, vx, vz) { if (p.upadek) return; const V = Math.hypot(vx, vz) || .1, f = Math.min(1, 8 / V), b = -vx * Math.sin(p.k) + vz * Math.cos(p.k); p.upadek = { t: 0, vx: vx * f, vz: vz * f, st: b < 0 ? -1 : 1, x0: 0 }; p.v = 0; ruch.leza.add(p); dzwiek.stuk(Math.min(.5, .15 + V * .02)); }
-function krokUpadkuR(p, dt, cel) {
-  const u = p.upadek, U = p.G.userData; u.t += dt; const h = Math.exp(-dt * 3.2); u.vx *= h; u.vz *= h; p.x += u.vx * dt; p.z += u.vz * dt; p.v = 0; const kat1 = u.t < .35 ? u.t / .35 : u.t < 3 ? 1 : Math.max(0, 1 - (u.t - 3) / .9); U.pada = u.st * 1.42 * (kat1 * kat1 * (3 - 2 * kat1)) || .0001;
-  if (u.t > 3.9) { if (Math.hypot(p.x - gracz.x, p.z - gracz.z) < 3.4 && !gracz.duch) u.t = 3.9; else { if (!u.x0) { u.x0 = p.x; u.z0 = p.z; u.k0 = p.k; } const q = cel(), f = kl((u.t - 3.9) / 1.4, 0, 1); p.x = lerp(u.x0, q.x, f); p.z = lerp(u.z0, q.z, f); p.k = kat(u.k0 + kat(q.k - u.k0) * f); if (f >= 1) { p.upadek = null; U.pada = 0; ruch.leza.delete(p); } } } pedaluj(U, 0); p.G.position.set(p.x, p.wys || 0, p.z); p.G.rotation.y = -p.k;
-}
-
 /* ---------- samochody wyprzedzają rowerzystę tylko z miejscem ---------- */
 function omijajRower(p, t, l, a) {
   let q = p.omija; if (q && (q.tor !== t || q.upadek || !ruch.auta.includes(q) || p.s - q.s > (p.dl + q.dl) / 2 + 2.5)) q = p.omija = null; const o = t.o;
@@ -77,7 +70,7 @@ class Rowerzysta {
 const kolidujeR = (e, zw) => e.jezdzcy.some(p => p.upadek ? Math.abs(p.bok) < e.o.u.pol : p.stan === 'czeka' ? p.czas > .5 : p.stan === 'przejezdza' && !(p.bok * zw < -.8 && p.kierB() * zw < 0));
 /* w którą stronę jezdni zmierza: znak zmiany „bok” */
 Rowerzysta.prototype.kierB = function () { const t = this.e.o.os.at(this.e.s).k; return Math.sign(-Math.cos(this.k) * Math.sin(t) + Math.sin(this.k) * Math.cos(t)); };
-function sprzatnijRowery() { for (const e of PRZEJAZDY_R) { e.jezdzcy.forEach(p => { scena.remove(p.G); rowerzysci.delete(p.G.userData.osoba); }); e.jezdzcy = []; } }
+function sprzatnijRowery() { for (const e of PRZEJAZDY_R) { e.jezdzcy.forEach(p => { naRower(p); scena.remove(p.G); rowerzysci.delete(p.G.userData.osoba); }); e.jezdzcy = []; } }
 function pustRowery(L) { sprzatnijRowery(); ruch.celR = 0; if (!L.rowery) return; ruch.celR = L.rowery; for (const e of PRZEJAZDY_R) if (e.tor) for (let i = 0; i < 2; i++) e.jezdzcy.push(new Rowerzysta(e, e.tor.L * (.12 + i * .5) + losuj(-4, 4))); for (const [a, b, s] of L.rowerG || []) { const { o, zw } = odcinekMiedzy(a, b), c = new Pojazd(o, zw, s, 'rower'); ruch.auta.push(c); } for (let i = (L.rowerG || []).length; i < ruch.celR; i++) wpusc('rower', 25, 210); }
 function krokRowerow(dt) { for (const e of PRZEJAZDY_R) for (const p of e.jezdzcy) p.krok(dt); }
 /* pas przy prawej krawędzi, po którym jedzie rowerzysta na jezdni */

@@ -315,16 +315,6 @@ function ustawCzlowieka(i, x, y, z, k, faza, zamach, sk, zaraz) {
   if (m > .001) pozaChodu(o, faza / o.p.wys, _pz1); if (m < .999) pozaStania(o, _pz2); for (let n = 0; n < PZ.N; n++) q[n] = m >= .999 ? _pz1[n] : m <= .001 ? _pz2[n] : _pz2[n] + (_pz1[n] - _pz2[n]) * m;
   const d = o.kosci(q, 0); o.wyslij(-d); _mb.makeRotationY(-k); _mb.scale(_psk.set(s, s, s)); _mb.setPosition(x, y, z); o.miejsce(_mb);
 }
-/* człowiek w powietrzu, na ziemi albo podczas wstawania; M = położenie ciała, u = upadek */
-function ustawLezacego(p, y, u, kon, lot) {
-  const o = ludzie[p.i], s = o.p.wys * p.sk, q = o.poza, C = _pz2; _q1.setFromAxisAngle(_v1.set(u.dz, 0, -u.dx), u.a); _q2.setFromAxisAngle(_v2.set(0, 1, 0), -p.k); _q1.multiply(_q2); _mb.compose(_v1.set(p.x, y + lerp(.93 * s, .15 * s, Math.sin(u.a)), p.z), _q1, _v2.set(s, s, s)); _mb.multiply(_m1.makeTranslation(0, -.93, 0));
-  const w = Math.sin(kl(u.a, 0, Math.PI / 2)), b = _mb.elements[1] / s, m = lot ? Math.sin(u.t * 11) : 0, st = u.faza === 'wstaje' ? Math.sin(u.a * 2) : 0; C.fill(0); const R = (r, a, od, l) => { C[r] = a; C[r + 1] = od; C[r + 3] = l; }, N = (n, a, od, k) => { C[n] = a; C[n + 1] = od; C[n + 3] = k; C[n + 4] = -.35 * w; };
-  if (lot) { R(PZ.rL, .7 + m * .5, .8, .7); R(PZ.rP, -.3 - m * .5, .9, .5); N(PZ.nL, .7 + m * .35, .15, .9); N(PZ.nP, -.15 - m * .35, .15, .6); C[8] = -.12; C[14] = .1; }
-  else { const na = b > .5, pod = b < -.5; /* na plecach, na brzuchu albo na boku */
-    if (na) { R(PZ.rL, .1, 1.15, .35); R(PZ.rP, .05, .7, .25); N(PZ.nL, .62, .12, 1.2); N(PZ.nP, .03, .2, .06); C[13] = .5; C[14] = -.1; } else if (pod) { R(PZ.rL, .1, 1.9, 1.1); R(PZ.rP, -.05, .5, .2); N(PZ.nL, .12, .42, .75); N(PZ.nP, -.02, .12, .1); C[13] = .9; } else { R(PZ.rL, .7, .2, 1.1); R(PZ.rP, .9, .15, .9); N(PZ.nL, .55, 0, .95); N(PZ.nP, .28, 0, .6); C[5] = -.12; C[8] = -.12; } }
-  if (st) { C[PZ.nL] += 1.1 * st; C[PZ.nL + 3] += 1.5 * st; C[PZ.nP] += .7 * st; C[PZ.nP + 3] += 1.6 * st; C[5] -= .35 * st; C[PZ.rL] += .5 * st; C[PZ.rP] += .5 * st; }
-  const t = .16; for (let n = 0; n < PZ.N; n++) q[n] += (C[n] - q[n]) * t; { const naj = o.kosci(q, 0); if (!lot) _mb.elements[13] -= Math.max(0, naj) * s * Math.cos(u.a); } o.wyslij(0); o.miejsce(_mb); o.ruch = 0;
-}
 /* szczegółowość według odległości; brakujące siatki powstają po trochu, żeby obraz nie szarpał */
 let _kolLudzi = [];
 function doborLudzi(L, wszystko) {

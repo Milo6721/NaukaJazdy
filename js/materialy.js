@@ -217,7 +217,7 @@ function przygotujMaterialy() {
   MAT.dachowka = L({ map: texDachowka() });
   MAT.lampa = new THREE.MeshBasicMaterial({ color: 0xd8d6cf });
   MAT.poswiata = new THREE.MeshBasicMaterial({ map: texPoswiata(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  MAT.woda = new THREE.MeshStandardMaterial({ color: kolLin(0x2f5a68), roughness: .14, metalness: .1, envMapIntensity: 1.1 });
+  MAT.woda = new THREE.MeshStandardMaterial({ color: kolLin(0x35524f), roughness: .07, metalness: .05, envMapIntensity: 1.15, normalMap: texFale(), normalScale: new THREE.Vector2(.2, .2), transparent: true, opacity: .9 });
   MAT.znak = new THREE.MeshLambertMaterial({ alphaTest: .5 }); MAT.znakTyl = new THREE.MeshLambertMaterial({ color: 0, emissive: kolLin(0x7d8287), emissiveIntensity: .7, alphaTest: .5 });
   MAT.tablica = new THREE.MeshLambertMaterial({ vertexColors: false });
   MAT.lisc = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true })); { const t = texLisci(); MAT.korona = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, map: t, side: THREE.DoubleSide }), false, true); MAT.cienLisci = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .42, side: THREE.DoubleSide }); }

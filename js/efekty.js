@@ -10,15 +10,15 @@ function przygotujCzastki() {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { sk: { value: 600 }, jas: { value: 1 } }, vertexShader: 'attribute vec4 aKol; attribute float aRoz; uniform float sk; varying vec4 vK; void main(){ vK = aKol; vec4 q = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; gl_PointSize = aRoz <= 0. ? 0. : clamp(aRoz * sk / max(.2, -q.z), 1.5, 260.); }', fragmentShader: 'uniform float jas; varying vec4 vK; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1. || vK.a <= 0.) discard; gl_FragColor = vec4(vK.rgb * jas, vK.a * (1. - r * r)); }' });
   czastki.m = new THREE.Points(g, m); czastki.m.frustumCulled = false; czastki.m.renderOrder = 5; scena.add(czastki.m);
 }
-function czastka(x, y, z, vx, vy, vz, zycie, r0, r1, kol, krycie, ciaz, opor) {
-  if (!czastki.m) return; const i = czastki.nr = (czastki.nr + 1) % CZ_N, A = czastki.m.geometry.attributes; A.position.setXYZ(i, x, y, z); A.aKol.setXYZW(i, kol[0], kol[1], kol[2], krycie); A.aRoz.setX(i, r0); czastki.d.set([vx, vy, vz, 0, zycie, r0, r1, krycie, ciaz || 0, opor || 0, 0], i * 11); czastki.zywe = Math.max(czastki.zywe, zycie);
+function czastka(x, y, z, vx, vy, vz, zycie, r0, r1, kol, krycie, ciaz, opor, dno) {
+  if (!czastki.m) return; const i = czastki.nr = (czastki.nr + 1) % CZ_N, A = czastki.m.geometry.attributes; A.position.setXYZ(i, x, y, z); A.aKol.setXYZW(i, kol[0], kol[1], kol[2], krycie); A.aRoz.setX(i, r0); czastki.d.set([vx, vy, vz, 0, zycie, r0, r1, krycie, ciaz || 0, opor || 0, dno || .03], i * 11); czastki.zywe = Math.max(czastki.zywe, zycie);
 }
 function krokCzastek(dt) {
   const M = czastki.m; if (!M) return; M.visible = czastki.zywe > 0; if (!M.visible) return; czastki.zywe -= dt; const A = M.geometry.attributes, p = A.position.array, k = A.aKol.array, r = A.aRoz.array, d = czastki.d;
-  for (let i = 0; i < CZ_N; i++) { const o = i * 11; if (d[o + 4] <= 0) continue; const t = (d[o + 3] += dt) / d[o + 4]; if (t >= 1) { d[o + 4] = 0; r[i] = 0; k[i * 4 + 3] = 0; continue; } const op = Math.exp(-d[o + 9] * dt); d[o] *= op; d[o + 2] *= op; d[o + 1] = d[o + 1] * op - d[o + 8] * dt; p[i * 3] += d[o] * dt; p[i * 3 + 2] += d[o + 2] * dt; let y = p[i * 3 + 1] + d[o + 1] * dt; if (y < .03 && d[o + 8] > 0) { y = .03; d[o + 1] *= -.35; d[o] *= .6; d[o + 2] *= .6; } p[i * 3 + 1] = y; r[i] = lerp(d[o + 5], d[o + 6], Math.sqrt(t)); k[i * 4 + 3] = d[o + 7] * Math.min(1, (1 - t) * 1.6); }
+  for (let i = 0; i < CZ_N; i++) { const o = i * 11; if (d[o + 4] <= 0) continue; const t = (d[o + 3] += dt) / d[o + 4]; if (t >= 1) { d[o + 4] = 0; r[i] = 0; k[i * 4 + 3] = 0; continue; } const op = Math.exp(-d[o + 9] * dt); d[o] *= op; d[o + 2] *= op; d[o + 1] = d[o + 1] * op - d[o + 8] * dt; p[i * 3] += d[o] * dt; p[i * 3 + 2] += d[o + 2] * dt; let y = p[i * 3 + 1] + d[o + 1] * dt; if (y < d[o + 10] && d[o + 8] > 0) { y = d[o + 10]; d[o + 1] *= -.35; d[o] *= .6; d[o + 2] *= .6; } p[i * 3 + 1] = y; r[i] = lerp(d[o + 5], d[o + 6], Math.sqrt(t)); k[i * 4 + 3] = d[o + 7] * Math.min(1, (1 - t) * 1.6); }
   for (const n of ['position', 'aKol', 'aRoz']) A[n].needsUpdate = true; M.material.uniforms.sk.value = render.domElement.height * .5 * kamera.projectionMatrix.elements[5]; M.material.uniforms.jas.value = pogoda.noc ? .34 : 1;
 }
-const K_DYM = [.86, .86, .87], K_KURZ = [.62, .53, .38], K_SNIEG = [.96, .97, 1], K_WODA = [.72, .78, .84], K_ISKRA = [1, .74, .28], K_SZKLO = [.8, .88, .92], K_CZARNY = [.13, .13, .14], K_LISC = [.36, .5, .2];
+const K_DYM = [.86, .86, .87], K_KURZ = [.62, .53, .38], K_SNIEG = [.96, .97, 1], K_WODA = [.72, .78, .84], K_ISKRA = [1, .74, .28], K_SZKLO = [.8, .88, .92], K_CZARNY = [.13, .13, .14], K_LISC = [.36, .5, .2], K_DREWNO = [.42, .28, .16];
 const rozrzut = a => (Math.random() - .5) * 2 * a;
 /* snop iskier i odłamków w miejscu zderzenia; n = kierunek odbicia */
 function iskry(x, y, z, nx, nz, sila) {
@@ -26,6 +26,8 @@ function iskry(x, y, z, nx, nz, sila) {
   for (let i = 0; i < ile * .6; i++) czastka(x + rozrzut(.3), y + rozrzut(.25), z + rozrzut(.3), nx * sila * .25 + rozrzut(3), losuj(1, 4), nz * sila * .25 + rozrzut(3), losuj(1.2, 2.8), losuj(.05, .12), .05, i % 3 ? K_SZKLO : K_CZARNY, 1, 9.8, .3);
   for (let i = 0; i < 5 + sila * .5; i++) czastka(x + rozrzut(.4), y * .6, z + rozrzut(.4), rozrzut(1.4), losuj(.3, 1), rozrzut(1.4), losuj(.8, 1.6), .5, 2.2, K_DYM, .22, -.2, 1.2);
 }
+/* połamane deski płotu */
+function deski(x, z, vx, vz, bialy) { for (let i = 0; i < 16; i++) czastka(x + rozrzut(.8), losuj(.2, 1.1), z + rozrzut(.8), vx * losuj(.2, .7) + rozrzut(1.6), losuj(1, 4), vz * losuj(.2, .7) + rozrzut(1.6), losuj(1, 2.2), losuj(.08, .18), .1, bialy ? K_SNIEG : K_DREWNO, 1, 9.8, .3); }
 function liscie(x, z, sila) { for (let i = 0; i < 14 + sila * 2; i++) czastka(x + rozrzut(1.6), losuj(2.2, 4.5), z + rozrzut(1.6), rozrzut(1.4), losuj(-.4, .8), rozrzut(1.4), losuj(1.4, 3), losuj(.12, .2), .13, K_LISC, 1, 1.5, 1.4); }
 
 /* ---------- ślady opon ---------- */
@@ -54,6 +56,7 @@ function efektyJazdy(g, dt, poza) {
     else if (poza) { if (V > 3) czastka(x, .15, z, rozrzut(.8), losuj(.3, 1.2), rozrzut(.8), losuj(.8, 1.6), .35, 1.9, K_KURZ, .34, -.1, .9); }
     if (sucho && !poza && sl > .3 && (V > 3 || buks)) czastka(x, .14, z, rozrzut(.6) + c * g.v * .12, losuj(.25, .8), rozrzut(.6) + s * g.v * .12, losuj(.9, 1.8), .35, 2.4, K_DYM, .2 + sl * .2, -.25, 1);
   });
+  wKrzakach(g, dt);
   /* para spod maski po mocnym zderzeniu */
   if (czas && g.uszk > 9 && Math.random() < .5) czastka(g.x + c * 1.6 + rozrzut(.3), .95, g.z + s * 1.6 + rozrzut(.3), rozrzut(.3), losuj(.8, 1.5), rozrzut(.3), losuj(1, 2), .25, 1.6, K_DYM, .3, -.3, .6);
 }
@@ -77,7 +80,7 @@ const rozsyp = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.
 function rosnie(x, z) {
   if (Math.abs(x - PLAC.x) < 30 && Math.abs(z - PLAC.z) < 25) return false;
   if (!najblizszaDroga(x, z, undefined, 34)) return Math.abs(x) < SWIAT_X / 2 && odlegloscOd(KOLEJ, x, z) > 4.6 && odlegloscOd(RZEKA, x, z) > RZEKA_SZER + 6.5; const d = najblizszaDroga(x, z, undefined, 34); if (d) { const u = d.o.u, zw = d.bok > 0 ? 1 : -1; if (d.odl < u.pol + (u.chodnik ? CHOD + .55 : 1.75) + glebokoscZatoki(d.o, zw, d.s)) return false; if (u.chodnik) for (const n of [d.o.a, d.o.b]) if (Math.hypot(wezly[n].x - x, wezly[n].z - z) < 23) return false; }
-  if (odlegloscOd(KOLEJ, x, z) < 4.6 || odlegloscOd(RZEKA, x, z) < RZEKA_SZER + 6.5) return false; for (const q of przeszkodyPrzy(x, z)) if (!q.r && wypchnij(q, x, z, .55)) return false; return true;
+  if (odlegloscOd(KOLEJ, x, z) < 4.6 || odlegloscOd(RZEKA, x, z) < RZEKA_SZER + 6.5 || naPlaskim(x, z)) return false; for (const q of przeszkodyPrzy(x, z)) if (!q.r && wypchnij(q, x, z, .55)) return false; return true;
 }
 function krokTrawy(dt, x, z, wszystko) {
   const M = TR.m; if (!M) return; const w = zapis.ust.jakosc !== 'niska'; M.visible = TR.kw.visible = w; if (!w) return; TR.u.czas.value += dt; TR.u.kam.value.set(x, 0, z); if (TR.pog !== pogoda.rodzaj) { TR.pog = pogoda.rodzaj; TR.klucz.fill(null); } const n = TR.n, o = TR.odst, ci = Math.floor(x / o), cj = Math.floor(z / o), pol = n >> 1; let zost = wszystko ? 1e9 : 420, zm = false; const sn = pogoda.rodzaj === 'snieg';
