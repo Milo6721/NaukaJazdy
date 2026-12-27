@@ -77,7 +77,7 @@ class Rowerzysta {
 const kolidujeR = (e, zw) => e.jezdzcy.some(p => p.upadek ? Math.abs(p.bok) < e.o.u.pol : p.stan === 'czeka' ? p.czas > .5 : p.stan === 'przejezdza' && !(p.bok * zw < -.8 && p.kierB() * zw < 0));
 /* w którą stronę jezdni zmierza: znak zmiany „bok” */
 Rowerzysta.prototype.kierB = function () { const t = this.e.o.os.at(this.e.s).k; return Math.sign(-Math.cos(this.k) * Math.sin(t) + Math.sin(this.k) * Math.cos(t)); };
-function sprzatnijRowery() { for (const e of PRZEJAZDY_R) { e.jezdzcy.forEach(p => scena.remove(p.G)); e.jezdzcy = []; } }
+function sprzatnijRowery() { for (const e of PRZEJAZDY_R) { e.jezdzcy.forEach(p => { scena.remove(p.G); rowerzysci.delete(p.G.userData.osoba); }); e.jezdzcy = []; } }
 function pustRowery(L) { sprzatnijRowery(); ruch.celR = 0; if (!L.rowery) return; ruch.celR = L.rowery; for (const e of PRZEJAZDY_R) if (e.tor) for (let i = 0; i < 2; i++) e.jezdzcy.push(new Rowerzysta(e, e.tor.L * (.12 + i * .5) + losuj(-4, 4))); for (const [a, b, s] of L.rowerG || []) { const { o, zw } = odcinekMiedzy(a, b), c = new Pojazd(o, zw, s, 'rower'); ruch.auta.push(c); } for (let i = (L.rowerG || []).length; i < ruch.celR; i++) wpusc('rower', 25, 210); }
 function krokRowerow(dt) { for (const e of PRZEJAZDY_R) for (const p of e.jezdzcy) p.krok(dt); }
 /* pas przy prawej krawędzi, po którym jedzie rowerzysta na jezdni */

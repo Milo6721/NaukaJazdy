@@ -9,6 +9,12 @@ function trasaDo(P, cel) {
   if (!P || !cel) return []; const start = { o: P.o, zw: P.zw }; if (!(P.o === cel.o && P.zw === cel.zw && P.s > cel.s + 9)) return wyznaczTrase(start, cel);
   const w = wezelKonca(P.o, P.zw); let naj = null; for (const e of wyjazdy(w, ramieOd(w, P.o))) { const u = wyznaczTrase({ o: e.o, zw: e.zw }, cel), d = u.reduce((a, q) => a + q.o.L, 0); if (u.length && (!naj || d < naj.d)) naj = { d, u }; } return naj ? [start, ...naj.u] : [];
 }
+/* trasa przez podane odcinki, po kolei; te, które gracz ma już za sobą, pomija */
+function trasaPrzez(P, przez, cel) {
+  const T = przez.map(([a, b]) => odcinekMiedzy(a, b)), i = T.findIndex(q => q.o === P.o && q.zw === P.zw); if (i >= 0) gra.przezNr = i; let nr = i >= 0 ? i + 1 : Math.min(T.length, gra.przezNr + 1), t = [{ o: P.o, zw: P.zw }];
+  for (; nr <= T.length; nr++) { const k = t[t.length - 1], c = nr < T.length ? { ...T[nr], s: 30 } : cel; if (k.o === c.o && k.zw === c.zw) continue; const n = trasaDo(t.length === 1 ? P : { ...k, s: 0 }, c); if (!n.length) return trasaDo(P, cel); t = [...t, ...n.slice(1)]; }
+  return t;
+}
 const dlugoscTrasy = (P, t, cel) => (t.length < 2 ? Math.max(0, cel.s - P.s) : t.slice(1, -1).reduce((a, q) => a + q.o.L, P.o.L - P.s + cel.s));
 const metry = d => (d >= 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m');
 const duzaMapa = {

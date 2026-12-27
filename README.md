@@ -12,12 +12,23 @@ npm start
 
 ## Kurs
 
-Zakładka „Jazda” ma cztery części:
+Zakładka „Jazda” ma pięć części:
 
 1. **Plac manewrowy**: sprawdzenie auta pod otwartą maską (olej, płyn chłodzący, hamulcowy i do spryskiwaczy), klakson, światła, przygotowanie do jazdy, łuk, cofanie po łuku ruszanie na wzniesieniu i wjazd tyłem do garażu. Można też zrobić cały plac naraz.
 2. **Jazda po mieście**: krótkie lekcje, parkowanie i jazda dowolna. Są też rowerzyści, zawracanie na trzy razy i droga ekspresowa z pasem rozbiegowym, wyprzedzaniem i zjazdem.
 3. **Trasy egzaminacyjne**: siedem dłuższych tras z podpowiedziami. Miasto jest zmyślone, więc nie są to trasy żadnego prawdziwego ośrodka.
 4. **Egzamin**: plac z losowaniem zadań, a potem losowa trasa po mieście. Kończy go błąd zagrażający bezpieczeństwu albo dwa razy ten sam błąd.
+5. **Crazy lekcja**: wszystkie przepisy obowiązują, ale świat robi kierowcy na złość.
+
+## Crazy lekcja
+
+Trasa ma 2 km i trzynaście ustawionych sytuacji: rogatki tuż przed maską, zajechana droga, światło czerwone bez żółtego dokładnie dla gracza, kurier na środku pasa, czerwona fala, niezdecydowany pieszy, kolega z kursu z gasnącym silnikiem, wolny kierowca i ciężarówki z przeciwka, auto skręcające w lewo podczas wyprzedzania, ciężarówka z pola, kacza rodzina, auta krążące po rondzie i zajęta meta.
+
+Każdą z nich da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Scenki są w pliku `js/szalony.js`.
+
+## Piesi
+
+Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają do pogody. Ich modele i ruch są w pliku `js/ludzie.js`.
 
 ## Pogoda
 
@@ -75,7 +86,7 @@ Potrącony pieszy upada, chwilę leży, wstaje i schodzi z jezdni. Auta odbijaj�
 
 ## Przestrzegaj zasady
 
-Przełącznik jest w ustawieniach, przy jeździe dowolnej i w oknie pauzy. Włączony pilnuje wszystkich przepisów naraz: kierunkowskazów, znaków, świateł, pierwszeństwa, pieszych, prędkości i odstępu. Przed skrętem na trasie przypomina też o kierunkowskazie. Wyłączony daje jazdę na luzie, bez uwag, mandatów i oceny. Egzamin i plac są oceniane zawsze.
+Przełącznik jest w ustawieniach, przy jeździe dowolnej i w oknie pauzy. Włączony pilnuje wszystkich przepisów naraz: kierunkowskazów, znaków, świateł, pierwszeństwa, pieszych, prędkości i odstępu. Przed skrętem na trasie przypomina też o kierunkowskazie. Wyłączony daje jazdę na luzie, bez uwag, mandatów i oceny. Egzamin, plac i crazy lekcja są oceniane zawsze.
 
 ## Duża mapa
 

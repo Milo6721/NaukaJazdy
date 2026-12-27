@@ -4,7 +4,7 @@
    (pas → łącznik → pas) i stosuje te same przepisy co gracz.
    ============================================================ */
 'use strict';
-const ruch = { auta: [], tramy: [], pociag: null, piesi: [], cel: 24, celPieszych: 24, nr: 0, naTorze: new Map(), wezel: new Map(), zebry: [], t: 0, zdarzenia: [], leza: new Set(), goscie: [] };
+const ruch = { auta: [], tramy: [], pociag: null, piesi: [], cel: 24, celPieszych: 24, nr: 0, naTorze: new Map(), wezel: new Map(), zebry: [], t: 0, zdarzenia: [], leza: new Set(), goscie: [], zwierz: [] };
 let gracz = null;
 const drogaHam = (v, a) => v * v / (2 * a);
 /* największa bezpieczna prędkość w każdym punkcie toru (łuki + hamowanie przed nimi) */
@@ -43,7 +43,7 @@ class Pojazd {
     let p = this.tor.at(this.s); const t = this.offC - this.off; { const mx = 2.1 * dt * Math.min(1, this.v / 4); this.off += kl(t, -mx, mx); } const s1 = this.tor.at(Math.min(this.tor.L, this.s + 1.4)), s0 = this.tor.at(Math.max(0, this.s - 1.4)); let k = Math.atan2(s1.z - s0.z, s1.x - s0.x); if (Math.hypot(s1.x - s0.x, s1.z - s0.z) < .3) k = p.k;
     const zm = Math.abs(t) > .03 ? kl(t * .1, -.16, .16) * Math.min(1, this.v / 4) : 0; this.x = p.x - Math.sin(k) * this.off; this.z = p.z + Math.cos(k) * this.off; this.k = dt ? kat(this.k + kat(k + zm - this.k) * Math.min(1, dt * 9)) : k;
     const G = this.G, U = G.userData; G.position.set(this.x, 0, this.z); G.rotation.y = -this.k; for (const w of U.kola) w.k.rotation.z -= this.v * dt / U.t.kolo; if (U.nadwozie && dt) U.nadwozie.rotation.z = lerp(U.nadwozie.rotation.z, kl(this.a, -5, 3) * .005, Math.min(1, dt * 5));
-    const m = (ruch.t + this.nr * .13) % .76 < .4; U.lewy.visible = m && this.kier < 0; U.prawy.visible = m && this.kier > 0; U.stop.visible = this.a < -.7 || this.v < .15; U.refl.visible = true; U.snop.visible = pogoda.noc; if (U.nogi) pedaluj(U, this.v * dt); if (U.kog) U.kog.visible = (ruch.t * (this.rodzaj === 'plug' ? 1.4 : 3)) % 1 < .5;
+    const m = (ruch.t + this.nr * .13) % .76 < .4; U.lewy.visible = m && (this.kier < 0 || !!this.awar); U.prawy.visible = m && (this.kier > 0 || !!this.awar); U.stop.visible = this.a < -.7 || this.v < .15; U.refl.visible = true; U.snop.visible = pogoda.noc; if (U.nogi) pedaluj(U, this.v * dt); if (U.kog) U.kog.visible = (ruch.t * (this.rodzaj === 'plug' ? 1.4 : 3)) % 1 < .5;
   }
 }
 /* prostokąt pojazdu jako trzy koła — do wykrywania zderzeń */
@@ -100,8 +100,8 @@ function nadjezdzaZPrzeciwka(p, t) {
   return m;
 }
 function krokPojazdu(p, dt) {
-  if (p.upadek) { krokUpadkuR(p, dt, () => { const q = p.tor.at(p.s); return bokiem(q, p.off); }); return true; }  if (p.wrak) return krokWraka(p, dt);
-  const t = p.tor, u = (p.naPasie ? t.o : t.wy.o).u; let v0 = u.limit / 3.6 * p.temper * (pogoda.rodzaj === 'snieg' ? .68 : pogoda.rodzaj === 'deszcz' ? .88 : 1); if (p.rodzaj === 'plug') v0 = Math.min(v0, 8.4); if (p.vr) v0 = Math.min(v0, p.vr); if (p.rodzaj === 'autobus' || p.rodzaj === 'ciezarowka') v0 *= .9; if (p.rodzaj === 'karetka') v0 *= 1.25;
+  if (p.upadek) { krokUpadkuR(p, dt, () => { const q = p.tor.at(p.s); return bokiem(q, p.off); }); return true; }  if (p.wrak) { p.recznie = null; p.poza = p.winny = false; return krokWraka(p, dt); } if (p.recznie) { p.recznie(dt); return true; }
+  const t = p.tor, u = (p.naPasie ? t.o : t.wy.o).u; let v0 = u.limit / 3.6 * p.temper * (pogoda.rodzaj === 'snieg' ? .68 : pogoda.rodzaj === 'deszcz' ? .88 : 1); if (p.rodzaj === 'plug') v0 = Math.min(v0, 8.4); if (p.vr) v0 = Math.min(v0, p.vr); if (p.vm !== undefined) v0 = Math.min(v0, p.vm); if (p.rodzaj === 'autobus' || p.rodzaj === 'ciezarowka') v0 *= .9; if (p.rodzaj === 'karetka') v0 *= 1.25;
   const fk = pogoda.rodzaj === 'snieg' ? .72 : 1; v0 = Math.min(v0, vNa(t, p.s) * fk * (p.rodzaj === 'karetka' ? 1.1 : 1)); if (p.naPasie && p.plan) { const d = t.L - p.s, vw = vNa(p.plan, 0) * fk; v0 = Math.min(v0, Math.sqrt(vw * vw + 2 * 1.6 * d)); }
   let a = 1.7 * (1 - Math.pow(p.v / Math.max(v0, .5), 4)); const hamuj = d => { a = Math.min(a, 1.7 * (1 - Math.pow(p.v / Math.max(v0, .5), 4)) - 1.7 * Math.pow((1.1 + p.v * .55 + p.v * p.v / (2 * Math.sqrt(1.7 * 2.6))) / Math.max(d, .2), 2)); };
   p.blok = null; const l = lider(p); if (l) { const [d, vl] = l, s = 1.9 + p.v * 1.25 + Math.max(0, p.v * (p.v - vl) / (2 * Math.sqrt(1.7 * 2.4))); a = Math.min(a, 1.7 * (1 - Math.pow(p.v / Math.max(v0, .5), 4) - Math.pow(s / Math.max(d, .3), 2))); if (d < 9 && vl < .5) p.blok = 'lider'; }
@@ -130,8 +130,10 @@ function krokPojazdu(p, dt) {
   /* gracz, tramwaj i piesi poza przejściem — sprawdzamy punkty na własnej trasie */
   const zas = Math.min(48, 7 + drogaHam(p.v, 2.2) + p.v * .9), obce = []; if (gracz && !gracz.duch && Math.hypot(gracz.x - p.x, gracz.z - p.z) < zas + 9) obce.push(gracz); for (const q of ruch.goscie) if (Math.hypot(q.x - p.x, q.z - p.z) < zas + 9) obce.push(q); for (const q of ruch.leza) if (Math.hypot(q.x - p.x, q.z - p.z) < zas + 4) obce.push(q); for (const q of ruch.auta) if (q.wrak && q !== p && Math.hypot(q.x - p.x, q.z - p.z) < zas + 9) obce.push(q); for (const e of ruch.tramy) for (const c of e.czl) if (Math.hypot(c.x - p.x, c.z - p.z) < zas + 9) obce.push(c);
   if (!p.naPasie) for (const q of ruch.wezel.get(t.w.id) || []) if (q !== p && q.tor !== t && q.wjazd < p.wjazd && Math.hypot(q.x - p.x, q.z - p.z) < 16) obce.push(q);
+  for (const q of ruch.zwierz) if (Math.hypot(q.x - p.x, q.z - p.z) < zas + 5) obce.push(q);
   if (obce.length || ruch.pieszyLuzem) { let st = 0; for (let d = p.dl / 2 + .5; d < p.dl / 2 + zas && !st; d += 1.2) { const e = punktPrzed(p, d); if (!e) break; for (const q of obce) if (wProstokacie(q, e.x, e.z, p.sz / 2 + .12)) { st = d - p.dl / 2; const vz = Math.max(0, (q.v || 0) * Math.cos(q.k - e.k)); p.zaGraczem = q === gracz; const s = 1.7 + p.v * .9 + Math.max(0, p.v * (p.v - vz) / (2 * Math.sqrt(1.7 * 3))); a = Math.min(a, 1.7 * (1 - Math.pow(s / Math.max(st - .6, .25), 2))); p.blok = p.blok || 'przeszkoda'; break; } } if (!st) p.zaGraczem = false; } else p.zaGraczem = false;
   if (p.naPasie && t.o === ZWEZENIE.o && p.off < -.4) a = Math.min(a, p.v > 5.5 ? -1.2 : a);
+  if (p.vm === 0) a = Math.min(a, -2.6); if (p.kierS) p.kier = p.kierS;
   const mxh = pogoda.rodzaj === 'snieg' ? 4.6 : 7.5; a = kl(a, -mxh, 2.2); p.a += (a - p.a) * Math.min(1, dt * 7); p.v = Math.max(0, p.v + p.a * dt); if (p.v < .06 && a < .05) p.v = 0;
   p.s += p.v * dt;
   if (p.s >= p.tor.L) { p.s -= p.tor.L; if (p.naPasie) { if (!p.plan) return false; p.tor = p.plan; p.plan = null; p.wjazd = ++ruch.licznik; p.przeszedl = false; p.czekal = 0; p.zatrzymal = false; p.stal = 0; ZWEZENIE.w.delete(p); } else { p.tor = pas(p.tor.wy.o, p.tor.wy.zw); p.zaplanuj(); } }
@@ -145,8 +147,8 @@ function wpusc(rodzaj, dmin, dmax) {
     if ((ruch.naTorze.get(t.id) || []).some(q => Math.abs(q.s - s) < 17 + q.dl)) continue; const c = new Pojazd(o, zw, s, rodzaj); c.v = Math.min(c.vr || o.u.limit / 3.6 * .7, vNa(t, s)); ruch.auta.push(c); indeksuj(); return c; }
   return null;
 }
-function usun(p) { scena.remove(p.G); wyklep(p.G.userData); ruch.leza.delete(p); ZWEZENIE.w.delete(p); if (ruch.karetka === p) ruch.karetka = null; const i = ruch.auta.indexOf(p); if (i >= 0) ruch.auta.splice(i, 1); }
-function indeksuj() { ruch.naTorze.clear(); ruch.wezel.clear(); for (const p of ruch.auta) { const t = p.tor; if (!ruch.naTorze.has(t.id)) ruch.naTorze.set(t.id, []); ruch.naTorze.get(t.id).push(p); if (t.we) { if (!ruch.wezel.has(t.w.id)) ruch.wezel.set(t.w.id, []); ruch.wezel.get(t.w.id).push(p); } } }
+function usun(p) { scena.remove(p.G); if (p.G.userData.osoba) rowerzysci.delete(p.G.userData.osoba); wyklep(p.G.userData); ruch.leza.delete(p); ZWEZENIE.w.delete(p); if (ruch.karetka === p) ruch.karetka = null; const i = ruch.auta.indexOf(p); if (i >= 0) ruch.auta.splice(i, 1); }
+function indeksuj() { ruch.naTorze.clear(); ruch.wezel.clear(); for (const p of ruch.auta) { if (p.poza) continue; const t = p.tor; if (!ruch.naTorze.has(t.id)) ruch.naTorze.set(t.id, []); ruch.naTorze.get(t.id).push(p); if (t.we) { if (!ruch.wezel.has(t.w.id)) ruch.wezel.set(t.w.id, []); ruch.wezel.get(t.w.id).push(p); } } }
 
 /* ---------- tramwaj ---------- */
 function nowyTramwaj(kt, s) {
@@ -165,9 +167,9 @@ function krokTramwaju(t, dt) {
 /* ---------- pociąg i rogatki ---------- */
 function krokPociagu(dt) {
   const P = ruch.pociag; if (!P.czl.length) for (let i = 0; i < 5; i++) { const m = czlonSzynowy('pociag', i, 5); m.visible = false; scena.add(m); P.czl.push({ m, dl: 19, sz: 2.9, x: 1e4, z: 1e4, k: 0, v: 0 }); }
-  if (!P.jedzie) { P.czas -= dt; if (P.czas <= 0) { P.jedzie = true; P.kier = Math.random() < .5 ? 1 : -1; P.s = P.kier > 0 ? 10 : KOLEJ.L - 10; } } else { P.s += P.kier * 21 * dt; if (P.kier > 0 ? P.s > KOLEJ.L + 100 : P.s < -100) { P.jedzie = false; P.czas = losuj(45, 90); } }
+  if (!P.jedzie) { P.czas -= dt; if (P.czas <= 0) { P.jedzie = true; P.kier = Math.random() < .5 ? 1 : -1; P.s = P.kier > 0 ? 10 : KOLEJ.L - 10; } } else { P.s += P.kier * (P.cofa ? -21 : 21) * dt; if (P.cofa ? P.s < 0 : P.kier > 0 ? P.s > KOLEJ.L + 100 : P.s < -100) { P.jedzie = false; P.czas = losuj(45, 90); } }
   P.czl.forEach((c, i) => { const s = P.s - P.kier * (10 + i * 19.4), w = P.jedzie && s > 2 && s < KOLEJ.L - 2; c.m.visible = w; if (!w) { c.x = 1e4; return; } const p = KOLEJ.at(s + 6), q = KOLEJ.at(s - 6); c.x = (p.x + q.x) / 2; c.z = (p.z + q.z) / 2; c.k = Math.atan2(p.z - q.z, p.x - q.x) + (P.kier < 0 ? Math.PI : 0); c.v = 21; const pd = Math.min(...PRZEJAZDY.map(e => Math.abs(e.sl - s))); c.m.position.set(c.x, .16 * gladko(3.5, 13, pd), c.z); c.m.rotation.y = -c.k; });
-  for (const q of PRZEJAZDY) { const d = (q.sl - P.s) * P.kier, zam = P.jedzie && d < 21 * (q.zapory ? 15 : 7) && d > -105; if (zam && !q.zamkniety) ruch.zdarzenia.push({ typ: 'rogatki', q }); q.zamkniety = zam; q.stan = kl(q.stan + (zam ? dt : -dt) / 5, 0, 1); const op = kl(q.stan * 1.7 - .7, 0, 1); q.szlabany.forEach(r => { r.rotation.x = (1 - op) * 1.38; }); const m = Math.floor(ruch.t * 1.6) % 2; q.lampy.forEach((l, i) => { if (q.zapory && zam && i === m) l.color.setRGB(2.4, .12, .06); else l.color.setRGB(.16, .02, .015); }); }
+  for (const q of PRZEJAZDY) { const d = (q.sl - P.s) * P.kier, zam = P.jedzie && (P.cofa ? d > -290 && d < 8 : d < 21 * (q.zapory ? 15 : 7) && d > -105); if (zam && !q.zamkniety) ruch.zdarzenia.push({ typ: 'rogatki', q }); q.zamkniety = zam; q.stan = kl(q.stan + (zam ? dt : -dt) / 5, 0, 1); const op = kl(q.stan * 1.7 - .7, 0, 1); q.szlabany.forEach(r => { r.rotation.x = (1 - op) * 1.38; }); const m = Math.floor(ruch.t * 1.6) % 2; q.lampy.forEach((l, i) => { if (q.zapory && zam && i === m) l.color.setRGB(2.4, .12, .06); else l.color.setRGB(.16, .02, .015); }); }
 }
 /* ---------- piesi ---------- */
 class Pieszy {
@@ -184,7 +186,7 @@ class Pieszy {
     else if (this.stan === 'czeka') { this.czas += dt; const cel = this.str * (o.u.pol + .55); this.bok += (cel - this.bok) * Math.min(1, dt * 3); v = Math.abs(cel - this.bok) > .1 ? .8 : 0; k = o.os.at(this.s).k - this.str * Math.PI / 2; const z = this.zebra, w = z.w; let moze = this.czas > this.cierp; if (w.stan) moze = moze && w.pieszyIdzie && w.pieszyIdzie[z.r.grupa]; else moze = moze && !this.nadjezdza(z); if (moze) { this.stan = 'przechodzi'; this.dok = -this.str; this.czas = 0; } else if (this.czas > 45) { this.zebra.osoby.delete(this); this.zebra = null; this.stan = 'idzie'; this.kier *= -1; } }
     else { v = this.tempo * 1.06; this.czas += dt; let bl = false; for (const p of [gracz, ...ruch.goscie, ...ruch.auta]) if (p && Math.abs(p.v) > .4) { const q = this.miejsce(this.bok + this.dok * 1.5); if (Math.abs(p.x - this.x) < 9 && Math.abs(p.z - this.z) < 9 && wProstokacie(p, q.x, q.z, .5)) bl = true; } if (bl) v = 0; this.bok += this.dok * v * dt; k = o.os.at(this.s).k + this.dok * Math.PI / 2; if (this.bok * this.dok > o.u.pol + 1) { this.zebra.osoby.delete(this); this.zebra = null; this.str = this.dok; this.stan = 'idzie'; const srod = this.s < o.L / 2 ? 1 : -1; this.kier = srod; this.s += srod * 1.5; } }
     const p = this.miejsce(this.bok); this.x = p.x; this.z = p.z; this.k = this.k === undefined ? k : kat(this.k + kat(k - this.k) * Math.min(1, dt * 6)); this.v = v; this.faza += v * dt * 4.1; const wys = Math.abs(this.bok) > o.u.pol ? .14 : .01; ustawCzlowieka(this.i, this.x, wys, this.z, this.k, this.faza, v > .1 ? 1 : 0, this.sk);
-    if (gracz && Math.hypot(this.x - gracz.x, this.z - gracz.z) > 200) this.wylosuj();
+    if (gracz && !this.rez && Math.hypot(this.x - gracz.x, this.z - gracz.z) > 200) this.wylosuj();
   }
   miejsce(b) { const p = this.o.os.at(this.s); return { x: p.x - Math.sin(p.k) * b, z: p.z + Math.cos(p.k) * b }; }
   /* czy nadjeżdża auto, które nie zdąży łagodnie wyhamować */
@@ -199,12 +201,12 @@ function uruchomRuch(ile, piesi, opcje) {
   nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else ukryjCzlowieka(i); }
   pustRowery(opcje);
 }
-function zatrzymajRuch() { while (ruch.auta.length) usun(ruch.auta[0]); sprzatnijRowery(); ruch.celR = 0; ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
+function zatrzymajRuch() { szalony.schowaj(); while (ruch.auta.length) usun(ruch.auta[0]); sprzatnijRowery(); ruch.celR = 0; ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
 let _tSnieg = 0, _tDos = 0, _tUp = 0;
 function krokRuchu(dt) {
   ruch.t += dt; aktualizujSwiatla(dt); _wg = gracz ? wezelW(gracz.x, gracz.z) : null; ruch.graczPas = gracz && !gracz.duch ? pasGracza() : null;
   const Z = ZWEZENIE; if (ruch.graczPas && ruch.graczPas.o === Z.o && ruch.graczPas.sOs > Z.od - 12 && ruch.graczPas.sOs < Z.do + 12) { gracz.zwZ = ruch.graczPas.zwK; Z.w.add(gracz); } else Z.w.delete(gracz);
-  indeksuj(); krokRowerow(dt); for (const p of ruch.auta.slice()) { if (!krokPojazdu(p, dt)) { usun(p); continue; } const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d > (p.rodzaj === 'plug' ? 340 : 270) || (p.bezruch > 60 && d > 70)) usun(p); else if (p.wrak && !p.wrak.wraca && p.wrak.t > 9 && (d > 75 || d > 22 && (p.x - gracz.x) * Math.cos(gracz.k) + (p.z - gracz.z) * Math.sin(gracz.k) < 0)) usun(p); else if (p.zaGraczem && p.v < .3 && d < 16 && gracz.v < .3 && gra.stan === 'jazda' && Math.random() < dt * .1) dzwiek.klaks(d); }
+  indeksuj(); krokRowerow(dt); for (const p of ruch.auta.slice()) { if (!krokPojazdu(p, dt)) { usun(p); continue; } const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); const sc = p.scenka && d < 420 && !p.wrak; if (!sc && (d > (p.rodzaj === 'plug' ? 340 : 270) || (p.bezruch > 60 && d > 70))) usun(p); else if (p.wrak && !p.wrak.wraca && p.wrak.t > 9 && (d > 75 || d > 22 && (p.x - gracz.x) * Math.cos(gracz.k) + (p.z - gracz.z) * Math.sin(gracz.k) < 0)) usun(p); else if (p.zaGraczem && p.v < .3 && d < 16 && gracz.v < .3 && gra.stan === 'jazda' && Math.random() < dt * .1) dzwiek.klaks(d); }
   _tDos -= dt; if (_tDos <= 0) { _tDos = .4; const r = ruch.auta.filter(p => p.vr).length, n = ruch.auta.filter(p => p.rodzaj !== 'plug').length - r; if (r < ruch.celR) wpusc('rower', 60, 220); if (n < ruch.cel) wpusc(Math.random() < .07 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 95, 235); if (pogoda.rodzaj === 'snieg' && ruch.auta.filter(p => p.rodzaj === 'plug').length < 2) wpusc('plug', 60, 220); }
   ruch.karCzas -= dt; if (ruch.karCzas < 0 && !ruch.karetka) wezwijKaretke();
   for (const t of ruch.tramy) krokTramwaju(t, dt); krokPociagu(dt); for (const p of ruch.piesi) p.krok(dt); fizyka.krok(dt); ludzieGotowi();

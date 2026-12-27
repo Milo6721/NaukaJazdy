@@ -11,7 +11,7 @@ const razem = Object.assign(Object.create(online), {
   stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '',
   jest() { return this.stan === 'jest'; },
   /* jazda dowolna i zwykłe lekcje; egzamin, menu, garaż i wyścig nie */
-  moze() { return !!zapis.ust.razem && !gra.lekcja.egzamin && ['jazda', 'pauza', 'wypadek', 'koniec'].includes(gra.stan) && gra.typ !== 'kontrola' && !(gra.stan === 'pauza' && gra.wroc === 'wyscig'); },
+  moze() { return !!zapis.ust.razem && !gra.lekcja.egzamin && !gra.lekcja.szalona && ['jazda', 'pauza', 'wypadek', 'koniec'].includes(gra.stan) && gra.typ !== 'kontrola' && !(gra.stan === 'pauza' && gra.wroc === 'wyscig'); },
   opisBledu(e) { return ({ brak: 'Multiplayer działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj jeździsz bez innych.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', tlok: 'W mieście jest teraz komplet. Spróbuj za chwilę.', polaczenie: 'Baza chwilowo nie odpowiada. Próbuję dalej.', limit: 'Multiplayer wykorzystał już swój limit na ten miesiąc. Wróci pierwszego dnia następnego miesiąca.' })[e.message || e] || 'Nie udało się połączyć. Próbuję dalej.'; },
   osob(n) { return n + (n === 1 ? ' osoba' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? ' osoby' : ' osób'); },
   /* ---------- łączenie ---------- */
