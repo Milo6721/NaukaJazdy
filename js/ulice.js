@@ -133,7 +133,7 @@ function budujUlice(id) {
   const SZ = { trunk: 6.5, primary: 6.5, secondary: 5, tertiary: 3.6, residential: 2.8, living_street: 2.4, pedestrian: 2.2 }; for (const [, kla, p] of D.u) { const l = []; for (let i = 0; i < p.length; i += 2) l.push([U.x + p[i] / 10, U.z + p[i + 1] / 10]); const s = SZ[kla] || 2.6, t = rownyKrok(l, 6); if (t.length < 2) continue; const m = t[t.length >> 1], pi1 = kla === 'pedestrian' || kla === 'living_street'; wstega(partia(pi1 ? 'bruk' : 'droga', ...m), t, () => [-s, s], pi1 ? -.036 : -.026, pi1 ? 0xcfc9bd : 0xc9cace, 9); }
   D.b.forEach((b, i) => domUlicy(U, b, i + 1, 0)); ozdobyUlicy[id](U, los);
   /* fronty: jak daleko od osi stoi ściana, co 4 m */
-  U.sc = [[], []]; for (let i = 0; i <= n; i++) for (const z of [0, 1]) { let b = P + 1; for (; b < 26; b += .5) { const q = O.punkt(i * 4, z ? b : -b); if (przeszkodyPrzy(q.x, q.z).some(e => wypchnij(e, q.x, q.z, .3))) break; } U.sc[z].push(b); }
+  U.sc = [[], []]; for (let i = 0; i <= n; i++) for (const z of [0, 1]) { const mur = b => { const q = O.punkt(i * 4, z ? b : -b); return przeszkodyPrzy(q.x, q.z).some(e => wypchnij(e, q.x, q.z, .3)); }; let b = P + 1; for (; b < 26; b += .5) if (mur(b)) break; /* bardzo wąskie miejsce: szukamy też bliżej jezdni */ if (b === P + 1) while (b > P && mur(b)) b -= .25; U.sc[z].push(b); }
   wstawPartie(G); D.b.forEach((b, i) => domUlicy(U, b, i + 1, 1)); mebleUlicy(U, D, los); wstawPartie(Gd); wstawDrzewa(G); for (const k in sadzonki) delete sadzonki[k];
   G.add(Gd); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); scena.add(G);
   /* widoki po drodze do nawigacji i plan domów */
