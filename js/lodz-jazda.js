@@ -18,7 +18,7 @@ const L_MIEJSCA = [
   { id: 'kalonka', nazwa: 'Kalonka', o: 'Osiedle i ulice obok Janowa', x: 7700, z: -7620 },
   { id: 'janow2f', nazwa: 'Janów 2F', o: 'Droga dojazdowa do domów od 2D do 2T', x: 10240, z: -6558, tam: { x: 10301.2, z: -6740.4, k: -.989 } },
   { id: 'janow', nazwa: 'Janów: ulica Główna', o: 'Wieś przy wjeździe do domów 2A–2T, odtworzona ze zdjęć', x: 10186, z: -6573, ul: 'Główna' },
-  { id: 'nieszawska', nazwa: 'Nieszawska 20/26', o: 'Business Software Consulting, liceum i boisko', x: 2621.7, z: 1009.1, tam: { x: 2621.7, z: 1009.1, k: 1.394 } },
+  { id: 'nieszawska', nazwa: 'Nieszawska 20/26', o: 'Business Software Consulting, liceum i boisko', x: 2621.7, z: 1009.1, ul: 'Nieszawska' },
   { id: 'bisul', nazwa: 'Szkoła BISUL', o: 'Parking przy Bibliotece UŁ, Matejki i Narutowicza, odtworzone ze zdjęć', x: 2246.4, z: -1769.2, tam: { x: 2246.4, z: -1769.2, k: 2.998 } },
   { id: 'byszewy', nazwa: 'Byszewy', o: 'Kręte drogi Wzniesień Łódzkich', x: 11900, z: -7600 }
 ];
@@ -26,6 +26,9 @@ const _Lm = new THREE.Matrix4(), _Lm2 = new THREE.Matrix4();
 const lodz = {
   swiat: true, id: 'lodz', kom: new Map(), P: null, teren: 'jezdnia', trasa: null, celP: null, R: 620,
   /* ---------- wczytywanie ---------- */
+  /* kolory pól i łąk: mały obrazek z satelity, wczytany raz; bez niego ziemia ma zwykłe kolory */
+  async barwy() { if (this.barwyT !== undefined) return; this.barwyT = null; try { if (typeof LODZ_BARWY === 'undefined') await wczytajSkrypt('js/lodz/barwy.js'); const B = LODZ_BARWY, i = new Image(); await new Promise((ok, zle) => { i.onload = ok; i.onerror = zle; i.src = B.u; }); const t = new THREE.Texture(i); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = false; t.needsUpdate = true; B.u = ''; BARWY.t.value = this.barwyT = t; this.barwyWl(WYS.wl); } catch (e) { this.barwyT = undefined; } },
+  barwyWl(tak) { if (tak && this.barwyT) { const B = LODZ_BARWY; BARWY.p.value.set(B.x0, B.z0, 1 / (B.x1 - B.x0), 1 / (B.z1 - B.z0)); } else BARWY.p.value.set(0, 0, 0, 0); },
   async siec() { if (!LS.gotowa) { if (typeof LODZ_SIEC === 'undefined') await Promise.all([wczytajSkrypt('js/lodz/siec.js'), typeof LODZ_WYS === 'undefined' && wczytajSkrypt('js/lodz/teren.js').catch(() => 0)]); if (typeof LODZ_WYS !== 'undefined') WYS.wczytaj(LODZ_WYS); rozpakujSiec(); } },
   kafel(cx, cz) { return Math.floor(cx / 6) + '_' + Math.floor(cz / 6); },
   dane(cx, cz) { const k = this.kafel(cx, cz); if (!LS.kafle.has(k)) return null; const d = LODZ_KAFLE[k]; if (!d) { wczytajSkrypt('js/lodz/k' + k + '.js').catch(() => { this.brak = performance.now(); }); return undefined; } return d[((cz % 6) + 6) % 6 * 6 + ((cx % 6) + 6) % 6] || null; },
@@ -89,14 +92,14 @@ const lodz = {
   /* ---------- wejście i wyjście ---------- */
   lim() { return this.P ? LRlim(this.P.e, gracz.x, gracz.z) : 30; },
   ustaw() {
-    if (!this.GL) { this.GL = new THREE.Group(); scena.add(this.GL); } this.zrobDrzewa(); this.zrobParking(); this.zrobLampy(); if (!this.dal) { this.dal = LSdaleko(); this.GL.add(this.dal); } WYS.wlacz(true); WYS.ustaw(gracz.x, gracz.z);
+    if (!this.GL) { this.GL = new THREE.Group(); scena.add(this.GL); } this.zrobDrzewa(); this.zrobParking(); this.zrobLampy(); if (!this.dal) { this.dal = LSdaleko(); this.GL.add(this.dal); } WYS.wlacz(true); WYS.ustaw(gracz.x, gracz.z); this.barwy(); this.barwyWl(true);
     this.GL.visible = true; swiat.miasto.visible = false; for (const C of this.kom.values()) C.G.visible = true; przeszkodyMiasta.f = (x, z) => (Math.abs(gracz.wys || 0) > 2.4 && !gracz.heli ? PUSTE : L_PRZ.get(Math.floor(x / KP) * 8192 + Math.floor(z / KP)) || PUSTE); if (!this.snieg) { this.snieg = new THREE.DataTexture(new Uint8Array([170]), 1, 1, THREE.LuminanceFormat); this.snieg.needsUpdate = true; } POGODA.uMapa.value = this.snieg;
     ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.pociag.czas = 1e9; ruch.pociag.jedzie = false; const s = gra.lekcja.lodzStart || L_MIEJSCA[0]; Object.assign(this, { trasa: null, celP: null, man: null, vT: 0, chT: 0, lewaT: 0, nowyT: 0, tramT: 0, minV: 99, skret: null, przodS: null, wjazd: null, zmiana: true, lista: null, przelT: 0, mk: undefined, P: null, kierT: 0, pow: '' });
     this.start(s); this.dogon(); for (const p of ruch.piesi) this.nowyPieszy(p, true); this.zapelnij(); this.ruchy(0); znacznik.visible = false; if (gra.lekcja.cel) this.doCelu(gra.lekcja.cel); otoczka.stare = true;
   },
   /* najbliższe otoczenie musi stać, zanim auto ruszy */
   dogon() { let i = 0; while (this.doczytaj(gracz.x, gracz.z, 60, 130) && ++i < 200) if (this.lista.every(q => q.d > 130 || (C => C ? C.gotowa : this.dane(q.a, q.b) === undefined)(this.kom.get(q.a + '|' + q.b)))) break; },
-  schowaj() { WYS.wlacz(false); if (this.GL) this.GL.visible = false; for (const C of this.kom.values()) C.G.visible = false; przeszkodyMiasta.f = null; POGODA.uMapa.value = mapaSniegu; for (const p of ruch.piesi) p.wlasny = null; for (const t of ruch.tramy) t.czl.forEach(c => scena.remove(c.m)); ruch.tramy.length = 0; swiat.miasto.visible = true; this.trasa = null; this.P = null; },
+  schowaj() { WYS.wlacz(false); this.barwyWl(false); if (this.GL) this.GL.visible = false; for (const C of this.kom.values()) C.G.visible = false; przeszkodyMiasta.f = null; POGODA.uMapa.value = mapaSniegu; for (const p of ruch.piesi) p.wlasny = null; for (const t of ruch.tramy) t.czl.forEach(c => scena.remove(c.m)); ruch.tramy.length = 0; swiat.miasto.visible = true; this.trasa = null; this.P = null; },
   /* miejsce startu: punkt na mapie albo sama nazwa ulicy */
   start(m) { let q = null; if (m.ul && m.x === undefined) { const e = LS.E.filter(e => LSn(e) === m.ul && e.kl !== 7).sort((a, b) => b.L - a.L)[0]; if (e) q = { e, s: e.L / 2, bok: 1 }; } else { const f = m.ul ? e => LSn(e) === m.ul && e.L > 24 && e.kl !== 7 : e => e.kl > 0 && e.kl < 7 && e.L > 40; q = LSnaj(m.x, m.z, m.ul ? 900 : 700, f) || LSnaj(m.x, m.z, 700, e => e.kl < 7 && e.kl > 0); } if (!q) q = LSnaj(0, 0, 500, e => e.kl < 7); this.staw(q.e, m.zw || (q.bok >= 0 ? 1 : -1), q.s); if (m.tam) { gracz.ustaw(m.tam.x, m.tam.z, m.tam.k); gracz.v = 0; gracz.wys = 0; this.P = null; this.sledz(); kamera.userData.nowa = true; } },
   staw(e, zw, sOs) { if (e.jedno) zw = 1; const a = e.S[zw > 0 ? 0 : 1] + 4, b = e.L - e.S[zw > 0 ? 1 : 0] - 7; let s = zw > 0 ? sOs : e.L - sOs; s = a < b ? kl(s, a, b) : e.L / 2; const L = Lpas(e, 0); let q = LSjazda(e, zw, s, L); for (let i = 0; i < 8 && [...ruch.auta, ...ruch.goscie].some(p => Math.hypot(p.x - q.x, p.z - q.z) < 8); i++) { s = s + 9 < b ? s + 9 : a; q = LSjazda(e, zw, s, L); } for (const p of ruch.auta.slice()) if (Math.hypot(p.x - q.x, p.z - q.z) < 8) usun(p); gracz.ustaw(q.x, q.z, q.k); gracz.v = 0; gracz.wys = LSwys(e, zw > 0 ? s : e.L - s); gracz.poslizg = 0; this.P = null; this.sledz(); kamera.userData.nowa = true; this.lista = null; this.przodS = null; this.skret = null; },

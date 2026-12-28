@@ -211,6 +211,15 @@ def rodzB(r, q, adr=0):
     if A < 330 and (h or 6) < 11: return 0, h or los.choice([4, 6.2, 6.2])
     if (h or 0) >= 11: return 1, h
     return (4 if A > 600 else 0), h or los.uniform(5, 7)
+# rodzaj instytucji: 1 szkoła, 2 przedszkole, 3 uczelnia, 4 szpital i przychodnia, 5 biuro, 6 hotel, 7 urząd, biblioteka, straż; z klasy budynku albo z terenu, na którym stoi
+INST_K = {'school': 1, 'kindergarten': 2, 'university': 3, 'college': 3, 'hospital': 4, 'office': 5, 'hotel': 6}; INST_S = {'education': 1, 'medical': 4, 'civic': 7}; INST_T = [(INST_K[r['class']], q) for r, q in LU if r['class'] in ('school', 'kindergarten', 'university', 'college', 'hospital') and pol(q)]; T_INST = STRtree([q for _, q in INST_T])
+def instytucja(r, q, rd):
+    c, s, A = r['class'], r['subtype'], q.area
+    if rd == 9 or c in ('dormitory', 'garage', 'garages', 'shed', 'roof', 'service', 'house', 'detached', 'apartments', 'residential', 'terrace', 'semidetached_house') or s in ('religious', 'industrial', 'agricultural', 'outbuilding', 'residential') or A < 90: return 0
+    if c in INST_K: return INST_K[c]
+    if s in INST_S and rd == 3: return INST_S[s]
+    if c is None and A > 150: return next((INST_T[i][0] for i in T_INST.query(q.representative_point(), predicate='within')), 0)
+    return 0
 B = []
 # prawdziwe kolory dachów z ortofotomapy (lodz_dachy.py) albo z satelity (lodz_satelita.py), jeżeli są
 DK = {}; DSAT = False
@@ -244,8 +253,9 @@ def przypnijAdresy():
         gdzie.add(a); zaj.add(i); NUM[i].append(ADR[a])
     print('numery', sum(map(len, NUM.values())), 'bez budynku', len(reszta) - len(gdzie), round(time.time() - T0))
 przypnijAdresy()
+TYPY = {}
 for i, b in enumerate(B):   # dom nigdy nie stoi na jezdni
-    k = [WST[j] for j in T_WST.query(b[0]) if WST[j].intersects(b[0])]; b.append(rodzB(b[1], b[0], i in NUM))
+    k = [WST[j] for j in T_WST.query(b[0]) if WST[j].intersects(b[0])]; rh = rodzB(b[1], b[0], i in NUM); ty = instytucja(b[1], b[0], rh[0]); b.append((3 if ty and rh[1] > 2.9 else rh[0], rh[1])); TYPY[i] = ty
     if k:
         q = b[0].difference(shapely.union_all(k).buffer(.5)); q = max(q.geoms, key=lambda x: x.area) if hasattr(q, 'geoms') and len(q.geoms) else q
         b[0] = q if q.geom_type == 'Polygon' and q.area > 9 else None
@@ -351,6 +361,7 @@ def F1(g, wz): return F_(g)
 U = lambda l: F_(shapely.union_all([F_(q) for q in l if not q.is_empty], grid_size=.1)) if l else Polygon()
 R_ = lambda a, b: a if b.is_empty or a.is_empty else F1(shapely.difference(F1(a, a), b, grid_size=.1), a)
 C_ = lambda a, b: a if a.is_empty else F1(shapely.intersection(a, b, grid_size=.1), a)
+print('instytucje', collections.Counter(TYPY.values()))
 def pola(g, mn=1.0): return [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and q.area >= mn]
 def linie(g, mn=.6):
     if hasattr(g, 'geoms'): return [x for q in g.geoms for x in linie(q, mn)]
@@ -421,7 +432,7 @@ def komorka(cx, cz):
                 d = math.hypot(b[0] - a[0], b[1] - a[1])
                 if d > 3.4: w = ((b[1] - a[1]) * dx - (b[0] - a[0]) * dy) / d / dl; m = max(m, (min(w, .8) * 3 + min(d, 12) / 12, i))
             if m[0] > 0 and m[1] < 26: mas = 1 << m[1]
-        dz_ = [list(i.coords)[:-1] for i in q.interiors]; sg = SZY.get(nrb, ()); fl = int(rd == 2 and (any(x[6] in SKLEP for x in sg) or gest and random.Random(nrb).random() < .3)) | DACH.get(r['roof_shape'], 0) << 1 | (16 if r['facade_material'] == 'brick' else 0) | min(15, r['num_floors'] or 0) << 5; bt += vi(rd) + vi(max(1, min(1000, round(h * 4)))) + vi(mas) + vi(fl) + vi(hexk(r['facade_color'])) + vi(hexk(r['roof_color'])) + vi(1 + len(dz_)) + vi(len(p)) + kpkt([(x - X, y - Y) for x, y in p]) + ''.join(vi(len(d)) + kpkt([(x - X, y - Y) for x, y in d]) for d in dz_); nb += 1
+        dz_ = [list(i.coords)[:-1] for i in q.interiors]; sg = SZY.get(nrb, ()); fl = (TYPY[nrb] if rd == 3 else 0) << 9 | int(rd == 2 and (any(x[6] in SKLEP for x in sg) or gest and random.Random(nrb).random() < .3)) | DACH.get(r['roof_shape'], 0) << 1 | (16 if r['facade_material'] == 'brick' else 0) | min(15, r['num_floors'] or 0) << 5; bt += vi(rd) + vi(max(1, min(1000, round(h * 4)))) + vi(mas) + vi(fl) + vi(hexk(r['facade_color'])) + vi(hexk(r['roof_color'])) + vi(1 + len(dz_)) + vi(len(p)) + kpkt([(x - X, y - Y) for x, y in p]) + ''.join(vi(len(d)) + kpkt([(x - X, y - Y) for x, y in d]) for d in dz_); nb += 1
         for q1, n, u in NUM.get(nrb, ()):
             s = tabliczka(p, q1, FRO.get(nrb) or kr[T_OS.nearest(c)]['g'].interpolate(kr[T_OS.nearest(c)]['g'].project(c)))
             if nrb in BRA and q1 is NUM[nrb][0][0]: bx, by, bk = BRA[nrb]; ad_ += vi(0) + kpkt([(bx - X, by - Y)]) + vi(round(bk % (2 * math.pi) * 40)) + vi(ux(n)) + vi(ux(u))

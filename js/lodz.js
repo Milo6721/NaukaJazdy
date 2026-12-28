@@ -81,7 +81,7 @@ class Pole {
   }
   siatka(mat, dod) {
     const n = this.p.length / 3, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); const N = new Int8Array(n * 3); for (let i = 0; i < n; i++) N[i * 3 + 1] = 127; g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i);
-    if (dod === 'bok') { const a = new Float32Array(n * 2); for (let i = 0; i < n; i++) a[i * 2 + 1] = -1; g.setAttribute('aBok', new THREE.BufferAttribute(a, 2)); } else if (dod !== undefined) g.setAttribute('aLas', new THREE.BufferAttribute(new Float32Array(n).fill(dod), 1));
+    if (dod === 'bok') { const a = new Float32Array(n * 2); for (let i = 0; i < n; i++) a[i * 2 + 1] = -1; g.setAttribute('aBok', new THREE.BufferAttribute(a, 2)); } else if (dod !== undefined) g.setAttribute('aLas', new THREE.BufferAttribute(this.zas ? new Float32Array(n).fill(dod).fill(-1, ...this.zas) : new Float32Array(n).fill(dod), 1));
     g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
   }
 }
@@ -93,7 +93,7 @@ function* LSziemia(C) {
   const { d, X, Z, G } = C, dodaj = (P, m, x) => { if (P.i.length) G.add(P.siatka(m, x)); };
   let P = new Pole(); for (const q of C.jezd = LSpola(d.a, X, Z)) P.wiel(q, 0, 0xdfe1e6, 8); yield; for (const q of C.serw = LSpola(d.s, X, Z)) P.wiel(q, 0, 0xd4d2cd, 8); dodaj(P, MAT.droga, 'bok'); yield;
   P = new Pole(); for (const q of C.chod = LSpola(d.p, X, Z)) P.wiel(q, LCH, 0xe9e6df, 2.6); for (const q of LSpola(d.c, X, Z)) P.wiel(q, LCH, L_KOL.rower, 2.6); for (const q of LSpola(d.q, X, Z)) P.wiel(q, LG, L_KOL.podworko, 3.4); dodaj(P, MAT.kostka); yield;
-  P = new Pole(); for (const [k, kol] of [['o', L_KOL.trawa], ['m', L_KOL.laka], ['t', L_KOL.boisko], ['g', L_KOL.polna], ['b', L_KOL.balast], ['i', L_KOL.piach]]) for (const q of LSpola(d[k], X, Z)) { const v = .96 + Math.abs(Math.sin(q[0][0][0] * 3.1 + q[0][0][1])) * .08; P.wiel(q, LG, odcien(kol, v), 7); } yield;
+  P = new Pole(); for (const [k, kol] of [['o', L_KOL.trawa], ['m', L_KOL.laka], ['t', L_KOL.boisko], ['g', L_KOL.polna], ['b', L_KOL.balast], ['i', L_KOL.piach]]) { for (const q of LSpola(d[k], X, Z)) { const v = .96 + Math.abs(Math.sin(q[0][0][0] * 3.1 + q[0][0][1])) * .08; P.wiel(q, LG, odcien(kol, v), 7); } if (k === 'm') P.zas = [P.p.length / 3, 0]; else if (k === 'i') P.zas[1] = P.p.length / 3; } yield;
   for (const q of LSpola(d.f, X, Z)) P.wiel(q, LG, L_KOL.pola[Math.floor(Math.abs(Math.sin(Math.round(q[0][0][0] / 400) * 12.9 + Math.round(q[0][0][1] / 400) * 78.2)) * 6)], 7); dodaj(P, MAT.teren, 0); P = new Pole(); for (const q of C.lasy = LSpola(d.l, X, Z)) P.wiel(q, LG, L_KOL.las, 7); dodaj(P, MAT.teren, 1); yield;
   P = new Pole(); for (const q of C.woda = LSpola(d.w, X, Z)) P.wiel(q, .05, 0xffffff, 9); if (P.i.length) { const m = P.siatka(MAT.woda); m.renderOrder = 1; G.add(m); P = new Pole(); for (const q of C.woda) P.wiel(q, -.35, 0x4c4a3a, 7); dodaj(P, MAT.teren, 0); }
   /* pod spodem ciemna płyta, żeby na styku pól nigdy nie prześwitywało niebo */
