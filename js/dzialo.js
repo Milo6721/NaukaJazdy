@@ -9,7 +9,7 @@
 const POCISK = { v: 95, g: 1.4, prze: 1.5 }, NAPRAWA = 5, WRAKOW = 14, DL_PACZKI = 24;
 /* gracz ma w paczce numer zamiast napisu */
 const nrGracza = id => parseInt(String(id).slice(0, 8), 16) || 0;
-const K_OGIEN = [[1, .82, .42], [1, .55, .14], [.95, .34, .08]], K_SADZA = [[.1, .1, .1], [.2, .19, .18], [.32, .3, .28]];
+const K_SADZA = [[.1, .1, .1], [.2, .19, .18], [.32, .3, .28]];
 
 /* spalone auto albo czołg: te same bryły, ale czarne */
 const matWegiel = [new Map(), new Map()];
@@ -30,9 +30,9 @@ const dzialo = {
     const m = new THREE.Mesh(this.geo, this.mat); m.castShadow = true; m.frustumCulled = false; m.rotation.order = 'YXZ'; scena.add(m); return m;
   },
   tex(rysuj, n) { const c = plotno(n, n); rysuj(c.getContext('2d'), n); return tekstura(c, false); },
-  blask(x, y, z, r) {
+  blask(x, y, z, r, tempo) {
     if (!this.bT) this.bT = this.tex((g, n) => { const q = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); q.addColorStop(0, 'rgba(255,255,240,1)'); q.addColorStop(.25, 'rgba(255,220,140,.85)'); q.addColorStop(.6, 'rgba(255,130,40,.28)'); q.addColorStop(1, 'rgba(255,90,10,0)'); g.fillStyle = q; g.fillRect(0, 0, n, n); }, 128);
-    let b = this.blaski.find(q => q.t > 1); if (!b) { b = { m: new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bT, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })) }; b.m.renderOrder = 6; scena.add(b.m); this.blaski.push(b); } b.t = 0; b.r = r; b.m.position.set(x, y, z); b.m.visible = true;
+    let b = this.blaski.find(q => q.t > 1); if (!b) { b = { m: new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bT, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })) }; b.m.renderOrder = 6; scena.add(b.m); this.blaski.push(b); } b.t = 0; b.r = r; b.te = tempo || 3.2; b.m.position.set(x, y, z); b.m.visible = true;
   },
   /* osmalona ziemia w miejscu wybuchu */
   plama(x, z, r) {
@@ -60,7 +60,7 @@ const dzialo = {
     this.ost = [this.nr, Math.round(razem.teraz()), z2(P.x), z2(P.y), z2(P.z), Math.round(P.k * 1e4) / 1e4, z2(P.vy), 0, 0, 0, 0, 0]; this.odrzut(P, 1); this.kop = 1; g.v -= .9 * (Math.cos(g.k) * c + Math.sin(g.k) * s); gra.wstrzas = Math.max(gra.wstrzas || 0, .75);
   },
   /* ogień i dym z lufy */
-  odrzut(P, gl) { const c = Math.cos(P.k), s = Math.sin(P.k); dzwiek.huk(gl, .5); this.blask(P.x + c * .6, P.y, P.z + s * .6, 6); for (let i = 0; i < 20; i++) czastka(P.x, P.y, P.z, c * losuj(6, 34) + rozrzut(3), rozrzut(2.4), s * losuj(6, 34) + rozrzut(3), losuj(.1, .3), .5, 1.6, losEl(K_OGIEN), .9, 0, 5); for (let i = 0; i < 24; i++) czastka(P.x, P.y, P.z, c * losuj(2, 20) + rozrzut(3), losuj(-.4, 2), s * losuj(2, 20) + rozrzut(3), losuj(.9, 2.2), .7, 3.6, K_DYM, .34, -.3, 2.6); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; czastka(P.x - c * 3 + Math.cos(a) * 1.5, .3 + terenPod(P.x, P.z), P.z - s * 3 + Math.sin(a) * 1.5, Math.cos(a) * 6, losuj(.3, 1.2), Math.sin(a) * 6, losuj(.7, 1.4), .5, 2.6, pogoda.rodzaj === 'snieg' ? K_SNIEG : K_KURZ, .26, 0, 2.2); } },
+  odrzut(P, gl) { const c = Math.cos(P.k), s = Math.sin(P.k); dzwiek.huk(gl, .5); this.blask(P.x + c * .6, P.y, P.z + s * .6, 6); for (let i = 0; i < 16; i++) { const v = losuj(8, 46); ogien.klab(P.x, P.y, P.z, c * v + rozrzut(4), rozrzut(3), s * v + rozrzut(4), losuj(.25, .75), .5, losuj(1.2, 2.3), 1.6, 4.5, .7, .5, 7, 0, .5); } for (let i = 0; i < 24; i++) czastka(P.x, P.y, P.z, c * losuj(2, 20) + rozrzut(3), losuj(-.4, 2), s * losuj(2, 20) + rozrzut(3), losuj(.9, 2.2), .7, 3.6, K_DYM, .34, -.3, 2.6); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; czastka(P.x - c * 3 + Math.cos(a) * 1.5, .3 + terenPod(P.x, P.z), P.z - s * 3 + Math.sin(a) * 1.5, Math.cos(a) * 6, losuj(.3, 1.2), Math.sin(a) * 6, losuj(.7, 1.4), .5, 2.6, pogoda.rodzaj === 'snieg' ? K_SNIEG : K_KURZ, .26, 0, 2.2); } },
   /* w co trafia punkt; sucho = tylko sprawdź, niczego nie przewracaj */
   sprawdz(P, sucho) {
     const { x, y, z } = P; for (const q of ruch.goscie) if (Math.abs(q.x - x) < 6 && Math.abs(q.z - z) < 6 && wProstokacie(q, x, z, .5) && y < (q.pak ? q.pak[9] : 0) + (q.czolg ? 3.4 : 2.6)) return { stan: 4, gosc: q };
@@ -82,13 +82,13 @@ const dzialo = {
   },
   zdejmij(P) { scena.remove(P.m); const i = this.pociski.indexOf(P); if (i >= 0) this.pociski.splice(i, 1); },
   /* ---------- wybuch ---------- */
-  ogien(x, y, z, s) {
-    this.blask(x, y + 1, z, 13 * s); for (let i = 0; i < 34 * s; i++) { const a = Math.random() * TAU, v = losuj(2, 13) * s; czastka(x + rozrzut(.8), y + losuj(0, 1.4), z + rozrzut(.8), Math.cos(a) * v, losuj(1, 11) * s, Math.sin(a) * v, losuj(.3, .85), 1.1 * s, 3 * s, losEl(K_OGIEN), .92, -1, 2.6); }
-    for (let i = 0; i < 26 * s; i++) { const a = Math.random() * TAU, v = losuj(.6, 6) * s; czastka(x + rozrzut(1.2), y + losuj(.2, 2), z + rozrzut(1.2), Math.cos(a) * v, losuj(1.5, 7) * s, Math.sin(a) * v, losuj(2, 4.8), 1.4 * s, 5.4 * s, losEl(K_SADZA), .5, -.5, 1.1); } for (let i = 0; i < 40 * s; i++) { const a = Math.random() * TAU, v = losuj(5, 21); czastka(x, y + .4, z, Math.cos(a) * v, losuj(3, 15), Math.sin(a) * v, losuj(.6, 1.7), .09, .03, K_ISKRA, 1, 9.8, .5); }
-    const gr = terenPod(x, z); if (y < gr + 4) for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; czastka(x + Math.cos(a), gr + .3, z + Math.sin(a), Math.cos(a) * 12 * s, losuj(.3, 1.6), Math.sin(a) * 12 * s, losuj(.8, 1.8), .7, 3.4, pogoda.rodzaj === 'snieg' ? K_SNIEG : K_KURZ, .32, 0, 2.6); }
+  /* iskry i kurz; sam ogień robi js/ogien.js */
+  odpryski(x, y, z, s) {
+    for (let i = 0; i < 60 * s; i++) { const a = Math.random() * TAU, v = losuj(6, 26) * s; czastka(x, y + .4, z, Math.cos(a) * v, losuj(4, 20) * s, Math.sin(a) * v, losuj(.8, 2.4), .13, .04, K_ISKRA, 1, 9.8, .45); }
+    const gr = terenPod(x, z); if (y < gr + 5) for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; czastka(x + Math.cos(a), gr + .4, z + Math.sin(a), Math.cos(a) * 21 * s, losuj(.3, 2.2), Math.sin(a) * 21 * s, losuj(1, 2.6), .9, 4.4 * s, pogoda.rodzaj === 'snieg' ? K_SNIEG : K_KURZ, .3, 0, 2.1); }
   },
   wybuch(x, y, z, k, e) {
-    const d = Math.hypot(x - gracz.x, z - gracz.z), gl = kl(1 - d / 320, 0, 1) ** 1.4, src = { x, z, k, dl: 1, sz: 1, v: 0, czolg: true }; if (gl) dzwiek.huk(gl, e.dom ? 1.5 : 1); gra.wstrzas = Math.max(gra.wstrzas || 0, 1.3 * kl(1 - d / 110, 0, 1)); this.ogien(x, y, z, e.dom ? 1.7 : 1.15); if (y < terenPod(x, z) + 3) this.plama(x, z, e.dom ? 5 : 3.6);
+    const d = Math.hypot(x - gracz.x, z - gracz.z), gl = kl(1 - d / 320, 0, 1) ** 1.4, src = { x, z, k, dl: 1, sz: 1, v: 0, czolg: true }; if (gl) dzwiek.huk(gl, e.dom ? 2.2 : 1.3); gra.wstrzas = Math.max(gra.wstrzas || 0, (e.dom ? 1.9 : 1.4) * kl(1 - d / 130, 0, 1)); { const D = e.dom, gr = terenPod(x, z), H = D ? Math.max(4, zawal.daj(D).licz() || zawal.daj(D).H || 10) : 0; ogien.wybuch(x, y, z, gr, D ? kl(9 + H * .42, 12, 21) : 7.5, D && { x: D.x, z: D.z, H, Z: zawal.daj(D) }); this.odpryski(x, y, z, D ? 1.3 : 1); } if (y < terenPod(x, z) + 3) this.plama(x, z, e.dom ? 5 : 3.6);
     if (e.dom) zawal.wysadz(e.dom, x, y, z, e.moj); if (e.park) { const p = pancer.zParkingu(e.park); if (p) this.zniszcz(p, x, z, k, 1, e.moj); } if (e.auto) this.zniszcz(e.auto, x, z, k, 1, e.moj);
     const R = e.dom ? 7 : 5; for (const p of [...ruch.auta, ...pancer.lista]) if (p !== e.auto && Math.hypot(p.x - x, p.z - z) < R + (p.sz > 2.2 ? 1.5 : 0)) this.zniszcz(p, x, z, undefined, .6, e.moj);
     const byly = new Set(); for (let a = -4; a <= 4; a += 4) for (let b = -4; b <= 4; b += 4) for (const q of przeszkodyPrzy(x + a, z + b)) { if (byly.has(q) || q.dom || q.znak) continue; byly.add(q); if (!wypchnij(q, x, z, q.park ? 2.4 : 3.4)) continue; if (q.park) { const p = pancer.zParkingu(q); if (p) this.zniszcz(p, x, z, undefined, .7, e.moj); } else if (q.drzewo || burzenie.da(q)) { const K = Math.atan2(q.z - z, q.x - x); pancer.taranuj(q, x, z, { ...src, k: K, kv: K, v: 12 }); } }
@@ -108,7 +108,7 @@ const dzialo = {
     const gr = swiat.miasto.visible && !p.sE ? grunt(p.x, p.z) : L.y0; p.G.position.set(p.x, gr + L.y, p.z); p.G.rotation.set(L.ob ? L.ob * TAU * kl(L.t / L.T, 0, 1) : 0, -p.k, 0, 'YXZ'); return kon;
   },
   /* płomienie i dym nad wrakiem */
-  pali(x, y, z, t, dl) { if (t > 75) return; const k = Math.random; if (t < 40 || k() < .4) czastka(x + rozrzut(.7), y + .9, z + rozrzut(.7), rozrzut(.4) + .4, losuj(1.4, 2.8), rozrzut(.4), losuj(1.8, 3.6), .45, 2.9, losEl(K_SADZA), t < 40 ? .46 : .24, -.35, .4); if (t < (dl || 24)) for (let i = 0; i < 2; i++) czastka(x + rozrzut(.9), y + losuj(.4, 1), z + rozrzut(.9), rozrzut(.3), losuj(.9, 2.2), rozrzut(.3), losuj(.25, .6), .42, .08, losEl(K_OGIEN), .88, -.6, .5); },
+  pali(x, y, z, t, dl) { if (t > 75) return; if (t < (dl || 34)) ogien.plomien(x, y + .5, z, 1.25, kl(((dl || 34) - t) / 8, .2, 1)); else if (Math.random() < .5) czastka(x + rozrzut(.7), y + .9, z + rozrzut(.7), rozrzut(.4) + .4, losuj(1.4, 2.8), rozrzut(.4), losuj(1.8, 3.6), .45, 2.9, losEl(K_SADZA), .24, -.35, .4); },
   /* ---------- trafiony gracz ---------- */
   trafiony(kto) {
     const g = gracz; if (this.roz || this.oslona > 0 || gra.stan !== 'jazda' || naPlacu() || gra.lekcja.egzamin) return; this.roz = { t: NAPRAWA, w: 0, G: g.G, czolg: !!g.czolg }; if (!g.czolg) { const nowy = !czolg.zg; if (nowy) { czolg.zg = new Zgniot(g); if (gra.kamera === 'kabina') kabina.wytnij(czolg.zg.M.geometry, g.G.userData.t); } this.gniec(czolg.zg, .7); }
@@ -133,7 +133,7 @@ const dzialo = {
   },
   /* ---------- co klatkę ---------- */
   klatka(dt) {
-    this.ogT -= dt; const dym = dt > 0 && this.ogT <= 0; if (dym) this.ogT = .075; for (const b of this.blaski) { if (b.t > 1) continue; b.t += dt * 3.2; const t = Math.min(1, b.t), r = b.r * (.55 + .6 * Math.sqrt(t)); b.m.scale.set(r, r, 1); b.m.material.opacity = (1 - t) ** 1.4; if (b.t > 1) b.m.visible = false; }
+    ogien.krok(dt); this.ogT -= dt; const dym = dt > 0 && this.ogT <= 0; if (dym) this.ogT = .075; for (const b of this.blaski) { if (b.t > 1) continue; b.t += dt * b.te; const t = Math.min(1, b.t), r = b.r * (.55 + .6 * Math.sqrt(t)); b.m.scale.set(r, r, 1); b.m.material.opacity = (1 - t) ** 1.4; if (b.t > 1) b.m.visible = false; }
     for (const q of razem.goscie) this.gosc(q, dt, dym); for (let i = this.wraki.length - 1; i >= 0; i--) { const p = this.wraki[i]; if (p.usuniety || !p.G.parent) { zweglony(p.G, false); this.wraki.splice(i, 1); continue; } p.ogT += dt; if (dym && Math.hypot(p.x - gracz.x, p.z - gracz.z) < 140) this.pali(p.x, p.G.position.y, p.z, p.ogT); }
     if (this.roz) { const R = this.roz; R.w += dt; if (R.czolg) wiezaCzolgu(R.G, R.w); if (dym) { const o = R.czolg ? 0 : 1.5; this.pali(gracz.x + Math.cos(gracz.k) * o, (gracz.wys || 0) + (R.czolg ? .9 : 0), gracz.z + Math.sin(gracz.k) * o, R.w); } } this.kop = Math.max(0, this.kop - dt * 3.4); if (gracz.czolg && !this.roz) { const W = gracz.G.userData.cz.W, k = this.kop * this.kop; W.position.set(-.15 - .34 * k * Math.cos(pancer.wz), 0, .34 * k * Math.sin(pancer.wz)); }
     const H = ui.$('hud'), cz = !!gracz.czolg; if (this.hudC !== cz) { this.hudC = cz; H.classList.toggle('czolg', cz); ui.$('d-recz').textContent = cz ? 'Strzał' : 'Ręczny'; }
@@ -142,6 +142,7 @@ const dzialo = {
   },
   /* nowa jazda albo wyjście ze świata: wszystko znowu całe */
   czysc() {
+    ogien.czysc();
     if (this.roz) { zweglony(this.roz.G, false); wiezaCzolgu(this.roz.G, null); this.roz = null; } for (const P of this.pociski.slice()) this.zdejmij(P); for (const p of this.wraki) { zweglony(p.G, false); p.G.rotation.x = 0; p.rozw = false; } this.wraki = []; this.loty = []; this.ost = null; this.prze = this.oslona = this.kop = 0; for (const p of this.plamy) p.visible = false; for (const b of this.blaski) { b.t = 2; b.m.visible = false; } if (this.cel) this.cel.visible = false; this.cp = null;
   }
 };
