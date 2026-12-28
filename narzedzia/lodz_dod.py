@@ -34,6 +34,13 @@ def czysc(n):
     n = re.sub(r'\s+', ' ', n).strip(' -–|,.')
     if len(n) > 30: n = n[:30].rsplit(' ', 1)[0]
     return re.sub(r'\s(w|we|i|z|ze|na|ul|przy|o|do|dla|and|the)$', '', n)
+STACJE = [(r'orlen|bliska', 'ORLEN'), (r'shell', 'Shell'), (r'^bp\b', 'BP'), (r'circle k|statoil', 'Circle K'), (r'moya', 'MOYA'), (r'amic|lukoil', 'AMIC'), (r'\bmol\b', 'MOL'), (r'lotos', 'Lotos'), (r'avia', 'Avia')]
+def stacja(n):
+    """nazwa stacji paliw bez numerów i dopisków; None, gdy to myjnia, hurtownia albo ładowarka"""
+    if re.search(r'myjni|hurt|serwis|olej|ładowan|sprzeda|paliwa$|gondzio', n, re.I): return None
+    for w, m in STACJE:
+        if re.search(w, n, re.I): return m
+    return 'Stacja paliw' if re.search(r'\d|\bl[oó]d[zź]\b|łódź', n, re.I) else n
 def lokale(PL):
     """PL: [(rekord, punkt)] z Overture; zwraca [(x, z, typ, nazwa, podpis, paczkomat)] bez powtórek"""
     o = []; bylo = collections.defaultdict(list)
@@ -43,6 +50,15 @@ def lokale(PL):
         if k == 'package_locker': n, t, p = ('InPost' if 'InPost' in n0 else 'Automat paczkowy'), 20, ''
         elif k in ET and r['confidence'] >= (.55 if ET[k][0] in SKLEP else .7) and not OBCE.search(n0): (t, p), n = ET[k], czysc(n0)
         else: continue
+        if t == 12:
+            if re.search('paczka', n, re.I): n, t, p = 'ORLEN Paczka', 20, ''
+            else:
+                n = stacja(n)
+                if not n: continue
+                i = next((i for i, s in enumerate(o) if s[2] == 12 and math.hypot(s[0] - q.x, s[1] - q.y) < 90), None)
+                if i is not None:
+                    if o[i][3] == 'Stacja paliw' or n in dict((m, 1) for _, m in STACJE) and o[i][3] not in dict((m, 1) for _, m in STACJE): o[i] = o[i][:3] + (n,) + o[i][4:]
+                    continue
         if len(n) < 2: continue
         kl = re.sub(r'\W', '', n.lower())[:14]
         if any(math.hypot(q.x - a, q.y - b) < (25 if t == 20 else 110) for a, b in bylo[kl]): continue

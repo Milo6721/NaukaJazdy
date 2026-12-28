@@ -29,7 +29,7 @@ const L_MARKET = [
   [/intermarch/i, { nap: 'Intermarché', tl: '#e2001a', li: '#ffffff', sc: 0xeceae6, pas: 0x3a3f44, akc: 0xe2001a, por: 0xe2001a, cok: 0x55595d }],
   [/rossmann/i, { nap: 'ROSSMANN', tl: '#c3002d', li: '#ffffff', sc: 0xeceeee, pas: 0xc3002d, akc: 0xffffff, por: 0xc3002d, cok: 0x55595d }]
 ];
-const L_STACJE = [[/orlen/i, 0xd5001c, 0xffffff], [/shell/i, 0xf7c600, 0xc81414], [/^bp\b/i, 0x0f8a3c, 0xffe14a], [/circle k|statoil/i, 0xd3202a, 0xf2f2ee], [/moya/i, 0x0f3f8a, 0xf2f2ee], [/amic|lukoil/i, 0xc8102e, 0xf2f2ee], [/lotos/i, 0x0f3f8a, 0xe2001a], [/avia/i, 0xc8102e, 0xf2f2ee], [/./, 0x2f5f8a, 0xf2f2ee]];
+const L_STACJE = [[/orlen/i, 0xd5001c, 0xffffff], [/shell/i, 0xf7c600, 0xc81414], [/^bp\b/i, 0x0f8a3c, 0xffe14a], [/circle k|statoil/i, 0xd3202a, 0xf2f2ee], [/moya/i, 0x0f3f8a, 0xf2f2ee], [/amic|lukoil/i, 0xc8102e, 0xf2f2ee], [/lotos/i, 0x0f3f8a, 0xe2001a], [/^mol\b/i, 0xd3202a, 0x1a9a3c], [/avia/i, 0xc8102e, 0xf2f2ee], [/./, 0x2f5f8a, 0xf2f2ee]];
 /* ---------- szyldy sieci i plakaty: jeden obrazek na całą grę ---------- */
 const L_ZNAK = { gdzie: new Map(), W: 4, H: 8 };
 function LSpiesek(g, x, y, s) { /* mały czarny terier, własny rysunek */ g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); for (const [a, b] of [[-36, 34], [-37, 4], [-39, -8], [-45, -32], [-40, -36], [-33, -16], [-24, -15], [4, -14], [9, -22], [11, -38], [16, -50], [21, -38], [25, -37], [28, -48], [33, -36], [56, -27], [58, -14], [54, 2], [47, 8], [43, -2], [35, 0], [33, 12], [33, 34], [19, 34], [17, 22], [8, 26], [0, 22], [-8, 26], [-16, 21], [-21, 25], [-22, 34]]) g.lineTo(a, b); g.closePath(); g.fill(); g.restore(); }
@@ -43,7 +43,7 @@ function LSznakSieci(M) {
 }
 /* szyldy z danych mapy: które budynki to markety i jakie sieci w nich są */
 function LSmarki(C) {
-  const m = C.marki = new Map(), st = C.stac = [], d = C.d; if (!d.R) return; const c = new Czytnik(d.R); while (c.jest) { const nr = c.n(), [x, z] = c.p(1, C.X, C.Z)[0], k = c.n() / 40, sz = c.n() / 10, rz = c.n(), typ = c.n(), n = d.T[c.n()].split('|')[0]; if (typ === 12) st.push({ x, z, n }); if (!nr) continue; if (!m.has(nr)) m.set(nr, []); const M = L_MARKET.find(q => q[0].test(n)); m.get(nr).push({ x, z, k, sz, typ, n, M: M && { ...M[1], nap: M[1].nap || n } }); }
+  const m = C.marki = new Map(), st = C.stac = [], d = C.d; if (!d.R) return; const c = new Czytnik(d.R); while (c.jest) { const nr = c.n(), [x, z] = c.p(1, C.X, C.Z)[0], k = c.n() / 40, sz = c.n() / 10, rz = c.n(), typ = c.n(), n = d.T[c.n()].split('|')[0]; if (typ === 12 && !/paczka/i.test(n)) st.push({ x, z, n }); if (!nr) continue; if (!m.has(nr)) m.set(nr, []); const M = L_MARKET.find(q => q[0].test(n)); m.get(nr).push({ x, z, k, sz, typ, n, M: M && { ...M[1], nap: M[1].nap || n } }); }
 }
 const LSzMarket = C => C.zn || (C.zn = new Partia());
 function LStab(C, r, x, y, z, w, h, nr, cz) { const U = (nr % 4) / 4, V = 1 - ((nr >> 2) + 1) / 8, [a, b] = cz || [0, 1], p = (X, Y) => { const q = r.p(X, 0, z); return [q[0], LSwyz(C, q[0], q[2], Y), q[2]]; }; LSzMarket(C).czworokat(p(x + w / 2, y), p(x - w / 2, y), p(x - w / 2, y + h), p(x + w / 2, y + h), 0xffffff, [U + a / 4 + .002, V + .002, U + b / 4 - .002, V + .002, U + b / 4 - .002, V + .123, U + a / 4 + .002, V + .123]); }
@@ -62,7 +62,7 @@ function LSmarket(C, b, p, R, los, el, sc, marki) {
   }
   /* drugi szyld na ścianie widocznej z ulicy */
   let bo = 0; for (const k of K) { if (k.W.length || k.l < 11 || bo > 1) continue; const mx = (k.a[0] + k.c[0]) / 2, mz = (k.a[1] + k.c[1]) / 2; for (const e of LSprzy(mx, mz, 45)) { if (e.kl > 5 || e.kl < 1) continue; const q = LSrzut(e, mx, mz); if (q.odl > 45) continue; const w = LSat(e, q.s), dx = w.x - mx, dz = w.z - mz, d = Math.hypot(dx, dz) || 1; if ((dx * k.nx + dz * k.nz) / d < .75) continue; bo++; const zn = LSznakSieci(M), hs = kl(H * .32, 1.4, 2.4), r = new Rama(mx, 0, mz, Math.atan2(k.c[1] - k.a[1], k.c[0] - k.a[0])); LStab(C, r, 0, H - 1.25 - hs, -.12, hs * (M.krag ? 1.9 : 2.5), hs, zn); break; } }
-  C.rampa = 0; for (const k of K) k.W.forEach(w => LSwejscie(C, k, w, H, los)); LSplaski(p, b.dz, H, 0xa9aaa8, X, Z); LSnadach(C, R, H, los, 3, p);
+  C.rampa = 0; for (const k of K) k.W.forEach(w => LSwejscie(C, k, w, H, los)); LSplaski(p, b.dz, H, b.kD || 0xa9aaa8, X, Z); LSnadach(C, R, H, los, 3, p);
   for (let i = 0; i < 6; i++) { const r = new Rama(R.x, 0, R.z, R.k), u = (i - 2.5) * R.w / 7, v = R.d * .22 * (i % 2 ? 1 : -1), q = r.p(u, 0, v); if (LSwPolu([p], q[0], q[2])) r.pudlo('metal', i % 3 ? 0xc9cdd0 : 0xe6eef2, u, H + .02, v, 1.5, i % 3 ? .75 : .35, i % 3 ? 1 : 1.5, {}); }
   LSpylon(C, gl.M, p, R); b.market = 1;
 }
