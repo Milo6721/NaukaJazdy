@@ -34,7 +34,7 @@ const wsrod = (v, t) => (t.includes(v) ? v : t[0]), okrazen = v => ([1, 3, 5].in
 const nick = v => { const t = String(v || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 16); if (t.length < 2) throw new Blad('nick'); return t; };
 /* rejestracja: dowolny napis do 10 znaków, bez znaków sterujących */
 const rej = v => [...String(v === null || v === undefined ? '' : v).normalize('NFC').replace(/[\p{C}\p{M}<>]/gu, '').replace(/\s+/g, ' ').trim().toUpperCase()].slice(0, 10).join('').trim() || 'NAUKA';
-const paczka = v => (Array.isArray(v) && (v.length === 11 || v.length === 24) && v.every(Number.isFinite) ? v : null);
+const paczka = v => (Array.isArray(v) && [11, 24, 41].includes(v.length) && v.every(Number.isFinite) ? v : null);
 /* zawalony budynek: [miejsce, x i z domu, x i z uderzenia, prędkość czołgu]; prędkość zero to trafienie pociskiem; leży, dopóki w tym miejscu jest gracz, który go zburzył */
 const DOMY_MS = 10800000, DOMOW = 60, liczbaDomu = n => Number.isFinite(n) && Math.abs(n) < 2e4;
 const domyOd = v => (Array.isArray(v) ? v.slice(0, 8).filter(q => Array.isArray(q) && q.length === 7 && q.every(liczbaDomu) && Number.isInteger(q[0]) && q[0] >= 0 && q[0] < 100) : []);
@@ -126,12 +126,13 @@ const CZYNNOSCI = {
   jazdaIle: async () => { const h = mapa((await baza(['HGETALL', MIASTO]))[0]), teraz = Date.now(); return { ile: Object.keys(h).filter(f => ID.test(f) && JSON.parse(h[f]).w > teraz - ZYJE).length }; }
 };
 
-module.exports = async function handler(req, res) {
+const obsluga = CO => async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); const wyslij = (s, d) => { res.statusCode = s; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(d)); };
   /* otwarcie adresu w przeglądarce sprawdza, czy baza jest podłączona */
   try {
     let d = { a: 'test' }; if (req.method === 'POST') { d = req.body; if (typeof d === 'string' || Buffer.isBuffer(d)) { if (d.length > 20000) throw new Blad('dane', 413); try { d = JSON.parse(d); } catch (e) { throw new Blad('dane'); } } if (!d || typeof d !== 'object') throw new Blad('dane'); } else if (req.method !== 'GET') throw new Blad('dane', 405);
-    if (!Object.prototype.hasOwnProperty.call(CZYNNOSCI, d.a)) throw new Blad('dane'); const w = await CZYNNOSCI[d.a](d); wyslij(200, { ok: true, teraz: Date.now(), ...w });
+    if (!Object.prototype.hasOwnProperty.call(CO, d.a)) throw new Blad('dane'); const w = await CO[d.a](d, req); wyslij(200, { ok: true, teraz: Date.now(), ...w });
   } catch (e) { if (e instanceof Blad) return wyslij(e.status, { ok: false, kod: e.kod, ...(e.kod === 'baza' ? { opis: 'Brak zmiennych KV_REST_API_URL i KV_REST_API_TOKEN. Podłącz bazę Upstash for Redis do tego projektu w Vercelu i wdróż stronę jeszcze raz.' } : {}) }); console.error('autoszkola_wyscig', e.message); wyslij(503, { ok: false, kod: 'polaczenie' }); }
 };
-module.exports.daneBazy = daneBazy; module.exports.baza = baza;
+/* z tych samych części korzysta api/admin.js */
+module.exports = Object.assign(obsluga(CZYNNOSCI), { daneBazy, baza, obsluga, Blad, mapa, dostep, miesiac, ID, PRE, MIASTO, LIMIT_GRY, ZYJE });

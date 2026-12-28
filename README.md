@@ -193,6 +193,40 @@ Karta z dźwignią jest w „Ustawieniach”, zaraz pod Racing mode, i prosi o k
 
 Kod jest w `js/jazda-czolg.js`, `js/dzialo.js`, `js/ogien.js`, `js/burzenie.js` i `js/zawalenie.js`.
 
+## Helikopter mode
+
+Karta z dźwignią pojawia się pod Czołg mode dopiero po zalogowaniu jako administrator. Działa w jeździe dowolnej, w lekcjach w mieście, na znanych ulicach, w Łodzi i w multiplayerze. Na egzaminie, na placu, w crazy lekcjach i na drodze ekspresowej wraca elka.
+
+| Klawisz | Działanie |
+|---|---|
+| W, S | lot do przodu i do tyłu |
+| A, D | obrót |
+| E, Q | w górę i w dół |
+| Spacja | rakieta |
+| B | bomba |
+| C | kamera: za helikopterem, kabina, spod nosa, z góry |
+| R | postaw helikopter na drodze |
+
+- Wysokość trzyma się sama. Lądować można na jezdni, trawie, dachu i wiadukcie, a na wodzie nie.
+- Rakieta leci w kółko na ekranie i sama wybiera najbliższe auto przed nosem. Trafione auto z miasta zostaje spalonym wrakiem, a gracz stoi 5 sekund, zanim jego auto będzie całe.
+- Bomba spada tam, gdzie krzyżyk. Burzy trafiony dom i do dwóch sąsiednich oraz niszczy auta dookoła. Trzeba być co najmniej 7 metrów nad ziemią albo dachem.
+- Mocne uderzenie w ścianę albo latarnię rozbija helikopter: spada i wybucha, a po 5 sekundach stoi cały.
+- Gracze w multiplayerze widzą helikopter, rakiety i bomby. Można go też zestrzelić.
+
+Kod jest w `js/helikopter.js` (model) i `js/lot.js` (latanie i broń).
+
+## Panel administratora
+
+Logowanie jest na samym dole „Ustawień”. Panel pokazuje, ile osób jest teraz w grze, kto jeździ w multiplayerze (gdzie, czym i jak szybko) oraz listę wejść: godzinę, czas w grze, urządzenie i rejestrację, a gdy jej nie ma, adres IP. Lista odświeża się co 30 sekund. Działa tylko na stronie z serwerem i bazą. Na kopii bez serwera logowanie włącza sam helikopter.
+
+**Własne hasło:** w projekcie na Vercelu otwórz „Settings”, „Environment Variables” i dodaj `AUTOSZKOLA_ADMIN_LOGIN` oraz `AUTOSZKOLA_ADMIN_HASLO`, a potem wdróż stronę jeszcze raz. Warto to zrobić, bo repozytorium jest publiczne, a krótkie hasło łatwo zgadnąć. Zmiana hasła wylogowuje wszystkich administratorów.
+
+- W repozytorium jest tylko skrót hasła. Sprawdza je serwer, a po 8 złych próbach w ciągu kwadransa blokuje dany adres.
+- Adres IP to dane osobowe. Wpisy kasują się same po 30 dniach, a pod logowaniem jest o tym informacja dla graczy.
+- Jedna osoba w grze to około 60–120 poleceń do bazy na godzinę.
+
+Kod jest w `api/admin.js` i `js/admin.js`.
+
 ## Racing mode
 
 Wejście: „Ustawienia”, przycisk „Racing mode” na samej górze. Wybierasz jedno z pięciu superaut, lakier, skrzynię (automatyczna albo biegi 1–6 bez sprzęgła), tor, liczbę rywali i ich poziom. Klawisz R stawia auto z powrotem na torze.
@@ -206,7 +240,7 @@ Wyścigi online działają na Vercelu z podłączoną bazą Postgres. Bez bazy w
 3. Otwórz „Deployments” i przy ostatnim wdrożeniu wybierz „Redeploy”.
 4. Otwórz `/api/wyscig` na adresie strony. Napis `"baza":"działa"` oznacza, że online jest gotowe.
 
-Baza może być wspólna z innymi projektami. Gra używa tylko kluczy `autoszkola_miasto`, `autoszkola_publiczne` i `autoszkola_pokoj:…`, a serwer odrzuca każde polecenie na innym kluczu.
+Baza może być wspólna z innymi projektami. Gra używa tylko kluczy, które zaczynają się od `autoszkola_` (`autoszkola_miasto`, `autoszkola_publiczne`, `autoszkola_pokoj:…`, `autoszkola_wejscia:…`, `autoszkola_proby:…`), a serwer odrzuca każde polecenie na innym kluczu.
 
 Darmowy Upstash ma limit 500 tysięcy poleceń na miesiąc, wspólny dla całej bazy. Gra zużywa około 1200 poleceń na godzinę jazdy jednej osoby. Po 300 tysiącach w miesiącu multiplayer sam się wyłącza, żeby reszta została dla innych projektów. Tę liczbę zmienisz zmienną `AUTOSZKOLA_LIMIT`, a bieżące zużycie widać pod `/api/wyscig`.
 
@@ -224,7 +258,7 @@ npm install && npx playwright install chromium && npm run test:gra
 npm run test:lodz
 ```
 
-Pierwsze sprawdza sieć dróg, lekcje, pytania, znaki i nazwy w bazie. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe. Trzecie sprawdza Łódź: dane, ruch, światła, nawigację i przejazdy.
+Pierwsze sprawdza sieć dróg, lekcje, pytania, znaki, nazwy w bazie i serwer panelu administratora. Drugie uruchamia grę w przeglądarce, a automatyczny kierowca przejeżdża lekcje drogowe. Trzecie sprawdza Łódź: dane, ruch, światła, nawigację i przejazdy.
 
 Oba zestawy można dzielić na części, na przykład `CZESC=0/3`. `NARAZ=1` otwiera w każdej części tylko jedną przeglądarkę.
 

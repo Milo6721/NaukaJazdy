@@ -68,7 +68,7 @@ function LSpieszy(G, g, t) { const f = (t + G.nr * 11.3) % LCYKL, q = G.dwie ? (
 /* ---------- budowa komórki 250 × 250 m ---------- */
 const LK = 250, LG = .1, LCH = .12;      // bok komórki, wysokość ziemi i chodnika
 const L_PRZ = new Map();
-function LSprzeszkoda(C, q) { const r = q.r || Math.hypot(q.w, q.d) / 2; q.c = C; if (q.dom && !q.dom.q.includes(q)) q.dom.q.push(q); for (let i = Math.floor((q.x - r) / KP); i <= Math.floor((q.x + r) / KP); i++) for (let j = Math.floor((q.z - r) / KP); j <= Math.floor((q.z + r) / KP); j++) { const k = i * 8192 + j; let t = L_PRZ.get(k); if (!t) L_PRZ.set(k, t = []); t.push(q); C.klucze.add(k); } }
+function LSprzeszkoda(C, q) { const r = q.r || Math.hypot(q.w, q.d) / 2; q.c = C; if (q.dom && !q.dom.q.includes(q)) { q.dom.q.push(q); (C.domy || (C.domy = new Set())).add(q.dom); } for (let i = Math.floor((q.x - r) / KP); i <= Math.floor((q.x + r) / KP); i++) for (let j = Math.floor((q.z - r) / KP); j <= Math.floor((q.z + r) / KP); j++) { const k = i * 8192 + j; let t = L_PRZ.get(k); if (!t) L_PRZ.set(k, t = []); t.push(q); C.klucze.add(k); } }
 /* płaskie pola: jezdnie, chodniki, trawniki */
 class Pole {
   constructor() { this.p = []; this.u = []; this.c = []; this.i = []; }

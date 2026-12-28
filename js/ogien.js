@@ -64,7 +64,7 @@ void main(){ float r = dot(vU, vU); if (r > 1.) discard; vec2 o = vS.xy, u = vU 
   plomien(x, y, z, r, moc) { if (Math.random() < .35 + moc) for (let i = 0; i < 2; i++) this.klab(x + rozrzut(r * .55), y + r * losuj(.15, .5), z + rozrzut(r * .55), rozrzut(.4), losuj(1.6, 3.2) * (.6 + r * .35), rozrzut(.4), losuj(.45, .95), r * losuj(.45, .75), r * .22, losuj(1, 1.45) * moc, .9, .9, .8, .3, y - .3); if (Math.random() < .3) this.klab(x + rozrzut(r * .4), y + r * 1.2, z + rozrzut(r * .4), .5 + rozrzut(.5), losuj(1.8, 3.4), rozrzut(.5), losuj(3.4, 6), r * .5, r * losuj(1.5, 2.4), .35 * moc, 1.6, .5, .25, .25, y - .3, losuj(.05, .13)); },
   /* ---------- co klatkę ---------- */
   krok(dt) {
-    if (!this.m) { if (gracz.czolg || ruch.goscie && ruch.goscie.length) this.gotuj(); return; } if (dt > 0) {
+    if (!this.m) { if (gracz.czolg || gracz.heli || ruch.goscie && ruch.goscie.length) this.gotuj(); return; } if (dt > 0) {
       for (let i = this.potem.length - 1; i >= 0; i--) if ((this.potem[i].t -= dt) <= 0) this.potem.splice(i, 1)[0].f(); this.tE -= dt; const tyk = this.tE <= 0; if (tyk) this.tE = .07;
       for (let i = this.race.length - 1; i >= 0; i--) { const q = this.race[i]; q.t += dt; q.vy -= 9.81 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < q.gr || q.t > 3.4) { if (q.t < 3.4 && Math.random() < .3) this.zapal(q.x, q.gr, q.z, .8, losuj(5, 11)); this.race.splice(i, 1); continue; } if ((q.w -= dt) > 0) continue; q.w = .034; const s = kl(1.25 - q.t * .42, .25, 1); this.klab(q.x, q.y, q.z, q.vx * .12 + rozrzut(.4), q.vy * .12, q.vz * .12 + rozrzut(.4), losuj(.6, 1.5), q.r * .8 * s, q.r * 1.7, 1.45 * s, 2.2, .8, .5, 1, q.gr); }
       /* kawałki budynku lecą, ciągnąc za sobą ogień */
