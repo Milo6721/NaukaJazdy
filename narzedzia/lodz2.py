@@ -1,6 +1,6 @@
 """Krok 2: kafle mapy Łodzi (jezdnie, chodniki, domy, drzewa, znaki...) zapisane jako pliki js/lodz/*.js
 Użycie: python3 lodz2.py KATALOG_Z_DANYMI KATALOG_WYNIKOW [ix0 iz0 ix1 iz1]"""
-import sys, math, json, os, pickle, random, collections, multiprocessing as mp, time
+import sys, math, json, os, re, pickle, random, collections, multiprocessing as mp, time
 import pyarrow.parquet as pq, shapely, numpy as np
 from lodz_dod import lokale, przypnij, SKLEP
 from shapely import STRtree
@@ -181,17 +181,28 @@ dz = collections.defaultdict(list)
 for n, q in S['dziel']: dz[n].append(q)
 STARE = shapely.union_all([q for n in ('Centrum', 'Stare Polesie', 'Fabryczna', 'Stare Miasto', 'Górniak', 'Stare Bałuty') for q in dz[n]]); GESTE = shapely.union_all([q for n in ('Centrum', 'Stare Polesie', 'Fabryczna') for q in dz[n]]); shapely.prepare(STARE); shapely.prepare(GESTE)
 T_PRZ, T_PCH = STRtree(PRZEM), STRtree(PCH)
-def rodzB(r, q):
-    """(rodzaj, wysokość) budynku"""
+# ---------- prawdziwe adresy ----------
+ADR = []
+if os.path.exists(D + 'adresy.parquet'):
+    t_ = pq.read_table(D + 'adresy.parquet'); g_ = rzut(shapely.from_wkb(np.array(t_['geometry'].to_pylist(), dtype=object))); w_ = shapely.intersects(OBSZAR, g_)
+    for r, q, w in zip(t_.select(['street', 'number', 'address_levels']).to_pylist(), g_, w_):
+        if w and r['number'] and len(r['number']) < 9: ADR.append((q, r['number'].upper(), re.sub(r'^(ul\.|ulica) ', '', r['street'] or r['address_levels'][-1]['value']).strip()))
+print('adresy', len(ADR), round(time.time() - T0))
+def rodzB(r, q, adr=0):
+    """(rodzaj, wysokość) budynku; adr = na budynku stoi numer domu"""
     c, s, A = r['class'], r['subtype'], q.area; h = r['height'] or 0; n = r['num_floors'] or 0; cp = q.representative_point(); stare = STARE.contains(cp); los = random.Random(int(cp.x * 7 + cp.y * 13)); h = h or n * 3.1
     if c in ('roof', 'carport', 'shelter'): return 9, min(h or 3.4, 7)
     if s == 'religious' and c != 'presbytery': return (6 if A > 90 else 5), h or (13 if A > 250 else 7 if A > 90 else 2.6)
+    wies = not MIASTO.contains(cp)
+    if adr and q.area > 55 and c in ('shed', 'outbuilding', 'hut', 'farm_auxiliary', 'service', 'cabin'): return 0, h or los.choice([4, 6.2, 6.2])
+    if c in ('hut', 'cabin') and A > 90: c = 'house'
     if c in ('garage', 'garages', 'shed', 'outbuilding', 'farm_auxiliary', 'service', 'hut', 'allotment_house', 'guardhouse', 'sty', 'kiosk', 'stable'): return 5, h or los.uniform(2.6, 4.4)
     if c in ('industrial', 'warehouse', 'manufacture', 'hangar', 'barn', 'supermarket', 'greenhouse', 'glasshouse', 'transportation') or s in ('industrial', 'agricultural'): return (7 if stare and A > 500 and h > 9 else 4), h or los.uniform(5, 9)
     if c in ('retail', 'commercial') or s == 'commercial' and c not in ('office', 'hotel'): return (8 if (h or 5) < 8 else 3), h or (4.6 if A < 800 else 7)
     if s in ('education', 'medical', 'civic', 'entertainment') or c in ('office', 'hotel'): return 3, h or los.choice([7, 10, 13])
     if c in ('house', 'detached', 'semidetached_house', 'terrace', 'bungalow', 'cabin', 'presbytery'): return (0 if (h or 6) < 11.5 else 2 if stare else 1), h or los.choice([4, 6.2, 6.2])
     if c in ('apartments', 'residential', 'dormitory'):
+        if wies and not h and A < 900: return 0, los.choice([6.2, 6.2, 8.4]) if A > 260 else los.choice([4, 6.2])
         if stare and (h or 14) < 25: return 2, h or los.choice([10.5, 14, 14, 17])
         return (0 if h and h < 7 and A < 260 else 1), h or los.choice([13, 15.5, 15.5])
     if stare and A > 85 and (h or 12) < 25: return (2 if (h or 12) > 6 else 5), h or los.choice([7, 10.5, 14, 14])
@@ -208,8 +219,26 @@ for r, q in BU:
         g = shapely.make_valid(g.simplify(.35))
         if g.geom_type == 'Polygon': B.append([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area > 12]), r])
 T_B = STRtree([b[0] for b in B]); print('budynki', len(B), round(time.time() - T0))
+NUM = collections.defaultdict(list)
+def przypnijAdresy():
+    """każdy adres trafia na budynek, w którym leży, a gdy stoi obok, na najbliższy dom bez numeru"""
+    reszta = []; pary = []; male = ('garage', 'garages', 'shed', 'outbuilding', 'service', 'guardhouse', 'kiosk', 'sty', 'stable', 'greenhouse')
+    for a, (q, n, u) in enumerate(ADR):
+        k = [i for i in T_B.query(q) if B[i][0].contains(q) and B[i][1]['class'] not in ('roof', 'carport', 'shelter')]; k = max(k, key=lambda i: B[i][0].area) if k else None
+        if k is None: reszta.append(a)
+        elif all(x[1] != n or x[2] != u for x in NUM[k]) and len(NUM[k]) < 4: NUM[k].append((q, n, u))
+    for a in reszta:
+        for i in T_B.query(ADR[a][0].buffer(32)):
+            c = B[i][1]['class']; d = B[i][0].distance(ADR[a][0])
+            if d < 32 and i not in NUM and c not in ('roof', 'carport', 'shelter') and B[i][0].area > 28: pary.append((d + (12 if c in male else 0) + (10 if B[i][0].area < 60 else 0), a, int(i)))
+    zaj = set(); gdzie = set()
+    for d, a, i in sorted(pary):
+        if a in gdzie or i in zaj: continue
+        gdzie.add(a); zaj.add(i); NUM[i].append(ADR[a])
+    print('numery', sum(map(len, NUM.values())), 'bez budynku', len(reszta) - len(gdzie), round(time.time() - T0))
+przypnijAdresy()
 for i, b in enumerate(B):   # dom nigdy nie stoi na jezdni
-    k = [WST[j] for j in T_WST.query(b[0]) if WST[j].intersects(b[0])]; b.append(rodzB(b[1], b[0]))
+    k = [WST[j] for j in T_WST.query(b[0]) if WST[j].intersects(b[0])]; b.append(rodzB(b[1], b[0], i in NUM))
     if k:
         q = b[0].difference(shapely.union_all(k).buffer(.5)); q = max(q.geoms, key=lambda x: x.area) if hasattr(q, 'geoms') and len(q.geoms) else q
         b[0] = q if q.geom_type == 'Polygon' and q.area > 9 else None
@@ -251,15 +280,20 @@ for i, e in enumerate(kr):
 T_CH = STRtree(CH); print('chodniki', len(CH), round(time.time() - T0))
 T_CHl = STRtree(CHl)
 # ---------- posesje: płoty od ulicy, podjazdy i auta przed domami ----------
-DZI = collections.defaultdict(list); PLOT = []; PODJ = []; KRZ = []; cen = [(b[0].representative_point(), b[4]) for b in B if b[0] is not None and b[2][0] == 0]
+KR2 = kr + [dict(g=q, L=q.length, w=w, S=(2, 2), k=6, h=None, m=0, j=0, n=-1) for q, w in SERW if w > 2 and q.length > 55]; T_L2 = STRtree([e['g'] for e in KR2[len(kr):]]) if len(KR2) > len(kr) else None
+def droga(c, j):
+    """najbliższa droga do domu: ulica albo dojazd bez nazwy"""
+    if T_L2 is None: return j
+    i = len(kr) + int(T_L2.nearest(c)); return i if KR2[i]['g'].distance(c) + 3 < kr[j]['g'].distance(c) else j
+DZI = collections.defaultdict(list); PLOT = []; PODJ = []; KRZ = []; FRO = {}; BRA = {}; cen = [(b[0].representative_point(), b[4]) for b in B if b[0] is not None and b[2][0] == 0]
 for (c, i), j in zip(cen, T_OS.nearest([c for c, _ in cen])):
-    e = kr[j]; g = e['g']
+    j = droga(c, int(j)); e = KR2[j]; g = e['g']; FRO[i] = g.interpolate(g.project(c))
     if e['k'] not in (3, 4, 5, 6) or e['h'] and max(map(abs, e['h'])) > 2: continue
     f = g.project(c)
     if g.interpolate(f).distance(c) > e['w'] + 32: continue
     s = f / g.length * e['L']; x, y, k = pkt(e, s); C, Sn = math.cos(k), math.sin(k); bok = 1 if -(c.x - x) * Sn + (c.y - y) * C > 0 else -1; p = list(B[i][0].exterior.coords); la = [(-(a - x) * Sn + (b - y) * C) * bok for a, b in p]; wz = [(a - x) * C + (b - y) * Sn for a, b in p]; DZI[(int(j), bok)].append([s + min(wz), s + max(wz), min(la), max(la), i])
 for (j, bok), l in DZI.items():
-    e = kr[j]; l.sort(key=lambda q: q[0] + q[1]); m = []
+    e = KR2[j]; l.sort(key=lambda q: q[0] + q[1]); m = []
     for q in l:
         if m and q[0] < m[-1][1] + 1.5:
             if q[2] < m[-1][2]: m[-1] = q
@@ -277,6 +311,7 @@ for (j, bok), l in DZI.items():
             t = los.choice([4, 4, 4, 5, 5, 6, 7, 7, 2]); li = lambda a, b: [at(a + (b - a) * u / max(1, round((b - a) / 7)), b0) for u in range(max(1, round((b - a) / 7)) + 1)]
             for a_, b_ in ((Lw, g - 1.75), (g + 1.75, Pw)):
                 if b_ - a_ > .6: PLOT.append((LineString(li(a_, b_)), t))
+            if t != 2: ga = g - 1.95 if g - 1.75 - Lw > .6 else g + 1.95; x, y = at(ga, b0 - .12); BRA[i] = (x, y, pkt(e, g)[2] - math.pi / 2 * bok)   # tabliczka przy bramie
             gleb = l1 + 9; PLOT.append((LineString([at(Pw, b0), at(Pw, gleb)]), 5 if t != 7 else 7))
             if P0 < s0 - 24: PLOT.append((LineString([at(Lw, b0), at(Lw, gleb)]), 5))
             for _ in range(los.randint(0, 4)): KRZ.append((*at(los.uniform(Lw + 1, Pw - 1), b0 + los.uniform(.9, max(1, l0 - b0 - 1))), los.random() < .55, los.uniform(.2, .5)))
@@ -285,6 +320,15 @@ T_PT, T_PD, T_KR, T_AU = STRtree([q for q, _ in PLOT]), STRtree(PODJ), STRtree([
 # ---------- prawdziwe lokale: nazwy na ścianach ----------
 LOK = lokale(PL); SZY, WOL = przypnij(LOK, B, CALE, PCH + [q.buffer(w) for q, w in SERW] + CH); WOLk = collections.defaultdict(list)
 for q in WOL: WOLk[(math.floor(q[0] / KOM), math.floor(q[1] / KOM))].append(q)
+def tabliczka(p, q, s):
+    """ściana i miejsce na tabliczkę: najbliżej punktu adresu, od strony drogi s"""
+    m = None
+    for a, b in zip(p, p[1:] + p[:1]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        if d < 1.2: continue
+        nx, ny = (b[1] - a[1]) / d, -(b[0] - a[0]) / d; u = min(d - .5, max(.5, ((q.x - a[0]) * (b[0] - a[0]) + (q.y - a[1]) * (b[1] - a[1])) / d)); x, y = a[0] + (b[0] - a[0]) * u / d, a[1] + (b[1] - a[1]) * u / d; o = math.hypot(x - q.x, y - q.y); z = (s.x - x) * nx + (s.y - y) * ny; w = o + (0 if z > 0 else 30) + math.hypot(s.x - x, s.y - y) * .3
+        if m is None or w < m[0]: m = (w, x, y, math.atan2(ny, nx))
+    return m[1:] if m else None
 print('posesje', len(PLOT), 'auta', len(AUTA), 'lokale', len(LOK), 'na ścianach', sum(map(len, SZY.values())), round(time.time() - T0))
 hexk = lambda t: (lambda v: 1 + ((v >> 20 & 15) << 8 | (v >> 12 & 15) << 4 | v >> 4 & 15))(int(t[1:7], 16)) if t and len(t) == 7 and t[0] == '#' else 0
 DACH = {'flat': 1, 'gabled': 2, 'half_hipped': 2, 'gambrel': 2, 'saltbox': 2, 'hipped': 3, 'pyramidal': 4, 'skillion': 5, 'round': 6, 'mansard': 7}
@@ -348,7 +392,10 @@ def komorka(cx, cz):
     # budynki należące do tej komórki
     bt = ''; nb = 0; zabr = U([b[0].buffer(1.0, quad_segs=1) for b in bud])
     chod = U([pi, L0]); shapely.prepare(chod)
-    sz_ = ''; TX = []; kT = {}
+    sz_ = ''; TX = []; kT = {}; ad_ = ''; UX = []; kU = {}
+    def ux(t):
+        if t not in kU: kU[t] = len(UX); UX.append(t)
+        return kU[t]
     def tx(n, p):
         t = n + ('|' + p if p else ''); kT.setdefault(t, len(TX)); TX.append(t) if kT[t] == len(TX) else None; return kT[t]
     for q, r, (rd, h), nz, nrb in bud:
@@ -361,7 +408,17 @@ def komorka(cx, cz):
                 if d < 3.5: continue
                 nx, ny = (b[1] - a[1]) / d, -(b[0] - a[0]) / d; m = Point((a[0] + b[0]) / 2 + nx * 11, (a[1] + b[1]) / 2 + ny * 11); l = LineString([((a[0] + b[0]) / 2 + nx * .6, (a[1] + b[1]) / 2 + ny * .6), (m.x, m.y)])
                 if as0.intersects(l): mas |= 1 << i
+        if rd == 0 and nrb in FRO:   # dom jednorodzinny: jedna ściana frontowa, zwrócona do drogi
+            s = FRO[nrb]; dx, dy = s.x - c.x, s.y - c.y; dl = math.hypot(dx, dy) or 1; m = (-9, 0); mas = 0
+            for i, (a, b) in enumerate(zip(p, p[1:] + p[:1])):
+                d = math.hypot(b[0] - a[0], b[1] - a[1])
+                if d > 3.4: w = ((b[1] - a[1]) * dx - (b[0] - a[0]) * dy) / d / dl; m = max(m, (min(w, .8) * 3 + min(d, 12) / 12, i))
+            if m[0] > 0 and m[1] < 26: mas = 1 << m[1]
         dz_ = [list(i.coords)[:-1] for i in q.interiors]; sg = SZY.get(nrb, ()); fl = int(rd == 2 and (any(x[6] in SKLEP for x in sg) or gest and random.Random(nrb).random() < .3)) | DACH.get(r['roof_shape'], 0) << 1 | (16 if r['facade_material'] == 'brick' else 0) | min(15, r['num_floors'] or 0) << 5; bt += vi(rd) + vi(max(1, min(1000, round(h * 4)))) + vi(mas) + vi(fl) + vi(hexk(r['facade_color'])) + vi(hexk(r['roof_color'])) + vi(1 + len(dz_)) + vi(len(p)) + kpkt([(x - X, y - Y) for x, y in p]) + ''.join(vi(len(d)) + kpkt([(x - X, y - Y) for x, y in d]) for d in dz_); nb += 1
+        for q1, n, u in NUM.get(nrb, ()):
+            s = tabliczka(p, q1, FRO.get(nrb) or kr[T_OS.nearest(c)]['g'].interpolate(kr[T_OS.nearest(c)]['g'].project(c)))
+            if nrb in BRA and q1 is NUM[nrb][0][0]: bx, by, bk = BRA[nrb]; ad_ += vi(0) + kpkt([(bx - X, by - Y)]) + vi(round(bk % (2 * math.pi) * 40)) + vi(ux(n)) + vi(ux(u))
+            if s: ad_ += vi(nb) + kpkt([(s[0] - X, s[1] - Y)]) + vi(round(s[2] % (2 * math.pi) * 40)) + vi(ux(n)) + vi(ux(u))
         for a, b, d, u, sz, rz, t, n, p in sg: sz_ += vi(nb) + kpkt([(a[0] + (b[0] - a[0]) * u / d - X, a[1] + (b[1] - a[1]) * u / d - Y)]) + vi(round(math.atan2(-(b[0] - a[0]), b[1] - a[1]) % (2 * math.pi) * 40)) + vi(round(sz * 10)) + vi(rz) + vi(t) + vi(tx(n, p))
     if bt: o['B'] = bt
     for x, y, t, n, p in WOLk.get((cx, cz), ()):   # stacje paliw i automaty paczkowe
@@ -376,6 +433,7 @@ def komorka(cx, cz):
             else: k = math.atan2(y0 - y, x0 - x)
         if ok and K.contains(Point(x, y)) and not L0.buffer(.3).contains(Point(x, y)): sz_ += vi(0) + kpkt([(x - X, y - Y)]) + vi(round(k % (2 * math.pi) * 40)) + vi(20) + vi(0) + vi(t) + vi(tx(n, p))
     if sz_: o['R'] = sz_; o['T'] = TX
+    if ad_: o['A'] = ad_; o['U'] = UX
     # drzewa
     nie = U([L0.buffer(1.0, quad_segs=1), zabr, pi.buffer(-.5, quad_segs=1), ro.buffer(.4, quad_segs=1), ba.buffer(1.2, quad_segs=1), dol.buffer(1, quad_segs=1), wyn['w'], wyn['t'], podj.buffer(.7, quad_segs=1)]); shapely.prepare(nie); las = wyn['l']; shapely.prepare(las); dr = []; siatka = set()
     def dodaj(x, y, t, s, od):
@@ -506,3 +564,15 @@ if __name__ == '__main__':
     t = 'const LODZ_SIEC=' + json.dumps(js, separators=(',', ':'), ensure_ascii=False) + ';\n'
     if len(sys.argv) < 4 or not os.path.exists(W + 'siec.js'): open(W + 'siec.js', 'w').write(t)
     print('sieć', len(t), 'kafle', sum(1 for x in w if x[1]), 'razem', sum(x[1] for x in w), 'max', max(x[1] for x in w), 'błędy', sum(x[2] for x in w), 'czas', round(time.time() - T0)); print(KOD)
+    # spis adresów do wyszukiwarki: ulica -> numery z miejscem (co 1 m, różnice)
+    if ADR and (len(sys.argv) < 4 or not os.path.exists(W + 'adresy.js')):
+        s = collections.defaultdict(list); nr = lambda n: (int(re.match(r'\d*', n)[0] or 0), n)
+        for q, n, u in ADR: s[u].append((n, round(q.x), round(q.y)))
+        o = {}
+        for u, l in s.items():
+            l.sort(key=lambda x: nr(x[0])); px = pz = 0; g = ''; nn = []
+            for n, x, z in l:
+                if nn and nn[-1] == n and abs(x - px) + abs(z - pz) < 60: continue
+                g += vz(x - px) + vz(z - pz); px, pz = x, z; nn.append(n)
+            o[u] = [','.join(nn), g]
+        t = 'const LODZ_ADRESY=' + json.dumps(o, separators=(',', ':'), ensure_ascii=False) + ';\n'; open(W + 'adresy.js', 'w', encoding='utf-8').write(t); print('spis adresów', len(o), len(t))

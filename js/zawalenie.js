@@ -36,7 +36,7 @@ class Zawalenie {
   }
   /* szyldy sklepów w Łodzi są w osobnej siatce, więc szukamy tych, które wiszą na tym domu */
   szyldy(cz) {
-    const C = this.dom.C; if (!C || !C.szM) return; const m = C.G.children.find(o => o.isMesh && o.material === C.szM); if (!m) return; const P = m.geometry.attributes.position, l = []; for (let i = 0; i + 3 < P.count; i += 4) { const x = (P.getX(i) + P.getX(i + 2)) / 2, z = (P.getZ(i) + P.getZ(i + 2)) / 2; if (P.getY(i) > -50 && Math.hypot(x - this.dom.x, z - this.dom.z) < 90 && odWieloboku(this.dom.p, x, z) < 1.1) l.push(i, i + 1, i + 2, i, i + 2, i + 3); } if (l.length) cz.push({ m, nm: 'szyld', od: 0, do: l.length, l });
+    const C = this.dom.C; if (!C || !C.G) return; for (const [mat, nm] of [[C.szM, 'szyld'], [typeof L_ZNAK === 'undefined' ? null : L_ZNAK.m, 'znak']]) { const m = mat && C.G.children.find(o => o.isMesh && o.material === mat); if (!m) continue; const P = m.geometry.attributes.position, l = []; for (let i = 0; i + 3 < P.count; i += 4) { const x = (P.getX(i) + P.getX(i + 2)) / 2, z = (P.getZ(i) + P.getZ(i + 2)) / 2; if (P.getY(i) > -50 && Math.hypot(x - this.dom.x, z - this.dom.z) < 90 && odWieloboku(this.dom.p, x, z) < (nm === 'znak' ? 1.6 : 1.1)) l.push(i, i + 1, i + 2, i, i + 2, i + 3); } if (l.length) cz.push({ m, nm, od: 0, do: l.length, l }); }
   }
   blok(iu, iy, iv) { const k = (iu * 512 + iv) * 512 + iy; let b = this.map.get(k); if (!b) this.map.set(k, b = { iu, iy, iv, r: new Map(), x: 0, y: 0, z: 0, n: 0, nx: 0, ny: 0, nz: 0 }); return b; }
   *tnijSiatke(q) {
