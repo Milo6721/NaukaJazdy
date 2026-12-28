@@ -90,6 +90,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 #punkty button:has(i:hover),#punkty button:focus-visible{z-index:2}
 #punkty span{pointer-events:none;background:#101a24e0;color:#fff;border-radius:7px;padding:4px 9px;font:600 14px/1.2 var(--nag);white-space:nowrap}
 #d-recz{display:none}
+#hud.czolg #d-recz{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:100px;height:70px;background:#b3261ee0;color:#fff}
 #hud.gorka #d-recz{display:block;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:110px;height:64px}
 .lekcje{list-style:none;margin:0;padding:0;border-top:1px solid var(--linia)}
 .lekcje>li{border-bottom:1px solid var(--linia)}
@@ -320,6 +321,7 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
   #hud.dotykowo #mapka{bottom:auto;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:176px}
   #hud.dotykowo #mapa{height:112px}
   #hud.dotykowo #gora{left:calc(max(12px,env(safe-area-inset-left)) + 188px);width:min(420px,calc(100vw - 440px))}
+  #hud.czolg #d-recz{bottom:max(146px,calc(env(safe-area-inset-bottom) + 146px));height:60px}
   #hud.gorka #d-recz{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px));height:56px}
   #hud.dotykowo #dol{flex-direction:row;align-items:flex-start}
   #hud.dotykowo #skrzynia{order:0;width:150px}

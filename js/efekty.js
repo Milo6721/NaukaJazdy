@@ -4,7 +4,7 @@
    ============================================================ */
 'use strict';
 /* ---------- cząstki: jedna siatka punktów dla wszystkich efektów ---------- */
-const CZ_N = 1500, czastki = { nr: 0, zywe: 0, m: null, d: new Float32Array(CZ_N * 11) }; // vx vy vz  wiek życie  r0 r1  krycie ciążenie opór podłoże
+const CZ_N = 2600, czastki = { nr: 0, zywe: 0, m: null, d: new Float32Array(CZ_N * 11) }; // vx vy vz  wiek życie  r0 r1  krycie ciążenie opór podłoże
 function przygotujCzastki() {
   const g = new THREE.BufferGeometry(), a = (n, k) => { const b = new THREE.BufferAttribute(new Float32Array(CZ_N * k), k); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); }; a('position', 3); a('aKol', 4); a('aRoz', 1);
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { sk: { value: 600 }, jas: { value: 1 }, ...WYS.u }, vertexShader: WYS_GLSL + 'attribute vec4 aKol; attribute float aRoz; uniform float sk; varying vec4 vK; void main(){ vK = aKol; vec4 q = modelViewMatrix * vec4(position.x, position.y + wysD(position.xz), position.z, 1.); if (aRoz > .7) vK.a *= .12 + .88 * smoothstep(3., 14., -q.z); gl_Position = projectionMatrix * q; gl_PointSize = aRoz <= 0. ? 0. : clamp(aRoz * sk / max(.2, -q.z), 1.5, 260.); }', fragmentShader: 'uniform float jas; varying vec4 vK; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1. || vK.a <= 0.) discard; gl_FragColor = vec4(vK.rgb * jas, vK.a * (1. - r * r)); }' });

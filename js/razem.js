@@ -6,7 +6,7 @@
    Na egzaminie tryb sam się wyłącza.
    ============================================================ */
 'use strict';
-const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64, czolg: 128, zgniot: 256 };
+const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64, czolg: 128, zgniot: 256, wrak: 512 };
 const razem = Object.assign(Object.create(online), {
   stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '', domy: [], odD: 0, nrD: 0,
   jest() { return this.stan === 'jest'; },
@@ -53,9 +53,9 @@ const razem = Object.assign(Object.create(online), {
   /* ---------- moje położenie dla innych ---------- */
   paczka() {
     const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
-    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0), g.kier || 0, z(g.wys, 100), this.gdzie()];
+    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0) | (dzialo.roz ? FL.wrak : 0), g.kier || 0, z(g.wys, 100), this.gdzie(), ...(g.czolg || dzialo.ost ? dzialo.doPaczki() : [])];
   },
-  przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
+  przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 && p.length !== DL_PACZKI || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
   /* ---------- co klatkę ---------- */
   klatka(dt) {
     const m = this.moze(); if (m && this.stan === 'wolny') this.wejdz(); else if (!m && this.stan !== 'wolny') this.wyjdz(); this.pasek(); if (this.stan !== 'jest') return;
@@ -112,14 +112,14 @@ class Gosc {
     const p = plotno(8, 8).getContext('2d'), cz = "700 44px 'Barlow Semi Condensed',Arial"; p.font = cz; const w = Math.ceil(p.measureText(r).width) + 40, c = plotno(w, 64), g = c.getContext('2d'); g.fillStyle = '#101a24e0'; g.beginPath(); g.moveTo(14, 0); g.arcTo(w, 0, w, 64, 14); g.arcTo(w, 64, 0, 64, 14); g.arcTo(0, 64, 0, 0, 14); g.arcTo(0, 0, w, 0, 14); g.fill(); g.fillStyle = '#fff'; g.font = cz; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r, w / 2, 34);
     const s = this.napis = new THREE.Sprite(new THREE.SpriteMaterial({ map: tekstura(c, false), transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.userData.b = w / 64; s.renderOrder = 6; this.G.add(s);
   }
-  dostal(p) { if (this.pak && p[0] <= this.pak[0]) return; const f = p[7], k = f & FL.czolg ? 'c' : f & FL.sport ? 's' : 'l'; if (k !== this.rodz) this.wez(k); this.zgn = !!(f & FL.zgniot); this.pak = p; this.cisza = 0; }
+  dostal(p) { if (this.pak && p[0] <= this.pak[0]) return; const f = p[7], k = f & FL.czolg ? 'c' : f & FL.sport ? 's' : 'l'; if (k !== this.rodz) this.wez(k); this.zgn = !!(f & FL.zgniot); this.wrakF = !!(f & FL.wrak); this.pak = p; this.cisza = 0; if (p.length > 11) dzialo.odGoscia(this, p); }
   krok(dt) {
     this.cisza += dt; this.stukT -= dt; const p = this.pak, G = this.G, U = G.userData; if (!p) return; const f = p[7], cicho = this.cisza > 2.5, w = kl((razem.teraz() - p[0]) / 1000, 0, 1.3), v = kl(p[5], -20, 90), ob = Math.abs(v) > 2 ? kl(v * Math.tan(kl(p[6], -.6, .6)) / 2.48, -1.5, 1.5) : 0;
     /* między paczkami auto jedzie dalej po łuku, który wynika z prędkości i skrętu kół */
     const kk = p[4] + ob * w / 2, x = p[1] + Math.cos(kk) * v * w, z = p[2] + Math.sin(kk) * v * w, sk = Math.hypot(x - this.x, z - this.z) > 14; if (sk) { this.x = x; this.z = z; this.k = p[3]; this.osobno = false; } else { const e = Math.min(1, dt * 8); this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.x += (x - this.x) * e; this.z += (z - this.z) * e; this.k = kat(this.k + kat(p[3] + ob * w - this.k) * Math.min(1, dt * 10)); }
     this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === razem.gdzie() && this.cisza < 13; G.visible = this.widac && this.d < 500;
-    if (this.widac && !this.osobno && !styk(g, this)) this.osobno = true; this.twardy = this.widac && this.osobno && !cicho && !(f & (FL.pauza | FL.plac)) && !naPlacu(); if (!G.visible) return; zjawa(G, !this.twardy);
-    pokazRywala(this, dt, this.sk); G.position.y = gra.mod === lodz ? kl(p[9], -15, 25) : kl(p[9], 0, 3); if (this.czolg) { this.yC = lerp(this.yC === undefined ? p[9] : this.yC, kl(p[9], -3, 60), Math.min(1, dt * 7)); G.position.y = this.yC; ruszajCzolg(U.cz, this.v * dt); U.cz.W.rotation.y = lerp(U.cz.W.rotation.y, -this.sk * .55, Math.min(1, dt * 2)); } const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    if (this.widac && !this.osobno && !styk(g, this)) this.osobno = true; this.twardy = this.widac && this.osobno && !cicho && !(f & (FL.pauza | FL.plac)) && !naPlacu(); if (!G.visible) return; zjawa(G, !this.twardy && !U.zw);
+    pokazRywala(this, dt, this.sk); G.position.y = gra.mod === lodz ? kl(p[9], -15, 25) : kl(p[9], 0, 3); if (this.czolg) { this.yC = lerp(this.yC === undefined ? p[9] : this.yC, kl(p[9], -3, 60), Math.min(1, dt * 7)); G.position.y = this.yC; ruszajCzolg(U.cz, this.v * dt); U.cz.W.rotation.y = lerp(U.cz.W.rotation.y, this.wzL === undefined ? -this.sk * .55 : U.cz.W.rotation.y + kat(this.wzL - U.cz.W.rotation.y), Math.min(1, dt * 7)); } const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     const n = this.napis; if (n) { const q = kl(this.d / 15, 1, 6), h = .55 * q; n.visible = this.d < 220 && this.d > 1; n.scale.set(h * n.userData.b, h, 1); n.position.set(0, (this.czolg ? 3.2 : this.sport ? 1.55 : 2.1) + h * .6, 0); }
     if (f & FL.klakson && this.d < 60) { if ((this.klT = (this.klT || 0) - dt) <= 0) { this.klT = 1.1; dzwiek.klaks(this.d); } } else this.klT = 0;
   }

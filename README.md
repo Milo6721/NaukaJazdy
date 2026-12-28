@@ -172,14 +172,18 @@ Włącznik jest w „Ustawieniach” i w pauzie. Nie ma wtedy punktów karnych, 
 
 Karta z dźwignią jest w „Ustawieniach”, zaraz pod Racing mode, i prosi o kod. Potem w jeździe dowolnej, lekcjach w mieście, Łodzi i multiplayerze jedziesz czołgiem. Na egzaminie i na placu wraca elka.
 
-- Czołg zgniata auta, ścina drzewa i latarnie, rozrywa płoty i żywopłoty, a w multiplayerze może zgnieść innego gracza. Klawisz R daje mu nowe auto.
+- Czołg zgniata auta, ścina drzewa i latarnie, rozrywa płoty i żywopłoty, a w multiplayerze może zgnieść innego gracza. Zgniecione auto naprawia się samo po 5 sekundach.
+- Spacja (na telefonie przycisk „Strzał”, na padzie A) odpala działo. Kółko pokazuje, gdzie trafi pocisk. Działo ładuje się około półtorej sekundy.
+  - Trafiony budynek wylatuje w powietrze cały, a kawałki spadają dookoła.
+  - Auto z miasta wyskakuje w górę, spada spalone i nie naprawia się już do końca jazdy. Wraków zostaje najwyżej 14, potem znikają te najdalsze.
+  - Trafiony gracz, w czołgu albo w aucie, stoi 5 sekund, po czym jedzie dalej naprawiony. Przez następne 2,5 sekundy nie da się go trafić.
 - Budynki się walą: ściany rozpadają się na kawałki, a zostaje gruz, po którym da się przejechać. Z długiego bloku pada tylko uderzona część.
 - Przez rzekę czołg przepływa.
 - W multiplayerze przyspiesza i jeździ tak szybko jak zwykłe auto.
 - Zawalony budynek zostaje w gruzach także wtedy, gdy odjedziesz i wrócisz. Nowa jazda odbudowuje wszystko.
-- W multiplayerze zawalone budynki są wspólne: leżą u każdego, także u kogoś, kto dołączy później. Po pół godzinie stoją znowu dla tych, którzy zaczynają nową jazdę. Miasto pamięta 60 ostatnich. Nowa jazda ich wtedy nie odbudowuje. Drzewa, latarnie i płoty widzi przewrócone tylko ten, kto był w pobliżu.
+- W multiplayerze zawalone budynki są wspólne: leżą u każdego, także u kogoś, kto dołączy później. Kiedy wszyscy wyjdą z danego miejsca, następna osoba zastaje je całe. Miasto pamięta 60 ostatnich budynków, najdłużej 3 godziny. Dopóki ktoś tam jeździ, nowa jazda ich nie odbudowuje. Drzewa, latarnie i płoty widzi przewrócone tylko ten, kto był w pobliżu.
 
-Kod jest w `js/jazda-czolg.js`, `js/burzenie.js` i `js/zawalenie.js`.
+Kod jest w `js/jazda-czolg.js`, `js/dzialo.js`, `js/burzenie.js` i `js/zawalenie.js`.
 
 ## Racing mode
 

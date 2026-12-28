@@ -57,10 +57,10 @@ const pancer = {
     const g = gracz; if (!!g.czolg === tak) return; this.przed(); if (tak) { if (g.sport) g.tryb(false); this.moj = new Walec(g); g.czolg = true; g.wysC = 1.55; g.manual = false; g.zamien(this.model(), OSIAGI.czolg); } else { g.czolg = false; g.wysC = 0; g.zamien(g.zwykle, OSIAGI.zwykle); this.moj = null; dzwiek.czolg(0); }
   },
   /* na starcie jazdy i po przestawieniu dźwigni w pauzie */
-  ustaw(start) { if (start) this.czysc(); const m = this.moze(), byl = !!gracz.czolg; this.przesiadka(m); if (start) this.zgniecione = 0; if (!start && byl !== m) { gracz.manual = !m && zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); } if (m && (start || !byl)) ui.komunikat(['Czołg mode', 'Wjedź na auta, a je zgnieciesz.'], 'ok', 4500); },
+  ustaw(start) { if (start) this.czysc(); const m = this.moze(), byl = !!gracz.czolg; this.przesiadka(m); if (start) this.zgniecione = 0; if (!start && byl !== m) { gracz.manual = !m && zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); } if (m && (start || !byl)) ui.komunikat(['Czołg mode', ui.dotyk() ? 'Przycisk „Strzał” odpala działo.' : 'Spacja odpala działo.'], 'ok', 4500); },
   /* wszystko wraca na swoje miejsce: drzewa, zaparkowane auta i mój samochód */
   czysc() {
-    this.napraw(); this.przed(); zawal.odNowa(); burzenie.odNowa(); for (const p of this.lista) { p.usuniety = true; if (p.zgZ) { p.zgZ.napraw(); p.zgZ = null; } scena.remove(p.G); } this.lista.clear(); for (const o of this.odsun) o(); this.odsun = []; for (const d of this.padaja) { scena.remove(d.im); d.im.dispose && d.im.dispose(); } this.padaja = []; this.obce.clear(); if (this.moj) this.moj = new Walec(gracz); for (const S of swiatyDrzew) S.x = 1e9; lodz.zmiana = true;
+    dzialo.czysc(); this.napraw(); this.przed(); zawal.odNowa(); burzenie.odNowa(); for (const p of this.lista) { p.usuniety = true; if (p.zgZ) { p.zgZ.napraw(); p.zgZ = null; } scena.remove(p.G); } this.lista.clear(); for (const o of this.odsun) o(); this.odsun = []; for (const d of this.padaja) { scena.remove(d.im); d.im.dispose && d.im.dispose(); } this.padaja = []; this.obce.clear(); if (this.moj) this.moj = new Walec(gracz); for (const S of swiatyDrzew) S.x = 1e9; lodz.zmiana = true;
   },
   /* ---------- fizyka ---------- */
   przed() { gracz.wys = (gracz.wys || 0) - this.dy; gracz.pochyl = (gracz.pochyl || 0) - this.dn; this.dy = this.dn = 0; },
@@ -70,7 +70,7 @@ const pancer = {
       const cel = -(st.obejrz || 0) * 1.5 + (st.wstecz ? Math.PI : 0) - g.skret * .55; this.wz += kl(kat(cel - this.wz), -1.1 * dt, 1.1 * dt); const w = this.G.userData.cz; w.W.rotation.y = this.wz; w.W.rotation.z = Math.sin(gra.czas * 21) * .0012 * (1 + V * .1);
     } else if (czolg.zg && !czolg.stan) this.zgnieciony(dt);
     for (const q of ruch.goscie) if (q.czolg) { let W = this.obce.get(q.id); if (!W || W.w !== q) this.obce.set(q.id, W = new Walec(q)); this.szukaj(W, dt); W.krok(dt); for (const [x, z, r] of kola3(q)) for (const e of przeszkodyPrzy(x, z)) if (Math.abs(q.v) > .8 && (e.dom || e.drzewo || !e.znak && burzenie.da(e)) && !e.park && wypchnij(e, x, z, r * .94)) this.taranuj(e, x, z, q); }
-    for (const p of this.lista) if (Math.hypot(p.x - g.x, p.z - g.z) > 190) { p.usuniety = true; scena.remove(p.G); if (p.zgZ) p.zgZ.napraw(); this.lista.delete(p); }
+    dzialo.krok(dt); for (const p of this.lista) if (!p.trwaly && Math.hypot(p.x - g.x, p.z - g.z) > 190) { p.usuniety = true; scena.remove(p.G); if (p.zgZ) p.zgZ.napraw(); this.lista.delete(p); }
   },
   szukaj(W) {
     const w = W.w, V = Math.abs(w.v), blisko = p => Math.abs(p.x - w.x) < 8 && Math.abs(p.z - w.z) < 8, moj = w === gracz;
@@ -78,7 +78,7 @@ const pancer = {
     for (const p of this.lista) if (blisko(p) && !W.cele.some(e => e.p === p) && styk(w, p)) W.najedz(p);
     const byly = new Set(); for (const [x, z] of kola3(w)) for (const q of przeszkodyPrzy(x, z)) { if (!q.park || byly.has(q)) continue; byly.add(q); if (V > .5 && styk(w, { x: q.x, z: q.z, k: q.k, dl: q.w, sz: q.d })) { const p = this.zParkingu(q); if (p) { W.najedz(p); if (moj) this.zgniecione++; if (Math.hypot(p.x - gracz.x, p.z - gracz.z) < 60) setTimeout(() => { if (gra.stan === 'jazda') dzwiek.klaks(12); }, 500); } } }
     for (const q of razem.goscie) if (q !== w && q.twardy && !q.czolg && blisko(q) && !W.cele.some(e => e.p === q) && V > .5 && styk(w, q)) { const nowy = !q.zgZ; W.najedz(q); q.zgT = 2.2; if (moj && nowy) { this.zgniecione++; razem.powiedz('Zgniatasz: ' + q.rej); } }
-    if (!moj && !gracz.czolg && !gracz.duch && blisko(gracz) && !W.cele.some(e => e.p === gracz) && V > .5 && styk(w, gracz)) { const nowy = !czolg.zg; W.najedz(gracz, true); if (nowy) { this.zgT = 0; if (gra.kamera === 'kabina') kabina.wytnij(czolg.zg.M.geometry, gracz.G.userData.t); gracz.v *= .3; ui.komunikat([w.rej + ' zgniata Cię czołgiem!', 'Klawisz R daje Ci całe auto.'], 'zle', 5000); } }
+    if (!moj && !gracz.czolg && !gracz.duch && blisko(gracz) && !W.cele.some(e => e.p === gracz) && V > .5 && styk(w, gracz)) { const nowy = !czolg.zg; W.najedz(gracz, true); if (nowy) { this.zgT = 0; if (gra.kamera === 'kabina') kabina.wytnij(czolg.zg.M.geometry, gracz.G.userData.t); gracz.v *= .3; ui.komunikat([w.rej + ' zgniata Cię czołgiem!', 'Naprawa potrwa 5 sekund.'], 'zle', 4600); } }
   },
   /* auto stojące na parkingu staje się zwykłą bryłą, którą można zgnieść */
   zParkingu(q) {
@@ -104,7 +104,7 @@ const pancer = {
     burzenie.klatka(dt); zawal.klatka(); for (const d of this.padaja) if (d.w || d.kat < 1) { d.w += 1.5 * 9.81 / Math.max(3, d.H) * Math.sin(d.kat) * dt; d.kat += d.w * dt; if (d.kat > 1.47) { d.kat = 1.47; if (d.w > .9) { liscie(d.x + d.os.z * -4, d.z + d.os.x * 4, 8); dzwiek.stuk(.5); for (let i = 0; i < 14; i++) czastka(d.x - d.os.z * losuj(1, 6) + rozrzut(1), .2, d.z + d.os.x * losuj(1, 6) + rozrzut(1), rozrzut(1.5), losuj(.3, 1.2), rozrzut(1.5), losuj(.8, 1.6), .4, 2.2, K_KURZ, .3, 0, 1); } d.w = d.w > .9 ? -d.w * .16 : 0; } this.polozDrzewo(d); }
     const rys = p => { const Z = p.zgZ; if (!Z) return; if (Z.brud) { Z.rysuj(); Z.koloKrok(); this.dach(p, Z); } const U = p.G.userData; U.refl.visible = U.snop.visible = U.stop.visible = U.wst.visible = U.lewy.visible = U.prawy.visible = false; };
     if (czolg.zg && !czolg.stan) this.dach(gracz, czolg.zg); for (const p of ruch.auta) rys(p); for (const p of this.lista) rys(p); for (const q of razem.goscie) this.stanGoscia(q, dt, rys);
-    let m = 0, v = 0; if (gracz.czolg && gra.stan === 'jazda') { m = .5 + gracz.gaz * .45; v = gracz.v; if (this.moj) this.moj.zawies(this.G.userData.cz, dt); } else for (const q of ruch.goscie) if (q.czolg) { const a = kl(1 - q.d / 130, 0, 1) ** 1.5; if (a > m) { m = a; v = q.v; } } if (m || this.glos) { dzwiek.czolg(m, v); this.glos = m; }
+    let m = 0, v = 0; if (gracz.czolg && gra.stan === 'jazda') { m = .5 + gracz.gaz * .45; v = gracz.v; if (this.moj) this.moj.zawies(this.G.userData.cz, dt); } else for (const q of ruch.goscie) if (q.czolg) { const a = kl(1 - q.d / 130, 0, 1) ** 1.5; if (a > m) { m = a; v = q.v; } } if (m || this.glos) { dzwiek.czolg(m, v); this.glos = m; } dzialo.klatka(dt);
   },
   /* auto innego gracza jest zgniecione wtedy, gdy zgniotło się u niego; na chwilę ufamy też temu, co widać tutaj */
   stanGoscia(q, dt, rys) {
@@ -114,15 +114,15 @@ const pancer = {
   odgnij(q) { if (!q.zgZ) return; this.dach(q, null); q.zgZ.napraw(); q.zgZ = null; for (const W of [this.moj, ...this.obce.values()]) if (W) W.cele = W.cele.filter(e => e.p !== q); },
   /* mnie zgniótł inny gracz: auto ledwo się czołga, aż dostanę całe */
   zgnieciony(dt) {
-    const g = gracz, Z = czolg.zg, W = [...this.obce.values()].find(w => w.cele.some(e => e.p === g && e.dot)); this.zgT += dt; const vm = W ? .5 : lerp(5, 1.6, kl(Z.ile / 60, 0, 1)); if (Math.abs(g.v) > vm) g.v = Math.sign(g.v) * Math.max(vm, Math.abs(g.v) - 14 * dt); if (Math.abs(g.v) > .5 && !W && Math.random() < dt * 14) iskry(g.x, .08, g.z, -Math.cos(g.k), -Math.sin(g.k), 2); if (Z.ile > 25) czolg.szyby = 1; if (this.zgT > 14 && !W) naDroge();
+    if (dzialo.roz) return; const g = gracz, Z = czolg.zg, W = [...this.obce.values()].find(w => w.cele.some(e => e.p === g && e.dot)); this.zgT += dt; const vm = W ? .5 : lerp(5, 1.6, kl(Z.ile / 60, 0, 1)); if (Math.abs(g.v) > vm) g.v = Math.sign(g.v) * Math.max(vm, Math.abs(g.v) - 14 * dt); if (Math.abs(g.v) > .5 && !W && Math.random() < dt * 14) iskry(g.x, .08, g.z, -Math.cos(g.k), -Math.sin(g.k), 2); if (Z.ile > 25) czolg.szyby = 1; if (this.zgT > NAPRAWA) { if (W) ustawNaPasie(); else this.napraw(); dzialo.oslona = 2.5; ui.komunikat('Naprawione. Jedziesz dalej.', 'ok', 2600); dzwiek.dobrze(); }
   },
   /* tabliczka „L” zjeżdża na zgnieciony dach */
   dach(p, Z) { const T = p.G.userData.tablica; if (!T) return; if (!Z) { if (T.userData.y0 !== undefined) { T.position.y = T.userData.y0; T.userData.y0 = undefined; } return; } if (T.userData.y0 === undefined) T.userData.y0 = T.position.y; T.position.y = T.userData.y0 - Math.max(0, Z.z(Z.H, .02, 0) - Z.z(Z.C, .02, 0)); },
   napraw() { if (!czolg.zg || czolg.stan) return; for (const W of this.obce.values()) W.cele = W.cele.filter(e => e.p !== gracz); czolg.sprzatnij(); czolg.szyby = 0; this.zgT = 0; this.dach(gracz, null); },
-  napis() { return 'Zgniecione: ' + this.zgniecione + (zawal.ile ? ', domy: ' + zawal.ile : ''); },
+  napis() { if (ui.dotyk()) return 'Rozbite: ' + (this.zgniecione + zawal.ile); return 'Zgniecione: ' + this.zgniecione + (zawal.ile ? ', domy: ' + zawal.ile : ''); },
   /* ---------- karta w ustawieniach ---------- */
   karta() {
-    const u = zapis.ust, w = u.czolg && u.czolgKod; return `<div class="czolg-w ${w ? 'wl' : ''} ${u.czolgKod ? 'zna' : ''}"><button type="button" data-a="czolg" aria-pressed="${!!w}"><b>${u.czolgKod ? 'Czołg mode' : 'Tajna dźwignia'}</b><span>${u.czolgKod ? (w ? 'Włączony. Jeździsz czołgiem.' : 'Przesuń dźwignię, a wsiądziesz do czołgu.') : 'Przesuń ją, jeśli znasz kod.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Zgniatasz auta, burzysz budynki, płoty i latarnie, a przez rzekę przepływasz. Działa w jeździe dowolnej, w lekcjach w mieście i w Łodzi. W multiplayerze czołg jest tak szybki jak auto i zgniecie też innych graczy. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`;
+    const u = zapis.ust, w = u.czolg && u.czolgKod; return `<div class="czolg-w ${w ? 'wl' : ''} ${u.czolgKod ? 'zna' : ''}"><button type="button" data-a="czolg" aria-pressed="${!!w}"><b>${u.czolgKod ? 'Czołg mode' : 'Tajna dźwignia'}</b><span>${u.czolgKod ? (w ? 'Włączony. Jeździsz czołgiem.' : 'Przesuń dźwignię, a wsiądziesz do czołgu.') : 'Przesuń ją, jeśli znasz kod.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Spacja odpala działo. Zgniatasz auta, burzysz budynki, płoty i latarnie, a przez rzekę przepływasz. Działa w jeździe dowolnej, w lekcjach w mieście i w Łodzi. W multiplayerze czołg jest tak szybki jak auto i zgniecie też innych graczy. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`;
   },
   odswiez() { const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; const b = t.querySelector('[data-a=czolg]'); if (b) b.focus({ preventScroll: true }); },
   przelacz() {
