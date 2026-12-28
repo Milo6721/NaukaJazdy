@@ -24,7 +24,7 @@ const razem = Object.assign(Object.create(online), {
     while (nr === this.nr) {
       let czek; try {
         const tu = this.gdzie(); if (this.tuD !== tu) { this.tuD = tu; this.zerujDomy(); } const domy = this.domy.slice(0, 8), nrD = this.nrD, j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka(), domy, odD: this.odD }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
-        this.domy.splice(0, domy.length); if (nrD === this.nrD && tu === this.gdzie()) { this.odD = j.teraz || 0; for (const q of j.domy || []) zawal.poznaj(q); }
+        this.domy = this.domy.filter(q => !domy.includes(q)); if (j.token || j.wrocil) this.domy = zawal.swoje(); if (nrD === this.nrD && tu === this.gdzie()) { this.odD = j.teraz || 0; const ja = nrGracza(j.id); for (const q of j.domy || []) zawal.poznaj(q, q[7] === ja ? 0 : q[7], true); if (j.pola) zawal.uzgodnij(new Set(j.pola), j.gracze.length < 24 ? new Set(j.gracze.filter(g => g.poz[10] === tu).map(g => nrGracza(g.id))) : null); }
         this.zlych = 0; this.blad = ''; this.id = j.id; if (j.token) { this.token = j.token; for (const id in this.lacza) this.rozlacz(id); } this.stan = 'jest'; await this.odbierz(j); czek = this.przerwa();
       } catch (e) { if (nr !== this.nr) return; this.zlych++; if (this.stan !== 'jest' || this.zlych > 5) { if (!this.blad && this.zlych < 9) ui.komunikat(this.opisBledu(e), 'zle', 6500); this.blad = this.opisBledu(e); this.stan = 'laczy'; this.sprzatnij(); } czek = e.message === 'limit' || e.message === 'baza' ? 600000 : Math.min(30000, 2500 * this.zlych); }
       await new Promise(r => setTimeout(r, czek));
@@ -48,7 +48,7 @@ const razem = Object.assign(Object.create(online), {
   zrobMiejsce() { const g = gracz; if (gra.stan !== 'jazda' || gra.mod || gra.typ !== 'miasto' || gra.czas > 9 || Math.abs(g.v) > .5) return; if (!this.goscie.some(q => q.pak && !(q.pak[7] & (FL.pauza | FL.plac)) && Math.hypot(q.pak[1] - g.x, q.pak[2] - g.z) < 7)) return; const s = ruch.goscie; ruch.goscie = this.goscie.map(q => ({ x: q.pak[1], z: q.pak[2] })); ustawNaPasie(); ruch.goscie = s; },
   usunGoscia(r) { this.rozlacz(r.id); r.zniknij(); const i = this.goscie.indexOf(r); if (i >= 0) this.goscie.splice(i, 1); ruch.goscie = ruch.goscie.filter(q => q !== r); },
   sprzatnij() { for (const id in this.lacza) this.rozlacz(id); while (this.goscie.length) this.usunGoscia(this.goscie[0]); ruch.goscie = []; },
-  zamknij() { this.nr++; this.sprzatnij(); this.stan = 'wolny'; this.id = this.token = ''; this.ile = 0; this.blad = ''; },
+  zamknij() { this.nr++; this.sprzatnij(); this.stan = 'wolny'; this.id = this.token = ''; this.ile = 0; this.blad = ''; zawal.uzgodnij(new Set(), new Set()); },
   wyjdz() { if (this.stan === 'wolny') return; if (this.id) { const d = JSON.stringify({ a: 'jazdaWyjdz', id: this.id, token: this.token }); try { if (!navigator.sendBeacon || !navigator.sendBeacon(this.adres, new Blob([d], { type: 'application/json' }))) throw 0; } catch (e) { fetch(this.adres, { method: 'POST', headers: { 'content-type': 'application/json' }, body: d, keepalive: true }).catch(() => {}); } } this.zamknij(); },
   /* ---------- moje położenie dla innych ---------- */
   paczka() {
