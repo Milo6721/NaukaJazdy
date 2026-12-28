@@ -19,8 +19,8 @@ function punktStyku(a, b) { let x = 0, z = 0, n = 0; for (const [p, q] of [[a, b
 
 /* ---------- wgniecenia blachy ---------- */
 function wgniec(U, px, pz, nx, nz, x, z, k, sila) {
-  const M = U.nadwozie; if (!M || !U.t || !U.t.S || sila < 2.2 || (U.wgn || 0) > (gra.crash ? 16 : 5)) return; if (!U.geoOryg) { U.geoOryg = M.geometry; M.geometry = M.geometry.clone(); } U.wgn = (U.wgn || 0) + 1;
-  const c = Math.cos(k), s = Math.sin(k), lx = (px - x) * c + (pz - z) * s, lz = -(px - x) * s + (pz - z) * c, dx = nx * c + nz * s, dz = -nx * s + nz * c, ly = .62, R = .7 + Math.min(.45, sila * .025), gl = gra.crash ? Math.min(.46, .06 + sila * .024) : Math.min(.27, .05 + sila * .014), a = M.geometry.attributes, P = a.position, C = a.color; if (U.rej) U.rej.forEach((p, i) => { if (p.geometry === U.t.tablG[i]) p.geometry = p.geometry.clone(); gnij(p.geometry.attributes.position); p.geometry.attributes.position.needsUpdate = true; }); gnij(P, C);
+  const M = U.nadwozie; if (!M || !U.t || !U.t.S || sila < 2.2 || (U.wgn || 0) > (gra.crash ? 16 : 5)) return; if (!U.geoOryg) { U.geoOryg = M.geometry; M.geometry = M.geometry.clone(); } U.wgn = (U.wgn || 0) + 1; U.wgNr = (U.wgNr || 0) + 1;
+  const c = Math.cos(k), s = Math.sin(k), lx = (px - x) * c + (pz - z) * s, lz = -(px - x) * s + (pz - z) * c, dx = nx * c + nz * s, dz = -nx * s + nz * c, ly = .62; U.wgL = [lx, lz, dx, dz, sila]; const R = .7 + Math.min(.45, sila * .025), gl = gra.crash ? Math.min(.46, .06 + sila * .024) : Math.min(.27, .05 + sila * .014), a = M.geometry.attributes, P = a.position, C = a.color; if (U.rej) U.rej.forEach((p, i) => { if (p.geometry === U.t.tablG[i]) p.geometry = p.geometry.clone(); gnij(p.geometry.attributes.position); p.geometry.attributes.position.needsUpdate = true; }); gnij(P, C);
   function gnij(P, C) { for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i), d = Math.hypot(X - lx, (Y - ly) * 1.15, Z - lz); if (d > R || Y < .3) continue; const f = 1 - d / R, w = f * f * (3 - 2 * f) * gl, sz = Math.sin(X * 9 + Y * 7) * Math.cos(Z * 8 - Y * 6) * w * .3; P.setXYZ(i, X + dx * w + sz * .6, Y + sz, Z + dz * w + sz * .6); const q = 1 - f * .3; if (C) C.setXYZ(i, C.getX(i) * q, C.getY(i) * q, C.getZ(i) * q); } }
   M.geometry = zZagieciami(M.geometry, 38); P.needsUpdate = true; if (C) C.needsUpdate = true; M.geometry.computeBoundingSphere();
 }
@@ -28,6 +28,7 @@ function wyklep(U) { naprawSzyby(U); U.zgub = null; if (U.geoOryg) { U.nadwozie.
 
 /* ---------- auto po zderzeniu: ślizga się, obraca, a po mocnym uderzeniu w bok dachuje ---------- */
 function rozbij(p, B, dvx, dvz) {
+  if (p.obcy) wspolny.wez(p); /* kto uderzył, u tego auto jest dalej liczone */
   if (!p.wrak) p.wrak = { vx: 0, vz: 0, om: 0, fi: 0, rv: 0, t: 0 }; const w = p.wrak; w.vx = B.vx; w.vz = B.vz; w.om = kl(B.om, -7, 7); w.t = 0; if (w.zgn) return; w.wraca = 0; w.sila = Math.max(w.sila || 0, Math.hypot(dvx, dvz)); p.v = 0; p.a = -3; const bok = -dvx * Math.sin(p.k) + dvz * Math.cos(p.k); if (p.sz < 2.2) w.rv += kl(bok * .44, -7.5, 7.5); else w.rv += bok * .12; p.G.rotation.order = 'YXZ';
 }
 /* najniższy punkt i środek ciężkości przechylonego nadwozia */

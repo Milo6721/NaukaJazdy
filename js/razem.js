@@ -6,9 +6,9 @@
    Na egzaminie tryb sam się wyłącza.
    ============================================================ */
 'use strict';
-const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64, czolg: 128, zgniot: 256, wrak: 512 };
+const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64, czolg: 128, zgniot: 256, wrak: 512, bez: 1024 };
 const razem = Object.assign(Object.create(online), {
-  stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '', domy: [], odD: 0, nrD: 0,
+  stan: 'wolny', zdarzenia: true, goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '', domy: [], odD: 0, nrD: 0,
   jest() { return this.stan === 'jest'; },
   /* gdzie jeżdżę: 0 miasto z lekcji, 1 droga ekspresowa, 2 Łódź, od 3 każda znana ulica osobno. Widać się tylko w tym samym miejscu */
   gdzie() { const m = gra.mod; return !m || !m.swiat ? 0 : m === lodz ? 2 : m === ulice ? 3 + Object.keys(ZNANE).indexOf(gra.lekcja.ulica) : 1; },
@@ -53,16 +53,16 @@ const razem = Object.assign(Object.create(online), {
   /* ---------- moje położenie dla innych ---------- */
   paczka() {
     const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
-    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0) | (dzialo.roz ? FL.wrak : 0), g.kier || 0, z(g.wys, 100), this.gdzie(), ...(g.czolg || dzialo.ost ? dzialo.doPaczki() : [])];
+    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0) | (dzialo.roz ? FL.wrak : 0) | (gra.stan !== 'jazda' ? FL.bez : 0), g.kier || 0, z(g.wys, 100), this.gdzie(), ...(g.czolg || dzialo.ost ? dzialo.doPaczki() : [])];
   },
-  przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 && p.length !== DL_PACZKI || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
+  przyjmij(id, p) { if (Array.isArray(p) && typeof p[0] === 'string') { wspolny.odbierz(id, p); return; } if (!Array.isArray(p) || p.length !== 11 && p.length !== DL_PACZKI || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
   /* ---------- co klatkę ---------- */
   klatka(dt) {
     const m = this.moze(); if (m && this.stan === 'wolny') this.wejdz(); else if (!m && this.stan !== 'wolny') this.wyjdz(); this.pasek(); if (this.stan !== 'jest') return;
     const g = gracz; if (Math.hypot(g.x - this.ox, g.z - this.oz) > 6 + Math.abs(g.v) * dt * 3 || gra.stan === 'pauza') for (const r of this.goscie) r.osobno = false; this.ox = g.x; this.oz = g.z;
     for (const r of this.goscie) r.krok(dt); ruch.goscie = this.goscie.filter(q => q.twardy);
-    /* ruch w mieście każdy ma swój: auto, w które wjechał ktoś z graczy, znika */
-    if (gra.stan === 'jazda') for (const q of ruch.goscie) if (!q.czolg) for (const p of ruch.auta.slice()) if (!p.wrak && !(gra.mod && gra.mod.tir === p) && Math.abs(p.x - q.x) < 9 && Math.abs(p.z - q.z) < 9) { const w = styk(p, q); if (w && Math.hypot(...w) > .3) usun(p); }
+    wspolny.krok(dt); /* gdy z kimś nie ma łącza bezpośredniego, ruch jest osobny: auto, w które ta osoba wjechała, znika */
+    if (gra.stan === 'jazda') for (const q of ruch.goscie) if (!q.czolg && !wspolny.dzieli(q)) for (const p of ruch.auta.slice()) if (!p.wrak && !(gra.mod && gra.mod.tir === p) && Math.abs(p.x - q.x) < 9 && Math.abs(p.z - q.z) < 9) { const w = styk(p, q); if (w && Math.hypot(...w) > .3) usun(p); }
     this.krok(dt);
   },
   /* gdy ktoś jeździ w innym miejscu, nie ma go na mapce, więc pasek mówi o tym wprost */

@@ -123,13 +123,16 @@ const dzialo = {
     }
   },
   podpal(p, za, st, moj) {
-    if (p.rozw || p.vr || p.plonie || this.zapalone.length > 9) return; p.plonie = true; this.zapalone.push({ p, t: za, st, moj, od: this.kto }); if (!ruch.auta.includes(p)) return;
+    if (p.rozw || p.vr || p.plonie || this.zapalone.length > 9 || wspolny.cudze(p, moj, this.kto)) return; if (p.obcy) wspolny.wez(p); p.plonie = true; this.zapalone.push({ p, t: za, st, moj, od: this.kto }); if (!ruch.auta.includes(p)) return;
     if (!p.wrak) { const v = (p.v || 0) * .6; rozbij(p, { vx: Math.cos(p.k) * v, vz: Math.sin(p.k) * v, om: rozrzut(.4) }, 0, 0); } p.wrak.zostaje = true;
   },
   /* płonące auto: wybuch jak z baku, dużo mniejszy niż pocisk */
   wybuchAuta(Q) {
-    const p = Q.p, x = p.x, z = p.z, gr = terenPod(x, z), d = Math.hypot(x - gracz.x, z - gracz.z), gl = kl(1 - d / 220, 0, 1) ** 1.4; this.kto = Q.od; if (gl) dzwiek.huk(gl * .55, .7); gra.wstrzas = Math.max(gra.wstrzas || 0, .5 * kl(1 - d / 70, 0, 1)); ogien.wybuch(x, p.G.position.y + .8, z, gr, 4.4); this.odpryski(x, gr + .8, z, .5); this.plama(x, z, 2.5);
-    this.zniszcz(p, x + rozrzut(1.2), z + rozrzut(1.2), undefined, .5, Q.moj); for (const o of ruch.piesi) { if (!o.jest || o.upadek || o.x === undefined) continue; const ax = o.x - x, az = o.z - z, l = Math.hypot(ax, az) || 1; if (l < 2.6) powalPieszego(o, ax / l * 5, az / l * 5, { x, z, k: 0, dl: 1, sz: 1, v: 0, czolg: true }); } if (Q.st < 2) this.sasiedzi(x, gr + .8, z, 3, { auto: p, moj: Q.moj }, Q.st + 1);
+    const p = Q.p, x = p.x, z = p.z, gr = terenPod(x, z); this.kto = Q.od; this.ogienZBaku(p);
+    this.zniszcz(p, x + rozrzut(1.2), z + rozrzut(1.2), undefined, .5, Q.moj, true); for (const o of ruch.piesi) { if (!o.jest || o.upadek || o.x === undefined) continue; const ax = o.x - x, az = o.z - z, l = Math.hypot(ax, az) || 1; if (l < 2.6) powalPieszego(o, ax / l * 5, az / l * 5, { x, z, k: 0, dl: 1, sz: 1, v: 0, czolg: true }); } if (Q.st < 2) this.sasiedzi(x, gr + .8, z, 3, { auto: p, moj: Q.moj }, Q.st + 1);
+  },
+  ogienZBaku(p) {
+    const x = p.x, z = p.z, gr = terenPod(x, z), d = Math.hypot(x - gracz.x, z - gracz.z), gl = kl(1 - d / 220, 0, 1) ** 1.4; if (gl) dzwiek.huk(gl * .55, .7); gra.wstrzas = Math.max(gra.wstrzas || 0, .5 * kl(1 - d / 70, 0, 1)); ogien.wybuch(x, p.G.position.y + .8, z, gr, 4.4); this.odpryski(x, gr + .8, z, .5); this.plama(x, z, 2.5);
   },
   /* wrak znika, a auto z parkingu stoi znowu całe na swoim miejscu */
   zabierz(p) {
@@ -139,11 +142,12 @@ const dzialo = {
   /* auta rozwalone przez gracza, którego już nie ma, też się naprawiają */
   poGosciach(sa) { for (const p of [...this.wraki]) if (p.od && !sa.has(p.od)) this.zabierz(p); },
   /* auto z miasta: wylatuje w górę, spada zgniecione i czarne i tak już zostaje */
-  zniszcz(p, x, z, k, sila, moj) {
+  zniszcz(p, x, z, k, sila, moj, bak) {
+    if (!wspolny.zSieci) { if (wspolny.cudze(p, moj, this.kto)) return; if (p.obcy && !p.rozw && !p.vr) wspolny.wez(p); }
     const U = p.G.userData; let ax = p.x - x, az = p.z - z; { const l = Math.hypot(ax, az) || 1; ax /= l; az /= l; } if (k !== undefined) { ax = ax * .4 + Math.cos(k); az = az * .4 + Math.sin(k); } if (p.vr) { przewrocRower(p, ax * 7, az * 7, { x, z, k: 0, dl: 1, sz: 1, v: 0 }); return; } if (p.rozw) return; p.rozw = true; p.od = this.kto; if (moj && !p.zgZ) pancer.zgniecione++;
     const duze = !(U.t && U.t.S && p.dl < 5.7), V = (duze ? 2.2 : 5.5) * sila; if (ruch.auta.includes(p)) { if (!p.wrak) rozbij(p, { vx: 0, vz: 0, om: 0 }, 0, 0); Object.assign(p.wrak, { zgn: true, trwaly: true, zostaje: true, kier: true, fi: 0, rv: 0, om: 0, vx: 0, vz: 0, wraca: 0, sila: 12.5, t: 0 }); p.v = 0; } else p.trwaly = true; for (const n of ['refl', 'snop', 'stop', 'wst', 'lewy', 'prawy']) if (U[n]) U[n].visible = false;
-    if (!duze) { this.gniec(p.zgZ || (p.zgZ = new Zgniot(p)), .66); odpadaZAuta(U, p, x, z, ax, az, 16, ax * 6, az * 6); } zweglony(p.G, true); p.ogT = 0; this.wraki.push(p); this.loty.push({ p, y: 0, y0: p.G.position.y, vy: (duze ? 3.4 : 7.5 + Math.random() * 3.5) * Math.sqrt(sila), vx: ax * V, vz: az * V, om: rozrzut(duze ? .3 : 1.6), ob: duze ? 0 : Math.random() < .5 ? -1 : 1, t: 0 }); { const L = this.loty[this.loty.length - 1]; L.T = 2 * L.vy / 9.81; }
-    if (this.wraki.length > WRAKOW) { let j = -1, m = 120; this.wraki.forEach((q, i) => { const d = Math.hypot(q.x - gracz.x, q.z - gracz.z); if (d > m) { m = d; j = i; } }); if (j >= 0) { const q = this.wraki.splice(j, 1)[0]; if (ruch.auta.includes(q)) usun(q); else { q.usuniety = true; if (q.zgZ) q.zgZ.napraw(); scena.remove(q.G); pancer.lista.delete(q); } } }
+    if (!duze) { this.gniec(p.zgZ || (p.zgZ = new Zgniot(p)), .66); odpadaZAuta(U, p, x, z, ax, az, 16, ax * 6, az * 6); } zweglony(p.G, true); p.ogT = 0; this.wraki.push(p); this.loty.push({ p, y: 0, y0: p.G.position.y, vy: (duze ? 3.4 : 7.5 + Math.random() * 3.5) * Math.sqrt(sila), vx: ax * V, vz: az * V, om: rozrzut(duze ? .3 : 1.6), ob: duze ? 0 : Math.random() < .5 ? -1 : 1, t: 0 }); { const L = this.loty[this.loty.length - 1]; L.T = 2 * L.vy / 9.81; } wspolny.wybuchlo(p, x, z, k, sila, bak);
+    if (this.wraki.length > WRAKOW) { let j = -1, m = 120; this.wraki.forEach((q, i) => { if (q.obcy) return; const d = Math.hypot(q.x - gracz.x, q.z - gracz.z); if (d > m) { m = d; j = i; } }); if (j >= 0) { const q = this.wraki.splice(j, 1)[0]; if (ruch.auta.includes(q)) usun(q); else { q.usuniety = true; if (q.zgZ) q.zgZ.napraw(); scena.remove(q.G); pancer.lista.delete(q); } } }
   },
   gniec(Z, h) { for (let i = 0; i < Z.C.length; i++) { Z.C[i] = Math.min(Z.C[i], Math.max(.16, Z.H[i] * (h + .13 * Math.sin(i * 1.7) + .1 * Math.sin(i * .37)))); Z.T[i] = Math.max(Z.T[i], .6); } Z.brud = true; Z.ile = Math.max(Z.ile, 40); },
   lec(L, dt) {

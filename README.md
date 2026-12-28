@@ -165,7 +165,8 @@ Kliknij małą mapę, ekran w aucie albo naciśnij N. Mapę przesuwasz myszą lu
 Włącznik jest w „Ustawieniach”, pod Racing mode. Nie ma pokoi ani startu: jest jedno wspólne miasto i widać w nim każdego, kto ma ten tryb włączony i akurat jedzie. Działa w jeździe dowolnej i w lekcjach, a na egzaminie sam się wyłącza.
 
 - Na mapce każdy gracz to pomarańczowa kropka z rejestracją. Tak samo w Łodzi (na małej i dużej mapie), na znanych ulicach i na drodze ekspresowej. Widać się tylko w tym samym miejscu: gdy ktoś jeździ gdzie indziej, pasek pod mapką pisze na przykład „Tu: 1 osoba, gdzie indziej: 1”. Kto jest dalej, ma kropkę na brzegu mapki, po swojej stronie, z odległością. Rejestrację widać też nad autem. Kto stoi na pauzie albo ćwiczy na placu, jest półprzezroczysty i nie da się w niego uderzyć.
-- Światła na skrzyżowaniach są wspólne. Auta sterowane przez komputer, piesi i pogoda są u każdego własne.
+- Światła na skrzyżowaniach są wspólne. Piesi, tramwaje i pogoda są u każdego własne.
+- **Wspólny ruch:** w mieście z lekcji i w Łodzi wszyscy widzą te same auta sterowane przez komputer. Kiedy ktoś w takie auto wjedzie, zgniecie je albo je wysadzi, wrak stoi u wszystkich w tym samym miejscu. Gdy ta osoba wyjdzie, jej wraki znikają, a całe auta jadą dalej. Każde auto liczy przeglądarka jednego gracza, reszta dostaje jego położenie prosto od niej (`js/wspolny.js`), więc baza nie ma z tym nic wspólnego. Jeżeli dwóch graczy nie połączy się bezpośrednio, każdy ma swój ruch. Na drodze ekspresowej i na znanych ulicach ruch też jest własny.
 - Stłuczka z innym graczem nie zabiera punktów.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
 
@@ -188,7 +189,7 @@ Karta z dźwignią jest w „Ustawieniach”, zaraz pod Racing mode, i prosi o k
 - Przez rzekę czołg przepływa.
 - W multiplayerze przyspiesza i jeździ tak szybko jak zwykłe auto.
 - Zawalony budynek zostaje w gruzach także wtedy, gdy odjedziesz i wrócisz. Nowa jazda odbudowuje wszystko.
-- W multiplayerze zawalone budynki są wspólne: leżą u każdego, także u kogoś, kto dołączy później. Kiedy ten, kto zburzył budynek, wyjdzie z tego świata, zacznie nową jazdę albo zniknie na 20 sekund, budynek odbudowuje się u wszystkich na ich oczach (chyba że ktoś stoi akurat na gruzach, wtedy dopiero, gdy odjedzie). To, co zburzyli inni obecni gracze, dalej leży. Miasto pamięta 60 ostatnich budynków, najdłużej 3 godziny. Drzewa, latarnie i płoty widzi przewrócone tylko ten, kto był w pobliżu. Ruch miejski każdy gracz ma swój, więc wrak zwykłego auta widzi tylko ten, kto je rozwalił.
+- W multiplayerze zawalone budynki są wspólne: leżą u każdego, także u kogoś, kto dołączy później. Kiedy ten, kto zburzył budynek, wyjdzie z tego świata, zacznie nową jazdę albo zniknie na 20 sekund, budynek odbudowuje się u wszystkich na ich oczach (chyba że ktoś stoi akurat na gruzach, wtedy dopiero, gdy odjedzie). To, co zburzyli inni obecni gracze, dalej leży. Miasto pamięta 60 ostatnich budynków, najdłużej 3 godziny. Drzewa, latarnie i płoty widzi przewrócone tylko ten, kto był w pobliżu. Wraki aut z miasta są wspólne, gdy gracze połączą się bezpośrednio.
 
 Kod jest w `js/jazda-czolg.js`, `js/dzialo.js`, `js/ogien.js`, `js/burzenie.js` i `js/zawalenie.js`.
 

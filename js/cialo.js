@@ -96,7 +96,7 @@ function krokUpadku(p, dt) {
 
 /* ---------- rowerzysta: spada z roweru, rower ślizga się osobno; potem go podnosi i jedzie dalej ---------- */
 function przewrocRower(p, vx, vz, auto) {
-  if (p.upadek) return; const U = p.G.userData, V = Math.hypot(vx, vz) || .1, bok = -vx * Math.sin(p.k) + vz * Math.cos(p.k), st = bok < 0 ? -1 : 1, o = U.osoba, vr = p.v || 0, rx = Math.cos(p.k) * vr, rz = Math.sin(p.k) * vr; const C = new Cialo(o, o.p.wys, p.x - Math.cos(p.k) * .22, (p.wys || 0) + 1.02, p.z - Math.sin(p.k) * .22, p.k, rx + vx * .3, rz + vz * .3); C.gr = p.wys || 0; C.vy = Math.min(1.6, V * .1); C.wx = Math.cos(p.k) * st * Math.min(2.5, V * .2); C.wz = Math.sin(p.k) * st * Math.min(2.5, V * .2);
+  if (p.upadek) return; if (p.obcy && !wspolny.zSieci) wspolny.wez(p); const U = p.G.userData, V = Math.hypot(vx, vz) || .1, bok = -vx * Math.sin(p.k) + vz * Math.cos(p.k), st = bok < 0 ? -1 : 1, o = U.osoba, vr = p.v || 0, rx = Math.cos(p.k) * vr, rz = Math.sin(p.k) * vr; const C = new Cialo(o, o.p.wys, p.x - Math.cos(p.k) * .22, (p.wys || 0) + 1.02, p.z - Math.sin(p.k) * .22, p.k, rx + vx * .3, rz + vz * .3); C.gr = p.wys || 0; C.vy = Math.min(1.6, V * .1); C.wx = Math.cos(p.k) * st * Math.min(2.5, V * .2); C.wz = Math.sin(p.k) * st * Math.min(2.5, V * .2);
   U.W.remove(o.m); scena.add(o.m); const f = Math.min(1, 13 / V); p.upadek = { t: 0, faza: 'lot', C, auto: auto || gracz, st, vx: rx * .4 + vx * f * .8, vz: rz * .4 + vz * f * .8, om: rozrzut(.8) - st * Math.min(3.5, V * .28) * losuj(.5, 1), fi: 0, rv: st * (1.2 + Math.min(5, V * .35)), kola: vr, lez: losuj(1, 1.7), k: p.k }; p.v = 0; ruch.leza.add(p); dzwiek.stuk(Math.min(.5, .15 + V * .02));
 }
 /* rowerzysta wraca do swojego roweru na scenie */
