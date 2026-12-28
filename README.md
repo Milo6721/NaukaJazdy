@@ -45,9 +45,11 @@ Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, świat�
 - `js/lodz-jazda.js`, `js/lodz-ruch.js`: jazda, auta, tramwaje, piesi i ocena,
 - `js/lodz-plan.js`: nawigacja, duża mapa i karta „Miasta”,
 - `js/wysokosc.js`: wzniesienia (dane w `js/lodz/teren.js`),
+- `js/lodz-reczne.js`, `js/lodz-elewacje.js`: narzędzia do miejsc odtwarzanych ręcznie (płoty, bramy, żywopłoty, szyldy, ściany biur i szkół). Same miejsca: `js/lodz-janow.js` (Janów i ulica Główna), `js/lodz-nieszawska.js` (ul. Nieszawska), `js/lodz-bisul.js` (szkoła BISUL, Biblioteka UŁ i Narutowicza). Zdjęcia służyły tylko jako wzór, w grze nie ma żadnego fragmentu zdjęcia.
+- `narzedzia/lodz_satelita_pob.py`, `narzedzia/lodz_satelita.py`: prawdziwe kolory dachów ze zdjęć satelitarnych Sentinel-2, trzeba je uruchomić przed `lodz2.py`.
 - `narzedzia/lodz_teren.py`, `narzedzia/lodz_adresy.py`, `narzedzia/lodz_dod.py`, `narzedzia/lodz1.py`, `narzedzia/lodz2.py`: skrypty, które robią pliki z danych mapy (w tej kolejności).
 
-Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright). Pliki w `js/lodz/` są bazą pochodną i mają tę samą licencję. Lokale i firmy: OpenStreetMap oraz Overture Maps Places (CDLA-Permissive-2.0). Adresy: Overture Maps Addresses (Państwowy Rejestr Granic, GUGiK). Wysokości: Terrain Tiles (SRTM, EU-DEM; wyprodukowano z danych Copernicus finansowanych przez Unię Europejską). Rodzaj terenu: © ESA WorldCover 2021 (CC BY 4.0), zawiera zmodyfikowane dane Copernicus Sentinel.
+Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [ODbL](https://www.openstreetmap.org/copyright). Kolory dachów: zmodyfikowane dane Copernicus Sentinel-2 (2025 i 2026). Pliki w `js/lodz/` są bazą pochodną i mają tę samą licencję. Lokale i firmy: OpenStreetMap oraz Overture Maps Places (CDLA-Permissive-2.0). Adresy: Overture Maps Addresses (Państwowy Rejestr Granic, GUGiK). Wysokości: Terrain Tiles (SRTM, EU-DEM; wyprodukowano z danych Copernicus finansowanych przez Unię Europejską). Rodzaj terenu: © ESA WorldCover 2021 (CC BY 4.0), zawiera zmodyfikowane dane Copernicus Sentinel.
 
 ## Ekran jazdy
 

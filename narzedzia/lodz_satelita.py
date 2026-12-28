@@ -40,3 +40,10 @@ for i in range(3):
     y = M[i].ravel()[uz] - (1 - ss) * b[i].ravel()[uz]; x, inf = sl.cg(N, A.T @ (y - A @ np.full(len(g), c0[i])), rtol=1e-4, maxiter=300); K[:, i] = x + c0[i]
 czas('rozwiązane', inf)
 np.savez_compressed(D + 'satelita.npz', x=np.round(gx, 1), y=np.round(gy, 1), k=K, moc=moc.astype(np.float32), pole=pole.astype(np.float32)); czas('pewność mediana', np.median(moc).round(3))
+# 3. odbicie -> kolor w grze; małe dachy dostają kolor tylko wtedy, gdy satelita widzi je dość wyraźnie, a ich barwa trzyma się prawdziwych pokryć (dachówka, papa, blacha)
+def kolory(K, moc, pole):
+    y = np.clip(K.mean(1), .036, .55); u = np.clip(K / np.maximum(K.mean(1), .02)[:, None], 0, 3); duze = np.clip((moc - .8) / 1.4, 0, 1)[:, None]
+    # mały dach: tylko odcień między szarą papą a czerwoną dachówką; duży: własna barwa
+    c = np.clip(((K[:, 0] - K[:, 1]) / (y + .02) - .13) / .5, 0, 1)[:, None]; maly = np.array([1.03, 1.0, .97]) * (1 - c) + np.array([1.72, .76, .52]) * c; u = np.clip(u, [.72, .8, .5], [1.8, 1.15, 1.3]); u = 1 + (u - 1) * 1.2; u = maly * (1 - duze) + u * duze; u = u / u.mean(1)[:, None]
+    v = np.clip(y[:, None] * u * 1.18, .006, 1) ** (1 / 2.2) * 255; q = np.round(np.clip(v, 14, 236)).astype(int); k = q[:, 0] << 16 | q[:, 1] << 8 | q[:, 2]; return np.where((moc > .11) & (pole > 38), k, 0)
+R = kolory(K, moc, pole); np.savez_compressed(D + 'dachy.npz', x=np.round(gx, 1), y=np.round(gy, 1), k=R, satelita=np.ones(1)); czas('dachy z kolorem', int((R > 0).sum()), 'z', len(R))

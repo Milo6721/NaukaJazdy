@@ -212,14 +212,14 @@ def rodzB(r, q, adr=0):
     if (h or 0) >= 11: return 1, h
     return (4 if A > 600 else 0), h or los.uniform(5, 7)
 B = []
-# prawdziwe kolory dachów z ortofotomapy (lodz_dachy.py), jeżeli są
-DK = {}
-if os.path.exists(D + 'dachy.npz'): _d = np.load(D + 'dachy.npz'); DK = {(float(a), float(b)): int(k) & 0xffffff for a, b, k in zip(_d['x'], _d['y'], _d['k']) if k}
+# prawdziwe kolory dachów z ortofotomapy (lodz_dachy.py) albo z satelity (lodz_satelita.py), jeżeli są
+DK = {}; DSAT = False
+if os.path.exists(D + 'dachy.npz'): _d = np.load(D + 'dachy.npz'); DK = {(float(a), float(b)): int(k) & 0xffffff for a, b, k in zip(_d['x'], _d['y'], _d['k']) if k}; DSAT = 'satelita' in _d.files   # z satelity kolory są już gotowe i ustępują kolorom z mapy
 def barwa(k):
     """zdjęcie lotnicze jest blade i jasne, więc kolor wraca do nasycenia materiału"""
     v = [k >> 16 & 255, k >> 8 & 255, k & 255]; j = sum(v) / 3; v = [max(12, min(236, (j + (c - j) * 1.35) * .92 - 6)) for c in v]; return '#%02x%02x%02x' % tuple(round(c) for c in v)
 for r, q in BU:
-    if DK: _c = q.centroid; _k = DK.get((float(np.round(_c.x, 1)), float(np.round(_c.y, 1)))); r['roof_color'] = barwa(_k) if _k else r['roof_color']
+    if DK: _c = q.centroid; _k = DK.get((float(np.round(_c.x, 1)), float(np.round(_c.y, 1)))); r['roof_color'] = r['roof_color'] or (_k and '#%06x' % _k) or None if DSAT else barwa(_k) if _k else r['roof_color']
     if r['is_underground'] or (r['level'] or 0) < 0: continue
     for g in (q.geoms if q.geom_type == 'MultiPolygon' else [q]):
         if g.geom_type != 'Polygon' or g.area < 7: continue

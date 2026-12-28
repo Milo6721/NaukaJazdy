@@ -18,6 +18,8 @@ const L_MIEJSCA = [
   { id: 'kalonka', nazwa: 'Kalonka', o: 'Osiedle i ulice obok Janowa', x: 7700, z: -7620 },
   { id: 'janow2f', nazwa: 'Janów 2F', o: 'Droga dojazdowa do domów od 2D do 2T', x: 10240, z: -6558, tam: { x: 10301.2, z: -6740.4, k: -.989 } },
   { id: 'janow', nazwa: 'Janów: ulica Główna', o: 'Wieś przy wjeździe do domów 2A–2T, odtworzona ze zdjęć', x: 10186, z: -6573, ul: 'Główna' },
+  { id: 'nieszawska', nazwa: 'Nieszawska 20/26', o: 'Business Software Consulting, liceum i boisko', x: 2621.7, z: 1009.1, tam: { x: 2621.7, z: 1009.1, k: 1.394 } },
+  { id: 'bisul', nazwa: 'Szkoła BISUL', o: 'Parking przy Bibliotece UŁ, Matejki i Narutowicza, odtworzone ze zdjęć', x: 2246.4, z: -1769.2, tam: { x: 2246.4, z: -1769.2, k: 2.998 } },
   { id: 'byszewy', nazwa: 'Byszewy', o: 'Kręte drogi Wzniesień Łódzkich', x: 11900, z: -7600 }
 ];
 const _Lm = new THREE.Matrix4(), _Lm2 = new THREE.Matrix4();
