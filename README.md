@@ -207,13 +207,14 @@ Karta z dźwignią pojawia się pod Czołg mode dopiero po zalogowaniu jako admi
 | C | kamera: za helikopterem, kabina, spod nosa, z góry |
 | R | postaw helikopter na drodze |
 
+- W powietrzu nie ma ulic, więc do celu prowadzi jedna prosta niebieska linia na niebie. Na dużej mapie (klawisz N) celem może być każdy punkt, także dach albo park. Pasek u góry pokazuje, w którą stronę się obrócić i ile zostało w linii prostej, a miejsce lądowania to zielone koło ze słupem światła. Cel zalicza lądowanie w kole, także w lekcjach.
 - Wysokość trzyma się sama. Lądować można na jezdni, trawie, dachu i wiadukcie, a na wodzie nie.
 - Rakieta leci w kółko na ekranie i sama wybiera najbliższe auto przed nosem. Trafione auto z miasta zostaje spalonym wrakiem, a gracz stoi 5 sekund, zanim jego auto będzie całe.
 - Bomba spada tam, gdzie krzyżyk. Burzy trafiony dom i do dwóch sąsiednich oraz niszczy auta dookoła. Trzeba być co najmniej 7 metrów nad ziemią albo dachem.
 - Mocne uderzenie w ścianę albo latarnię rozbija helikopter: spada i wybucha, a po 5 sekundach stoi cały.
 - Gracze w multiplayerze widzą helikopter, rakiety i bomby. Można go też zestrzelić.
 
-Kod jest w `js/helikopter.js` (model) i `js/lot.js` (latanie i broń).
+Kod jest w `js/helikopter.js` (model), `js/lot.js` (latanie i broń) i `js/kurs.js` (droga do celu).
 
 ## Panel administratora
 

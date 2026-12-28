@@ -16,7 +16,7 @@ function przygotujTrase() {
 function ustawZnacznik(x, z, k, dl, sz) { znacznik.position.set(x, 0, z); znacznik.rotation.y = -k; znacznik.userData.p.scale.set(dl, sz, 1); znacznik.userData.f.scale.set(dl, .8, sz); znacznik.visible = true; }
 const _mm = new THREE.Matrix4(), _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 function rysujStrzalki() {
-  if (gra.mod === lodz) { lodz.strzalki(); return; } const w = zapis.ust.trasa && !gra.lekcja.egzamin && gra.trasa.length && gra.stan === 'jazda'; strzalki.visible = !!w; if (!w) return; let n = 0; const P = ruch.graczPas, T = gra.trasa; let i = P ? T.findIndex(q => q.o === P.o && q.zw === P.zw) : -1, s = 0; if (i < 0) { i = _wg ? Math.max(0, T.findIndex(q => ramieOd(_wg, q.o) && wezelPoczatku(q.o, q.zw) === _wg)) : 0; } else s = Math.ceil((P.s + 5) / 7) * 7;
+  if (gracz.heli) { strzalki.visible = false; return; } if (gra.mod === lodz) { lodz.strzalki(); return; } const w = zapis.ust.trasa && !gra.lekcja.egzamin && gra.trasa.length && gra.stan === 'jazda'; strzalki.visible = !!w; if (!w) return; let n = 0; const P = ruch.graczPas, T = gra.trasa; let i = P ? T.findIndex(q => q.o === P.o && q.zw === P.zw) : -1, s = 0; if (i < 0) { i = _wg ? Math.max(0, T.findIndex(q => ramieOd(_wg, q.o) && wezelPoczatku(q.o, q.zw) === _wg)) : 0; } else s = Math.ceil((P.s + 5) / 7) * 7;
   let zost = 190; for (; i < T.length && zost > 0 && n < STRZALEK; i++) { const { o, zw } = T[i], we = ramieOd(wezelPoczatku(o, zw), o), kon = i === T.length - 1 && gra.celP ? gra.celP.s - 3 : o.L - ramieOd(wezelKonca(o, zw), o).S; for (s = Math.max(s, we.S); s < kon && n < STRZALEK && zost > 0; s += 7, zost -= 7) { const q = punktDrogi(o, zw, s, o.u.pas); _mm.makeRotationY(-q.k); _mm.setPosition(q.x, .035, q.z); strzalki.setMatrixAt(n++, _mm); } if (T[i + 1]) { const w = wezelKonca(o, zw), r = T[i + 1], l = lacznik(w, ramieOd(w, o), ramieOd(w, r.o)); for (let d = 3; d < l.L - 2 && n < STRZALEK; d += 6, zost -= 6) { const q = l.at(d); _mm.makeRotationY(-q.k); _mm.setPosition(q.x, .035, q.z); strzalki.setMatrixAt(n++, _mm); } } s = 0; }
   for (; n < STRZALEK; n++) strzalki.setMatrixAt(n, _zero); strzalki.instanceMatrix.needsUpdate = true;
 }
@@ -49,7 +49,7 @@ function nastepnyCel() {
   else { const { o, zw } = odcinekMiedzy(c[0], c[1]), q = punktDrogi(o, zw, c[2], o.u.pol - 1.2); gra.celP = { o, zw, s: c[2], x: q.x, z: q.z, k: q.k }; ustawZnacznik(q.x, q.z, q.k, 11, 2.5); }
   przeliczTrase();
 }
-function przeliczTrase() { if (!gra.celP) return; const P = ruch.graczPas || pasGracza(); if (!P) return; const t = gra.lekcja.przez ? trasaPrzez(P, gra.lekcja.przez, gra.celP) : trasaDo(P, gra.celP); gra.trasa = t.length ? t : [{ o: P.o, zw: P.zw }]; }
+function przeliczTrase() { if (!gra.celP || gra.celP.lot) return; const P = ruch.graczPas || pasGracza(); if (!P) return; const t = gra.lekcja.przez ? trasaPrzez(P, gra.lekcja.przez, gra.celP) : trasaDo(P, gra.celP); gra.trasa = t.length ? t : [{ o: P.o, zw: P.zw }]; }
 
 /* ---------- nawigacja: następny manewr ---------- */
 const SLOWA = { prawo: 'skręć w prawo', lewo: 'skręć w lewo', prosto: 'jedź prosto', zawracanie: 'zawróć' };
@@ -68,8 +68,9 @@ function krokCelu(dt) {
   let ok = false; if (gra.typ === 'luk') { const q = PLAC.tor.at(gra.luk ? 2.9 : PLAC.tor.L - 2.9); ok = wPolu(q.x, q.z, q.k, 6.1, 3.7); } else if (gra.celPark) { const m = gra.miejsce; ok = wPolu(m.x, m.z, m.k, m.dl + .25, m.szer + .25); } else { const p = gra.celP; ok = wPolu(p.x, p.z, p.k, 12, 4.6) && Math.cos(g.k - p.k) > .8; }
   gra.wPolu = ok; gra.stoi = ok && Math.abs(g.v) < .12 ? gra.stoi + dt : 0; if (gra.stoi < .7) return; gra.stoi = 0;
   if (gra.typ === 'luk' && !gra.luk) { gra.luk = 1; dzwiek.dobrze(); ui.komunikat('Dobrze. Teraz wróć tyłem do pola startowego.', 'ok'); nastepnyCel(); return; }
-  if (gra.typ === 'luk') { etapZaliczony(); return; } gra.celNr++; if (gra.celNr < gra.cele.length) { dzwiek.dobrze(); ui.komunikat('Punkt ' + gra.celNr + ' z ' + gra.cele.length + ' zaliczony. Jedź dalej.', 'ok'); nastepnyCel(); return; } zakoncz(true);
+  if (gra.typ === 'luk') { etapZaliczony(); return; } celZaliczony();
 }
+function celZaliczony() { gra.celNr++; if (gra.celNr < gra.cele.length) { dzwiek.dobrze(); ui.komunikat('Punkt ' + gra.celNr + ' z ' + gra.cele.length + ' zaliczony. ' + (gracz.heli ? 'Leć' : 'Jedź') + ' dalej.', 'ok'); nastepnyCel(); return; } zakoncz(true); }
 function zakoncz(dojechal, powod) {
   if (gra.stan === 'koniec') return; const L = gra.lekcja, l = sedzia.lista, kryt = l.some(e => e.kryt), prog = 60, dwa = l.some((e, i) => l.findIndex(q => q.kod === e.kod) !== i), zal = dojechal && (L.egzamin ? !kryt && !dwa : sedzia.pkt >= prog); kontrola.sprzataj(); gra.stan = 'koniec'; gra.wynik = { zal, pkt: sedzia.pkt, czas: gra.czas, dyst: gra.dyst, bledy: l, powod, prog }; gracz.kier = 0; dzwiek.wlacz(false); if (zal && !gra.cicho) { const k = L.nazwa, p = zapis.wyniki[k]; if (!p || p.pkt < sedzia.pkt) zapis.wyniki[k] = { pkt: sedzia.pkt, czas: Math.round(gra.czas) }; } zapisz(); ui.koniec(gra.wynik);
 }
