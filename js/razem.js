@@ -8,7 +8,7 @@
 'use strict';
 const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64, czolg: 128, zgniot: 256 };
 const razem = Object.assign(Object.create(online), {
-  stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '',
+  stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '', domy: [], odD: 0, nrD: 0,
   jest() { return this.stan === 'jest'; },
   /* gdzie jeżdżę: 0 miasto z lekcji, 1 droga ekspresowa, 2 Łódź, od 3 każda znana ulica osobno. Widać się tylko w tym samym miejscu */
   gdzie() { const m = gra.mod; return !m || !m.swiat ? 0 : m === lodz ? 2 : m === ulice ? 3 + Object.keys(ZNANE).indexOf(gra.lekcja.ulica) : 1; },
@@ -17,11 +17,14 @@ const razem = Object.assign(Object.create(online), {
   opisBledu(e) { return ({ brak: 'Multiplayer działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj jeździsz bez innych.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', tlok: 'W mieście jest teraz komplet. Spróbuj za chwilę.', polaczenie: 'Baza chwilowo nie odpowiada. Próbuję dalej.', limit: 'Multiplayer wykorzystał już swój limit na ten miesiąc. Wróci pierwszego dnia następnego miesiąca.' })[e.message || e] || 'Nie udało się połączyć. Próbuję dalej.'; },
   osob(n) { return n + (n === 1 ? ' osoba' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? ' osoby' : ' osób'); },
   /* ---------- łączenie ---------- */
-  wejdz() { Object.assign(this, { odKiedy: Date.now(), stan: 'laczy', blad: '', id: '', token: '', lacza: {}, ile: 0, pierwszy: true, zlych: 0 }); this.petla(++this.nr); },
+  wejdz() { Object.assign(this, { odKiedy: Date.now(), stan: 'laczy', blad: '', id: '', token: '', lacza: {}, ile: 0, pierwszy: true, zlych: 0, domy: [] }); this.zerujDomy(); this.petla(++this.nr); },
+  /* budynki zawalone czołgiem są wspólne: swoje dopisujemy do zwykłego pytania, a serwer oddaje te, których jeszcze nie znamy */
+  zerujDomy() { this.odD = 0; this.nrD++; },
   async petla(nr) {
     while (nr === this.nr) {
       let czek; try {
-        const j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka() }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
+        const tu = this.gdzie(); if (this.tuD !== tu) { this.tuD = tu; this.zerujDomy(); } const domy = this.domy.slice(0, 8), nrD = this.nrD, j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka(), domy, odD: this.odD }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
+        this.domy.splice(0, domy.length); if (nrD === this.nrD && tu === this.gdzie()) { this.odD = j.teraz || 0; for (const q of j.domy || []) zawal.poznaj(q); }
         this.zlych = 0; this.blad = ''; this.id = j.id; if (j.token) { this.token = j.token; for (const id in this.lacza) this.rozlacz(id); } this.stan = 'jest'; await this.odbierz(j); czek = this.przerwa();
       } catch (e) { if (nr !== this.nr) return; this.zlych++; if (this.stan !== 'jest' || this.zlych > 5) { if (!this.blad && this.zlych < 9) ui.komunikat(this.opisBledu(e), 'zle', 6500); this.blad = this.opisBledu(e); this.stan = 'laczy'; this.sprzatnij(); } czek = e.message === 'limit' || e.message === 'baza' ? 600000 : Math.min(30000, 2500 * this.zlych); }
       await new Promise(r => setTimeout(r, czek));

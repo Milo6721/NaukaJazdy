@@ -176,7 +176,8 @@ Karta z dźwignią jest w „Ustawieniach”, zaraz pod Racing mode, i prosi o k
 - Budynki się walą: ściany rozpadają się na kawałki, a zostaje gruz, po którym da się przejechać. Z długiego bloku pada tylko uderzona część.
 - Przez rzekę czołg przepływa.
 - W multiplayerze przyspiesza i jeździ tak szybko jak zwykłe auto.
-- Nowa jazda odbudowuje wszystko.
+- Zawalony budynek zostaje w gruzach także wtedy, gdy odjedziesz i wrócisz. Nowa jazda odbudowuje wszystko.
+- W multiplayerze zawalone budynki są wspólne: leżą u każdego, także u kogoś, kto dołączy później. Po pół godzinie stoją znowu dla tych, którzy zaczynają nową jazdę. Miasto pamięta 60 ostatnich. Nowa jazda ich wtedy nie odbudowuje. Drzewa, latarnie i płoty widzi przewrócone tylko ten, kto był w pobliżu.
 
 Kod jest w `js/jazda-czolg.js`, `js/burzenie.js` i `js/zawalenie.js`.
 

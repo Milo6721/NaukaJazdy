@@ -35,6 +35,10 @@ const nick = v => { const t = String(v || '').replace(/[\u0000-\u001f\u007f-\u00
 /* rejestracja: dowolny napis do 10 znaków, bez znaków sterujących */
 const rej = v => [...String(v === null || v === undefined ? '' : v).normalize('NFC').replace(/[\p{C}\p{M}<>]/gu, '').replace(/\s+/g, ' ').trim().toUpperCase()].slice(0, 10).join('').trim() || 'NAUKA';
 const paczka = v => (Array.isArray(v) && v.length === 11 && v.every(Number.isFinite) ? v : null);
+/* zawalony budynek: [miejsce, x i z domu, x i z uderzenia, prędkość czołgu]; jest wspólny dla całego miasta przez pół godziny */
+const DOMY_MS = 1800000, DOMOW = 60, liczbaDomu = n => Number.isFinite(n) && Math.abs(n) < 2e4;
+const domyOd = v => (Array.isArray(v) ? v.slice(0, 8).filter(q => Array.isArray(q) && q.length === 7 && q.every(liczbaDomu) && Number.isInteger(q[0]) && q[0] >= 0 && q[0] < 100) : []);
+const poleDomu = q => 'd:' + q[0] + ':' + Math.round(q[3] / 4) + ':' + Math.round(q[4] / 4);
 const kodPokoju = v => { const t = String(v || '').toUpperCase().trim(); if (!/^[A-Z]{4}$/.test(t)) throw new Blad('nie-ma', 404); return t; };
 const los = n => randomBytes(n).toString('hex'), nowyKod = () => [...randomBytes(4)].map(b => ZNAKI[b % ZNAKI.length]).join('');
 /* przepustka gracza jest podpisana hasłem bazy, więc nie trzeba jej nigdzie zapisywać ani odczytywać */
@@ -101,15 +105,16 @@ const CZYNNOSCI = {
   wynik: async d => { const { k, id } = kto(d), t = +d.wynik; if (!(t > 20 && t < 3600)) throw new Blad('dane'); const [f] = await baza(['HKEYS', k]), nr = Math.max(0, ...f.filter(q => q.startsWith('start:')).map(q => +q.slice(6))); if (!nr || !f.includes('g:' + id)) throw new Blad('dane'); await baza(['HSETNX', k, 'r:' + nr + ':' + id, t]); return {}; },
   wyjdz: async d => { const { k, kod, id } = kto(d), [, f] = await baza(['HDEL', k, 'g:' + id, 'w:' + id, 'z:' + id], ['HKEYS', k]); if (f.length && !f.some(q => q.startsWith('g:'))) await baza(['PEXPIRE', k, 1], ['HDEL', PUBLICZNE, kod]); return {}; },
   /* ---------- wspólne miasto: bez pokoi, każdy widzi każdego ----------
-     Wszyscy są w jednym kluczu: pole gracza to jego położenie, a s:<do kogo> to
-     wiadomość. Dwa polecenia oddają wszystko naraz. Kto zamilknie na 20 s, znika. */
+     Wszyscy są w jednym kluczu: pole gracza to jego położenie, s:<do kogo> to
+     wiadomość, a d:<gdzie> to budynek zawalony czołgiem. Dwa polecenia oddają wszystko naraz. Kto zamilknie na 20 s, znika. */
   jazda: async d => {
-    const poz = paczka(d.poz); if (!poz) throw new Blad('dane'); const teraz = Date.now(), stary = zna('miasto', d.id, d.token), id = stary ? d.id : los(8), wpis = ['HSET', MIASTO, id, JSON.stringify({ w: teraz, r: rej(d.rej), p: poz })];
-    const h = mapa((await baza(['HGETALL', MIASTO], ...(stary ? [wpis] : [])))[0]), przed = h[id] ? JSON.parse(h[id]).w : 0, M = miesiac(teraz), l = [], syg = sygnalyDla(h, id), kosz = syg.map(s => s.f), zapis = [];
-    for (const f in h) { if (f[0] === '#') { if (f < M) kosz.push(f); } else if (f.startsWith('s:')) { if (czasSygnalu(f) < teraz - 60000) kosz.push(f); } else if (f !== id) { const q = JSON.parse(h[f]); if (q.w < teraz - ZYJE) kosz.push(f); else l.push({ id: f, rej: q.r, poz: q.p }); } }
+    const poz = paczka(d.poz); if (!poz) throw new Blad('dane'); const teraz = Date.now(), stary = zna('miasto', d.id, d.token), id = stary ? d.id : los(8), runely = domyOd(d.domy), swieze = new Set(runely.map(poleDomu)), wpis = ['HSET', MIASTO, id, JSON.stringify({ w: teraz, r: rej(d.rej), p: poz }), ...runely.flatMap(q => [poleDomu(q), JSON.stringify({ w: teraz, d: q })])];
+    const h = mapa((await baza(['HGETALL', MIASTO], ...(stary ? [wpis] : [])))[0]), przed = h[id] ? JSON.parse(h[id]).w : 0, M = miesiac(teraz), l = [], syg = sygnalyDla(h, id), kosz = syg.map(s => s.f), zapis = [], domy = [];
+    for (const f in h) { if (f.startsWith('d:')) { const q = JSON.parse(h[f]); if (swieze.has(f)) continue; if (q.w < teraz - DOMY_MS) kosz.push(f); else domy.push({ f, ...q }); continue; } if (f[0] === '#') { if (f < M) kosz.push(f); } else if (f.startsWith('s:')) { if (czasSygnalu(f) < teraz - 60000) kosz.push(f); } else if (f !== id) { const q = JSON.parse(h[f]); if (q.w < teraz - ZYJE) kosz.push(f); else l.push({ id: f, rej: q.r, poz: q.p }); } }
     if (+h[M] >= LIMIT_GRY) { if (stary) await baza(['HDEL', MIASTO, id]); throw new Blad('limit', 503); } if (!stary) { if (l.length >= W_MIESCIE) throw new Blad('tlok', 503); zapis.push(wpis); }
+    domy.sort((a, b) => b.w - a.w); for (const q of domy.splice(Math.max(0, DOMOW - swieze.size))) kosz.push(q.f);
     if (kosz.length) zapis.push(['HDEL', MIASTO, ...new Set(kosz)]); if (minuta(przed) !== minuta(teraz)) zapis.push(dolicz(teraz, przed)); if (zapis.length) await baza(...zapis);
-    const dal = g => (g.poz[10] === poz[10] ? 0 : 1e6) + Math.hypot(g.poz[1] - poz[1], g.poz[2] - poz[2]); return { id, ...(stary ? {} : { token: przepustka('miasto', id) }), ile: l.length + 1, gracze: l.sort((a, b) => dal(a) - dal(b)).slice(0, OBOK), sygnaly: syg.map(s => ({ od: s.od, dane: s.dane })) };
+    const dal = g => (g.poz[10] === poz[10] ? 0 : 1e6) + Math.hypot(g.poz[1] - poz[1], g.poz[2] - poz[2]); return { id, ...(stary ? {} : { token: przepustka('miasto', id) }), ile: l.length + 1, gracze: l.sort((a, b) => dal(a) - dal(b)).slice(0, OBOK), domy: domy.filter(q => q.d[0] === poz[10] && q.w > (+d.odD || 0) - 15000).map(q => q.d), sygnaly: syg.map(s => ({ od: s.od, dane: s.dane })) };
   },
   jazdaSygnal: async d => { const kom = String(d.do || ''); if (!zna('miasto', d.id, d.token) || !ID.test(kom) || kom === d.id) throw new Blad('dane'); const dane = sygnalP2P(d.dane), [f] = await baza(['HKEYS', MIASTO]); if (!f.includes(d.id) || !f.includes(kom) || f.filter(q => q.startsWith('s:' + kom + ':')).length >= 60) throw new Blad('dane'); await baza(['HSET', MIASTO, poleSygnalu(kom, Date.now()), JSON.stringify({ od: d.id, dane })]); return {}; },
   jazdaWyjdz: async d => { if (zna('miasto', d.id, d.token)) await baza(['HDEL', MIASTO, d.id]); return {}; },
