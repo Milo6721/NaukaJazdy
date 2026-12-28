@@ -10,7 +10,7 @@ const { randomBytes, createHmac, createHash, pbkdf2Sync, timingSafeEqual } = req
 const { baza, obsluga, Blad, mapa, dostep, miesiac, ID, PRE, MIASTO, LIMIT_GRY, ZYJE } = require('./wyscig.js');
 const DOBA = 86400000, DNI = 30, NA_DOBE = 3000, TERAZ_MS = 150000, SESJA = 7 * DOBA, PROB = 8, PROBY_MS = 900000;
 /* w kodzie jest tylko skrót hasła. Własne hasło ustawia się w Vercelu zmienną AUTOSZKOLA_ADMIN_HASLO, a login zmienną AUTOSZKOLA_ADMIN_LOGIN */
-const SOL = 'da2f226ba8f733f845854a18', SKROT = '6af6cb80580ee64a0c1aece71e5573fa7c6820a79f5256b9642d92d3cdc4d911', RUND = 210000;
+const SOL = '080adce6dadecfaa9433d666', SKROT = '4a1c124103170c98d93d26f16ad991866b0c7ac59d6ed4c8b87adc57e130ed37', RUND = 210000;
 const skrot = (l, h) => pbkdf2Sync(String(l).trim().toLowerCase() + '\n' + h, SOL, RUND, 32, 'sha256');
 let wlasny = null; const wzor = () => { const h = process.env.AUTOSZKOLA_ADMIN_HASLO; if (!h) return Buffer.from(SKROT, 'hex'); const k = (process.env.AUTOSZKOLA_ADMIN_LOGIN || 'admin') + '\n' + h; if (!wlasny || wlasny.k !== k) wlasny = { k, s: skrot(process.env.AUTOSZKOLA_ADMIN_LOGIN || 'admin', h) }; return wlasny.s; };
 const rowne = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); }, podpis = t => createHmac('sha256', dostep().token).update(PRE + t).digest('hex').slice(0, 40);

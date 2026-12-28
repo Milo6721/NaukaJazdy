@@ -5,7 +5,7 @@
    w multiplayerze rozpędza się tak samo jak auto.
    ============================================================ */
 'use strict';
-const KOD_CZOLGU = '2137';
+const KOD_CZOLGU = '0000';
 Object.assign(OSIAGI, {
   czolg: { moc: 62, gran: 4.2, mu: 1.05, prz: 1, ciag: .1, opor: .0062, zm: 1, trawa: .25 },
   czolgRazem: { moc: 200, gran: 8.8, mu: 1.12, prz: 1, ciag: .128, opor: .0009, zm: 1.2, trawa: .25 }
