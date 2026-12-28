@@ -21,7 +21,7 @@ const szalony = {
   gdzie() { const P = ruch.graczPas; if (P) { const i = this.trasa.findIndex((q, n) => { const e = this.odc(n); return e.o === P.o && e.zw === P.zw; }); if (i >= 0) { this.nr = i; this.s = P.s; gra.przezNr = i - 1; } } return P; },
   na(i) { const P = ruch.graczPas; return P && this.nr === i && P.o === this.odc(i).o && P.zw === this.odc(i).zw ? P : null; },
   minal(i, s) { return this.nr > i || this.nr === i && this.s >= s; },
-  sliskosc: () => (pogoda.rodzaj === 'snieg' ? .42 : pogoda.rodzaj === 'deszcz' ? .72 : 1),
+  sliskosc: () => (pogoda.rodzaj === 'snieg' ? .42 : pogoda.rodzaj === 'burza' ? .66 : pogoda.mokro ? .72 : 1),
   /* droga potrzebna na spokojne zatrzymanie, z czasem reakcji */
   stop(a) { const v = Math.abs(gracz.v); return v * v / (2 * (a || 2.8) * this.sliskosc()) + v * .9 + 4; },
   auto(a, b, s, op) {

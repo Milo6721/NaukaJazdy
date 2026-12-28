@@ -4,8 +4,8 @@
    ============================================================ */
 'use strict';
 let scena, kamera, render, slonce, niebo, otocz;
-const swiat = { znaki: [], poswiaty: [], miejsca: [], sygnaly: [], ladowanie: null };
-const pogoda = { rodzaj: 'slonce', noc: false };
+const swiat = { znaki: [], poswiaty: [], lampy: [], miejsca: [], sygnaly: [], ladowanie: null };
+const pogoda = { rodzaj: 'slonce', noc: false, get mokro() { return this.rodzaj === 'deszcz' || this.rodzaj === 'burza'; }, get sucho() { return this.rodzaj === 'slonce' || this.rodzaj === 'mgla'; } };
 
 /* ---------- przeszkody do zderzeń ---------- */
 const siatkaPrzeszkod = new Map(), KP = 16;
@@ -246,12 +246,12 @@ async function wczytajAtlas() {
 function budujSygnalizacje(G) {
   for (const w of Object.values(wezly)) {
     if (w.rodzaj !== 's') continue;
-    w.faza = w.faza0 = rnd() * 40; w.stan = ['zielone', 'czerwone']; w.lampy = [0, 1].map(() => ['#ff2a1f', '#ffb300', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; })); w.pieszy = [0, 1].map(() => ['#ff2a1f', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; }));
+    w.faza = w.faza0 = rnd() * 40; w.glow = [[], []]; w.stan = ['zielone', 'czerwone']; w.lampy = [0, 1].map(() => ['#ff2a1f', '#ffb300', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; })); w.pieszy = [0, 1].map(() => ['#ff2a1f', '#1fd65f'].map(k => { const m = new THREE.MeshBasicMaterial({ color: 0x222222 }); m.userData.k = kolLin(k); return m; }));
     const siatki = {}, daj = m => siatki[m.uuid] || (siatki[m.uuid] = { m, p: new Partia() });
     for (const r of w.ramiona) {
       const o = r.o, zw = -r.zw, q = punktDrogi(o, zw, o.L - r.S + .6, o.u.pol + .7), R = new Rama(q.x, 0, q.z, q.k); /* z ramy: prawo od kierunku jazdy */
       R.walec('metal', 0x4a4e52, 0, -.3, 0, .09, .12, 6.2, 8); const wys = o.u.pol + .7 - o.u.pas; R.pudlo('metal', 0x4a4e52, 0, 5.72, -wys / 2, .12, .12, wys + .3, {});
-      const glowica = (y, z, s) => { R.pudlo('metal', 0x1d2023, 0, y, z, .28 * s, 1.05 * s, .4 * s, {}); w.lampy[r.grupa].forEach((m, i) => { const y0 = y + (.87 - i * .33) * s, P = daj(m).p; const n = 14, c = R.p(-.15 * s, y0, z); for (let e = 0; e < n; e++) { const f = v => R.p(-.15 * s, y0 + Math.sin(v / n * TAU) * .13 * s, z + Math.cos(v / n * TAU) * .13 * s); P.czworokat(c, f(e), f(e + 1), f(e + 1), 0xffffff); } R.pudlo('metal', 0x1d2023, -.2 * s, y0 + .13 * s, z, .16 * s, .025, .3 * s, {}); }); };
+      const glowica = (y, z, s) => { { const c = R.p(-.32 * s, y + .87 * s, z); w.glow[r.grupa].push([c[0], c[1], c[2], q.k, s]); } R.pudlo('metal', 0x1d2023, 0, y, z, .28 * s, 1.05 * s, .4 * s, {}); w.lampy[r.grupa].forEach((m, i) => { const y0 = y + (.87 - i * .33) * s, P = daj(m).p; const n = 14, c = R.p(-.15 * s, y0, z); for (let e = 0; e < n; e++) { const f = v => R.p(-.15 * s, y0 + Math.sin(v / n * TAU) * .13 * s, z + Math.cos(v / n * TAU) * .13 * s); P.czworokat(c, f(e), f(e + 1), f(e + 1), 0xffffff); } R.pudlo('metal', 0x1d2023, -.2 * s, y0 + .13 * s, z, .16 * s, .025, .3 * s, {}); }); };
       glowica(2.5, 0, 1); glowica(5.0, -wys, 1.25);
       for (const b of [-1, 1]) for (const [ds, zn] of [[-.2, 1], [5.8, -1]]) { const e = punktDrogi(o, r.zw, r.T + 2.9, b * (o.u.pol + .55)), S = new Rama(e.x, 0, e.z, e.k + (b > 0 ? Math.PI / 2 : -Math.PI / 2)); if (ds > 0) continue; S.walec('metal', 0x4a4e52, .9, -.3, 0, .05, .05, 3, 6); S.pudlo('metal', 0x1d2023, .9, 2.1, 0, .22, .55, .26, {}); w.pieszy[r.grupa].forEach((m, i) => { const y = 2.5 - i * .25, P = daj(m).p; P.czworokat(S.p(.78, y - .09, -.09), S.p(.78, y - .09, .09), S.p(.78, y + .09, .09), S.p(.78, y + .09, -.09), 0xffffff); }); }
       dodajPrzeszkode({ x: q.x, z: q.z, r: .12 });
@@ -314,7 +314,7 @@ function budujRoboty() {
   R.pudlo('mur', 0x6f5b44, -5.5, 0, .2, 3, .55, 1.8, {}); R.pudlo('mur', 0x5d4c39, -5.4, .5, .2, 2, .5, 1.1, {});
 }
 function budujLatarnie() {
-  for (const o of odcinki) { const u = o.u; if (!u.chodnik) continue; let i = 0; for (let s = ramieOd(wezly[o.a], o).S + 4; s < o.L - ramieOd(wezly[o.b], o).S; s += 29, i++) { const zw = u.tram ? 1 : (i % 2 ? 1 : -1); for (const z of u.tram ? [1, -1] : [zw]) { if (glebokoscZatoki(o, z, s)) continue; const q = punktDrogi(o, z, z > 0 ? s : o.L - s, u.pol + .5), R = new Rama(q.x, 0, q.z, q.k), h = u.zamieszkania ? 4.6 : 7.6; R.walec('metal', 0x5a6065, 0, -.3, 0, .055, .1, h + .3, 6); R.pudlo('metal', 0x5a6065, 0, h, -.8, .08, .07, 1.7, {}); R.pudlo('lampa', 0xffffff, 0, h - .1, -1.55, .24, .09, .62, {});
+  for (const o of odcinki) { const u = o.u; if (!u.chodnik) continue; let i = 0; for (let s = ramieOd(wezly[o.a], o).S + 4; s < o.L - ramieOd(wezly[o.b], o).S; s += 29, i++) { const zw = u.tram ? 1 : (i % 2 ? 1 : -1); for (const z of u.tram ? [1, -1] : [zw]) { if (glebokoscZatoki(o, z, s)) continue; const q = punktDrogi(o, z, z > 0 ? s : o.L - s, u.pol + .5), R = new Rama(q.x, 0, q.z, q.k), h = u.zamieszkania ? 4.6 : 7.6; R.walec('metal', 0x5a6065, 0, -.3, 0, .055, .1, h + .3, 6); R.pudlo('metal', 0x5a6065, 0, h, -.8, .08, .07, 1.7, {}); R.pudlo('lampa', 0xffffff, 0, h - .1, -1.55, .24, .09, .62, {}); swiat.lampy.push(R.p(0, h - .2, -1.55));
         const P = partia('poswiata', q.x, q.z), r = h * 1.15, c = R.p(0, .03, -2); P.czworokat([c[0] - r, .03, c[2] + r], [c[0] + r, .03, c[2] + r], [c[0] + r, .03, c[2] - r], [c[0] - r, .03, c[2] - r], 0xffffff, undefined, [0, 1, 0]); dodajPrzeszkode({ x: q.x, z: q.z, r: .1 }); } } }
 }
 
@@ -366,9 +366,9 @@ function budujPlac(G) {
 
 /* ---------- niebo, światło, pogoda ---------- */
 function budujNiebo() {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gora: { value: new THREE.Color() }, dol: { value: new THREE.Color() }, slo: { value: new THREE.Vector3() }, kSlo: { value: new THREE.Color() }, chm: { value: .5 }, kChm: { value: new THREE.Color() }, gw: { value: 0 }, t: { value: 0 } },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gora: { value: new THREE.Color() }, dol: { value: new THREE.Color() }, slo: { value: new THREE.Vector3() }, kSlo: { value: new THREE.Color() }, chm: { value: .5 }, kChm: { value: new THREE.Color() }, gw: { value: 0 }, t: { value: 0 }, blask: { value: new THREE.Color(0, 0, 0) }, kieB: { value: new THREE.Vector3(1, 0, 0) } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w * .99999; }',
-    fragmentShader: `varying vec3 v; uniform vec3 gora, dol, slo, kSlo, kChm; uniform float chm, gw, t;
+    fragmentShader: `varying vec3 v; uniform vec3 gora, dol, slo, kSlo, kChm, blask, kieB; uniform float chm, gw, t;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
       float fb(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+7.; a*=.5; } return s; }
@@ -376,7 +376,7 @@ function budujNiebo() {
         c += kSlo * (pow(s, 900.) * 6. + pow(s, 40.) * .22 + pow(s, 6.) * .1);
         if (d.y > .02) { vec2 p = d.xz / (d.y + .16) * 1.3 + t * .004; float f = smoothstep(1. - chm, 1.28 - chm, fb(p)); float cien = fb(p + slo.xz * .16); c = mix(c, kChm * (1.12 - .42 * cien), f * smoothstep(.02, .2, d.y) * .92); }
         if (gw > .5) c += step(.9975, h(floor(d.xz / (d.y + .3) * 190.))) * step(.08, d.y) * .8;
-        gl_FragColor = vec4(c, 1.);
+        c += blask * (.35 + 1.5 * pow(max(dot(d, kieB), 0.), 4.)); gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }` });
@@ -386,35 +386,37 @@ const PORY = {
   slonce: { gora: 0x2f74c4, dol: 0xbfd9ec, chm: .46, kChm: 0xffffff, mgla: [220, 760], sl: 0xfff0d2, moc: 2.2, amb: .85, zie: 0x9a977f, nie: 0xcfdcea },
   deszcz: { gora: 0x6f7d88, dol: 0xa9b3ba, chm: .96, kChm: 0x9aa5ad, mgla: [90, 420], sl: 0xdfe6ea, moc: .75, amb: .95, zie: 0x6d7160, nie: 0xc3ced6 },
   snieg: { gora: 0x93a2b0, dol: 0xd3dbe2, chm: .9, kChm: 0xc9d2da, mgla: [80, 430], sl: 0xf4f1ea, moc: 1.05, amb: .92, zie: 0xb9c2cc, nie: 0xd2dce6 },
+  burza: { gora: 0x38424d, dol: 0x7f8b95, chm: 1, kChm: 0x66727d, mgla: [45, 330], sl: 0xc9d3dc, moc: .42, amb: .95, zie: 0x5b6053, nie: 0x9fabb8 },
+  mgla: { gora: 0xc3cacf, dol: 0xc3cacf, chm: 0, kChm: 0xc3cacf, mgla: [1, 90], sl: 0xf1f0ea, moc: .55, amb: 1.12, zie: 0x8f918a, nie: 0xd3d9dd },
   noc: { gora: 0x060b18, dol: 0x141e33, chm: .35, kChm: 0x1a2236, mgla: [60, 380], sl: 0xb4c2de, moc: .28, amb: .95, zie: 0x2b2f3a, nie: 0x4b566e }
 };
 let pmrem = null, mapaOtoczenia = null;
 function ustawPogode(rodzaj, noc, wlasne) {
-  pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; }
+  pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; if (rodzaj === 'burza') { p.mgla = [30, 220]; p.kChm = 0x141b2b; } if (rodzaj === 'mgla') { p.mgla = [1, 76]; p.chm = 0; p.gora = 0x1b212b; p.dol = 0x232a35; } } const mok = pogoda.mokro;
   const u = niebo.material.uniforms; u.gora.value.copy(kolLin(p.gora)); u.dol.value.copy(kolLin(p.dol)); u.kChm.value.copy(kolLin(p.kChm)); u.chm.value = p.chm; u.gw.value = noc && rodzaj === 'slonce' ? 1 : 0; u.kSlo.value.copy(kolLin(p.sl)).multiplyScalar(rodzaj === 'slonce' && !noc ? 1 : noc ? .12 : .08);
   const kie = swiat.kieSlonca = new THREE.Vector3(...(p.kie || [noc ? -.4 : .55, .72, noc ? .5 : .42])).normalize(); u.slo.value.copy(kie);
   scena.fog.color.copy(kolLin(p.dol)); scena.fog.near = p.mgla[0]; scena.fog.far = p.mgla[1]; slonce.color.copy(kolLin(p.sl)); slonce.intensity = p.moc; otocz.color.copy(kolLin(p.nie)); otocz.groundColor.copy(kolLin(p.zie)); otocz.intensity = p.amb;
-  POGODA.uSnieg.value = rodzaj === 'snieg' ? 1 : 0; POGODA.uMokro.value = rodzaj === 'deszcz' ? 1 : 0; MAT.droga.roughness = rodzaj === 'deszcz' ? .32 : .92; MAT.droga.envMapIntensity = rodzaj === 'deszcz' ? .55 : .22; mapaSniegu.image.data.fill(150); mapaSniegu.needsUpdate = true;
+  POGODA.uSnieg.value = rodzaj === 'snieg' ? 1 : 0; POGODA.uMokro.value = mok ? 1 : 0; MAT.droga.roughness = mok ? .32 : .92; MAT.droga.envMapIntensity = mok ? .55 : .22; mapaSniegu.image.data.fill(150); mapaSniegu.needsUpdate = true;
   MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
   render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? .82 : .9;
   if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; } otoczka.stare = true;
-  ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
+  aura.ustaw(p); ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
 }
 /* deszcz i śnieg wokół kamery */
 let opad = null; const OPAD_R = 34;
 function ustawOpad(rodzaj) {
-  if (opad) { scena.remove(opad); opad.geometry.dispose(); opad.material.dispose(); opad = null; } if (rodzaj === 'slonce') return;
-  const sn = rodzaj === 'snieg', n = sn ? 5200 : 2600, p = new Float32Array(n * (sn ? 3 : 6));
-  for (let i = 0; i < n; i++) { const x = losuj(-OPAD_R, OPAD_R), y = losuj(0, 26), z = losuj(-OPAD_R, OPAD_R); if (sn) p.set([x, y, z], i * 3); else p.set([x, y, z, x + .05, y + .75, z], i * 6); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const U = { t: { value: 0 }, sr: { value: new THREE.Vector3() }, kol: { value: sn ? new THREE.Color(1, 1, 1) : new THREE.Color(.75, .82, .88) }, noc: { value: pogoda.noc ? .55 : 1 } };
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: `uniform float t; uniform vec3 sr; varying float a; void main(){ vec3 p = position; float R = ${OPAD_R}.; ${sn ? 'p.y = mod(p.y - t * (1.5 + fract(p.x * 7.) * .9), 26.); p.x += sin(t * .9 + p.z * 3.) * .7 + t * .8; p.z += cos(t * .7 + p.x) * .5;' : 'float d = position.y - mod(position.y, .75); p.y = position.y - mod(t * 21. + fract(position.z * 5.) * 26., 26.); if (p.y < 0.) p.y += 26.;'}
-      p.x = mod(p.x - sr.x + R, 2. * R) - R + sr.x; p.z = mod(p.z - sr.z + R, 2. * R) - R + sr.z; vec4 q = modelViewMatrix * vec4(p, 1.); a = smoothstep(${OPAD_R}., 12., -q.z) * smoothstep(.6, 2.2, -q.z); gl_Position = projectionMatrix * q; ${sn ? 'gl_PointSize = clamp(74. / -q.z, 1.6, 9.);' : ''} }`,
-    fragmentShader: `uniform vec3 kol; uniform float noc; varying float a; void main(){ ${sn ? 'float r = length(gl_PointCoord - .5); if (r > .5) discard; gl_FragColor = vec4(kol * noc, a * smoothstep(.5, .15, r) * .95);' : 'gl_FragColor = vec4(kol * noc, a * .34);'} }` });
+  if (opad) { scena.remove(opad); opad.geometry.dispose(); opad.material.dispose(); opad = null; } if (pogoda.sucho) return;
+  const sn = rodzaj === 'snieg', bu = rodzaj === 'burza', n = sn ? 5200 : bu ? zapis.ust.jakosc === 'niska' ? 3400 : 6000 : 2900, p = new Float32Array(n * (sn ? 3 : 6)), kon = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { const x = losuj(-OPAD_R, OPAD_R), y = losuj(0, 26), z = losuj(-OPAD_R, OPAD_R); if (sn) p.set([x, y, z], i * 3); else { p.set([x, y, z, x, y, z], i * 6); kon[i * 2 + 1] = 1; } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); if (!sn) g.setAttribute('aKon', new THREE.BufferAttribute(kon, 1)); const U = { t: { value: 0 }, wi: { value: new THREE.Vector2(.07, 0) }, sr: { value: new THREE.Vector3() }, kol: { value: sn ? new THREE.Color(1, 1, 1) : new THREE.Color(.75, .82, .88) }, noc: { value: pogoda.noc ? .55 : 1 } };
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: `uniform float t; uniform vec3 sr; uniform vec2 wi; ${sn ? '' : 'attribute float aKon;'} varying float a; void main(){ vec3 p = position; float R = ${OPAD_R}.; ${sn ? 'p.y = mod(p.y - t * (1.5 + fract(p.x * 7.) * .9), 26.); p.x += sin(t * .9 + p.z * 3.) * .7 + t * .8; p.z += cos(t * .7 + p.x) * .5;' : `p.y = mod(position.y - t * ${bu ? '27.' : '21.'} - fract(position.z * 5.) * 26., 26.);`}
+      p.x = mod(p.x - sr.x + R, 2. * R) - R + sr.x; p.z = mod(p.z - sr.z + R, 2. * R) - R + sr.z; ${sn ? '' : `p.y += aKon * ${bu ? '1.15' : '.8'}; p.xz -= wi * p.y;`} vec4 q = modelViewMatrix * vec4(p, 1.); a = smoothstep(${OPAD_R}., 12., -q.z) * smoothstep(.6, 2.2, -q.z); gl_Position = projectionMatrix * q; ${sn ? 'gl_PointSize = clamp(74. / -q.z, 1.6, 9.);' : ''} }`,
+    fragmentShader: `uniform vec3 kol; uniform float noc; varying float a; void main(){ ${sn ? 'float r = length(gl_PointCoord - .5); if (r > .5) discard; gl_FragColor = vec4(kol * noc, a * smoothstep(.5, .15, r) * .95);' : `gl_FragColor = vec4(kol * noc, a * ${bu ? '.42' : '.36'});`} }` });
   opad = sn ? new THREE.Points(g, m) : new THREE.LineSegments(g, m); opad.frustumCulled = false; opad.renderOrder = 6; scena.add(opad);
 }
 function aktualizujPogode(dt, cx, cz) {
   if (gra.gotowe !== false) odswiezOdbicia(); wybierzDrzewa(cx, cz); plynieWoda(dt);
-  niebo.position.set(kamera.position.x, 0, kamera.position.z); niebo.material.uniforms.t.value += dt; if (opad) { opad.material.uniforms.t.value += dt; opad.material.uniforms.sr.value.copy(kamera.position); }
+  niebo.position.set(kamera.position.x, 0, kamera.position.z); niebo.material.uniforms.t.value += dt; if (opad) { opad.material.uniforms.t.value += dt; opad.material.uniforms.sr.value.copy(kamera.position); if (pogoda.rodzaj === 'burza') opad.material.uniforms.wi.value.set(.12 + aura.wiatr * .3, .05 + aura.wiatr * .1); } aura.krok(dt);
   const k = 2048 / 150, x = Math.round(cx * k / 8) * 8 / k, z = Math.round(cz * k / 8) * 8 / k; slonce.target.position.set(x, 0, z); slonce.position.set(x, 0, z).addScaledVector(swiat.kieSlonca, 190);
 }
 

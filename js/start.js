@@ -24,8 +24,8 @@ function rysujStrzalki() {
 /* ---------- start lekcji ---------- */
 let autaParking = [];
 function zacznij(L, nr) {
-  dzwiek.start(); kontrola.sprzataj(); gra.lekcja = L; gra.etapy = etapyLekcji(L); gra.etap = 0; const T = L.trasy ? losEl(LEKCJE.filter(q => q.dz === 'trasy' && !q.kolej)) : L; gra.cele = T.cele || []; gra.start = T.start; gra.nr = nr; gra.czas = 0; gra.celNr = 0; gra.przezNr = -1; gra.stoi = 0; rada.zeruj(); gra.sportP = false; gra.dyst = 0; gra.przezSkrzyzowanie = 0; gra.trasa = []; gra.cel = gra.celP = null; gra.podp = {}; gra.radaT = 6; gra.radaNr = 0; gra.wynik = null; gra.duch = false; gra.trudne = 0; gra.awT = 0; fizyka.odNowa();
-  const pg = L.pogoda || zapis.ust.pogoda, noc = L.noc || zapis.ust.noc; if (pogoda.rodzaj !== pg || pogoda.noc !== !!noc || pg === 'snieg') ustawPogode(pg, noc);
+  dzwiek.start(); kontrola.sprzataj(); gra.lekcja = L; gra.etapy = etapyLekcji(L); gra.etap = 0; const T = L.trasy ? losEl(LEKCJE.filter(q => q.dz === 'trasy' && !q.kolej)) : L; gra.cele = T.cele || []; gra.start = T.start; gra.nr = nr; gra.czas = 0; gra.celNr = 0; gra.przezNr = -1; gra.stoi = 0; rada.zeruj(); gra.sportP = gra.pogP = false; gra.dyst = 0; gra.przezSkrzyzowanie = 0; gra.trasa = []; gra.cel = gra.celP = null; gra.podp = {}; gra.radaT = 6; gra.radaNr = 0; gra.wynik = null; gra.duch = false; gra.trudne = 0; gra.awT = 0; fizyka.odNowa();
+  const pg = L.typ === 'ulica' && ['burza', 'mgla', 'deszcz'].includes(zapis.ust.pogoda) ? zapis.ust.pogoda : L.pogoda || zapis.ust.pogoda, noc = L.noc || zapis.ust.noc; if (pogoda.rodzaj !== pg || pogoda.noc !== !!noc || pg === 'snieg') ustawPogode(pg, noc);
   sedzia.zerowanie(); ustawEtap(); if (gra.stan !== 'kontrola') { ui.jazda(L); dzwiek.wlacz(true); }
 }
 /* „Przestrzegaj zasady” w ustawieniach: po wyłączeniu nikt nie ocenia jazdy. Egzamin, plac i crazy lekcja oceniają zawsze */
@@ -147,7 +147,7 @@ function pilnujTrybu(dt) {
 const krokSwiata = dt => (gra.mod && gra.mod.ruchy ? gra.mod.ruchy(dt) : krokRuchu(dt));
 function krokGry(dt) {
   const M = gra.mod, wl = M && M.swiat; pancer.przed(); if (gra.pilot) gra.pilot(); else czytajSterowanie(); if (gracz.tonie) Object.assign(st, { gaz: 0, ham: 0, skret: 0 }); dzialo.spust(dt); gra.czas += dt; const P = ruch.graczPas, poza = wl ? M.poza(gracz) : !naPlacu() && !_wg && P && P.odl > P.o.u.pol + .4 && !swiat.miejsca.some(m => Math.hypot(m.x - gracz.x, m.z - gracz.z) < 6); gracz.krok(dt, st, poza); gra.dyst += Math.abs(gracz.v) * dt; efektyJazdy(gracz, dt, poza); szalony.krok(dt); pilnujTrybu(dt); pilnujSkrzyni(dt); if (naPlacu()) poPlacu(gracz); else if (wl && M.poDrodze) M.poDrodze(gracz, dt); else if (wl) { gracz.wys = M.wysokosc ? M.wysokosc(gracz) : 0; gracz.pochyl = gracz.bokiem = gracz.spad = 0; } else { if (!gracz.tonie) poTerenie(gracz, dt, poza); krokWody(gracz, dt); } krokSwiata(dt); crash.krok(dt); pancer.krok(dt); if (!wl && !ruch.graczPas && !_wg && !naPlacu()) { const dal = gracz.czolg ? 170 : 58, n = najblizszaDroga(gracz.x, gracz.z, undefined, dal + 12); if (!gracz.tonie && (!n || n.odl > dal)) { ui.komunikat('Wracamy na drogę.'); ustawNaPasie(); } }
-  sedzia.krok(dt); if (!M) krokNawigacji(); krokCelu(dt); for (const z of ruch.zdarzenia.splice(0)) if (z.typ === 'dzwonek' && Math.hypot(z.x - gracz.x, z.z - gracz.z) < 60) dzwiek.dzwonek();
+  if (!gra.pogP && gra.czas > 1.5) { gra.pogP = true; const t = aura.rada(); if (t && !naPlacu()) ui.komunikat(t, '', 5200); } sedzia.krok(dt); if (!M) krokNawigacji(); krokCelu(dt); for (const z of ruch.zdarzenia.splice(0)) if (z.typ === 'dzwonek' && Math.hypot(z.x - gracz.x, z.z - gracz.z) < 60) dzwiek.dzwonek();
 }
 function klatka(t) {
   requestAnimationFrame(klatka); let dt = Math.min(.1, (t - ostT) / 1000 || 0); ostT = t; if (gra.test) return; if (Math.abs(dt - KROK) < .004) dt = KROK; obraz(dt);

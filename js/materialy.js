@@ -4,7 +4,7 @@
    ============================================================ */
 'use strict';
 const POGODA = {            // wspólne dla wszystkich materiałów
-  uSnieg: { value: 0 }, uMokro: { value: 0 }, uMapa: { value: null }, uBiel: { value: new THREE.Color(0.86, 0.9, 0.97) }
+  uSnieg: { value: 0 }, uMokro: { value: 0 }, uKaluze: { value: 0 }, uWiatr: { value: 0 }, uCzas: { value: 0 }, uMapa: { value: null }, uBiel: { value: new THREE.Color(0.86, 0.9, 0.97) }
 };
 const SWIAT_X = 1500, SWIAT_Z = 1400;       // obszar mapy śniegu na jezdniach (m)
 const MAPA_N = 1024;
@@ -23,20 +23,25 @@ function tekstura(c, powt) {
 /* śnieg osiada na wszystkim, co jest zwrócone ku górze */
 function zeSniegiem(m, droga, korona) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, POGODA);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSn; varying vec3 vWp;' + (droga ? 'attribute vec2 aBok; varying vec2 vBok;' : '') + (korona ? 'varying vec3 vLn;' : ''))
+    Object.assign(s.uniforms, POGODA); if (droga) s.uniforms.uMiasto = ODBICIA.uMiasto;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSn; varying vec3 vWp;' + (droga ? 'attribute vec2 aBok; varying vec2 vBok;' : '') + (korona ? 'varying vec3 vLn; uniform float uWiatr, uCzas;' : ''))
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 nS = objectNormal; vec4 pS = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
           nS = mat3(instanceMatrix) * nS; pS = instanceMatrix * pS;
         #endif
-        vSn = normalize(mat3(modelMatrix) * nS).y; vWp = (modelMatrix * pS).xyz;` + (droga ? 'vBok = aBok;' : '') + (korona ? 'vLn = normalize(mat3(modelMatrix) * nS);' : ''));
+        vSn = normalize(mat3(modelMatrix) * nS).y; vWp = (modelMatrix * pS).xyz;` + (droga ? 'vBok = aBok;' : '') + (korona ? `vLn = normalize(mat3(modelMatrix) * nS);
+        /* na wietrze korony się kołyszą, a pnie przy ziemi stoją */
+        if (uWiatr > 0.) { float wW = uWiatr * .0055 * max(0., transformed.y) * min(transformed.y, 9.); transformed.x += wW * (.5 + sin(uCzas * 1.7 + vWp.x * .21 + vWp.z * .13) + .4 * sin(uCzas * 4.1 + vWp.z * .6 + position.y)); transformed.z += wW * .6 * sin(uCzas * 1.3 + vWp.z * .19 + position.y * .3); }` : ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying float vSn; varying vec3 vWp; uniform float uSnieg, uMokro; uniform vec3 uBiel; uniform sampler2D uMapa;
+        varying float vSn; varying vec3 vWp; uniform float uSnieg, uMokro, uKaluze, uCzas; uniform vec3 uBiel; uniform sampler2D uMapa;
         ${droga ? 'varying vec2 vBok;' : ''} ${korona ? 'varying vec3 vLn;' : ''}
         float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
         float szum(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-          return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }`)
+          return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+        ${droga ? `uniform samplerCube uMiasto;
+        /* kręgi od kropli na wodzie */
+        vec2 kregi(vec2 p){ vec2 o = vec2(0.); for (int i = 0; i < 2; i++) { float n = float(i); vec2 q = p * (1.7 + .8 * n) + n * 7.3, c = floor(q); float h = h2(c + n * 3.1), w = fract(uCzas * (1.1 + h * .6) + h * 9.); vec2 s = fract(q) - .5 - (vec2(h2(c + 1.3), h2(c + 2.9)) - .5) * .45; float r = length(s), e = r - w * .3; o += s / max(r, .02) * sin(e * 60.) * (1. - smoothstep(0., .07, abs(e))) * (1. - w); } return o; }` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float nSn = szum(vWp.xz * 1.7) * .6 + szum(vWp.xz * 6.) * .4;
         ${korona ? `float li = szum(vWp.xz * 3. + vWp.y * 2.); diffuseColor.rgb *= .8 + .28 * li; if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.35, .55, .1))), diffuseColor.rgb, .7); if (vColor.g > vColor.r * 1.02) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34,.32,.3) * (.5 + .6 * li), uSnieg * (vColor.b > vColor.g * .285 ? .25 : .7)); float dg = 1.;` : ''}
@@ -57,10 +62,16 @@ function zeSniegiem(m, droga, korona) {
         float lv = texture2D(uMapa, vec2(vWp.x / ${SWIAT_X}. + .5, vWp.z / ${SWIAT_Z}. + .5)).r;
         float ab = abs(vBok.x);
         float slad = vBok.y < -.5 ? .35 : 1. - smoothstep(.12, .42, min(abs(ab - vBok.y + .78), abs(ab - vBok.y - .78)));
+        /* kałuże: w zagłębieniach i w koleinach */
+        float kal = 0.; if (uKaluze > 0.) { float kN = szum(vWp.xz * .17 + 3.) * .6 + szum(vWp.xz * .61) * .28 + szum(vWp.xz * 2.1) * .12 + .07 * (vBok.y < -.5 ? 0. : slad); kal = smoothstep(.73 - .135 * uKaluze, .82 - .135 * uKaluze, kN); diffuseColor.rgb *= 1. - .55 * kal; }
         float sn = uSnieg * smoothstep(.32, .62, lv - slad * .42 + (nSn - .5) * .75);
         diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .3 * uSnieg), uBiel * (.8 + .2 * nSn), sn * .93);`
         : `float sn = uSnieg * smoothstep(.32, .7, vSn + (nSn - .5) * ${korona ? '1.1' : '.35'}) ${korona ? '* .7' : ''};
         diffuseColor.rgb = mix(diffuseColor.rgb, uBiel * (.9 + .1 * nSn), sn);`}`);
+    if (droga) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .1, kal);')
+      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#ifdef STANDARD\nradiance *= 1. - .85 * kal;\n#endif')
+      /* w kałuży odbija się ta sama ulica co w szybach */
+      .replace('#include <encodings_fragment>', '#include <encodings_fragment>\n#ifdef STANDARD\nif (kal > .01) { vec3 kamW = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz, Vk = vWp - kamW; float dK = length(Vk); Vk /= dK; vec2 kr = dK < 30. ? kregi(vWp.xz) * .1 * uKaluze * (1. - smoothstep(9., 30., dK)) : vec2(0.); vec3 Nk = normalize(vec3(kr.x + .012 * (szum(vWp.xz * 3. + uCzas * 1.7) - .5), 1., kr.y)), Rk = reflect(Vk, Nk); Rk.y = abs(Rk.y) + .03; float Fk = .05 + .95 * pow(1. - max(0., -dot(Vk, Nk)), 3.2); gl_FragColor.rgb = mix(gl_FragColor.rgb, textureCube(uMiasto, Rk).rgb, kal * Fk * .9); }\n#endif');
   };
   if (korona) { const st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace(/\( gl_FrontFacing \) \? vLightFront : vLightBack/g, '( vLightFront + vLightBack * .7 )').replace(/gl_FrontFacing/g, 'true').replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1. + .7 * smoothstep(30., 200., distance(-transpose(mat3(viewMatrix)) * viewMatrix[3].xyz, vWp)); if (diffuseColor.a < .42) discard; diffuseColor.a = 1.;'); }; }
   m.customProgramCacheKey = () => (droga ? 'droga' : korona ? 'korona' : 'snieg');

@@ -47,12 +47,12 @@ function czyscEfekty() { if (slady.m) { slady.m.geometry.attributes.aA.array.fil
 /* co leci spod kół gracza */
 let _tCz = 0;
 function efektyJazdy(g, dt, poza) {
-  const V = Math.abs(g.v), c = Math.cos(g.k), s = Math.sin(g.k), y = (g.wys || 0) + .02, sucho = pogoda.rodzaj === 'slonce', buks = g.buksuje || 0, sl = Math.max(g.poslizg > .35 ? g.poslizg : 0, g.ham > .92 && V > 7 ? .55 : 0, st.recz && V > 3 ? .8 : 0, buks);
+  const V = Math.abs(g.v), c = Math.cos(g.k), s = Math.sin(g.k), y = (g.wys || 0) + .02, sucho = pogoda.sucho, buks = g.buksuje || 0, sl = Math.max(g.poslizg > .35 ? g.poslizg : 0, g.ham > .92 && V > 7 ? .55 : 0, st.recz && V > 3 ? .8 : 0, buks);
   _tCz += dt; const czas = _tCz > .028; if (czas) _tCz = 0;
   const cz = g.czolg, tl = cz ? 2.7 : 1.22, bk = cz ? 1.45 : .74, sG = cz && V > .6 ? .3 : 0; [-1, 1].forEach((b, i) => {
     const x = g.x - c * tl - s * b * bk, z = g.z - s * tl + c * b * bk; slad(i, x, z, cz ? .02 + (g.wys || 0) - pancer.dy : y, sG && !poza && pogoda.rodzaj !== 'snieg' ? sG : sl > 0 && !poza && pogoda.rodzaj !== 'snieg' ? sl * (sucho ? .62 : .25) : 0); if (!czas) return;
     if (pogoda.rodzaj === 'snieg') { if (V > 5 || sl > .3 && V > 1) czastka(x, .15, z, rozrzut(.7) - c * V * .1, losuj(.4, 1.3) + V * .03, rozrzut(.7) - s * V * .1, losuj(.5, 1.1), .25, 1.1 + V * .03, K_SNIEG, .4, 1.2, 1); }
-    else if (pogoda.rodzaj === 'deszcz') { if (V > 7) czastka(x, .15, z, rozrzut(.6) + c * V * .3, losuj(.4, 1.1) + V * .02, rozrzut(.6) + s * V * .3, .55, .2, 1 + V * .03, K_WODA, .16, 1.5, 1); }
+    else if (pogoda.mokro) { if (V > 7) czastka(x, .15, z, rozrzut(.6) + c * V * .3, losuj(.4, 1.1) + V * .02, rozrzut(.6) + s * V * .3, .55, .2, 1 + V * .03, K_WODA, .16, 1.5, 1); }
     else if (poza) { if (V > 3) czastka(x, .15, z, rozrzut(.8), losuj(.3, 1.2), rozrzut(.8), losuj(.8, 1.6), .35, 1.9, K_KURZ, .34, -.1, .9); }
     if (sucho && !poza && !cz && sl > .3 && (V > 3 || buks)) czastka(x, .14, z, rozrzut(.6) + c * g.v * .12, losuj(.25, .8), rozrzut(.6) + s * g.v * .12, losuj(.9, 1.8), .35, 2.4, K_DYM, .2 + sl * .2, -.25, 1);
   });
@@ -86,7 +86,7 @@ function rosnie(x, z) {
   if (odlegloscOd(KOLEJ, x, z) < 4.6 || odlegloscOd(RZEKA, x, z) < RZEKA_SZER + 6.5 || naPlaskim(x, z)) return false; for (const q of przeszkodyPrzy(x, z)) if (!q.r && wypchnij(q, x, z, .55)) return false; return true;
 }
 function krokTrawy(dt, x, z, wszystko) {
-  const M = TR.m; if (!M) return; const w = zapis.ust.jakosc !== 'niska'; M.visible = TR.kw.visible = w; if (!w) return; TR.u.czas.value += dt; TR.u.kam.value.set(x, 0, z); if (TR.pog !== pogoda.rodzaj) { TR.pog = pogoda.rodzaj; TR.klucz.fill(null); } const n = TR.n, o = TR.odst, ci = Math.floor(x / o), cj = Math.floor(z / o), pol = n >> 1; let zost = wszystko ? 1e9 : 420, zm = false; const sn = pogoda.rodzaj === 'snieg';
+  const M = TR.m; if (!M) return; const w = zapis.ust.jakosc !== 'niska'; M.visible = TR.kw.visible = w; if (!w) return; TR.u.czas.value += dt * (pogoda.rodzaj === 'burza' ? 2.3 : 1); TR.u.kam.value.set(x, 0, z); if (TR.pog !== pogoda.rodzaj) { TR.pog = pogoda.rodzaj; TR.klucz.fill(null); } const n = TR.n, o = TR.odst, ci = Math.floor(x / o), cj = Math.floor(z / o), pol = n >> 1; let zost = wszystko ? 1e9 : 420, zm = false; const sn = pogoda.rodzaj === 'snieg';
   for (let a = 0; a < n && zost > 0; a++) for (let b = 0; b < n && zost > 0; b++) {
     const i = ci - pol + a, j = cj - pol + b, nr = ((i % n) + n) % n * n + ((j % n) + n) % n, kl0 = i * 4096 + j; if (TR.klucz[nr] === kl0) continue; TR.klucz[nr] = kl0; zost--; zm = true; const X = (i + rozsyp(i, j, 1)) * o, Z = (j + rozsyp(i, j, 2)) * o, r = rozsyp(i, j, 3), T0 = (!sn || r < .3) && rosnie(X, Z) ? wysTerenu(X, Z) : null, T = T0 && T0.las > .5 && r > .16 ? null : T0, S = T ? (.65 + rozsyp(i, j, 4) * .75) * (sn ? .7 : 1) : 0;
     _tm.compose(_tp.set(X, T ? T.y : -9, Z), _tq.setFromAxisAngle(_ty, r * 6.3), _ts.set(S, S * (.7 + rozsyp(i, j, 5) * .7), S)); M.setMatrixAt(nr, _tm); if (T) { const v = .95 + rozsyp(i, j, 6) * .4; if (sn) _tc.setRGB(.62, .56, .4); else _tc.setRGB(T.kol[0] * v, T.kol[1] * v, T.kol[2] * v * .92); M.setColorAt(nr, _tc); }

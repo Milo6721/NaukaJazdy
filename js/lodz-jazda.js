@@ -26,7 +26,7 @@ const lodz = {
   async siec() { if (!LS.gotowa) { if (typeof LODZ_SIEC === 'undefined') await Promise.all([wczytajSkrypt('js/lodz/siec.js'), typeof LODZ_WYS === 'undefined' && wczytajSkrypt('js/lodz/teren.js').catch(() => 0)]); if (typeof LODZ_WYS !== 'undefined') WYS.wczytaj(LODZ_WYS); rozpakujSiec(); } },
   kafel(cx, cz) { return Math.floor(cx / 6) + '_' + Math.floor(cz / 6); },
   dane(cx, cz) { const k = this.kafel(cx, cz); if (!LS.kafle.has(k)) return null; const d = LODZ_KAFLE[k]; if (!d) { wczytajSkrypt('js/lodz/k' + k + '.js').catch(() => { this.brak = performance.now(); }); return undefined; } return d[((cz % 6) + 6) % 6 * 6 + ((cx % 6) + 6) % 6] || null; },
-  zasieg() { return zapis.ust.jakosc === 'niska' || scena.fog.far < 450 ? 430 : 620; },
+  zasieg() { return zapis.ust.jakosc === 'niska' || scena.fog.far < 450 ? (pogoda.rodzaj === 'mgla' ? 330 : 430) : 620; },
   potrzebne(x, z) { const R = this.zasieg(), l = []; for (let a = Math.floor((x - R) / LK); a <= Math.floor((x + R) / LK); a++) for (let b = Math.floor((z - R) / LK); b <= Math.floor((z + R) / LK); b++) { const dx = Math.max(0, a * LK - x, x - (a + 1) * LK), dz = Math.max(0, b * LK - z, z - (b + 1) * LK), d = Math.hypot(dx, dz); if (d < R) l.push({ a, b, d }); } return l.sort((p, q) => p.d - q.d); },
   /* buduje brakujące komórki, ale najwyżej tyle milisekund na klatkę */
   doczytaj(x, z, ms, zasieg) {

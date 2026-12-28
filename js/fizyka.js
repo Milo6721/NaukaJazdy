@@ -34,7 +34,7 @@ function rozbij(p, B, dvx, dvz) {
 function podniesienie(p, fi) { const a = p.sz / 2 - .06, H = p.sz > 2.2 ? 2.9 : 1.42, c = Math.cos(fi), s = Math.sin(fi); return -Math.min(-a * s, a * s, H * c - a * s, H * c + a * s); }
 const srodekM = (p, fi) => podniesienie(p, fi) + (p.sz > 2.2 ? 1.15 : .56) * Math.cos(fi);
 function krokWraka(p, dt) {
-  const w = p.wrak, c = Math.cos(p.k), s = Math.sin(p.k), dach = Math.cos(w.fi) < .8; if (w.zgn) { w.t += dt; w.wraca = 0; w.vx *= .8; w.vz *= .8; p.kier = 0; return true; } const sn = pogoda.rodzaj === 'snieg' ? .45 : pogoda.rodzaj === 'deszcz' ? .7 : 1; w.t += dt; p.kier = 0;
+  const w = p.wrak, c = Math.cos(p.k), s = Math.sin(p.k), dach = Math.cos(w.fi) < .8; if (w.zgn) { w.t += dt; w.wraca = 0; w.vx *= .8; w.vz *= .8; p.kier = 0; return true; } const sn = pogoda.rodzaj === 'snieg' ? .45 : pogoda.mokro ? .7 : 1; w.t += dt; p.kier = 0;
   if (w.wraca) { /* kierowca wraca na swój pas */
     /* czeka tylko wtedy, gdy gracz stoi mu na drodze albo właśnie obok przejeżdża; po chwili szuka innego wyjazdu */
     let q = p.tor.at(p.s); const G = gracz, bl = Math.hypot(p.x - G.x, p.z - G.z); if (bl < 14 && !G.duch) {

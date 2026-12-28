@@ -40,7 +40,7 @@ h3{font-size:18px}
 .przyc.ziel{background:var(--ziel)}
 .przyc:disabled{opacity:.45;cursor:default}
 .rzad{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.warunki{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:18px}
+.warunki{display:grid;grid-template-columns:5fr 3fr;gap:14px;margin-bottom:18px}
 .warunki legend,.pole legend{font:600 15px/1 var(--nag);padding:0;margin-bottom:7px;color:var(--cichy)}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .warunki .cala{grid-column:1/-1}
@@ -49,6 +49,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .wybor{display:flex;background:#e2e8ee;border-radius:10px;padding:4px;gap:4px}
 .wybor button{flex:1;border:0;background:none;border-radius:7px;font:600 16px/1.1 var(--nag);padding:9px 6px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px}
 .wybor button[aria-pressed=true]{background:#fff;color:var(--nieb);box-shadow:0 1px 4px #0b1a2a33}
+.wybor.piec button{flex-direction:column;gap:4px;padding:7px 2px 6px;font-size:15px}
 .wybor svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dowolna{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--jasny);border-radius:12px;padding:16px 18px;margin-bottom:24px}
 .dowolna p{font-size:15px;color:var(--cichy)}
