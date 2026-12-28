@@ -87,11 +87,11 @@ class Pole {
 }
 function LSpola(t, X, Z) { const c = new Czytnik(t), o = []; while (c.jest) { const n = c.n(), p = []; let x = 0, z = 0; for (let i = 0; i < n; i++) { const m = c.n(), r = []; x = z = 0; for (let j = 0; j < m; j++) { x += c.z(); z += c.z(); r.push([X + x / 10, Z + z / 10]); } p.push(r); } o.push(p); } return o; }
 function LSlinie(t, X, Z) { const c = new Czytnik(t), o = []; while (c.jest) o.push(c.p(c.n(), X, Z)); return o; }
-const L_KOL = { trawa: 0x7f9160, las: 0x5f7040, laka: 0x8f9b62, boisko: 0x9aa56a, polna: 0x8f7c5e, balast: 0x8b857b, piach: 0xcdbb92, rower: 0xb0685a, podworko: 0xa9a59c, pola: [0xa89a62, 0x8a9a52, 0xb7a56b, 0x7e8f4c, 0x9b8a5c, 0xc0ae72] };
+const L_KOL = { trawa: 0x778a5a, las: 0x5f7040, laka: 0x8f9b62, boisko: 0x9aa56a, polna: 0x8f7c5e, balast: 0x8b857b, piach: 0xcdbb92, rower: 0xb0685a, podworko: 0xa9a59c, pola: [0xa89a62, 0x8a9a52, 0xb7a56b, 0x7e8f4c, 0x9b8a5c, 0xc0ae72] };
 /* ziemia: osiem rodzajów nawierzchni, każdy jako jedna siatka na komórkę */
 function* LSziemia(C) {
   const { d, X, Z, G } = C, dodaj = (P, m, x) => { if (P.i.length) G.add(P.siatka(m, x)); };
-  let P = new Pole(); for (const q of C.jezd = LSpola(d.a, X, Z)) P.wiel(q, 0, 0xffffff, 8); yield; for (const q of C.serw = LSpola(d.s, X, Z)) P.wiel(q, 0, 0xd4d2cd, 8); dodaj(P, MAT.droga, 'bok'); yield;
+  let P = new Pole(); for (const q of C.jezd = LSpola(d.a, X, Z)) P.wiel(q, 0, 0xdfe1e6, 8); yield; for (const q of C.serw = LSpola(d.s, X, Z)) P.wiel(q, 0, 0xd4d2cd, 8); dodaj(P, MAT.droga, 'bok'); yield;
   P = new Pole(); for (const q of C.chod = LSpola(d.p, X, Z)) P.wiel(q, LCH, 0xe9e6df, 2.6); for (const q of LSpola(d.c, X, Z)) P.wiel(q, LCH, L_KOL.rower, 2.6); for (const q of LSpola(d.q, X, Z)) P.wiel(q, LG, L_KOL.podworko, 3.4); dodaj(P, MAT.kostka); yield;
   P = new Pole(); for (const [k, kol] of [['o', L_KOL.trawa], ['m', L_KOL.laka], ['t', L_KOL.boisko], ['g', L_KOL.polna], ['b', L_KOL.balast], ['i', L_KOL.piach]]) for (const q of LSpola(d[k], X, Z)) { const v = .96 + Math.abs(Math.sin(q[0][0][0] * 3.1 + q[0][0][1])) * .08; P.wiel(q, LG, odcien(kol, v), 7); } yield;
   for (const q of LSpola(d.f, X, Z)) P.wiel(q, LG, L_KOL.pola[Math.floor(Math.abs(Math.sin(Math.round(q[0][0][0] / 400) * 12.9 + Math.round(q[0][0][1] / 400) * 78.2)) * 6)], 7); dodaj(P, MAT.teren, 0); P = new Pole(); for (const q of C.lasy = LSpola(d.l, X, Z)) P.wiel(q, LG, L_KOL.las, 7); dodaj(P, MAT.teren, 1); yield;
@@ -109,7 +109,7 @@ function LSoznakuj(C) {
     const a = e.S[0], b = e.L - e.S[1], zeb = s => e.zeb.some(z => Math.abs(z.s - s) < 4.4);
     if (e.kl !== 7 && !(e.kl > 4) && b - a > 8 && !e.rondo) {
       const sr = e.jedno ? (e.w >= 3.3 ? 0 : null) : 0, ciag = s => (LS.W[e.A].st.length > 2 && s < a + 17 && e.kl < 4) || (LS.W[e.B].st.length > 2 && s > b - 17 && e.kl < 4);
-      if (sr !== null) for (let s = a; s < b; s += 6) { const m = Math.min(b, s + 6); if (!wK(e, s + 1)) continue; if (zeb(s + 1) || zeb(s + 4)) continue; if (ciag(s + 1)) LSmaluj(P, e, 1, s, m, sr, .13); else LSmaluj(P, e, 1, s, Math.min(b, s + (e.lim > 60 ? 4 : 2)), sr, .13); }
+      if (sr !== null) for (let s = a; s < b; s += 6) { const m = Math.min(b, s + 6); if (!wK(e, s + 1)) continue; { const q = LSat(e, s + 1); if (LRpusto(q.x, q.z, 'linia')) continue; } if (zeb(s + 1) || zeb(s + 4)) continue; if (ciag(s + 1)) LSmaluj(P, e, 1, s, m, sr, .13); else LSmaluj(P, e, 1, s, Math.min(b, s + (e.lim > 60 ? 4 : 2)), sr, .13); }
       if (e.kl < 3 && (e.lim > 60 || !e.miasto || e.kl === 0)) for (let s = a; s < b; s += 12) if (wK(e, s + 1)) for (const w of [-1, 1]) LSmaluj(P, e, 1, s, Math.min(b, s + 12), w * (e.w - .22), .13);
     }
     for (const z of e.zeb) if (wK(e, z.s)) { const n = Math.floor(e.w * 2 - .3), x0 = -(n - 1) / 2; for (let i = 0; i < n; i++) if (i % 1 === 0) LSmaluj(P, e, 1, z.s - 2, z.s + 2, x0 + i, .5); }

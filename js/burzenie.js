@@ -21,6 +21,7 @@ const burzenie = {
   /* najechany przedmiot; (dx, dz) to kierunek jazdy, x i z miejsce uderzenia */
   zburz(q, x, z, dx, dz, V) {
     if (q.roboty) { this.usunZDrogi(q); for (const p of q.roboty) { p.x -= 1e5; this.cofki.push(() => { p.x += 1e5; }); } return 'mebel'; }
+    if (q.brama) { LR.zlam(q, dx, dz); this.usunZDrogi(q); return 'plot'; }
     if ((q.plot || q.siatka) && q.w > 4) { this.przetnij(q, x, z); return 'plot'; } const wys = this.slup(q, dx, dz, V); if (!wys) this.splaszcz(q); this.zywoplot(q); this.usunZDrogi(q); return wys ? 'slup' : q.niski ? 'plot' : 'mebel';
   },
   /* latarnia, sygnalizator albo znak na rurze: przewraca się w całości razem z ramieniem i lampą */
