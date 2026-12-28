@@ -10,6 +10,8 @@ const FL = { ham: 1, wst: 2, awar: 4, sport: 8, klakson: 16, pauza: 32, plac: 64
 const razem = Object.assign(Object.create(online), {
   stan: 'wolny', goscie: [], napisy: [], lacza: {}, przes: null, rtt: 1e9, id: '', token: '', nr: 0, blad: '', ile: 0, opisStanu: '',
   jest() { return this.stan === 'jest'; },
+  /* gdzie jeżdżę: 0 miasto z lekcji, 1 droga ekspresowa, 2 Łódź, od 3 każda znana ulica osobno. Widać się tylko w tym samym miejscu */
+  gdzie() { const m = gra.mod; return !m || !m.swiat ? 0 : m === lodz ? 2 : m === ulice ? 3 + Object.keys(ZNANE).indexOf(gra.lekcja.ulica) : 1; },
   /* jazda dowolna i zwykłe lekcje; egzamin, menu, garaż i wyścig nie */
   moze() { return !!zapis.ust.razem && !gra.lekcja.egzamin && !gra.lekcja.szalona && ['jazda', 'pauza', 'wypadek', 'koniec'].includes(gra.stan) && gra.typ !== 'kontrola' && !(gra.stan === 'pauza' && gra.wroc === 'wyscig'); },
   opisBledu(e) { return ({ brak: 'Multiplayer działa dopiero na Twojej stronie na Vercelu, po podłączeniu bazy. Tutaj jeździsz bez innych.', baza: 'Serwer działa, ale nie widzi bazy. Podłącz ją w panelu Vercela i wdróż stronę jeszcze raz.', tlok: 'W mieście jest teraz komplet. Spróbuj za chwilę.', polaczenie: 'Baza chwilowo nie odpowiada. Próbuję dalej.', limit: 'Multiplayer wykorzystał już swój limit na ten miesiąc. Wróci pierwszego dnia następnego miesiąca.' })[e.message || e] || 'Nie udało się połączyć. Próbuję dalej.'; },
@@ -48,7 +50,7 @@ const razem = Object.assign(Object.create(online), {
   /* ---------- moje położenie dla innych ---------- */
   paczka() {
     const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
-    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0), g.kier || 0, z(g.wys, 100), gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0];
+    return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0), g.kier || 0, z(g.wys, 100), this.gdzie()];
   },
   przyjmij(id, p) { if (!Array.isArray(p) || p.length !== 11 || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
   /* ---------- co klatkę ---------- */
@@ -60,7 +62,9 @@ const razem = Object.assign(Object.create(online), {
     if (gra.stan === 'jazda') for (const q of ruch.goscie) if (!q.czolg) for (const p of ruch.auta.slice()) if (!p.wrak && !(gra.mod && gra.mod.tir === p) && Math.abs(p.x - q.x) < 9 && Math.abs(p.z - q.z) < 9) { const w = styk(p, q); if (w && Math.hypot(...w) > .3) usun(p); }
     this.krok(dt);
   },
-  pasek() { const e = ui.$('h-razem'), t = this.stan === 'wolny' ? '' : this.stan === 'jest' ? 'W mieście: ' + this.osob(this.ile || 1) : this.blad ? 'Multiplayer: brak połączenia' : 'Multiplayer: łączę'; if (this.opisStanu === t) return; this.opisStanu = t; e.textContent = t; e.hidden = !t; },
+  /* gdy ktoś jeździ w innym miejscu, nie ma go na mapce, więc pasek mówi o tym wprost */
+  opisIle() { const n = this.ile || 1, tu = this.gdzie(), obcy = this.goscie.filter(q => q.pak && q.pak[10] !== tu).length ? n - 1 - this.goscie.filter(q => q.pak && q.pak[10] === tu).length : 0; return obcy > 0 ? 'Tu: ' + this.osob(n - obcy) + ', gdzie indziej: ' + obcy : 'W mieście: ' + this.osob(n); },
+  pasek() { const e = ui.$('h-razem'), t = this.stan === 'wolny' ? '' : this.stan === 'jest' ? this.opisIle() : this.blad ? 'Multiplayer: brak połączenia' : 'Multiplayer: łączę'; if (this.opisStanu === t) return; this.opisStanu = t; e.textContent = t; e.hidden = !t; },
   /* zderzenie z autem innego gracza: odbijamy się, ale bez punktów i bez policji, bo nie wiadomo, czyja to wina */
   zderzenia() {
     const g = gracz; for (const q of ruch.goscie) {
@@ -77,6 +81,10 @@ const razem = Object.assign(Object.create(online), {
     g.fillStyle = '#ff8a00'; g.strokeStyle = '#fff'; g.lineWidth = Q * 1.8; g.beginPath(); g.arc(x, y, Q * 6, 0, 7); g.stroke(); g.fill();
     g.font = `700 ${Math.round(Q * 12)}px 'Barlow Semi Condensed',Arial`; const w = g.measureText(t).width / 2 + Q * 3, dol = y0 > y, tx = kl(dol ? x + (x > W * .6 ? -1 : 1) * (w + 6 * Q) : x, w, W - w), ty = dol ? y + 4 * Q : y < 24 * Q ? y + 19 * Q : y - 10 * Q; if (this.napisy.some(e => Math.abs(e[0] - tx) < e[2] + w && Math.abs(e[1] - ty) < Q * 13)) return; this.napisy.push([tx, ty, w, t]); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = Q * 3; g.strokeText(t, tx, ty); g.fillStyle = '#1b2733'; g.fillText(t, tx, ty);
   },
+  /* kropki na mapce z własnym układem: T to przekształcenie, którym mapka rysuje drogi, x0 i z0 to jej początek */
+  kropki(g, T, W, H, Q, x0, z0) { if (!this.goscie.length) return; g.setTransform(1, 0, 0, 1, 0, 0); g.setLineDash([]); for (const p of this.naMapce()) { const x = p.x - (x0 || 0), z = p.z - (z0 || 0); this.kropka(g, T.a * x + T.c * z + T.e, T.b * x + T.d * z + T.f, W, H, Q, p); } },
+  /* wysokość strzałki gracza na mapce: przy innych graczach na dole jest jeszcze pasek z liczbą osób */
+  srodekMapki() { return this.stan === 'wolny' ? .66 : ui.dotyk() ? .52 : .63; },
   naMapce() { this.napisy = []; return this.goscie.filter(p => p.widac && p.pak).sort((a, b) => a.d - b.d); },
   /* ---------- karta w ustawieniach ---------- */
   karta() {
@@ -106,9 +114,9 @@ class Gosc {
     this.cisza += dt; this.stukT -= dt; const p = this.pak, G = this.G, U = G.userData; if (!p) return; const f = p[7], cicho = this.cisza > 2.5, w = kl((razem.teraz() - p[0]) / 1000, 0, 1.3), v = kl(p[5], -20, 90), ob = Math.abs(v) > 2 ? kl(v * Math.tan(kl(p[6], -.6, .6)) / 2.48, -1.5, 1.5) : 0;
     /* między paczkami auto jedzie dalej po łuku, który wynika z prędkości i skrętu kół */
     const kk = p[4] + ob * w / 2, x = p[1] + Math.cos(kk) * v * w, z = p[2] + Math.sin(kk) * v * w, sk = Math.hypot(x - this.x, z - this.z) > 14; if (sk) { this.x = x; this.z = z; this.k = p[3]; this.osobno = false; } else { const e = Math.min(1, dt * 8); this.x += Math.cos(this.kv) * this.v * dt; this.z += Math.sin(this.kv) * this.v * dt; this.x += (x - this.x) * e; this.z += (z - this.z) * e; this.k = kat(this.k + kat(p[3] + ob * w - this.k) * Math.min(1, dt * 10)); }
-    this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === (gra.mod && gra.mod.swiat ? (gra.mod === lodz ? 2 : 1) : 0) && this.cisza < 13; G.visible = this.widac && this.d < 500;
+    this.kv = p[4] + ob * w; this.v = cicho ? 0 : v; this.sk = p[6]; this.hamuje = !!(f & FL.ham); const g = gracz; this.d = Math.hypot(this.x - g.x, this.z - g.z); this.widac = p[10] === razem.gdzie() && this.cisza < 13; G.visible = this.widac && this.d < 500;
     if (this.widac && !this.osobno && !styk(g, this)) this.osobno = true; this.twardy = this.widac && this.osobno && !cicho && !(f & (FL.pauza | FL.plac)) && !naPlacu(); if (!G.visible) return; zjawa(G, !this.twardy);
-    pokazRywala(this, dt, this.sk); G.position.y = kl(p[9], 0, 3); if (this.czolg) { this.yC = lerp(this.yC === undefined ? p[9] : this.yC, kl(p[9], -3, 60), Math.min(1, dt * 7)); G.position.y = this.yC; ruszajCzolg(U.cz, this.v * dt); U.cz.W.rotation.y = lerp(U.cz.W.rotation.y, -this.sk * .55, Math.min(1, dt * 2)); } const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    pokazRywala(this, dt, this.sk); G.position.y = gra.mod === lodz ? kl(p[9], -15, 25) : kl(p[9], 0, 3); if (this.czolg) { this.yC = lerp(this.yC === undefined ? p[9] : this.yC, kl(p[9], -3, 60), Math.min(1, dt * 7)); G.position.y = this.yC; ruszajCzolg(U.cz, this.v * dt); U.cz.W.rotation.y = lerp(U.cz.W.rotation.y, -this.sk * .55, Math.min(1, dt * 2)); } const m = performance.now() % 760 < 400, a = f & FL.awar; U.lewy.visible = m && !!(a || p[8] < 0); U.prawy.visible = m && !!(a || p[8] > 0); U.wst.visible = !!(f & FL.wst); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     const n = this.napis; if (n) { const q = kl(this.d / 15, 1, 6), h = .55 * q; n.visible = this.d < 220 && this.d > 1; n.scale.set(h * n.userData.b, h, 1); n.position.set(0, (this.czolg ? 3.2 : this.sport ? 1.55 : 2.1) + h * .6, 0); }
     if (f & FL.klakson && this.d < 60) { if ((this.klT = (this.klT || 0) - dt) <= 0) { this.klT = 1.1; dzwiek.klaks(this.d); } } else this.klT = 0;
   }
