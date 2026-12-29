@@ -88,7 +88,8 @@ class LRpisak {
   /* losowanie zależne tylko od miejsca, takie samo w każdej komórce */
   h(x, z, n) { const v = Math.sin(x * 12.9898 + z * 78.233 + (n || 0) * 37.719) * 43758.5453; return v - Math.floor(v); }
   rama(x, z, k, y) { return new Rama(x, y === undefined ? LG : y, z, k || 0); }
-  prz(q) { LSprzeszkoda(this.C, q); }
+  /* rzecz okrągłą zapisuje tylko komórka, w której ona stoi, żeby nie było jej kilka razy */
+  prz(q) { if (!q.r || this.w(q.x, q.z)) LSprzeszkoda(this.C, q); }
   /* płaska łata: mat 'zwir', 'kostkaP', 'lata', 'trawaP' */
   plama(mat, p, kol, y, sk, post) { const m = LR.srodek(p); if (!this.w(m[0], m[1])) return; if (post === undefined) post = mat === 'zwir' ? .24 : 0; if (post) p = LR.strzep(p, post); const k = mat + '|' + (y || 0); if (!this.pola.has(k)) this.pola.set(k, new Pole()); this.pola.get(k).wiel([p], y === undefined ? LG + .036 : y, kol, sk || 3); }
   /* podjazd: łata, po której można jechać */
@@ -97,7 +98,7 @@ class LRpisak {
   plot(p, typ, o) {
     const q = Object.assign({}, LR_PLOTY[typ], o), P = partia('plot2', 0, 0), C = this.C; let Lc = 0; const D = p.reduce((s, a, i) => s + (i ? Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) : 0), 0), H = s => (q.h1 ? lerp(q.h, q.h1, s / D) : q.h), y0 = LG + (q.y || 0) - .02, kol = q.kol || 0xffffff, U = LR_KAF(q.t, .003, .003), V = LR_KAF(q.t, .997, .997);
     for (let i = 1; i < p.length; i++) {
-      const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .1) continue; const n = Math.max(1, Math.round(l / q.dl)), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, k = Math.atan2(b[1] - a[1], b[0] - a[0]), at = t => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; let s0 = -1; const kon = j => { if (s0 < 0) return; const A = at(s0 / n), B = at(j / n); if (!q.bez) this.prz({ x: (A[0] + B[0]) / 2, z: (A[1] + B[1]) / 2, k, w: Math.hypot(B[0] - A[0], B[1] - A[1]), d: q.gr || .2, plot: 3 }); s0 = -1; };
+      const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .1) continue; const n = Math.max(1, Math.round(l / q.dl)), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, k = Math.atan2(b[1] - a[1], b[0] - a[0]), at = t => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; let s0 = -1; const kon = j => { if (s0 < 0) return; const A = at(s0 / n), B = at(j / n); if (!q.bez) this.prz({ x: (A[0] + B[0]) / 2, z: (A[1] + B[1]) / 2, k, w: Math.hypot(B[0] - A[0], B[1] - A[1]), d: q.gr || .2, gb: q.slup && q.slup.d > .3 ? q.slup.d / 2 : 0, h: Math.max(H(0), H(D)) + (q.y || 0) + .08, tez: [q.mur, q.slup].some(e => e && e.mat === 'pustak') ? ['pustak'] : undefined, plot: 3 }); s0 = -1; };
       for (let j = 0; j < n; j++) { const A = at(j / n), B = at((j + 1) / n); if (!this.w((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) { kon(j); continue; } if (s0 < 0) s0 = j; const h0 = H(Lc + l * j / n), h1 = H(Lc + l * (j + 1) / n);
         if (q.gr) { /* płyta z grubością */ const e = q.gr / 2; for (const z of [1, -1]) { const f = (S, y) => [S[0] + nx * e * z, y, S[1] + nz * e * z], v = z > 0 ? [f(B, y0), f(A, y0), f(A, y0 + h0), f(B, y0 + h1)] : [f(A, y0), f(B, y0), f(B, y0 + h1), f(A, y0 + h0)]; P.czworokat(...v, kol, [U[0], U[1], V[0], U[1], V[0], V[1], U[0], V[1]]); } partia('mur', 0, 0).czworokat([A[0] + nx * e, y0 + h0, A[1] + nz * e], [B[0] + nx * e, y0 + h1, B[1] + nz * e], [B[0] - nx * e, y0 + h1, B[1] - nz * e], [A[0] - nx * e, y0 + h0, A[1] - nz * e], q.kolG || 0x8b8982, undefined, [0, 1, 0]); }
         else P.czworokat([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y0 + h1, B[1]], [A[0], y0 + h0, A[1]], kol, [U[0], U[1], V[0], U[1], V[0], V[1], U[0], V[1]], [nx * .72, .69, nz * .72]);
@@ -108,7 +109,7 @@ class LRpisak {
   }
   /* żywopłot: w środku ciemna ściana, na wierzchu żywe gałązki */
   zywoplot(p, h, g, o) {
-    o = o || {}; const P = partia('tuje', 0, 0), kol = o.kol || 0xa8a583, t = o.typ || 'tujowy'; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.9)), k = Math.atan2(b[1] - a[1], b[0] - a[0]), at = s => [lerp(a[0], b[0], s), lerp(a[1], b[1], s)]; let s0 = -1; const kon = j => { if (s0 < 0) return; const A = at(s0 / n), B = at(j / n); this.prz({ x: (A[0] + B[0]) / 2, z: (A[1] + B[1]) / 2, k, w: Math.hypot(B[0] - A[0], B[1] - A[1]), d: g * .8, plot: 3 }); s0 = -1; };
+    o = o || {}; const P = partia('tuje', 0, 0), kol = o.kol || 0xa8a583, t = o.typ || 'tujowy'; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.9)), k = Math.atan2(b[1] - a[1], b[0] - a[0]), at = s => [lerp(a[0], b[0], s), lerp(a[1], b[1], s)]; let s0 = -1; const kon = j => { if (s0 < 0) return; const A = at(s0 / n), B = at(j / n); this.prz({ x: (A[0] + B[0]) / 2, z: (A[1] + B[1]) / 2, k, w: Math.hypot(B[0] - A[0], B[1] - A[1]), d: g * .8, gb: g * .5, h: h + .1, plot: 3 }); s0 = -1; };
       for (let j = 0; j < n; j++) { const m = at((j + .5) / n); if (!this.w(m[0], m[1])) { kon(j); continue; } if (s0 < 0) s0 = j; const R = this.rama(m[0], m[1], k), L = l / n / 2 + .01, e = g * .4, H = h * (.97 + .05 * this.h(m[0], m[1])), uv = (w, y) => [0, 0, w / 2, 0, w / 2, y / 2, 0, y / 2], sc = (A, B, C, D, w, y, c) => P.czworokat(R.p(...A), R.p(...B), R.p(...C), R.p(...D), c || kol, uv(w, y)); sc([L, 0, -e], [-L, 0, -e], [-L, H, -e], [L, H, -e], 2 * L, H); sc([-L, 0, e], [L, 0, e], [L, H, e], [-L, H, e], 2 * L, H); sc([-L, H, e], [L, H, e], [L, H, -e], [-L, H, -e], 2 * L, g, odcien(kol, 1.1)); if (j === 0) sc([-L, 0, -e], [-L, 0, e], [-L, H, e], [-L, H, -e], g, H); if (j === n - 1) sc([L, 0, e], [L, 0, -e], [L, H, -e], [L, H, e], g, H); this.roslina(t, m[0], m[1], { sx: l / n / 1.9, sy: h / 2, sz: g / .9, a: -k, c: o.c, bezP: 1 }); }
       kon(n); }
   }
@@ -131,6 +132,7 @@ class LRpisak {
   tablica(klucz, x, z, k, y, W, H, px, rysuj, o) {
     if (!this.w(x, z)) return; o = o || {}; const u = LRnapis(klucz, px, Math.round(px * H / W), rysuj); if (!u) return; const cx = -Math.sin(k), cz = Math.cos(k), fx = Math.cos(k), fz = Math.sin(k), od = o.od || .035, y0 = LG + y, P = (a, b, e) => [x + cx * a - fx * e, y0 + b, z + cz * a - fz * e]; partia('napisy', 0, 0).czworokat(P(-W / 2, 0, od), P(W / 2, 0, od), P(W / 2, H, od), P(-W / 2, H, od), 0xffffff, [u[0], u[1], u[2], u[1], u[2], u[3], u[0], u[3]]);
     if (o.tyl !== 0) partia(o.dwie ? 'napisy' : 'mur', 0, 0).czworokat(P(W / 2, 0, od - .03), P(-W / 2, 0, od - .03), P(-W / 2, H, od - .03), P(W / 2, H, od - .03), o.dwie ? 0xffffff : o.tyl || 0x8b9094, o.dwie ? [u[0], u[1], u[2], u[1], u[2], u[3], u[0], u[3]] : undefined);
+    if (!o.slupy && y < 1.2 && W >= 1.5) { /* duży baner zawieszony na płocie */ const q = P(0, 0, 0); this.prz({ x: q[0], z: q[2], k: k + Math.PI / 2, w: W, d: .1, h: y + H, plot: 3 }); }
     if (o.slupy) { for (const a of o.slupy) { const q = P(a, 0, -.02); this.rama(q[0], q[2], k).walec('metal', o.kolS || 0x8b9094, 0, -.2, 0, .03, .03, y + H + .25, 6); this.prz({ x: q[0], z: q[2], r: .06 }); } }
   }
   /* znak drogowy narysowany z tych samych obrazków, co w teorii */
