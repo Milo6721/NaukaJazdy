@@ -15,7 +15,7 @@ const szyba = {
     const c = this.C = plotno(640, 240), t = this.T = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; const m = d => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false, ...d }); this.M = new THREE.Mesh(new THREE.PlaneGeometry(1, .375), m({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); this.M.matrixAutoUpdate = false; this.M.renderOrder = 6; this.klucz = '';
   },
   ustaw(G, przod) {
-    const M = this.M; if (M.parent !== G) G.add(M); const kl0 = przod ? 'p' : 't'; if (this.gdzie === G.uuid + kl0) return true; let x, y, z = 0, ux, uy, s; if (przod) { x = .72; y = 1.085; z = KAB.zk; ux = .30; uy = .954; s = .25; } else { const t = this.tyl(G); if (!t) return false; x = t.x; y = t.y; ux = t.ux; uy = t.uy; s = Math.min(t.w * .74, t.h * .92 / .375); }
+    const M = this.M; if (M.parent !== G) G.add(M); const kl0 = przod ? 'p' : 't'; if (this.gdzie === G.uuid + kl0) return true; let x, y, z = 0, ux, uy, s; if (przod) { x = .72; y = 1.085 + Math.max(0, G.userData.wnetrze ? G.userData.wnetrze.position.y : 0); z = KAB.zk; ux = .30; uy = .954; s = .25; } else { const t = this.tyl(G); if (!t) return false; x = t.x; y = t.y; ux = t.ux; uy = t.uy; s = Math.min(t.w * .74, t.h * .92 / .375); }
     this.gdzie = G.uuid + kl0; M.matrix.makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(ux, uy, 0), new THREE.Vector3(-uy, ux, 0)).scale(new THREE.Vector3(s, s, 1)).setPosition(x - uy * .012, y + ux * .012, z); M.matrixWorldNeedsUpdate = true; return true;
   },
   krok() {

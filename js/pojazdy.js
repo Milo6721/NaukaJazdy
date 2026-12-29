@@ -117,7 +117,7 @@ function tablice(G, tekst) {
 }
 /* napis z ustawień; kto nic nie wpisze, ma wylosowaną tablicę szkoleniową */
 const mojaRej = () => czystaRej(zapis.ust.rejestracja) || zapis.ust.rejLos || (zapis.ust.rejLos = 'NAUKA ' + Math.floor(losuj(10, 999)), zapisz(), zapis.ust.rejLos);
-function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG])) if (G) tablice(G, mojaRej()); }
+function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG, prywatne.G])) if (G) tablice(G, mojaRej()); }
 
 const geoKola = {};
 /* koło jak w prawdziwym aucie: opona z obłym bokiem i rowkami, obręcz z rantem i jeden z kilku wzorów ramion;
@@ -229,7 +229,7 @@ class AutoGracza {
   }
   /* przesiadka do innego modelu: wnętrze i dźwignia przechodzą razem z kierowcą */
   zamien(B, os) {
-    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
+    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
   }
   ustaw(x, z, k, zostaw) { if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0, bokiem: 0, tonie: null, mokre: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; if (this.heli) heli.postaw(); this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'burza' ? .82 : pogoda.mokro ? .88 : pogoda.rodzaj === 'mgla' ? 1.16 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); m *= this.os.mu; return poza ? m * .76 : m; }

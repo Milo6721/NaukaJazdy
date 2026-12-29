@@ -5,7 +5,6 @@
    w multiplayerze rozpędza się tak samo jak auto.
    ============================================================ */
 'use strict';
-const KOD_CZOLGU = '0000';
 Object.assign(OSIAGI, {
   czolg: { moc: 62, gran: 4.2, mu: 1.05, prz: 1, ciag: .1, opor: .0062, zm: 1, trawa: .25 },
   czolgRazem: { moc: 200, gran: 8.8, mu: 1.12, prz: 1, ciag: .128, opor: .0009, zm: 1.2, trawa: .25 }
@@ -51,13 +50,13 @@ class Walec {
 
 const pancer = {
   zgniecione: 0, moj: null, obce: new Map(), lista: new Set(), padaja: [], odsun: [], dy: 0, dn: 0, wz: 0, zgT: 0, glos: 0,
-  moze() { const L = gra.lekcja; return !!(zapis.ust.czolg && zapis.ust.czolgKod) && !heli.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
+  moze() { const L = gra.lekcja; return !!(zapis.ust.czolg && zapis.ust.ukryte) && !heli.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
   model() { if (!this.G) scena.add(this.G = zrobWozCzolgu(gracz.zwykle)); return this.G; },
   przesiadka(tak) {
     const g = gracz; if (!!g.czolg === tak) return; this.przed(); if (tak) { if (g.sport) g.tryb(false); g.G.userData.wnetrze.visible = false; this.moj = new Walec(g); g.czolg = true; g.wysC = 1.55; g.manual = false; g.zamien(this.model(), OSIAGI.czolg); } else { g.czolg = false; g.wysC = 0; g.zamien(g.zwykle, OSIAGI.zwykle); this.moj = null; dzwiek.czolg(0); }
   },
   /* na starcie jazdy i po przestawieniu dźwigni w pauzie */
-  ustaw(start) { if (start) this.czysc(); if (!heli.moze()) heli.ustaw(start); const m = this.moze(), byl = !!gracz.czolg; this.przesiadka(m); if (start) this.zgniecione = 0; if (!start && byl !== m) { gracz.manual = !m && zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); } if (m && (start || !byl)) ui.komunikat(['Czołg mode', ui.dotyk() ? 'Przycisk „Strzał” odpala działo.' : 'Spacja odpala działo.'], 'ok', 4500); if (heli.moze()) heli.ustaw(start); },
+  ustaw(start) { if (start) this.czysc(); if (!prywatne.moze()) prywatne.ustaw(start); if (!heli.moze()) heli.ustaw(start); const m = this.moze(), byl = !!gracz.czolg; this.przesiadka(m); if (start) this.zgniecione = 0; if (!start && byl !== m) { gracz.manual = !m && zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); } if (m && (start || !byl)) ui.komunikat(['Czołg mode', ui.dotyk() ? 'Przycisk „Strzał” odpala działo.' : 'Spacja odpala działo.'], 'ok', 4500); if (heli.moze()) heli.ustaw(start); if (prywatne.moze()) prywatne.ustaw(start); },
   /* wszystko wraca na swoje miejsce: drzewa, zaparkowane auta i mój samochód */
   czysc() {
     dzialo.czysc(); this.napraw(); this.przed(); zawal.odNowa(); burzenie.odNowa(); for (const p of this.lista) { p.usuniety = true; if (p.zgZ) { p.zgZ.napraw(); p.zgZ = null; } scena.remove(p.G); } this.lista.clear(); for (const o of this.odsun) o(); this.odsun = []; this.padaja = []; if (this.pule) for (const P of this.pule.values()) { P.l.length = 0; P.im.count = 0; P.im.visible = false; } this.obce.clear(); if (this.moj) this.moj = new Walec(gracz); for (const S of swiatyDrzew) S.x = 1e9; lodz.zmiana = true;
@@ -140,16 +139,10 @@ const pancer = {
   napraw() { if (!czolg.zg || czolg.stan) return; for (const W of this.obce.values()) W.cele = W.cele.filter(e => e.p !== gracz); czolg.sprzatnij(); czolg.szyby = 0; this.zgT = 0; this.dach(gracz, null); },
   napis() { if (gracz.heli) return (ui.dotyk() ? 'Rozbite: ' : 'Zniszczone: ') + (this.zgniecione + zawal.ile); if (ui.dotyk()) return 'Rozbite: ' + (this.zgniecione + zawal.ile); return 'Zgniecione: ' + this.zgniecione + (zawal.ile ? ', domy: ' + zawal.ile : ''); },
   /* ---------- karta w ustawieniach ---------- */
+  /* czołg widać dopiero wtedy, gdy ktoś na tym urządzeniu choć raz zalogował się jako administrator */
   karta() {
-    const u = zapis.ust, w = u.czolg && u.czolgKod; return `<div class="czolg-w ${w ? 'wl' : ''} ${u.czolgKod ? 'zna' : ''}"><button type="button" data-a="czolg" aria-pressed="${!!w}"><b>${u.czolgKod ? 'Czołg mode' : 'Tajna dźwignia'}</b><span>${u.czolgKod ? (w ? 'Włączony. Jeździsz czołgiem.' : 'Przesuń dźwignię, a wsiądziesz do czołgu.') : 'Przesuń ją, jeśli znasz kod.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Spacja odpala działo. Zgniatasz auta, burzysz budynki, płoty i latarnie, a przez rzekę przepływasz. Działa w jeździe dowolnej, w lekcjach w mieście i w Łodzi. W multiplayerze czołg jest tak szybki jak auto i zgniecie też innych graczy. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`;
+    const u = zapis.ust, w = u.czolg; if (!u.ukryte) return ''; return `<div class="czolg-w ${w ? 'wl' : ''}"><button type="button" data-a="czolg" aria-pressed="${!!w}"><b>Czołg mode</b><span>${w ? 'Włączony. Jeździsz czołgiem.' : 'Przesuń dźwignię, a wsiądziesz do czołgu.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Spacja odpala działo. Zgniatasz auta, burzysz budynki, płoty i latarnie, a przez rzekę przepływasz. Działa w jeździe dowolnej, w lekcjach w mieście i w Łodzi. W multiplayerze czołg jest tak szybki jak auto i zgniecie też innych graczy. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`;
   },
   odswiez() { const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; const b = t.querySelector('[data-a=czolg]'); if (b) b.focus({ preventScroll: true }); },
-  przelacz() {
-    const u = zapis.ust; if (!u.czolgKod) { const c = document.querySelector('.czolg-w'); if (c) c.classList.add('ciagnie'); ui.okno(`<h2 id="okno-t">Podaj kod</h2><p>Dźwignia jest zablokowana. Odblokuje ją czterocyfrowy kod.</p><input id="kod-cz" class="kod-cz" inputmode="numeric" autocomplete="off" maxlength="4" aria-labelledby="okno-t" aria-describedby="kod-st"><p id="kod-st" class="kod-st" role="status"></p><div class="rzad"><button class="przyc" type="button" data-a="czolgKod">Odblokuj</button><button class="przyc drugi" type="button" data-a="czolgNie">Zamknij</button></div>`); ui.$('kod-cz').focus(); return; }
-    u.czolg = !u.czolg; if (u.czolg) u.heli = false; zapisz(); this.odswiez(); dzwiek.bieg();
-  },
-  kod() { const e = ui.$('kod-cz'); if (!e) return; if (e.value.trim() === KOD_CZOLGU) { Object.assign(zapis.ust, { czolgKod: true, czolg: true, heli: false }); zapisz(); ui.$('okno').hidden = true; this.odswiez(); dzwiek.start(); dzwiek.dobrze(); return; } ui.$('kod-st').textContent = e.value ? 'To nie ten kod. Spróbuj jeszcze raz.' : 'Wpisz cztery cyfry.'; e.value = ''; e.classList.remove('zly'); void e.offsetWidth; e.classList.add('zly'); e.focus(); },
-  zamknijKod() { ui.$('okno').hidden = true; const c = document.querySelector('.czolg-w'); if (c) c.classList.remove('ciagnie'); }
+  przelacz() { const u = zapis.ust; if (!u.ukryte) return; u.czolg = !u.czolg; if (u.czolg) { tylkoTryb('czolg'); dzwiek.start(); } zapisz(); this.odswiez(); dzwiek.bieg(); }
 };
-document.addEventListener('input', e => { if (e.target.id !== 'kod-cz') return; e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); if (e.target.value.length === 4) pancer.kod(); });
-document.addEventListener('keydown', e => { if (e.target.id === 'kod-cz' && e.key === 'Enter') { e.preventDefault(); pancer.kod(); } });

@@ -32,7 +32,7 @@ const autoWord = {
   maluj(tak) {
     if (this.jest === tak || !gracz) return; this.jest = tak; const U = gracz.zwykle.userData, M = U.nadwozie, st = M.geometry; wyklep(U); const g0 = M.geometry.userData; if (g0.ixK && M.geometry.index === g0.ixK) M.geometry.setIndex(g0.ix0); void st; U.kol = tak ? this.ODM.word[0] : 0xf4f5f4; M.geometry = geoAuta('hatch', U.kol, 'L');
     if (tak && !U.nakl) { U.nakl = this.naklejki('06'); for (const n of U.nakl) M.add(n); } for (const n of U.nakl || []) n.visible = tak;
-    if (gra.stan === 'jazda') ui.komunikat(tak ? ['Jedziesz teraz autem egzaminacyjnym WORD.', 'Po wyjeździe z placu wróci Twoja elka.'] : 'Znowu jedziesz swoją elką.', 'ok', 3600);
+    if (gra.stan === 'jazda' && gracz.G === gracz.zwykle) ui.komunikat(tak ? ['Jedziesz teraz autem egzaminacyjnym WORD.', 'Po wyjeździe z placu wróci Twoja elka.'] : 'Znowu jedziesz swoją elką.', 'ok', 3600);
   },
   /* plac i teren za budynkiem; wyjazd jest trochę dalej niż wjazd, żeby auto nie migało na granicy */
   klatka() { const g = gracz, [u, v] = WORD.uv(g.x, g.z), e = this.jest ? 3 : 0; this.maluj(u > -3 - e && u < 74 + e && v > -16 - e && v < 165 + e * 3); if (luzne.m.slupWord) luzne.m.slupWord.visible = Math.abs(u - 35) < 420 && Math.abs(v - 80) < 420; },

@@ -1,6 +1,6 @@
 # Autoszkoła 3D
 
-Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach są też Racing mode (superauta, dwa tory, boty i wyścigi online), Multiplayer mode (wspólna jazda po mieście) i własna rejestracja.
+Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach są też Multiplayer mode (wspólna jazda po mieście) i własna rejestracja, a po zalogowaniu administratora ukryte tryby: Racing mode, czołg, helikopter i Porsche.
 
 ## Jak uruchomić
 
@@ -167,7 +167,7 @@ Kliknij małą mapę, ekran w aucie albo naciśnij N. Mapę przesuwasz myszą lu
 
 ## Multiplayer mode
 
-Włącznik jest w „Ustawieniach”, pod Racing mode. Nie ma pokoi ani startu: jest jedno wspólne miasto i widać w nim każdego, kto ma ten tryb włączony i akurat jedzie. Działa w jeździe dowolnej i w lekcjach, a na egzaminie sam się wyłącza.
+Włącznik jest w „Ustawieniach”. Nie ma pokoi ani startu: jest jedno wspólne miasto i widać w nim każdego, kto ma ten tryb włączony i akurat jedzie. Działa w jeździe dowolnej i w lekcjach, a na egzaminie sam się wyłącza.
 
 - Na mapce każdy gracz to pomarańczowa kropka z rejestracją. Tak samo w Łodzi (na małej i dużej mapie), na znanych ulicach i na drodze ekspresowej. Widać się tylko w tym samym miejscu: gdy ktoś jeździ gdzie indziej, pasek pod mapką pisze na przykład „Tu: 1 osoba, gdzie indziej: 1”. Kto jest dalej, ma kropkę na brzegu mapki, po swojej stronie, z odległością. Rejestrację widać też nad autem. Kto stoi na pauzie albo ćwiczy na placu, jest półprzezroczysty i nie da się w niego uderzyć.
 - Światła na skrzyżowaniach są wspólne. Piesi, tramwaje i pogoda są u każdego własne.
@@ -181,7 +181,7 @@ Włącznik jest w „Ustawieniach” i w pauzie. Nie ma wtedy punktów karnych, 
 
 ## Czołg mode
 
-Karta z dźwignią jest w „Ustawieniach”, zaraz pod Racing mode, i prosi o kod. Potem w jeździe dowolnej, lekcjach w mieście, Łodzi i multiplayerze jedziesz czołgiem. Na egzaminie i na placu wraca elka.
+Karta z dźwignią pojawia się w „Ustawieniach”, pod Racing mode, gdy na danym urządzeniu choć raz zalogował się administrator. W jeździe dowolnej, lekcjach w mieście, Łodzi i multiplayerze jedziesz czołgiem. Na egzaminie i na placu wraca elka.
 
 - Czołg zgniata auta, ścina drzewa i latarnie, rozrywa płoty i żywopłoty, a w multiplayerze może zgnieść innego gracza. Zgniecione auto naprawia się samo po 5 sekundach.
 - Spacja (na telefonie przycisk „Strzał”, na padzie A) odpala działo. Kółko pokazuje, gdzie trafi pocisk. Działo ładuje się około półtorej sekundy. Pocisk leci na tyle wolno, że go widać: świeci i ciągnie za sobą smugę dymu.
@@ -221,9 +221,13 @@ Karta z dźwignią pojawia się pod Czołg mode dopiero po zalogowaniu jako admi
 
 Kod jest w `js/helikopter.js` (model), `js/lot.js` (latanie i broń) i `js/kurs.js` (droga do celu).
 
+## Porsche mode
+
+Karta jest pod helikopterem i tak samo działa tylko po zalogowaniu jako administrator. Jedziesz tym samym srebrnym Porsche, które spotyka się na ulicach. Jest szybsze od sportowego auta, mocniej hamuje i lepiej trzyma się drogi oraz trawy. Kod jest w `js/porsche.js` i `js/suv.js`, a siatkę robi `narzedzia/auto_suv.py`.
+
 ## Panel administratora
 
-Logowanie jest na samym dole „Ustawień”. Panel pokazuje, ile osób jest teraz w grze, kto jeździ w multiplayerze (gdzie, czym i jak szybko) oraz listę wejść: godzinę, czas w grze, urządzenie i rejestrację, a gdy jej nie ma, adres IP. Lista odświeża się co 30 sekund. Działa tylko na stronie z serwerem i bazą. Na kopii bez serwera logowanie włącza sam helikopter.
+Logowanie jest na samym dole „Ustawień”. Panel pokazuje, ile osób jest teraz w grze, kto jeździ w multiplayerze (gdzie, czym i jak szybko) oraz listę wejść: godzinę, czas w grze, urządzenie i rejestrację, a gdy jej nie ma, adres IP. Lista odświeża się co 30 sekund. Działa tylko na stronie z serwerem i bazą. Na kopii bez serwera logowanie włącza same ukryte tryby.
 
 **Własne hasło:** w projekcie na Vercelu otwórz „Settings”, „Environment Variables” i dodaj `AUTOSZKOLA_ADMIN_LOGIN` oraz `AUTOSZKOLA_ADMIN_HASLO`, a potem wdróż stronę jeszcze raz. Warto to zrobić, bo repozytorium jest publiczne, a krótkie hasło łatwo zgadnąć. Zmiana hasła wylogowuje wszystkich administratorów.
 
@@ -235,7 +239,7 @@ Kod jest w `api/admin.js` i `js/admin.js`.
 
 ## Racing mode
 
-Wejście: „Ustawienia”, przycisk „Racing mode” na samej górze. Wybierasz jedno z pięciu superaut, lakier, skrzynię (automatyczna albo biegi 1–6 bez sprzęgła), tor, liczbę rywali i ich poziom. Klawisz R stawia auto z powrotem na torze.
+Wejście: „Ustawienia”, przycisk „Racing mode” na samej górze. Widać go, gdy na danym urządzeniu choć raz zalogował się administrator. Wybierasz jedno z pięciu superaut, lakier, skrzynię (automatyczna albo biegi 1–6 bez sprzęgła), tor, liczbę rywali i ich poziom. Klawisz R stawia auto z powrotem na torze.
 
 Wyścigi online działają na Vercelu z podłączoną bazą Postgres. Bez bazy wszystko inne działa normalnie.
 
