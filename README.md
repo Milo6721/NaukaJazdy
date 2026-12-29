@@ -142,7 +142,9 @@ Kod: `js/pieszo.js` (chodzenie i kamera), `js/postac.js` (szkielet), `js/drzwi.j
 
 Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut zaparkowanych i do takich, które zatrzymały się na drodze. Autobusy, ciężarówki, auta służb, auta egzaminacyjne i auto Mr. Beana są zamknięte. Twoje poprzednie auto zostaje tam, gdzie stało, i można do niego wrócić.
 
-Każde auto, którym ruszysz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybierasz je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Na początku w kolekcji czeka białe auto elektryczne. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
+Kolekcję i wybór auta ma tylko zalogowany administrator. Bez logowania cudze auto masz na jedną jazdę, a potem wraca elka.
+
+U administratora każde auto, do którego wsiądzie, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Na początku w kolekcji czeka białe auto elektryczne. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
 ## Skrzynia biegów
 

@@ -3,6 +3,8 @@
    do stojącego na parkingu, zaparkowanego przy ulicy albo do auta,
    które zatrzymało się na drodze. Takie auto trafia do kolekcji
    i od tej pory można je wybrać w ustawieniach albo w pauzie.
+   Kolekcję i wybór ma tylko administrator. Każdy inny może wsiąść
+   do cudzego auta na jedną jazdę (this.raz), a potem wraca elka.
    Auto w kolekcji to napis „typ|kolor|dodatek”, np. „mini|14240570|”.
    ============================================================ */
 'use strict';
@@ -12,11 +14,11 @@ const KOL_NAZWY = { hatch: 'Hatchback', sedan: 'Sedan', kombi: 'Kombi', suv: 'SU
 const KOL_OSIAGI = { hatch: [.04, .9], sedan: [.12, .9], kombi: [.08, .85], suv: [.14, .6], mini: [.06, .9], elektryk: [.8, .8], limuzyna: [.4, .9], minivan: [.02, .9], terenowka: [.12, .3], coupe: [.62, .9], pickup: [.16, .4], kometa: [.92, .9], kabrio: [.52, .9], dostawczy: [-.08, .9], trzyk: [-.12, 1.1] };
 const KOL_MAX = 30, KOL_ELEKTRYK = 'elektryk|' + 0xe8e8e4 + '|';
 const kolekcja = {
-  M: new Map(), zost: [], nowe: '', mini: new Map(), kolejka: [], tN: 0,
+  M: new Map(), raz: '', zost: [], nowe: '', mini: new Map(), kolejka: [], tN: 0,
   /* ---------- zapis ---------- */
   czytaj(s) { const [t, k, d] = String(s || '').split('|'), kol = Math.round(+k); return KOL_TYPY.includes(t) && kol >= 0 && kol <= 0xffffff && KOL_DOD.includes(d || '') ? { t, kol, d: d || '' } : null; },
   lista() { const u = zapis.ust; if (!Array.isArray(u.kolekcja)) u.kolekcja = [KOL_ELEKTRYK]; return u.kolekcja.filter(s => this.czytaj(s)); },
-  wybrane() { const s = zapis.ust.autoK; return s && this.czytaj(s) ? s : ''; },
+  wybrane() { const s = admin.jest() ? zapis.ust.autoK : this.raz; return s && this.czytaj(s) ? s : ''; },
   nazwa(s) { if (!s || s === 'elka') return 'Elka'; if (s === 'bean') return 'Auto Mr. Beana'; const a = this.czytaj(s); return !a ? '' : a.d === 'taxi' ? 'Taksówka' : a.d === 'kurier' ? 'Auto kuriera' : KOL_NAZWY[a.t]; },
   /* z jakiego wpisu powstało auto stojące na ulicy */
   zG(G) { const U = G.userData; return U.typ && KOL_TYPY.includes(U.typ) ? U.typ + '|' + (U.kol || 0) + '|' + (KOL_DOD.includes(U.dod || '') ? U.dod || '' : '') : ''; },
@@ -48,7 +50,7 @@ const kolekcja = {
     const s = this.moze() ? this.wybrane() : '', byl = gracz.kolek || ''; this.przesiadka(s); if (byl === s || start) return; if (!gracz.czolg && !gracz.heli) gracz.manual = zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); if (s) { dzwiek.start(); ui.komunikat([this.nazwa(s), 'Miłej jazdy.'], 'ok', 3200); }
   },
   /* s: 'elka', 'bean' albo wpis z kolekcji */
-  zapamietaj(s) { const u = zapis.ust; tylkoTryb('autoK'); u.autoK = this.czytaj(s) ? s : ''; if (s === 'bean') u.bean = true; zapisz(); },
+  zapamietaj(s) { const u = zapis.ust; if (!admin.jest()) { this.raz = this.czytaj(s) ? s : ''; return; } tylkoTryb('autoK'); u.autoK = this.czytaj(s) ? s : ''; if (s === 'bean') u.bean = true; zapisz(); },
   teraz() { const g = gracz; return g.bean ? 'bean' : g.porsche ? 'porsche|' + SUV_KOLOR + '|' : g.kolek || 'elka'; },
   /* ---------- wsiadanie do innego auta ---------- */
   odl(x, z, k, dl, sz) { const g = gracz, dx = g.x - x, dz = g.z - z, c = Math.cos(k), s = Math.sin(k); return Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - dl / 2), Math.max(0, Math.abs(-dx * s + dz * c) - sz / 2)); },
@@ -77,19 +79,19 @@ const kolekcja = {
   },
   /* gracz usiadł za kierownicą */
   wsiadl() {
-    const s = this.nowe; this.nowe = ''; if (!s) return; const a = this.czytaj(s), l = this.lista(); if (!a || l.includes(s)) { ui.komunikat([this.nazwa(s), 'To auto jest już w Twojej kolekcji.'], 'ok', 3000); return; } l.push(s); while (l.length > KOL_MAX) l.splice(l.findIndex(q => q !== s), 1); zapis.ust.kolekcja = l; zapisz(); ui.komunikat(['Nowe auto w kolekcji: ' + this.nazwa(s), 'Zmienisz auto w pauzie albo w ustawieniach.'], 'ok', 5200); dzwiek.ton(660, .1, .09, 'triangle'); setTimeout(() => dzwiek.ton(990, .16, .09, 'triangle'), 110);
+    const s = this.nowe; this.nowe = ''; if (!s) return; if (!admin.jest()) { if (s !== 'elka') ui.komunikat([this.nazwa(s), 'To auto masz na tę jazdę.'], 'ok', 3200); return; } const a = this.czytaj(s), l = this.lista(); if (!a || l.includes(s)) { ui.komunikat([this.nazwa(s), 'To auto jest już w Twojej kolekcji.'], 'ok', 3000); return; } l.push(s); while (l.length > KOL_MAX) l.splice(l.findIndex(q => q !== s), 1); zapis.ust.kolekcja = l; zapisz(); ui.komunikat(['Nowe auto w kolekcji: ' + this.nazwa(s), 'Zmienisz auto w pauzie albo w ustawieniach.'], 'ok', 5200); dzwiek.ton(660, .1, .09, 'triangle'); setTimeout(() => dzwiek.ton(990, .16, .09, 'triangle'), 110);
   },
   usunZost(e) { const i = this.zost.indexOf(e); if (i >= 0) this.zost.splice(i, 1); ruch.goscie = ruch.goscie.filter(q => q !== e); if (e.G !== gracz.G) e.G.visible = false; },
   /* zostawione auta stoją jeszcze przez chwilę, a potem znikają, gdy nikt nie patrzy */
   krok() {
     if (!this.zost.length) return; const g = gracz; for (const e of [...this.zost]) { const dx = e.x - g.x, dz = e.z - g.z, d = Math.hypot(dx, dz); if (e.G === g.G || d > 170 || d > 90 && !g.pieszo && dx * Math.cos(g.k) + dz * Math.sin(g.k) < 0) this.usunZost(e); else if (!ruch.goscie.includes(e)) ruch.goscie.push(e); }
   },
-  czysc() { for (const e of [...this.zost]) this.usunZost(e); this.nowe = ''; },
+  czysc() { for (const e of [...this.zost]) this.usunZost(e); this.nowe = this.raz = ''; },
   /* ---------- wybór w menu ---------- */
   siatka() {
     const t = zapis.ust.bean && admin.jest() ? 'bean' : zapis.ust.porsche && admin.jest() ? 'porsche|' + SUV_KOLOR + '|' : TRYBY_AUT.some(k => k !== 'autoK' && zapis.ust[k]) ? '-' : this.wybrane() || 'elka'; return `<div class="kolek">${['elka', ...this.lista()].map(s => { const m = this.miniatura(s); return `<button type="button" data-ka="${s}" aria-pressed="${s === t}"><img alt="" width="240" height="140"${m ? ` src="${m}"` : ''}><span>${this.nazwa(s)}</span></button>`; }).join('')}</div>`;
   },
-  karta() { return `<div class="kolek-w"><h2>Twoje auta</h2>${this.siatka()}<p class="cichy">Zatrzymaj się, naciśnij F i podejdź do innego auta. Drugie F i już w nim jedziesz, a auto zostaje w kolekcji. W Porsche i w aucie elektrycznym drzwi otwierają się do góry, a za kierownicą masz garnitur.</p></div>`; },
+  karta() { return !admin.jest() ? '' : `<div class="kolek-w"><h2>Twoje auta</h2>${this.siatka()}<p class="cichy">Zatrzymaj się, naciśnij F i podejdź do innego auta. Drugie F i już w nim jedziesz, a auto zostaje w kolekcji. W Porsche i w aucie elektrycznym drzwi otwierają się do góry, a za kierownicą masz garnitur.</p></div>`; },
   okno() { ui.okno(`<h2 id="okno-t">Twoje auta</h2>${this.siatka()}<div class="rzad"><button class="przyc" type="button" data-a="wznow">Jedź dalej</button><button class="przyc drugi" type="button" data-a="autaWroc">Wróć</button></div>`); },
   wybierz(s) {
     this.zapamietaj(s); const pa = gra.stan === 'pauza'; if (pa) { if (gracz.pieszo) pieszo.koniec(); ustalZasady(); pancer.ustaw(); crash.zmiana(); sedzia.vT = 0; } document.querySelectorAll('[data-ka]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ka === s)); document.querySelectorAll('.czolg-w.wl').forEach(() => { const t = ui.$('tresc'), y = t.scrollTop; if (!pa) { ui.karta('ust'); t.scrollTop = y; } }); dzwiek.start(); dzwiek.bieg();
