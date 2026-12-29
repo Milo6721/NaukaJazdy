@@ -10,12 +10,15 @@
 'use strict';
 const WYS = {
   wl: false, st: 25, x0: 0, z0: 0, w: 0, h: 0, H: null, gx: 0, gz: 0, tu: 0,
+  /* poprawki terenu: funkcje (x, z, wysokość) → wysokość dla miejsc, w których dane z satelity widzą korony drzew zamiast ziemi */
+  rowne: [],
   u: { uWys: { value: null }, uWysP: { value: new THREE.Vector4(0, 0, .04, 0) }, uWysN: { value: new THREE.Vector2(2, 2) }, uWysH: { value: 0 } },
   /* mapa co 50 m zagęszczona do 25 m gładką krzywą, żeby nie było kantów */
   wczytaj(D) {
     if (this.H) return; const c = new Czytnik(D.d), w = D.w, h = D.h, a = new Float32Array(w * h); for (let j = 0; j < h; j++) { let v = j ? a[(j - 1) * w] * 10 : 0; v = Math.round(v); for (let i = 0; i < w; i++) { v += c.z(); a[j * w + i] = v / 10; } }
     const W = (w - 1) * 2 + 1, Hh = (h - 1) * 2 + 1, P = new Float32Array(W * h), o = new Float32Array(W * Hh), q = (t, i, n, s, b) => t[b + Math.max(0, Math.min(n - 1, i)) * s], sr = (t, i, n, s, b) => (q(t, i - 1, n, s, b) + 4 * q(t, i, n, s, b) + q(t, i + 1, n, s, b)) / 6, po = (t, i, n, s, b) => (q(t, i - 1, n, s, b) + 23 * q(t, i, n, s, b) + 23 * q(t, i + 1, n, s, b) + q(t, i + 2, n, s, b)) / 48;
     for (let j = 0; j < h; j++) for (let i = 0; i < W; i++) P[j * W + i] = i & 1 ? po(a, i >> 1, w, 1, j * w) : sr(a, i >> 1, w, 1, j * w); for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) o[j * W + i] = j & 1 ? po(P, j >> 1, h, W, i) : sr(P, j >> 1, h, W, i);
+    for (const f of this.rowne) for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) o[j * W + i] = f(D.x0 + i * D.st / 2, D.z0 + j * D.st / 2, o[j * W + i]);
     Object.assign(this, { x0: D.x0, z0: D.z0, st: D.st / 2, w: W, h: Hh, H: o }); const d = new Uint8Array(W * Hh * 4); let mn = 1e9; for (const v of o) if (v < mn) mn = v; this.min = mn = Math.floor(mn); for (let i = 0; i < o.length; i++) { const v = Math.round((o[i] - mn) * 200); d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 3] = 255; o[i] = mn + v / 200; }
     const t = new THREE.DataTexture(d, W, Hh, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; this.u.uWys.value = t; this.u.uWysN.value.set(W, Hh);
   },

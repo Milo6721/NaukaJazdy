@@ -19,7 +19,7 @@ function LSplaski(p, dz, y, kol, X, Z, mat) { const v = p.map(q => new THREE.Vec
 function LSpostaw(C, b, nr) {
   const o = LSprostokat(b.p), r = nr ? LRdom(o.x, o.z) : b.o; if (r && r.usun) { if (!C.bazy) C.bazy = []; C.bazy.push({ m: 0, wej: null, market: false, rd: b.rd, h: b.h }); return; } if (r) { for (const k of ['rd', 'h', 'fl', 'kE', 'kD', 'mas']) if (r[k] !== undefined) b[k] = r[k]; b.o = r; }
   const { rd, h } = b, dom = { C, x: o.x, z: o.z, k: o.k, y: LG, rodz: rd === 1 || rd === 3 || rd === 4 || rd === 8 ? 2 : 1, lek: b.o && b.o.lek || 0, q: [], p: b.p };
-  zapamietajDom(dom, () => LSnaTerenie(C, b.p, () => { const o = Object.assign({ dom, nr }, b); if (b.o && b.o.rysuj) { LSmatDomki(); LRmaty(); const n = b.p.length; for (let i = 0; i < n; i++) { const a = b.p[i], c = b.p[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l > .5) LSprzeszkoda(C, { x: (a[0] + c[0]) / 2, z: (a[1] + c[1]) / 2, k: Math.atan2(c[1] - a[1], c[0] - a[0]), w: l, d: .12, lico: 0, bud: dom.rodz, dom }); } return b.o.rysuj(C, o, LSprostokat(b.p)); } LSdom(C, o); if (o.market) return { market: 1 }; return o.wej; }, { rd, h }));
+  zapamietajDom(dom, () => LSnaTerenie(C, b.p, () => { const o = Object.assign({ dom, nr }, b); if (b.o && b.o.rysuj) { LSmatDomki(); LRmaty(); const n = b.p.length; for (let i = 0; i < n; i++) { const a = b.p[i], c = b.p[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l > .5) LSprzeszkoda(C, { x: (a[0] + c[0]) / 2, z: (a[1] + c[1]) / 2, k: Math.atan2(c[1] - a[1], c[0] - a[0]), w: l, d: .12, lico: 0, bud: dom.rodz, dom }); } return b.o.rysuj(C, o, LSprostokat(b.p)); } LSdom(C, o); if (o.market) return { market: 1 }; return o.wej; }, { rd, h, zan: b.o && b.o.zan || 0 }));
   if (!C.plan) C.plan = new Path2D(); b.p.forEach((q, i) => (i ? C.plan.lineTo(q[0], q[1]) : C.plan.moveTo(q[0], q[1]))); C.plan.closePath();
 }
 function LSdom(C, b) {
@@ -108,7 +108,7 @@ function LSautoZDaleka() {
 /* ---------- domy na pochyłości: podmurówka schodzi do ziemi, a dach i piętra zostają poziomo ---------- */
 const LSkolor = n => { if (!n) return 0; n--; const r = n >> 8 & 15, g = n >> 4 & 15, b = n & 15; return (r * 17 << 16 | g * 17 << 8 | b * 17) || 0x0a0a0a; };
 function LSnaTerenie(C, p, rysuj, b) {
-  if (!C.bazy) C.bazy = []; if (!WYS.H) { C.dyT = null; const w = rysuj(); C.bazy.push({ m: 0, wej: w && w.a ? w : null, market: !!(w && w.market), ...b }); return; } const byly = new Map(); for (const [k, q] of partie) byly.set(k, q.p.length); let m = -1e9; for (const [x, z] of p) m = Math.max(m, WYS.m(x, z)); C.dyT = (x, z) => m - WYS.m(x, z); const w = rysuj(); C.dyT = null; C.bazy.push({ m, wej: w && w.a ? w : null, market: !!(w && w.market), ...b });
+  if (!C.bazy) C.bazy = []; if (!WYS.H) { C.dyT = null; const w = rysuj(); C.bazy.push({ m: 0, wej: w && w.a ? w : null, market: !!(w && w.market), ...b }); return; } const byly = new Map(); for (const [k, q] of partie) byly.set(k, q.p.length); let m = -1e9; for (const [x, z] of p) m = Math.max(m, WYS.m(x, z)); m -= b && b.zan || 0; C.dyT = (x, z) => m - WYS.m(x, z); const w = rysuj(); C.dyT = null; C.bazy.push({ m, wej: w && w.a ? w : null, market: !!(w && w.market), ...b });
   for (const [k, q] of partie) { const P = q.p; for (let i = byly.get(k) || 0; i < P.length; i += 3) { if (P[i + 1] > 900) P[i + 1] -= 1000; else if (P[i + 1] > .5) P[i + 1] += m - WYS.m(P[i], P[i + 2]); else if (P[i + 1] < .02) P[i + 1] = -.5; } }
 }
 /* przęsła ogrodzeń: obrazek z przezroczystym tłem, dwa trójkąty na przęsło */

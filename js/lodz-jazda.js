@@ -61,7 +61,7 @@ const lodz = {
     C.drz = L;
   },
   zrobDrzewa() {
-    if (this.D) return; zrobObrazy(); const D = this.D = { g: {} }; for (const t of ['lipa', 'brzoza', 'sosna', 'swierk', 'wierzba', 'robinia', 'tuja', 'krzew', 'tujowy', 'krzak']) for (const od of [0, 1]) { const k = t + '|' + od, sia = (W, n) => { const im = new THREE.InstancedMesh(DRZEWA[k + '|' + W], MAT.korona, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.count = 0; im.frustumCulled = false; im.castShadow = true; im.customDepthMaterial = MAT.cienLisci; this.GL.add(im); return im; }; D.g[k] = { bl: sia(1, 120), sr: sia(0, 520), ob: DALEKIE.k[k], z: DALEKIE.k[k] ? 1 : 1.7 }; }
+    if (this.D) return; zrobObrazy(); const D = this.D = { g: {} }; for (const t of ['lipa', 'brzoza', 'sosna', 'swierk', 'wierzba', 'robinia', 'tuja', 'krzew', 'sosnaM', 'klonZ', 'brzozaZ', 'krzewZ', 'tujowy', 'krzak']) for (const od of [0, 1]) { const k = t + '|' + od, sia = (W, n) => { const im = new THREE.InstancedMesh(DRZEWA[k + '|' + W], MAT.korona, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.count = 0; im.frustumCulled = false; im.castShadow = true; im.customDepthMaterial = MAT.cienLisci; this.GL.add(im); return im; }; D.g[k] = { bl: sia(1, 120), sr: sia(0, 520), ob: DALEKIE.k[k], z: DALEKIE.k[k] ? 1 : 1.7 }; }
     const N = 24000, p = new Partia(); p.czworokat([-.5, 0, 0], [.5, 0, 0], [.5, 1, 0], [-.5, 1, 0], 0xffffff, [0, 0, 1, 0, 1, 1, 0, 1]); const g = p.geometria(); D.kaf = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); g.setAttribute('aKaf', D.kaf); D.ob = new THREE.InstancedMesh(g, MAT.obraz, N); D.ob.setColorAt(0, new THREE.Color(1, 1, 1)); D.ob.frustumCulled = false; D.ob.count = 0; D.N = N; this.GL.add(D.ob);
   },
   wybierzDrzewa(x, z) {
