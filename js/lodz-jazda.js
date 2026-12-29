@@ -19,7 +19,6 @@ const L_MIEJSCA = [
   { id: 'janow2f', nazwa: 'Janów 2F', o: 'Droga dojazdowa do domów od 2D do 2T', x: 10240, z: -6558, tam: { x: 10301.2, z: -6740.4, k: -.989 } },
   { id: 'janow', nazwa: 'Janów: ulica Główna', o: 'Wieś przy wjeździe do domów 2A–2T, odtworzona ze zdjęć', x: 10186, z: -6573, ul: 'Główna' },
   { id: 'nieszawska', nazwa: 'Nieszawska 20/26', o: 'Business Software Consulting, liceum i boisko', x: 2621.7, z: 1009.1, ul: 'Nieszawska' },
-  { id: 'bisul', nazwa: 'Szkoła BISUL', o: 'Parking przy Bibliotece UŁ, Matejki i Narutowicza, odtworzone ze zdjęć', x: 2246.4, z: -1769.2, tam: { x: 2246.4, z: -1769.2, k: 2.998 } },
   { id: 'byszewy', nazwa: 'Byszewy', o: 'Kręte drogi Wzniesień Łódzkich', x: 11900, z: -7600 }
 ];
 const _Lm = new THREE.Matrix4(), _Lm2 = new THREE.Matrix4();
@@ -50,7 +49,7 @@ const lodz = {
     yield* LSziemia(C); LSoznakuj(C); yield; LSmosty(C); for (const q of C.mosty) LSprzeszkoda(C, q); yield;
     LSmarki(C); const c = new Czytnik(C.d.B); let n = 0; while (c.jest) { const b = { rd: c.n(), h: c.n() / 4, mas: c.n(), fl: c.n(), kE: LSkolor(c.n()), kD: LSkolor(c.n()) }, ile = c.n(), p = []; for (let i = 0; i < ile; i++) p.push(c.p(c.n(), C.X, C.Z)); b.p = p[0]; b.dz = p.slice(1); LSpostaw(C, b, n + 1); if (++n % 9 === 0) yield; } yield; LSszyldy(C); LSnumery(C); LSsklepy(C); yield;
     LStory(C); yield; LSdrobiazgi(C); yield; this.sadz(C); LRrysuj(C); yield; LSpobocza(C); yield; C.sciezki = LSlinie(C.d.P, C.X, C.Z).map(p => new Lamana(p)).filter(o => o.L > 6); const sc2 = T => { const S = new Path2D(); for (const p of T) for (const o of p) { o.forEach((q, i) => (i ? S.lineTo(q[0], q[1]) : S.moveTo(q[0], q[1]))); S.closePath(); } return S; }; if (C.d.p) C.planCh = sc2(C.chod); if (C.serw.length) C.planSe = sc2(C.serw); /* drogi dojazdowe i parkingi */
-    wstawPartie(C.G);
+    wstawPartie(C.G); druty.zbuduj(C); grupy.zbuduj(C);
   },
   zburz(k, C) { for (const q of C.klucze) { const t = L_PRZ.get(q); if (!t) continue; const n = t.filter(p => p.c !== C); if (n.length) L_PRZ.set(q, n); else L_PRZ.delete(q); } scena.remove(C.G); C.G.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); if (C.szM) { C.szM.map.dispose(); C.szM.dispose(); } C.tab.forEach(LSoddajTablice); for (const w of C.syg) w.gl = null; for (const z of C.zebS) z.gl = null; this.kom.delete(k); this.zmiana = true; },
   /* ---------- drzewa ---------- */

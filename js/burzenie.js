@@ -14,7 +14,7 @@ const burzenie = {
   korzen(q) { const M = gra.mod; return q.c ? q.c.G : M === ulice ? ulice.U && ulice.U.G : M && M.swiat ? null : swiat.miasto; },
   /* siatki, które mogą mieć coś w promieniu R od przedmiotu */
   siatki(q, R) {
-    const G = this.korzen(q), L = []; if (!G) return L; const zle = this.zle || (this.zle = new Set([...TWARDE].map(k => MAT[k]).filter(Boolean))); G.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || zle.has(o.material) && !(q.szklo && o.material === MAT.okno) && !(q.tez && q.tez.some(k => MAT[k] === o.material))) return; const g = o.geometry; if (!g.attributes.position || !g.attributes.position.array) return; if (!g.boundingSphere) g.computeBoundingSphere(); const b = g.boundingSphere; if (Math.hypot(b.center.x - q.x, b.center.z - q.z) < b.radius + R) L.push(o); }); return L;
+    const G = this.korzen(q), L = []; if (!G) return L; const zle = this.zle || (this.zle = new Set([...TWARDE].map(k => MAT[k]).filter(Boolean))); G.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o.userData.drut || zle.has(o.material) && !(q.szklo && o.material === MAT.okno) && !(q.tez && q.tez.some(k => MAT[k] === o.material))) return; const g = o.geometry; if (!g.attributes.position || !g.attributes.position.array) return; if (!g.boundingSphere) g.computeBoundingSphere(); const b = g.boundingSphere; if (Math.hypot(b.center.x - q.x, b.center.z - q.z) < b.radius + R) L.push(o); }); return L;
   },
   zapisz(m, idx) { const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, p0 = new Float32Array(idx.length * 3), n0 = new Float32Array(idx.length * 3); idx.forEach((i, j) => { p0.set([P.getX(i), P.getY(i), P.getZ(i)], j * 3); if (N) n0.set([N.getX(i), N.getY(i), N.getZ(i)], j * 3); }); const c = { m, idx, p0, n0 }; this.cofki.push(() => { c.idx.forEach((i, j) => { P.setXYZ(i, p0[j * 3], p0[j * 3 + 1], p0[j * 3 + 2]); if (N) N.setXYZ(i, n0[j * 3], n0[j * 3 + 1], n0[j * 3 + 2]); }); this.odswiez(m); }); return c; },
   odswiez(m) { for (const k of ['position', 'normal']) { const a = m.geometry.attributes[k]; if (a) { a.updateRange.offset = 0; a.updateRange.count = -1; a.needsUpdate = true; } } },
@@ -30,13 +30,15 @@ const burzenie = {
     const plot = q.plot || q.siatka || q.niski, H = { x, z, dx, dz, V, wyb, plot };
     if (q.roboty) { this.usunZDrogi(q); for (const p of q.roboty) { p.x -= 1e5; this.cofki.push(() => { p.x += 1e5; }); } return 'mebel'; }
     if (q.brama) { LR.zlam(q, dx, dz); this.usunZDrogi(q); return 'plot'; }
+    if (q.drut) druty.zerwij(q.x, q.z);
+    if (q.grupa) { grupy.zwal(q.grupa, H); return 'mebel'; }
     if (this.krzak(q, dx, dz, V, wyb)) { this.usunZDrogi(q); return 'mebel'; }
     if ((q.plot || q.siatka) && q.w > 4) { this.przetnij(q, H); return 'plot'; } const wys = this.slup(q, dx, dz, V);
     if (!wys) { if (plot) { const W = q.w / 2 + .12; this.rosliny(q, -W, W); this.rozrzuc(q, this.wytnij(q, -W, W, this.pas(q), H), H); } else if (q.stos || wyb && (q.tw && !q.zg || (q.r ? q.r < .75 : Math.max(q.w, q.d) < 5))) this.rozrzuc(q, this.wytnij(q, ...this.zasieg(q), H), H); else this.splaszcz(q, H); } this.zywoplot(q); this.usunZDrogi(q); return wys ? 'slup' : plot ? 'plot' : 'mebel';
   },
   /* krzak ma liście w osobnych siatkach drzew: pod gąsienicą się kładzie, a wysoki przewraca się jak drzewo */
   krzak(q, dx, dz, V, wyb) {
-    if (!q.r || !q.c || !q.c.drz) return false; const l = q.c.drz, i = l.findIndex(e => Math.abs(e.x - q.x) < .05 && Math.abs(e.z - q.z) < .05); if (i < 0) return false; const p = l[i]; liscie(q.x, q.z, wyb ? 9 : 4);
+    if (!q.r || !q.c || !q.c.drz) return false; const l = q.c.drz, i = l.findIndex(e => Math.abs(e.x - q.x) < .05 && Math.abs(e.z - q.z) < .05); if (i < 0) return false; const p = l[i]; grupy.zDrzewa(p.x, p.z, dx, dz); liscie(q.x, q.z, wyb ? 9 : 4);
     if (p.g.startsWith('tuja') && p.sy > .5) { pancer.zetnij(q, dx, dz, V); return true; } if (wyb) { l.splice(i, 1); this.cofki.push(() => { l.push(p); lodz.zmiana = true; }); } else { const { s, sy, sz } = p; Object.assign(p, { s: s * 1.2, sy: sy * .16, sz: sz && sz * 1.2 }); this.cofki.push(() => { Object.assign(p, { s, sy, sz }); lodz.zmiana = true; }); } lodz.zmiana = true; return true;
   },
   /* latarnia, sygnalizator albo znak na rurze: przewraca się w całości razem z ramieniem i lampą */
@@ -53,7 +55,7 @@ const burzenie = {
     this.padaja.push({ cz, x: q.x, z: q.z, gr, H, ox: dz, oz: -dx, kat: 0, w: .5 + Math.min(4.5, V * .22), maks, H0: H }); return H;
   },
   klatka(dt) {
-    if (!dt) return; for (let i = this.kupki.length - 1; i >= 0; i--) { const K = this.kupki[i]; if (K.C && !K.C.klucze.size) this.zabierz(K); else if (K.czynne) this.lec(K, dt); } for (let i = this.padaja.length - 1; i >= 0; i--) { const d = this.padaja[i]; d.w += 1.5 * 9.81 / Math.max(2, d.H) * Math.sin(Math.max(.05, d.kat)) * dt; d.kat += d.w * dt; let kon = false; if (d.kat >= d.maks) { d.kat = d.maks; if (d.w > 1.1) { dzwiek.stuk(.6); iskry(d.x - d.oz * d.H * .7, .2 + d.gr, d.z + d.ox * d.H * .7, 0, 0, 6); d.w *= -.18; } else kon = true; } this.uloz(d); if (kon) this.padaja.splice(i, 1); }
+    if (!dt) return; druty.klatka(dt); grupy.klatka(dt); for (let i = this.kupki.length - 1; i >= 0; i--) { const K = this.kupki[i]; if (K.C && !K.C.klucze.size) this.zabierz(K); else if (K.czynne) this.lec(K, dt); } for (let i = this.padaja.length - 1; i >= 0; i--) { const d = this.padaja[i]; d.w += 1.5 * 9.81 / Math.max(2, d.H) * Math.sin(Math.max(.05, d.kat)) * dt; d.kat += d.w * dt; let kon = false; if (d.kat >= d.maks) { d.kat = d.maks; if (d.w > 1.1) { dzwiek.stuk(.6); iskry(d.x - d.oz * d.H * .7, .2 + d.gr, d.z + d.ox * d.H * .7, 0, 0, 6); d.w *= -.18; } else kon = true; } this.uloz(d); if (kon) this.padaja.splice(i, 1); }
   },
   uloz(d) {
     const c = Math.cos(d.kat), s = Math.sin(d.kat), ux = d.ox, uz = d.oz, ob = (x, y, z) => { const t = (ux * x + uz * z) * (1 - c); return [x * c - uz * y * s + ux * t, y * c + (uz * x - ux * z) * s, z * c + ux * y * s + uz * t]; };

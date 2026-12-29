@@ -128,7 +128,11 @@ class OSpisak {
   w(s, b) { return this.T.w(...OS.P(s, b)); }
   h(s, b, n) { return this.T.h(Math.round(s * 20), Math.round(b * 20), n); }
   /* rzecz rysowana w całości przez tę komórkę mapy, w której stoi; prz: przeszkoda */
-  rz(s, b, kat, f, prz) { const q = OS.P(s, b); if (!this.T.w(...q)) return; const R = this.T.rama(q[0], q[1], OS.k + (kat || 0)); f(R); if (prz) for (const e of Array.isArray(prz) ? prz : [prz]) { const v = R.p(e.dx || 0, 0, e.dz || 0); this.T.prz({ ...e, x: v[0], z: v[2], k: R.k }); } }
+  /* razem: { drz: drzewo, na którym wisi; slup, konce, D: słupy i przęsła wiaty } — wtedy cała rzecz przewraca się naraz */
+  rz(s, b, kat, f, prz, razem) {
+    const q = OS.P(s, b); if (!this.T.w(...q)) return; const R = this.T.rama(q[0], q[1], OS.k + (kat || 0)), G = razem && { ...razem, x: q[0], z: q[1], k: R.k, l: [], miekkie: !!razem.drz, drz: razem.drz && OS.P(...razem.drz) }; if (G) grupy.nagraj(this.C, G, () => f(R)); else f(R);
+    if (prz) for (const e of Array.isArray(prz) ? prz : [prz]) { const v = R.p(e.dx || 0, 0, e.dz || 0), o = { ...e, x: v[0], z: v[2], k: R.k }; if (G) { o.grupa = G; G.l.push(o); } this.T.prz(o); }
+  }
   pla(mat, l, kol, y, sk, post) { this.T.plama(mat, l.map(q => OS.P(...q)), kol, y === undefined ? undefined : LG + y, sk, post); }
   pro(mat, s0, s1, b0, b1, kol, y, sk) { /* prostokąt, dzielony na kawałki, żeby każda komórka mapy rysowała swoje */ const n = Math.max(1, Math.ceil(Math.abs(s1 - s0) / 14)), m = Math.max(1, Math.ceil(Math.abs(b1 - b0) / 14)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) this.T.plama(mat, OS.pr(lerp(s0, s1, i / n), lerp(s0, s1, (i + 1) / n), lerp(b0, b1, j / m), lerp(b0, b1, (j + 1) / m)), kol, y === undefined ? undefined : LG + y, sk, 0); }
   podj(mat, l, kol, sk) { this.T.podjazd(mat, l.map(q => OS.P(...q)), kol, sk); }
