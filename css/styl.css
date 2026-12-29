@@ -583,3 +583,9 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .miejsca span{display:block;color:var(--cichy);font-size:14.5px;line-height:1.35;margin-top:3px}
 .blad{background:#fdeceb;color:#8f0f13;border-radius:9px;padding:10px 14px;margin:12px 0}
 .mi-zas{margin-bottom:14px}
+/* pieszo i na hulajnodze */
+#hud.pieszo #skrzynia,#hud.pieszo #kontrolki,#hud.pieszo #limit,#hud.pieszo #w-obr,#hud.pieszo #d-mig [data-t=q],#hud.pieszo #d-mig [data-t=e]{display:none}
+#hud.pieszo:not(.hulajnoga) #zegar{display:none}
+#hud.pieszo #d-recz{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:100px;height:66px;background:#14803fe0;color:#fff}
+#d-f{background:#14803fe0!important}
+#hud.pieszo #d-f{min-width:70px;font-size:20px}

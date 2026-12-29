@@ -1,0 +1,39 @@
+/* ============================================================
+   DRZWI — wycina drzwi kierowcy z nadwozia i z wnętrza dowolnego
+   auta i wiesza je na zawiasie, żeby dało się wysiąść i wsiąść.
+   ============================================================ */
+'use strict';
+/* dzieli siatkę na część wewnątrz pudełka i resztę; trójkąty na krawędzi są przycinane. Pudełko jest w układzie auta, M przenosi siatkę do auta */
+function rozetnij(geo, M, P) {
+  const A = Object.keys(geo.attributes), at = A.map(k => geo.attributes[k]), rz = at.map(a => a.itemSize), sum = rz.reduce((a, b) => a + b, 0), I = geo.index, n = I ? I.count : at[0].count, iP = A.indexOf('position'), v = new THREE.Vector3();
+  const wez = i => { const o = new Float32Array(sum + 3); let j = 0; at.forEach((a, k) => { for (let c = 0; c < rz[k]; c++) o[j++] = a.array[(a.isInterleavedBufferAttribute ? 0 : i * rz[k]) + c]; }); let s = 0; for (let k = 0; k < iP; k++) s += rz[k]; v.set(o[s], o[s + 1], o[s + 2]); if (M) v.applyMatrix4(M); o[sum] = v.x; o[sum + 1] = v.y; o[sum + 2] = v.z; return o; };
+  const pl = [[0, 1, P.x0], [0, -1, -P.x1], [1, 1, P.y0], [1, -1, -P.y1], [2, -1, -P.z1]], we = [], po = [], grW = [], grP = [], gr = geo.groups.length ? geo.groups : [{ start: 0, count: n, materialIndex: 0 }], dol = (L, p) => { for (let i = 1; i < p.length - 1; i++) L.push(p[0], p[i], p[i + 1]); };
+  for (const g of gr) {
+    const w0 = we.length, p0 = po.length; for (let i = g.start; i < Math.min(n, g.start + g.count); i += 3) {
+      let p = [wez(I ? I.getX(i) : i), wez(I ? I.getX(i + 1) : i + 1), wez(I ? I.getX(i + 2) : i + 2)]; if (pl.some(([o, z, d]) => p.every(q => q[sum + o] * z <= d))) { po.push(...p); continue; }
+      for (const [o, z, d] of pl) { if (p.length < 3) break; const a = [], b = []; for (let j = 0; j < p.length; j++) { const q = p[j], r = p[(j + 1) % p.length], e = q[sum + o] * z - d, f = r[sum + o] * z - d; (e >= 0 ? a : b).push(q); if (e >= 0 !== f >= 0) { const t = e / (e - f), m = new Float32Array(sum + 3); for (let k = 0; k < sum + 3; k++) m[k] = q[k] + (r[k] - q[k]) * t; a.push(m); b.push(m); } } if (b.length > 2) dol(po, b); p = a; } if (p.length > 2) dol(we, p);
+    } if (we.length > w0) grW.push([w0, we.length - w0, g.materialIndex]); if (po.length > p0) grP.push([p0, po.length - p0, g.materialIndex]);
+  }
+  const zrob = (L, G) => { const o = new THREE.BufferGeometry(); let s = 0; A.forEach((k, i) => { const T = at[i].array.constructor, a = new T(L.length * rz[i]); for (let j = 0; j < L.length; j++) for (let c = 0; c < rz[i]; c++) a[j * rz[i] + c] = L[j][s + c]; s += rz[i]; o.setAttribute(k, new THREE.BufferAttribute(a, rz[i], at[i].normalized)); }); if (geo.groups.length) for (const q of G) o.addGroup(...q); return o; };
+  return [zrob(we, grW), zrob(po, grP), we.length];
+}
+const drzwi = {
+  /* gdzie są drzwi kierowcy: od progu do dachu, po lewej stronie */
+  pudlo(U) { const t = U.t, d = t.drzwi2 || (t.buda ? [1.78, .62] : t === TYPY.hatch || t === TYPY.sport || t.sup || t.drzwi === 2 ? [t.kab[0] - .1, -.42] : [t.kab[0] - .12, -.12]), S = t.S, x = (d[0] + d[1]) / 2, y0 = (S ? S.d(x) + (S.g(x) - S.d(x)) * .1 + .02 : .3); return { x0: d[1], x1: d[0], y0, y1: t.kab[4] - .045, z1: -(t.sz / 2) * (t.drzwiZ || .69), h: t.sz / 2 }; },
+  otworz(G) {
+    if (this.G) this.zamknij(); const U = G.userData, N = U.nadwozie, P = this.P = this.pudlo(U), Z = this.Z = new THREE.Group(); this.G = G; this.lista = []; this.ukr = []; Z.position.set(P.x1, 0, -P.h + .03); N.add(Z); const g0 = N.geometry, u = g0.userData; if (u && u.ixK && g0.index === u.ixK) g0.setIndex(u.ix0);
+    N.updateMatrixWorld(true); const doAuta0 = N.matrixWorld.clone().invert(), tnij = (m, wn) => { if (!m.geometry || !m.geometry.attributes.position || m.isInstancedMesh || m.isSkinnedMesh) return; const M = m === N ? null : doAuta0.clone().multiply(m.matrixWorld), [a, b, ile] = rozetnij(m.geometry, M, P); if (!ile) { if (wn && U.t !== TYPY.hatch) { m.geometry.computeBoundingBox(); if (m.geometry.boundingBox.getCenter(_bv).applyMatrix4(M).y > U.t.kab[4] - .2) { m.visible = false; this.ukr.push(m); } } return; } if (m === N) this.wneka(b, U.t); else if (U.t !== TYPY.hatch) { this.przytnij(a, M, U.t, P, true); this.przytnij(b, M, U.t, P); } const d = new THREE.Mesh(a, m.material); d.castShadow = !wn; d.receiveShadow = m.receiveShadow; if (M) { d.matrixAutoUpdate = false; d.matrix.makeTranslation(-Z.position.x, 0, -Z.position.z).multiply(M); } else d.position.set(-Z.position.x, 0, -Z.position.z); if (m === N) this.czesci(a, d); d.onBeforeRender = m.onBeforeRender; Z.add(d); this.lista.push([m, m.geometry, b, a]); m.geometry = b; b.userData = {}; };
+    tnij(N, false); const w = U.wnetrze; if (w) { this.wn = w.visible; w.visible = true; w.updateMatrixWorld(true); const l = []; w.traverse(o => { if (o.isMesh && o.visible) l.push(o); }); for (const o of l) tnij(o, true); }
+    const pd = new THREE.Mesh(new THREE.BoxGeometry(P.x1 - P.x0 + .5, .02, P.h * 1.7), this.podl || (this.podl = new THREE.MeshLambertMaterial({ color: 0x050506 }))); pd.position.set((P.x0 + P.x1) / 2, P.y0 + .012, 0); N.add(pd); this.pd = pd;
+    if (!U.wnetrze) this.wn = undefined; Z.rotation.y = 0; return this;
+  },
+  /* w środku nadwozia jest zaślepka na wysokości szyb; przy otwartych drzwiach byłoby ją widać */
+  wneka(g, t) { const p = g.attributes.position, I = []; for (let i = 0; i < p.count; i += 3) { let w = true; for (let j = i; j < i + 3; j++) if (p.getY(j) < .24 || p.getY(j) > t.pas + .09 || Math.abs(p.getZ(j)) > t.sz / 2 * .93 || p.getX(j) > t.kab[0] + .04 || p.getX(j) < t.kab[3] - .06) w = false; /* tylko poziome trójkąty, bo pionowe to boki i tył auta */ if (w) { const a = [0, 1, 2].map(j => _bv.fromBufferAttribute(p, i + j).clone()), n = a[1].sub(a[0]).cross(a[2].sub(a[0])); if (Math.abs(n.y) < n.length() * .8) w = false; } if (!w) I.push(i, i + 1, i + 2); } g.setIndex(I); },
+  /* wspólne wnętrze jest skrojone na elkę, więc w niższych autach znika to, co wystaje ponad dach i poza słupki */
+  przytnij(g, M, t, P, wDrz) { const p = g.attributes.position, I = []; for (let i = 0; i < p.count; i += 3) { const c = _bv.set(0, 0, 0); for (let j = 0; j < 3; j++) c.add(_bv2.fromBufferAttribute(p, i + j)); c.multiplyScalar(1 / 3).applyMatrix4(M); if (c.y > t.kab[4] - .14 || c.y < P.y0 || c.y > t.pas + .06 && (wDrz || Math.abs(c.z) > t.sz / 2 * .6 || c.x > t.kab[0] - .3)) continue; I.push(i, i + 1, i + 2); } g.setIndex(I); },
+  /* od środka drzwi są ciemne */
+  czesci(g, d) { const m = this.tyl || (this.tyl = new THREE.MeshLambertMaterial({ color: 0x1b1d20, side: THREE.BackSide })), t = new THREE.Mesh(g, m); d.add(t); },
+  /* 0 zamknięte, 1 otwarte na oścież */
+  kat(f) { if (this.Z) this.Z.rotation.y = f * 1.12; },
+  zamknij() { if (!this.G) return; for (const m of this.ukr) m.visible = true; for (const [m, g, b, a] of this.lista) { m.geometry = g; b.dispose(); a.dispose(); } this.Z.parent.remove(this.Z); this.pd.parent.remove(this.pd); this.pd.geometry.dispose(); const w = this.G.userData.wnetrze; if (w && this.wn !== undefined) w.visible = this.wn; this.G = this.Z = null; this.lista = []; }
+};

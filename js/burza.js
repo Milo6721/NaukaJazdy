@@ -53,7 +53,7 @@ const aura = {
   },
   swiatla(dt) {
     if (!this.m) this.zrob(); const mg = pogoda.rodzaj === 'mgla', M = this.m, u = M.material.uniforms; this.zas = scena.fog.far * (mg ? 1.75 : .8); u.zas.value = this.zas; u.moc.value = mg ? 1 : pogoda.noc ? .7 : .5; if (gra.stan === 'wyscig' || gra.stan === 'garaz' || gra.stan === 'nauka' || naPlacu()) { M.visible = false; return; } this.n = 0;
-    for (const p of ruch.auta) if (!p.wrak) this.auto(p, p.wy || 0, p.G.userData); for (const q of ruch.goscie) this.auto(q, q.G.position.y, q.G.userData, q.hamuje); if (!gracz.duch && gra.kamera !== 'kabina' && !gracz.czolg && !gracz.heli) this.auto(gracz, gracz.wys || 0, null, gracz.ham > .08, gra.kamera === 'maska');
+    for (const p of ruch.auta) if (!p.wrak) this.auto(p, p.wy || 0, p.G.userData); for (const q of ruch.goscie) this.auto(q, q.G.position.y, q.G.userData, q.hamuje); if (!gracz.duch && gra.kamera !== 'kabina' && !gracz.czolg && !gracz.heli && !gracz.pieszo) this.auto(gracz, gracz.wys || 0, null, gracz.ham > .08, gra.kamera === 'maska');
     for (const t of ruch.tramy) if (t.czl.length) { const a = t.czl[0], b = t.czl[t.czl.length - 1], w = (q, z, r, g, h) => { const c = Math.cos(q.k) * z, s = Math.sin(q.k) * z; for (const e of [-.75, .75]) this.daj(q.x + c * (q.dl / 2 + .3) - s * e, .95, q.z + s * (q.dl / 2 + .3) + c * e, c, s, r, g, h, 1.7); }; w(a, 1, 1, .95, .84); w(b, -1, 1, .1, .06); }
     if ((this.stT -= dt) <= 0) { this.stT = .2; this.zbierz(); } for (const q of this.stale) this.daj(...q); const A = M.geometry.attributes; A.position.needsUpdate = A.aKol.needsUpdate = true; M.geometry.setDrawRange(0, this.n); M.visible = this.n > 0;
   },

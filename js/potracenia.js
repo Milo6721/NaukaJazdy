@@ -73,7 +73,7 @@ function tracLezacego(p, a, vx, vz) {
 /* ---------- reakcje: uskakują, zasłaniają się, patrzą, pomagają ---------- */
 /* czy auto za chwilę uderzy w tę osobę */
 function zagrozenie(p) {
-  let naj = null; for (const g of [gracz, ...ruch.goscie]) { if (!g || g.duch || Math.abs(g.v) < (g.czolg ? 1.2 : 4)) continue; const V = Math.abs(g.v), kv = g.kv === undefined ? g.k : g.kv, c = Math.cos(kv) * Math.sign(g.v), s = Math.sin(kv) * Math.sign(g.v), dx = p.x - g.x, dz = p.z - g.z, w = dx * c + dz * s - g.dl / 2; if (w < 0 || w > (g.czolg ? 5 + V * 1.9 : V * 1.15)) continue; const b = -dx * s + dz * c; if (Math.abs(b) > g.sz / 2 + (g.czolg ? 1 : .55)) continue; const t = w / V; if (!naj || t < naj.czas) naj = { czas: t, g, b, c, s }; } return naj;
+  let naj = null; for (const g of [gracz, ...ruch.goscie]) { if (!g || g.duch || g.pieszo || Math.abs(g.v) < (g.czolg ? 1.2 : 4)) continue; const V = Math.abs(g.v), kv = g.kv === undefined ? g.k : g.kv, c = Math.cos(kv) * Math.sign(g.v), s = Math.sin(kv) * Math.sign(g.v), dx = p.x - g.x, dz = p.z - g.z, w = dx * c + dz * s - g.dl / 2; if (w < 0 || w > (g.czolg ? 5 + V * 1.9 : V * 1.15)) continue; const b = -dx * s + dz * c; if (Math.abs(b) > g.sz / 2 + (g.czolg ? 1 : .55)) continue; const t = w / V; if (!naj || t < naj.czas) naj = { czas: t, g, b, c, s }; } return naj;
 }
 /* z chodnika nikt nie uskakuje na jezdnię */
 function jezdniaPod(x, z) { if (gra.mod === lodz) return lodz.naJezdni(x, z); if (gra.mod) return false; const n = najblizszaDroga(x, z, undefined, 16); return !!n && n.odl < n.o.u.pol; }

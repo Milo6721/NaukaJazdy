@@ -102,6 +102,7 @@ Kod jest w pliku `js/burza.js`.
 | Z, X, V | spójrz w lewo, w prawo, do tyłu |
 | H | klakson |
 | R | postaw auto na drodze |
+| F | wysiądź z auta, wsiądź do niego albo na zieloną hulajnogę |
 | L | prędkość i limit na szybie |
 | Spacja | hamulec ręczny, w zakręcie auto jedzie bokiem |
 | Esc | pauza |
@@ -119,6 +120,23 @@ Klawisz C przełącza kamerę, także na widok zza kierownicy.
 - Na komputerze mapa i prędkość znikają wtedy z rogów ekranu, bo pokazuje je auto. Na telefonie zostają, bo tam ekran w aucie jest mały.
 
 Dłonie i rękawice są w `js/dlon.js`, a wnętrze auta w `js/kabina.js`.
+
+## Pieszo i na hulajnodze
+
+Klawisz F działa w jeździe po mieście, na znanych ulicach i w Łodzi, gdy auto stoi. Drzwi się otwierają, postać wstaje z fotela, a auto czeka na miejscu. Wsiąść można tylko do własnego auta.
+
+| Klawisz | Działanie |
+|---|---|
+| W S A D | idź, kierunek zależy od kamery |
+| Shift | bieg, a na hulajnodze pełna prędkość |
+| Spacja | skok, a na hulajnodze hamulec |
+| Mysz, kółko | rozglądanie się i odległość kamery |
+| F | wsiądź do auta albo na hulajnogę, zejdź z hulajnogi |
+| R | auto przyjeżdża do gracza |
+
+Zielone hulajnogi stoją grupkami przy chodnikach i jeżdżą do 28 km/h. Rozpędzone auto przewraca postać, która po chwili sama wstaje.
+
+Kod: `js/pieszo.js` (chodzenie i kamera), `js/postac.js` (szkielet), `js/drzwi.js`, `js/hulajnogi.js`. Dane postaci robi `narzedzia/postac.py`. Ciało i ubrania pochodzą z projektu MakeHuman (CC0 1.0), a ruch z nagrań prawdziwych ludzi: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 ## Skrzynia biegów
 

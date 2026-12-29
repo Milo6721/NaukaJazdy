@@ -126,6 +126,7 @@ const pancer = {
   },
   /* auto innego gracza jest zgniecione wtedy, gdy zgniotło się u niego; na chwilę ufamy też temu, co widać tutaj */
   stanGoscia(q, dt, rys) {
+    if (q.rodz === 'n') return;
     if (q.czolg) { const W = this.obce.get(q.id); if (W && q.G.visible) { q.G.rotation.order = 'YXZ'; q.G.rotation.z = W.nach; W.zawies(q.G.userData.cz, dt); } return; }
     q.zgT = (q.zgT || 0) - dt; if (q.zgn && !q.zgZ) { const Z = q.zgZ = new Zgniot(q); for (let i = 0; i < Z.C.length; i++) { Z.C[i] = Math.min(Z.C[i], .26 + .07 * Math.sin(i * 1.7) + .05 * Math.sin(i * .31)); Z.T[i] = 1; } Z.brud = true; Z.ile = 80; } else if (!q.zgn && q.zgZ && q.zgT < 0) this.odgnij(q); if (q.zgn) q.zgT = Math.max(q.zgT, .3); rys(q);
   },
