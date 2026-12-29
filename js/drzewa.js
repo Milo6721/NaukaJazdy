@@ -107,3 +107,8 @@ function przygotujDrzewa() {
   }
 }
 function posadz(t, x, y, z, s, kat0) { const k = t + '|' + Math.floor(x / 160) + '|' + Math.floor(z / 160); (sadzonki[k] || (sadzonki[k] = [])).push([x, y, z, s, kat0]); if (t === 'krzak') dodajKrzak(x, z, .85 * s); if (t !== 'krzak' && kat0 === undefined) dodajPrzeszkode({ x, z, r: PIEN_R[t] * s, drzewo: 1 }); }
+/* bombki na choince w układzie świerka (odmiana 0 albo 1): wiszą na końcach gałęzi i pochylają się razem z drzewkiem */
+const B_KOL = [0xf4f4f0, 0xc4242a, 0xf4f4f0], BOMBKI = [];
+function bombki(od) {
+  if (BOMBKI[od]) return BOMBKI[od]; const P = new Partia(), wy = od ? 1.5 : 1, dol = od ? 1.9 : .75, g = new THREE.SphereGeometry(1, 9, 7), m = new THREE.Matrix4(); for (let i = 0; i < 26; i++) { const t = .06 + i / 26 * .84, a = i * 2.39996 + .7, y = dol + Math.pow(t, .9) * (7.85 * wy - dol), r = (Math.pow(1 - t, .85) * 2.25 + .38) * .86; m.makeScale(.15, .17, .15).setPosition(Math.cos(a) * r, y - .12, Math.sin(a) * r); P.siatka(g, m, B_KOL[i % 3]); } return BOMBKI[od] = P.geometria();
+}

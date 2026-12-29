@@ -38,6 +38,7 @@ const ODPADA = {
   torba: { h: .3, r: .16, rg: .8, sr: .15, n: 10, geo: P => { pudloP(P, 0, 0, 0, .13, .25, .32, 0xffffff); pudloP(P, 0, .24, 0, .1, .02, .28, 0x3a2f28); P.siatka(new THREE.TorusGeometry(.11, .012, 6, 14, Math.PI), new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(0, .25, 0), 0x3a2f28); } },
   but: { h: .1, r: .13, rg: .8, sr: .05, n: 14, geo: P => { pudloP(P, 0, 0, 0, .27, .03, .095, 0xe6e3dc); pudloP(P, -.05, .03, 0, .16, .075, .088, 0xffffff); pudloP(P, .07, .03, 0, .11, .042, .085, 0xffffff); } },
   czapka: { h: .1, r: .11, rg: .8, sr: .05, n: 10, geo: P => { P.siatka(new THREE.SphereGeometry(.105, 14, 7, 0, TAU, 0, Math.PI / 2), new THREE.Matrix4(), 0xffffff); pudloP(P, .13, .0, 0, .11, .012, .15, 0xffffff); } },
+  bombka: { h: .09, r: .045, rg: 1, sr: .045, n: 28, geo: P => { P.siatka(new THREE.SphereGeometry(.045, 10, 8), new THREE.Matrix4().makeTranslation(0, .045, 0), 0xffffff); } },
   zakupy: { h: .1, r: .05, rg: 1, sr: .05, n: 16, geo: P => { P.siatka(new THREE.SphereGeometry(.045, 10, 8), new THREE.Matrix4().makeTranslation(0, .05, 0), 0xffffff); } }
 };
 for (const t in ODPADA) if (typeof LUZNE !== 'undefined') LUZNE[t] = ODPADA[t];

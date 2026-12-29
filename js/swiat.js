@@ -8,9 +8,10 @@ const swiat = { znaki: [], poswiaty: [], lampy: [], miejsca: [], sygnaly: [], la
 const pogoda = { rodzaj: 'slonce', noc: false, get mokro() { return this.rodzaj === 'deszcz' || this.rodzaj === 'burza'; }, get sucho() { return this.rodzaj === 'slonce' || this.rodzaj === 'mgla'; } };
 
 /* ---------- przeszkody do zderzeń ---------- */
-const siatkaPrzeszkod = new Map(), KP = 16;
+/* KZ: przeszkoda trafia też do sąsiednich kratek, jeśli auto może jej dotknąć, gdy jego środek jest jeszcze za granicą */
+const siatkaPrzeszkod = new Map(), KP = 16, KZ = 2.6;
 function dodajPrzeszkode(q) {
-  const r = q.r || Math.hypot(q.w, q.d) / 2;
+  const r = (q.r || Math.hypot(q.w, q.d) / 2) + KZ;
   for (let i = Math.floor((q.x - r) / KP); i <= Math.floor((q.x + r) / KP); i++) for (let j = Math.floor((q.z - r) / KP); j <= Math.floor((q.z + r) / KP); j++) { const k = i + ':' + j; if (!siatkaPrzeszkod.has(k)) siatkaPrzeszkod.set(k, []); siatkaPrzeszkod.get(k).push(q); }
 }
 const przeszkodyMiasta = { f: null };   // Łódź ma własną siatkę przeszkód

@@ -116,8 +116,8 @@ class LRpisak {
   }
   /* drzewo lub krzew; s: wielkość, c: mnożnik koloru [r, g, b] */
   roslina(t, x, z, o) {
-    if (!this.w(x, z)) return; o = typeof o === 'number' ? { s: o } : o || {}; const h = n => this.h(x, z, n), od = h(1) < .5 ? 0 : 1, s = o.s || 1, v = .9 + h(2) * .18, c = o.c || [1, 1, 1], a = o.a === undefined ? h(3) * TAU : o.a; this.C.drz.push({ g: t + '|' + od, x, z, y: LG - .05 + (o.y || 0), s: o.sx || s, sz: o.sz, sy: o.sy || s * (.94 + h(4) * .14), a, c: [v * c[0], v * c[1], v * c[2]] });
-    if (!o.bezP) { const r = (LR_PIEN[t] || .28) * s; this.prz(LR_KRZEW.has(t) ? { x, z, r: Math.min(.7, r) } : { x, z, r, drzewo: 1 }); }
+    if (!this.w(x, z)) return; o = typeof o === 'number' ? { s: o } : o || {}; const h = n => this.h(x, z, n), od = h(1) < .5 ? 0 : 1, s = o.s || 1, v = .9 + h(2) * .18, c = o.c || [1, 1, 1], a = o.a === undefined ? h(3) * TAU : o.a; this.C.drz.push({ g: t + '|' + od, x, z, y: LG - .05 + (o.y || 0), s: o.sx || s, sz: o.sz, sy: o.sy || s * (.94 + h(4) * .14), a, c: [v * c[0], v * c[1], v * c[2]], bombki: o.bombki });
+    if (!o.bezP) { const r = (LR_PIEN[t] || .28) * s; this.prz(LR_KRZEW.has(t) ? { x, z, r: Math.min(.7, r), krzak: 1 } : { x, z, r, drzewo: 1, krzak: r < .13 ? 1 : undefined }); }
   }
   /* pas roślin z pionowych obrazków wzdłuż łamanej; rz: szerokość pasa, g: sztuk na metr */
   ziele(p, typ, h, rz, g, o) {
