@@ -75,6 +75,6 @@ const suv = {
     const [zg, zm] = this.znaczki(), z = new THREE.Mesh(zg, zm); c.add(z); if (!this.sw) this.sw = { stop: this.nakladka(k => k === 4, .003), refl: this.nakladka((k, x) => k === 5 && x > 1, .0015), wst: this.nakladka((k, x, y, z2) => k === 5 && x < -2.2 && z2 < .80 && z2 > 0, .002), lewy: null, prawy: null };
     for (const [n, s] of [['lewy', -1], ['prawy', 1]]) if (!this.sw[n]) { const a = this.nakladka((k, x, y, z2) => k === 5 && z2 * s > 0 && (x < -2 || x > 1), .003); this.sw[n] = a; }
     const m = (g, mat) => { const s = new THREE.Mesh(g, mat); s.visible = false; return s; }; U.stop = m(this.sw.stop, MATP.stop); U.wst = m(this.sw.wst, MATP.wst); U.lewy = m(this.sw.lewy, MATP.kier); U.prawy = m(this.sw.prawy, MATP.kier); U.refl = m(this.sw.refl, MATP.reflektor);
-    const s = new THREE.Mesh(geoLamp.snop || (geoLamp.snop = new THREE.PlaneGeometry(11, 26)), MATP.snop); s.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); s.position.set(t.dl / 2 + 12.6, .05, .6); s.visible = false; s.renderOrder = 3; U.snop = s; G.add(U.stop, U.wst, U.lewy, U.prawy, U.refl, s); tablice(G, 'NAUKA 911'); return G;
+    const s = new THREE.Mesh(geoLamp.snop || (geoLamp.snop = new THREE.PlaneGeometry(11, 26)), MATP.snop); s.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); s.position.set(t.dl / 2 + 12.6, .05, .6); s.visible = false; s.renderOrder = 3; U.snop = s; G.add(U.stop, U.wst, U.lewy, U.prawy, U.refl, s); tablice(G, 'NAUKA 911'); lzejsze.dodaj(G); return G;
   }
 };

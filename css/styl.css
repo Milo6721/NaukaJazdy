@@ -328,7 +328,14 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
   #h-pkt{padding:12px 9px;font-size:15px}
 }
 @media (max-height:520px) and (min-width:560px){
-  #hud.dotykowo #d-mig{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px));left:0;right:auto}
+  /* telefon poziomo: małe przyciski w lewej kolumnie, środek ekranu i auto zostają odsłonięte */
+  #hud.dotykowo #d-mig{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px));left:max(14px,env(safe-area-inset-left));right:auto;padding:0;display:grid;grid-template-columns:76px 76px;gap:6px 10px}
+  #d-mig button{min-width:0;height:34px;padding:0 4px;font-size:14px;border-radius:11px}
+  #d-mig [data-t=c]{order:1}
+  #d-mig [data-t=f]{order:2}
+  #d-mig [data-t=r]{order:3}
+  #d-mig [data-t=q],#d-mig [data-t=e]{order:4;height:42px}
+  #d-f:not([hidden])+[data-t=r]{grid-column:span 2}
   #hud.dotykowo #mapka{bottom:auto;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:176px}
   #hud.dotykowo #mapa{height:112px}
   #hud.dotykowo #gora{left:calc(max(12px,env(safe-area-inset-left)) + 188px);width:min(420px,calc(100vw - 440px))}
@@ -338,8 +345,8 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
   #hud.bean #d-skok{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px;right:calc(max(14px,env(safe-area-inset-right)) + 220px)}
   #hud.heli #d-heli{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px))}
   #d-heli button{width:81px;height:58px}
-  #hud.heli #d-mig{left:50%;right:auto;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom))}
-  #hud.gorka #d-recz{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px));height:56px}
+  #hud.heli #d-mig{display:flex;left:50%;right:auto;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom))}
+  #hud.gorka #d-recz{left:calc(max(14px,env(safe-area-inset-left)) + 176px);bottom:max(16px,env(safe-area-inset-bottom));height:56px}
   #hud.dotykowo #dol{flex-direction:row;align-items:flex-start}
   #hud.dotykowo #skrzynia{order:0;width:150px}
 }

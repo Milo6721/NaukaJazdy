@@ -47,7 +47,7 @@ function profilWozu(x, a) { const T = obrysAuta(a); if (T === null) return profi
 /* ---------- ślady na aucie po uderzeniu ciałem ---------- */
 /* płytkie wgniecenie od góry: maska albo dach */
 function wgniecGora(U, lx, lz, r, gl) {
-  const M = U.nadwozie; if (!M || !U.t || !U.t.S || (U.wgnM || 0) > 9) return; if (!U.geoOryg) { U.geoOryg = M.geometry; M.geometry = M.geometry.clone(); } U.wgnM = (U.wgnM || 0) + 1; const P = M.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i); if (Y < .5) continue; const d = Math.hypot(X - lx, Z - lz) / r; if (d > 1) continue; const f = 1 - d, w = f * f * (3 - 2 * f); P.setY(i, Y - gl * w * (1 + .35 * Math.sin(X * 13 + Z * 9))); }
+  const M = U.nadwozie; if (!M || !U.t || !U.t.S || (U.wgnM || 0) > 9) return; lzejsze.pelny(U); if (!U.geoOryg) { U.geoOryg = M.geometry; M.geometry = M.geometry.clone(); } U.wgnM = (U.wgnM || 0) + 1; const P = M.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i); if (Y < .5) continue; const d = Math.hypot(X - lx, Z - lz) / r; if (d > 1) continue; const f = 1 - d, w = f * f * (3 - 2 * f); P.setY(i, Y - gl * w * (1 + .35 * Math.sin(X * 13 + Z * 9))); }
   M.geometry = zZagieciami(M.geometry, 38); M.geometry.computeBoundingSphere();
 }
 /* co trafiło ciało: szyba pęka, maska i dach się wgniatają, z reflektora leci szkło */

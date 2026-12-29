@@ -13,7 +13,7 @@ const RADA_IK = {
   bieg: '<circle cx="12" cy="12" r="9.500"/><path class="w" d="M7.500 8v8M12 8v8M16.500 8v4h-9"/>', wolniej: '<circle cx="12" cy="12" r="9.500"/><path class="w" d="M12 7v9M8 12.500l4 4 4-4"/>'
 };
 const rada = {
-  jest: () => gra.stan === 'jazda' && !gra.cicho && !gra.lekcja.egzamin,
+  jest: () => gra.stan === 'jazda' && !gra.cicho && !gra.lekcja.egzamin && !gracz.pieszo, /* idąc pieszo nie słucha się rad dla kierowcy */
   /* droga, na której trzeba już wiedzieć, co zrobić */
   blisko(d, min) { const v = Math.abs(gracz.v); return d > -1 && d < Math.max(min || 16, v * v / (5 * szalony.sliskosc()) + v * 1.3 + 8); },
   /* wszystkie rady na tę chwilę: najważniejsza, kierunkowskaz oraz prędkość albo bieg */
