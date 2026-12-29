@@ -46,8 +46,8 @@ function budujEkspres() {
 }
 
 /* ---------- samochody na drodze ekspresowej ---------- */
-function autoE(s, pasN, v0, rodzaj) {
-  const G = rodzaj === 'ciezarowka' ? zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a])) : suv.albo(losAuto), p = { nr: ++ruch.nr, rodzaj: rodzaj || 'auto', G, dl: G.userData.dl, sz: G.userData.sz, s, pasN, bok: pasN ? EKS.lewy : EKS.prawy, v: v0, v0, a: 0, kier: 0, czekaZm: 0, off: 0, offC: 0, x: 0, z: 0, k: 0, tor: { id: 'E' + ruch.nr, L: EKS.os.L, at: q => EKS.os.punkt(q, p.bok) }, plan: null }; scena.add(G); ruch.auta.push(p); ustawE(p, 0); return p;
+function autoE(s, pasN, v0, rodzaj, G0) {
+  const G = G0 || (rodzaj === 'ciezarowka' ? zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a])) : suv.albo(losAuto)), p = { nr: ++ruch.nr, rodzaj: rodzaj || 'auto', G, dl: G.userData.dl, sz: G.userData.sz, s, pasN, bok: pasN ? EKS.lewy : EKS.prawy, v: v0, v0, a: 0, kier: 0, czekaZm: 0, off: 0, offC: 0, x: 0, z: 0, k: 0, tor: { id: 'E' + ruch.nr, L: EKS.os.L, at: q => EKS.os.punkt(q, p.bok) }, plan: null }; scena.add(G); ruch.auta.push(p); ustawE(p, 0); return p;
 }
 function ustawE(p, dt) { const q = EKS.os.punkt(p.s, p.bok), U = p.G.userData; p.x = q.x; p.z = q.z; p.k = q.k + (p.vb || 0) / Math.max(8, p.v); p.G.position.set(p.x, 0, p.z); p.G.rotation.y = -p.k; for (const w of U.kola) w.k.rotation.z -= p.v * dt / U.t.kolo; const m = (ruch.t + p.nr * .13) % .76 < .4; U.lewy.visible = m && p.kier < 0; U.prawy.visible = m && p.kier > 0; U.stop.visible = p.a < -.9; U.refl.visible = true; U.snop.visible = pogoda.noc; }
 
@@ -55,7 +55,7 @@ const ekspres = {
   swiat: true, faza: 0, s: 0, bok: 0,
   lim() { return this.s < 440 && this.bok > 3.75 ? 90 : this.s > EKS.zj[0] && this.bok > 8 ? 60 : 120; },
   ustaw() {
-    if (!EKS.G) budujEkspres(); EKS.G.visible = true; swiat.miasto.visible = false; Object.assign(this, { faza: 0, stoi: 0, kierT: -9, kierK: 0, lewyT: 0, odT: 0, awT: 0, stojT: 0, zajT: -9, poz: null, tir: null, minal: false, ost: '' }); this.przeciw = this.przeciw || []; this.naPas(90);
+    if (!EKS.G) budujEkspres(); EKS.G.visible = true; swiat.miasto.visible = false; Object.assign(this, { faza: 0, stoi: 0, kierT: -9, kierK: 0, lewyT: 0, odT: 0, awT: 0, stojT: 0, zajT: -9, poz: null, tir: null, minal: false, ost: '' }); this.przeciw = this.przeciw || []; beanRuch.eOdNowa(); this.naPas(90);
     for (let i = 0; i < 9; i++) autoE(60 + i * 105 + losuj(-18, 18), i % 4 === 2 ? 1 : 0, i % 4 === 2 ? losuj(32, 33.3) : losuj(27, 31)); if (!this.przeciw.length) for (let i = 0; i < 11; i++) { const G = i % 5 === 4 ? zrobDuzy('ciezarowka', 0x1d4e89) : losAuto(); scena.add(G); this.przeciw.push({ G, s: i * 118, b: i % 5 === 4 || i % 2 ? -15.4 : -11.65, v: i % 5 === 4 ? 23 : i % 2 ? 29 : 33 }); } this.przeciw.forEach(q => { q.G.visible = true; }); this.ruchy(0);
   },
   schowaj() { if (EKS.G) EKS.G.visible = false; (this.przeciw || []).forEach(q => { q.G.visible = false; }); swiat.miasto.visible = true; },
@@ -66,10 +66,10 @@ const ekspres = {
   poza(g) { return !(this.bok > -4.4 && this.bok < krawedzE(this.s) + .1) && !naLacznicy(this.s, this.bok); },
   /* ---------- ruch ---------- */
   ruchy(dt) {
-    ruch.t += dt; const D = EKS.os, r = D.rzut(gracz.x, gracz.z, this.s); this.s = r.s; this.bok = r.bok; this.kd = r.k; const ja = { s: r.s, bok: r.bok, v: gracz.v * Math.cos(gracz.kv - r.k), dl: gracz.dl, ja: 1 }, l = ruch.auta, goscie = ruch.goscie.map(q => { const e = D.rzut(q.x, q.z, q.sE); q.sE = e.s; return { s: e.s, bok: e.bok, v: q.v * Math.cos(q.kv - e.k), dl: q.dl }; });
-    const sas = (p, pasB, odS) => { let prz = null, tyl = null; for (const q of [...l, ja, ...goscie]) { if (q === p || Math.abs(q.bok - pasB) > 2.1) continue; const d = q.s - odS; if (d >= 0) { if (!prz || d < prz.s - odS) prz = q; } else if (!tyl || d > tyl.s - odS) tyl = q; } return { prz, tyl }; };
-    for (const p of l.slice()) {
-      if (p.wrak) { krokWraka(p, dt); continue; } const x = p.pasN ? EKS.lewy : EKS.prawy, S = sas(p, x, p.s), S2 = Math.abs(p.bok - x) > 1.2 ? sas(p, p.bok, p.s) : S, wol = q => q && (q.prz ? q.prz.s - p.s - (q.prz.dl + p.dl) / 2 : 999); let d = Math.min(wol(S), wol(S2)); const pr = wol(S2) < wol(S) ? S2.prz : S.prz, vl = pr ? pr.v : 99; const st = 3 + p.v * 1.15 + Math.max(0, p.v * (p.v - vl) / (2 * Math.sqrt(1.5 * 2.6)));
+    ruch.t += dt; const D = EKS.os, r = D.rzut(gracz.x, gracz.z, this.s); this.s = r.s; this.bok = r.bok; this.kd = r.k; const ja = { s: r.s, bok: r.bok, v: gracz.v * Math.cos(gracz.kv - r.k), dl: gracz.dl, sz: gracz.sz, ja: 1 }, l = ruch.auta, goscie = ruch.goscie.map(q => { const e = D.rzut(q.x, q.z, q.sE); q.sE = e.s; return { s: e.s, bok: e.bok, v: q.v * Math.cos(q.kv - e.k), dl: q.dl }; });
+    const sas = (p, pasB, odS) => { let prz = null, tyl = null; for (const q of [...l, ja, ...goscie]) { if (q === p || q.bean && q.s > odS || Math.abs(q.bok - pasB) > 2.1) continue; const d = q.s - odS; if (d >= 0) { if (!prz || d < prz.s - odS) prz = q; } else if (!tyl || d > tyl.s - odS) tyl = q; } return { prz, tyl }; };
+    beanRuch.krokE(this, dt); for (const p of l.slice()) {
+      if (p.wrak) { krokWraka(p, dt); continue; } if (p.bean) { beanRuch.jedzE(p, dt, [...l, ja, ...goscie], ja); if (p.s - this.s > 620 || p.s - this.s < -430 || p.s > D.L - 20) usun(p); continue; } const x = p.pasN ? EKS.lewy : EKS.prawy, S = sas(p, x, p.s), S2 = Math.abs(p.bok - x) > 1.2 ? sas(p, p.bok, p.s) : S, wol = q => q && (q.prz ? q.prz.s - p.s - (q.prz.dl + p.dl) / 2 : 999); let d = Math.min(wol(S), wol(S2)); const pr = wol(S2) < wol(S) ? S2.prz : S.prz, vl = pr ? pr.v : 99; const st = 3 + p.v * 1.15 + Math.max(0, p.v * (p.v - vl) / (2 * Math.sqrt(1.5 * 2.6)));
       let a = 1.5 * (1 - Math.pow(p.v / p.v0, 4) - (d < 400 ? Math.pow(st / Math.max(d, .4), 2) : 0)); a = kl(a, -8, 1.5); p.a += (a - p.a) * Math.min(1, dt * 6); p.v = Math.max(0, p.v + p.a * dt); p.zaGraczem = !!(pr && pr.ja); p.s += p.v * dt;
       /* zmiana pasa: najpierw kierunkowskaz, potem ruch w bok */
       p.czekaZm -= dt; const inny = p.pasN ? EKS.prawy : EKS.lewy; if (p.czekaZm < 0 && Math.abs(p.bok - x) < .3 && p.rodzaj !== 'ciezarowka') {

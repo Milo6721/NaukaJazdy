@@ -31,7 +31,7 @@ function zZagieciami(geo, stopnie) {
 function ksztalt(t) {
   const L = t.dl / 2, pr = t.prof, gl = q => q * q * (3 - 2 * q), wpr = (x, k) => { let i = 1; while (i < pr.length - 2 && pr[i + 1][0] < x) i++; const a = pr[i], b = pr[Math.min(i + 1, pr.length - 2)], q = kl((x - a[0]) / Math.max(.01, b[0] - a[0]), 0, 1); return lerp(a[k], b[k], k === 2 ? q : gl(q)); };
   const w = x => { const u = kl((Math.abs(x) - (L - .34)) / .34, 0, 1); return wpr(x, 3) * 1.0 - .24 * (1 - Math.sqrt(1 - u * u * .97)); }, g = x => { const u = kl((Math.abs(x) - (L - .1)) / .1, 0, 1); return wpr(x, 2) - .045 * u * u; }, d = x => wpr(x, 1) + .05 * kl((Math.abs(x) - (L - .45)) / .45, 0, 1);
-  const luk = x => { let m = 0; for (const o of t.os) { const R = t.kolo + .06, e = Math.abs(x - o); if (e < R) m = Math.max(m, t.kolo + Math.sqrt(R * R - e * e)); } return m; };
+  const luk = x => { let m = 0; for (const o of t.luki || t.os) { const R = t.kolo + .06, e = Math.abs(x - o); if (e < R) m = Math.max(m, t.kolo + Math.sqrt(R * R - e * e)); } return m; };
   const pol = x => { const W = w(x), D = d(x), G = g(x), H = G - D, a = Math.max(D, luk(x)), y = f => Math.max(a + f * .02, D + H * f); return [[0, D], [W * .69, D], [W * .7, a], [W * .955, a], [W * .985, y(.1)], [W, y(.4)], [W * 1.004, y(.63)], [W * .975, y(.86)], [W * .92, G], [W * .5, G + .024], [0, G + .032]]; };
   const bok = (x, y) => { const q = pol(x); for (let i = 4; i < 8; i++) if (y <= q[i + 1][1]) { const u = kl((y - q[i][1]) / Math.max(.001, q[i + 1][1] - q[i][1]), 0, 1); return lerp(q[i][0], q[i + 1][0], u); } return q[8][0]; };
   return { L, w, g, d, luk, pol, bok };
@@ -47,7 +47,7 @@ function nadwozie(P, t, kol, S) {
 function latka(P, S, x0, x1, dol, gora, zn, e, kol, n) { n = n || Math.max(1, Math.ceil(Math.abs(x1 - x0) / .035)); const f = q => (typeof q === 'function' ? q : () => q), D = f(dol), G = f(gora); for (let i = 0; i < n; i++) { const a = lerp(x0, x1, i / n), b = lerp(x0, x1, (i + 1) / n), pt = (x, y) => [x, y, zn * (S.bok(x, y) + e)], m = Math.max(1, Math.ceil((G(a) - D(a)) / .045)), wy = (x, j) => lerp(D(x), G(x), j / m); for (let j = 0; j < m; j++) { const q = [pt(a, wy(a, j)), pt(b, wy(b, j)), pt(b, wy(b, j + 1)), pt(a, wy(a, j + 1))]; if (zn < 0) q.reverse(); kwadO(P, ...q, kol); } } }
 function plaskie(P, x, y, w, h, kol, zn) { const q = [[x, y, zn * w / 2], [x, y, -zn * w / 2], [x, y + h, -zn * w / 2], [x, y + h, zn * w / 2]]; kwadO(P, ...q, kol); }
 /* położenie lamp na narożach: [x0, x1, środek wysokości, pół wysokości] */
-const lampy = (t, S) => ({ p: [S.L - .36, S.L - .012, S.g(S.L - .2) - .15, .068], t: [-S.L + .012, -S.L + .3, S.g(-S.L + .1) - (t.buda ? .3 : .2), t.buda || t === TYPY.suv ? .15 : .085] });
+const lampy = (t, S) => ({ p: [S.L - .36, S.L - .012, S.g(S.L - .2) - .15, .068], t: t.tylL ? [-S.L + t.tylL[0], -S.L + t.tylL[1], t.tylL[2], t.tylL[3]] : [-S.L + .012, -S.L + .3, S.g(-S.L + .1) - (t.buda ? .3 : .2), t.buda || t === TYPY.suv ? .15 : .085] });
 /* gładka skorupa z przekrojów */
 function skorupa(P, prof, kol, dolny) {
   const R = prof.map(([x, d, g, w]) => { const q = [[0, d], [w * .9, d], [w, d + (g - d) * .22], [w * 1.005, d + (g - d) * .55], [w * .985, d + (g - d) * .82], [w * .9, g - .015], [w * .6, g + .012], [0, g + .02]]; return [...q.map(([z, y]) => [x, y, z]), ...q.slice(1, -1).reverse().map(([z, y]) => [x, y, -z])]; });
@@ -71,7 +71,7 @@ function kabinaZew(P, t, kol, dachKol) {
 }
 const geoAut = {};
 function geoAuta(typ, kol, dod) {
-  const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id]; if (typ === 'porsche') return (geoAut[id] = suv.geo(kol)); if (!['L', 'sport', 'super'].includes(dod)) return (geoAut[id] = przemaluj(typ + (dod === 'kurier' ? dod + kol : dod || ''), k => rysujAuto(typ, k, dod, kol), kol)); return (geoAut[id] = rysujAuto(typ, kol, dod, kol));
+  const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id]; if (typ === 'porsche') return (geoAut[id] = suv.geo(kol)); if (typ === 'bean' || typ === 'trzyk') return (geoAut[id] = beanAuta.geo(typ, kol)); if (!['L', 'sport', 'super'].includes(dod)) return (geoAut[id] = przemaluj(typ + (dod === 'kurier' ? dod + kol : dod || ''), k => rysujAuto(typ, k, dod, kol), kol)); return (geoAut[id] = rysujAuto(typ, kol, dod, kol));
 }
 /* opływowa obudowa lusterka: zaokrąglona z przodu, z tyłu szkło */
 let _lustG = null;
@@ -85,10 +85,10 @@ function rysujAuto(typ, kol, dod, prawdziwy) {
     if (!t.lampa) { latka(P, S, a0 - .03, a1, x => ay - ah * lerp(.55, 1.25, (x - a0) / (a1 - a0)), x => ay + ah * lerp(.95, 1.25, (x - a0) / (a1 - a0)), z, .004, ciemny); latka(P, S, a0 + .03, a1, x => ay - ah * lerp(.4, .85, (x - a0) / (a1 - a0)), x => ay + ah * lerp(.7, .9, (x - a0) / (a1 - a0)), z, .008, 0xdfe6ea); latka(P, S, a1 - .16, a1 - .05, ay - ah * .55, ay + ah * .6, z, .012, 0xffffff); }
     latka(P, S, b0, b1, by - bh, by + bh, z, .006, 0x7a0c10); latka(P, S, b0, b1 - .08, by - bh * .1, by + bh * .32, z, .009, 0xc9b7ae);
     const dr = t.buda ? [[1.78, .62]] : typ === 'hatch' || typ === 'sport' || t.sup || t.drzwi === 2 ? [[t.kab[0] - .1, -.42]] : [[t.kab[0] - .12, -.12], [-.12, Math.max(t.kab[3] + .55, t.os[0] + t.kolo * .55)]]; dr.forEach(([x0, x1], i) => { for (const x of i ? [x1] : [x0, x1]) { const y0 = Math.max(prog(x), S.luk(x) + .02); latka(P, S, x - .007, x + .007, y0, gd(x), z, .006, ciemny, 1); } latka(P, S, x1, x0, x => Math.max(prog(x), S.luk(x) + .02), x => Math.max(prog(x), S.luk(x) + .02) + .012, z, .006, ciemny); const hx = x1 + .17, hy = S.g(hx) - .15; pudloP(P, hx, hy, z * (S.bok(hx, hy) + .012), .17, .028, .03, kol === 0xf4f5f4 ? 0x2a2c2e : kol); });
-    const lx = t.kab[0] - .3, ly = t.pas + .03; pudloP(P, lx, ly, z * (h + .02), .05, .05, .14, ciemny); lusterkoZew(P, lx, ly + .085, z, h, kol === 0xf4f5f4 ? 0x222426 : kol); }
+    const lx = t.kab[0] - .3, ly = t.pas + .03; pudloP(P, lx, ly, z * (h + .02), .05, .05, .14, ciemny); lusterkoZew(P, lx, ly + .085, z, h, kol === 0xf4f5f4 || t === TYPY.bean ? 0x222426 : kol); }
   /* przód: atrapa, dolny wlot, listwa; tył: zderzak, linia klapy, tablice */
-  const X = L + .024, wy = S.w(L) * 1.72; if (t.lampa) lampyPrzod(P, t, S, Q); if (t.atrapa !== 0 && !t.chrom && !t.teren && t.lampa !== 'oko') { plaskie(P, X, ay - .03, wy * .62, .085, ciemny, 1); plaskie(P, X + .004, ay + .005, wy * .6, .012, 0xb9bec2, 1); } plaskie(P, X, S.d(L) + .02, wy * .8, .11, ciemny, 1); plaskie(P, -X, S.d(-L) + .01, wy * .86, .1, ciemny, -1); plaskie(P, -X, by + bh + .015, wy * .98, .012, ciemny, -1); plaskie(P, -X, by - bh * .3, wy * .5, .014, 0xb9bec2, -1);
-  const ty = by - bh - .16; t.tabl = [[X + .008, S.d(L) + .13, 1], [-X - .008, Math.max(ty, S.d(-L) + .13), -1]]; for (const [x, y, z] of t.tabl) { plaskie(P, x - z * .003, y - .012, .55, .134, 0x222426, z); plaskie(P, x, y, .52, .11, 0xf5f5f0, z); if (dod === 'L' || dod === 'sport' || dod === 'super') continue; /* te auta mają tablicę z napisem, patrz tablice() */ pudloP(P, x, y + .001, z > 0 ? .235 : -.235, .004, .108, .05, 0x1d4fae); for (let i = 0; i < 6; i++) pudloP(P, x, y + .025, (z > 0 ? 1 : -1) * (.16 - i * .068 - (i > 1 ? .02 : 0)), .005, .06, .035, 0x24272a); }
+  const X = L + .024, wy = S.w(L) * 1.72; if (t.lampa) lampyPrzod(P, t, S, Q); if (t.atrapa !== 0 && !t.chrom && !t.teren && t.lampa !== 'oko') { plaskie(P, X, ay - .03, wy * .62, .085, ciemny, 1); plaskie(P, X + .004, ay + .005, wy * .6, .012, 0xb9bec2, 1); } if (!t.trzy) plaskie(P, X, S.d(L) + .02, wy * .8, .11, ciemny, 1); plaskie(P, -X, S.d(-L) + .01, wy * .86, .1, ciemny, -1); plaskie(P, -X, by + bh + .015, wy * .98, .012, ciemny, -1); plaskie(P, -X, by - bh * .3, wy * .5, .014, 0xb9bec2, -1);
+  const ty = by - bh - .16; t.tabl = [t.tablP ? [...t.tablP, 1] : [X + .008, S.d(L) + .13, 1], [-X - .008, Math.max(ty, S.d(-L) + .13), -1]]; for (const [x, y, z] of t.tabl) { plaskie(P, x - z * .003, y - .012, .55, .134, 0x222426, z); plaskie(P, x, y, .52, .11, 0xf5f5f0, z); if (dod === 'L' || dod === 'sport' || dod === 'super') continue; /* te auta mają tablicę z napisem, patrz tablice() */ pudloP(P, x, y + .001, z > 0 ? .235 : -.235, .004, .108, .05, 0x1d4fae); for (let i = 0; i < 6; i++) pudloP(P, x, y + .025, (z > 0 ? 1 : -1) * (.16 - i * .068 - (i > 1 ? .02 : 0)), .005, .06, .035, 0x24272a); }
   if (dod === 'karetka') { for (const z of [-1, 1]) { latka(P, S, -2.5, 1.2, x => Math.max(.74, S.luk(x) + .04), .92, z, .006, 0xd22020); pudloP(P, -.7, 1.55, z * (h - .035), .5, .14, .03, 0xd22020); pudloP(P, -.7, 1.37, z * (h - .035), .14, .5, .03, 0xd22020); } pudloP(P, .6, 2.2, 0, .3, .16, 1.3, 0x2a63d6); }
   if (dod === 'policja') { for (const z of [-1, 1]) latka(P, S, -L + .35, L - .42, x => Math.max(.62, S.luk(x) + .02), x => Math.max(.63, Math.min(.8, S.g(x) - .06)), z, .005, 0x1b4fae); pudloP(P, -.25, t.kab[4], 0, .26, .13, 1.1, 0x2a63d6); }
   if (dod === 'sport') { /* spojler, progi, pasy przez maskę i dach */
@@ -117,7 +117,7 @@ function tablice(G, tekst) {
 }
 /* napis z ustawień; kto nic nie wpisze, ma wylosowaną tablicę szkoleniową */
 const mojaRej = () => czystaRej(zapis.ust.rejestracja) || zapis.ust.rejLos || (zapis.ust.rejLos = 'NAUKA ' + Math.floor(losuj(10, 999)), zapisz(), zapis.ust.rejLos);
-function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG, prywatne.G])) if (G) tablice(G, mojaRej()); }
+function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG, prywatne.G, bean.G])) if (G) tablice(G, mojaRej()); }
 
 const geoKola = {};
 /* koło jak w prawdziwym aucie: opona z obłym bokiem i rowkami, obręcz z rantem i jeden z kilku wzorów ramion;
@@ -128,13 +128,14 @@ function geoKolo(r, sz, rozstaw, wzor) {
     ks([[K, -.86], [K + .03, -1], [.86, -1.03], [.955, -.9], [.995, -.64], [1, -.5], [1, -.3], [.978, -.27], [.978, -.19], [1, -.16], [1, .16], [.978, .19], [.978, .27], [1, .3], [1, .5], [.995, .64], [.955, .9], [.86, 1.03], [K + .03, 1], [K, .86]], z, 1, G, 32);
     for (const s of rozstaw ? [Math.sign(z)] : [-1, 1]) {
       const A = f => z + s * w * f, pl = (R, f, kol, n) => { const g = new THREE.CircleGeometry(R * r, n || 24); if (s < 0) g.rotateY(Math.PI); P.siatka(g, new THREE.Matrix4().makeTranslation(0, 0, A(f)), kol); }, lam = (r0, r1, w0, w1, a0, a1, f0, f1, kol) => { const q = (R, a, e, f) => { const c = Math.cos(a), d = Math.sin(a); return [(R * c - e * d) * r, (R * d + e * c) * r, A(f)]; }, v = [q(r0, a0, -w0, f0), q(r1, a1, -w1, f1), q(r1, a1, w1, f1), q(r0, a0, w0, f0)], u = [q(r0, a0, -w0, f0 - .3), q(r1, a1, -w1, f1 - .3), q(r1, a1, w1, f1 - .3), q(r0, a0, w0, f0 - .3)]; const cz = (...e) => P.czworokat(...(s > 0 ? e : e.reverse()), kol); cz(...v); cz(u[0], u[1], v[1], v[0]); cz(v[3], v[2], u[2], u[3]); };
-      ks([[K - .035, .2], [K - .03, .74], [K - .02, .9], [K + .012, 1.02], [K + .034, .97]], z, s, J, 30); pl(K - .03, .3, D); if (wzor < 3) { pl(.5, .34, 0x5d6165, 20); pl(.17, .36, D, 14); }
+      ks([[K - .035, .2], [K - .03, .74], [K - .02, .9], [K + .012, 1.02], [K + .034, .97]], z, s, wzor === 5 ? 0x8b9196 : J, 30); pl(K - .03, .3, D); if (wzor < 3) { pl(.5, .34, 0x5d6165, 20); pl(.17, .36, D, 14); }
       if (wzor === 0) for (let i = 0; i < 5; i++) for (const e of [-1, 1]) lam(.12, K - .02, .042, .034, i / 5 * TAU + e * .16, i / 5 * TAU + e * .2, .8, .94, J);
       else if (wzor === 1) for (let i = 0; i < 10; i++) lam(.12, K - .02, .036, .026, i / 10 * TAU, i / 10 * TAU, .8, .95, 0xa9aeb3);
       else if (wzor === 2) for (let i = 0; i < 5; i++) { lam(.1, K - .02, .1, .066, i / 5 * TAU, i / 5 * TAU, .8, .94, S); lam(.16, K - .03, .045, .03, i / 5 * TAU, i / 5 * TAU, .84, .97, J); }
       else if (wzor === 3) { pl(K - .015, .8, 0xaab0b4); for (let i = 0; i < 9; i++) lam(.36, .59, .035, .06, i / 9 * TAU, i / 9 * TAU, .83, .85, D); }
+      else if (wzor === 5) { /* prosta stalowa obręcz ze szczelinami i chromowanym deklem */ pl(K - .015, .5, 0x868c91, 30); ks([[.4, .52], [.44, .66], [.56, .7], [K - .02, .52]].reverse(), z, s, 0x949a9f, 28); for (let i = 0; i < 12; i++) lam(.57, .625, .035, .035, i / 12 * TAU, i / 12 * TAU, .72, .66, D); ks([[0, .92], [.16, .9], [.27, .82], [.33, .68], [.36, .52]].reverse(), z, s, 0xa2a8ad, 24); }
       else { pl(K - .015, .5, 0x9aa0a4); for (let i = 0; i < 8; i++) lam(.38, .5, .055, .055, i / 8 * TAU, i / 8 * TAU, .54, .54, D); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; P.siatka(new THREE.CylinderGeometry(.03 * r, .03 * r, .1 * w, 6), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(Math.cos(a) * .27 * r, Math.sin(a) * .27 * r, A(.55)), 0x6d7276); } }
-      ks([[0, .97], [.1, .97], [.135, .9], [.135, .6]].reverse(), z, s, wzor === 4 ? 0x6d7276 : S, 16); if (wzor < 3) for (let i = 0; i < 5; i++) { const a = (i + .5) / 5 * TAU; P.siatka(new THREE.CylinderGeometry(.022 * r, .022 * r, .1 * w, 6), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(Math.cos(a) * .19 * r, Math.sin(a) * .19 * r, A(.8)), 0x5d6165); }
+      if (wzor !== 5) ks([[0, .97], [.1, .97], [.135, .9], [.135, .6]].reverse(), z, s, wzor === 4 ? 0x6d7276 : S, 16); if (wzor < 3) for (let i = 0; i < 5; i++) { const a = (i + .5) / 5 * TAU; P.siatka(new THREE.CylinderGeometry(.022 * r, .022 * r, .1 * w, 6), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(Math.cos(a) * .19 * r, Math.sin(a) * .19 * r, A(.8)), 0x5d6165); }
     }
   }
   return (geoKola[id] = P.geometria());
@@ -151,7 +152,7 @@ function texSnop() { const c = plotno(128, 256), g = c.getContext('2d'), d = g.c
 function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P, ...q, 0xffffff)); const s = new THREE.Mesh(P.geometria(), m); s.visible = false; return s; }
 /* gotowy pojazd osobowy lub dostawczy */
 function zrobAuto(typ, kol, dod) {
-  if (typ === 'porsche') return suv.zrob(kol);
+  if (typ === 'porsche') return suv.zrob(kol); if (typ === 'bean' || typ === 'trzyk') return beanAuta.zrob(typ, kol);
   const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol };
   if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2, 0, FELGI[typ] || 0), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
   else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, t.sr || .2, h - .02 - (t.sr || .2) / 2 - .015, FELGI[typ] || 0), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
@@ -229,7 +230,7 @@ class AutoGracza {
   }
   /* przesiadka do innego modelu: wnętrze i dźwignia przechodzą razem z kierowcą */
   zamien(B, os) {
-    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
+    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : this.bean ? bean.Y : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
   }
   ustaw(x, z, k, zostaw) { if (this.pieszo) pieszo.koniec(true); if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0, bokiem: 0, tonie: null, mokre: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; if (this.heli) heli.postaw(); this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'burza' ? .82 : pogoda.mokro ? .88 : pogoda.rodzaj === 'mgla' ? 1.16 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); m *= this.os.mu; return poza ? m * .76 : m; }

@@ -243,6 +243,17 @@ Kod jest w `js/helikopter.js` (model), `js/lot.js` (latanie i broń) i `js/kurs.
 
 Karta jest pod helikopterem i tak samo działa tylko po zalogowaniu jako administrator. Jedziesz tym samym srebrnym Porsche, które spotyka się na ulicach. Jest szybsze od sportowego auta, mocniej hamuje i lepiej trzyma się drogi oraz trawy. Kod jest w `js/porsche.js` i `js/suv.js`, a siatkę robi `narzedzia/auto_suv.py`.
 
+## Mr. Bean mode
+
+Karta pod Porsche, też tylko dla administratora. Jedziesz małym zielonym autem z czarną maską. W środku jest brązowa skóra, miś na desce i zielony ekranik z radarem.
+
+- Klawisz **1**: klosze reflektorów się unoszą i wylatują dwie rakiety w auto, na którym jest celownik.
+- Klawisz **2**: otwiera się maska i wyskakuje wielka bomba, po której z auta nie zostaje wiele.
+- Auto, w które wjedziesz, robi salto i ląduje na dachu.
+- Po 5 sekundach wszystkie auta są znowu całe i wracają na swój pas.
+
+W Łodzi Mr. Bean jeździ też sam, ale nie za często: jest najwyżej jeden, zostaje około minuty i wraca po trzech, czterech minutach. Nadjeżdża z tyłu, jedzie szybciej od limitu, slalomem wyprzedza inne auta i gracza, a goniąc gracza może jechać dwa razy szybciej od niego. Na drodze ekspresowej z lekcji też przemyka slalomem między autami. Po ulicach jeździ też niebieskie auto na trzech kołach, które Mr. Bean lubi zahaczyć. Kod: `js/bean.js` (tryb i broń), `js/bean-ruch.js` (jazda w ruchu), `js/bean-auta.js` (oba auta).
+
 ## Panel administratora
 
 Logowanie jest na samym dole „Ustawień”. Panel pokazuje, ile osób jest teraz w grze, kto jeździ w multiplayerze (gdzie, czym i jak szybko) oraz listę wejść: godzinę, czas w grze, urządzenie i rejestrację, a gdy jej nie ma, adres IP. Lista odświeża się co 30 sekund. Działa tylko na stronie z serwerem i bazą. Na kopii bez serwera logowanie włącza same ukryte tryby.

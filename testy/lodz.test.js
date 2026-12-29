@@ -255,5 +255,16 @@ test('jazda po Łodzi', { concurrency: +process.env.NARAZ || 2 }, async t => { l
       return o; });
     const j = JSON.stringify(r); assert.ok(Math.max(...r.ile) >= 6 && r.zle === 0, j); assert.ok(r.wsiadl && /hulajnoga/i.test(r.napis), j); assert.ok(r.dlon < .04 && r.stopa < .16, j); assert.ok(r.vmax > 25 && r.vmax < 29 && r.stoi === 0 && r.zszedl, j);
   }));
+  dodaj('Mr. Bean w ruchu: jeden, rzadko, szybszy od limitu, wyprzedza i nie dotyka gracza', () => gra({}, async p => {
+    const r = await p.evaluate(async () => {
+      await lodz.wejdz({ id: 'ulica', nazwa: 'T', ul: 'T', x: 1080, z: 20 }); gra.stan = 'jazda'; const kr = lodz.krokAuta; let bot = lodz.auto(lodz.P.e, lodz.P.zw, lodz.P.s, 0, undefined, 300500); lodz.krokAuta = function (q, dt, OB) { return kr.call(this, q, dt, OB.filter(o => o !== (q === bot ? gracz : bot))); };
+      const o = { minal: 0, styki: 0, poza: 0, naraz: 0, szybko: 0, n: 0, pierwszy: 0, wizyty: 0, zPrzerwa: [] }; let S0 = null, byl = false, znikl = 0; const T0 = performance.now(), start = beanRuch.czas; o.start = start;
+      for (let i = 0; i < 60 * 330 && performance.now() - T0 < 60000; i++) {
+        const g = gracz, t = i / 60; if (!ruch.auta.includes(bot) || bot.bezruch > 25) { const q = lodz.wpusc(20, 150); if (!q || q.wyg >= 1e6) continue; if (ruch.auta.includes(bot)) usun(bot); bot = q; } Object.assign(g, { x: bot.x, z: bot.z, k: bot.k, kv: bot.k, v: bot.v }); g.duch = false; bot.G.visible = false; lodz.ruchy(1 / 60); bean.krok(1 / 60); gra.czas += 1 / 60; o.czas = t;
+        const L = ruch.auta.filter(q => q.bean), B = L[0]; o.naraz = Math.max(o.naraz, L.length); if (B && !byl) { o.wizyty++; if (!o.pierwszy) o.pierwszy = t; else o.zPrzerwa.push(Math.round(t - znikl)); } if (!B && byl) znikl = t; byl = !!B; if (!B || B.wrak) { S0 = null; continue; }
+        o.n++; if (styk(B, g)) o.styki++; const e = B.tor.luk ? B.tor.do[0] : B.tor.e; if (B.v * 3.6 > LRlim(e, B.x, B.z) * 1.08) o.szybko++; if (!B.tor.luk && Math.abs(Lpas(B.tor.e, B.tor.pas) + B.off) > e.w - .7) o.poza++; const w = (B.x - g.x) * Math.cos(g.k) + (B.z - g.z) * Math.sin(g.k); if (Math.hypot(B.x - g.x, B.z - g.z) < 25 && Math.cos(B.k - g.k) > .6) { const s = w > 5 ? 1 : w < -5 ? -1 : 0; if (s === 1 && S0 === -1) o.minal++; if (s) S0 = s; } else S0 = null;
+      } const q = zrobWyglad(9e6 + 500500).userData; o.kola = q.kola.length; o.przod = q.kola.filter(k => k.przod).map(k => k.q.position.z); return o; });
+    const j = JSON.stringify(r); assert.ok(r.naraz === 1 && r.pierwszy >= 20 && r.wizyty <= 6 && r.n < r.czas * 60 * .75, j); assert.ok(r.minal >= 1 && r.styki === 0 && r.poza === 0 && r.szybko > r.n * .2, j); assert.deepEqual([r.kola, r.przod], [3, [0]], 'trzy koła, jedno z przodu pośrodku');
+  }));
   await Promise.all(T);
 });
