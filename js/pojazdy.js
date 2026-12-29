@@ -187,10 +187,8 @@ function zrobDuzy(rodzaj, kol) {
   { const b = rodzaj === 'autobus'; dodajSwiatla(G, b ? 5.65 : 3.79, b ? 1.22 : 1.17, b ? .75 : .7, b ? .82 : .62, {}); } if (rodzaj === 'plug') { const s = G.userData.kog = swiatlo(MATP.zolte, [[2.4, 2.76, .4, .32, .22, .4], [2.4, 2.76, -.4, .32, .22, .4]]); G.add(s); } return G;
 }
 function czlonSzynowy(typ, nr, ile) {
-  const P = new Partia(), kon = nr === 0 ? 1 : nr === ile - 1 ? -1 : 0, L = typ === 'tram' ? 9 : 19, w = typ === 'tram' ? 1.18 : 1.4, H = typ === 'tram' ? 3.15 : 3.9, k1 = typ === 'tram' ? 0xc8322b : 0x1f4e9c, k2 = typ === 'tram' ? 0xf1ecdc : 0xe9ebec, d = typ === 'tram' ? .3 : .75, h = L / 2;
-  const f = q => (kon < 0 ? [-q[0], q[1], q[2], q[3]] : q); let pr = kon ? [[-h, d, H, w], [h - 1.6, d, H, w], [h - .5, d, H - .25, w * .96], [h, d + .1, H * .62, w * .82]] : [[-h, d, H, w], [h, d, H, w]]; pr = pr.map(f); if (kon < 0) pr.reverse(); skorupa(P, pr.map(([x, a, b, c]) => [x, a + (b - a) * .42, b, c]), k2, k2); skorupa(P, pr.map(([x, a, b, c]) => [x, a, a + (b - a) * .46, c * 1.004]), k1);
-  const n = Math.round(L / 1.6), y = d + (H - d) * .47, hh = (H - d) * .33; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const x = -h + (i + .5) * L / n; if (kon && x * kon > h - 1.7) continue; pudloP(P, x, y, s * w * .99, L / n - .16, hh, .05, SZYBA); } if (kon) kwadA(P, ...(kon > 0 ? [[h - .02, y, -w * .7], [h - .02, y, w * .7], [h - .5, H - .5, w * .74], [h - .5, H - .5, -w * .74]] : [[-h + .02, y, w * .7], [-h + .02, y, -w * .7], [-h + .5, H - .5, -w * .74], [-h + .5, H - .5, w * .74]]), SZYBA);
-  for (const x of [-h * .6, h * .6]) for (const e of [-.8, .8]) for (const z of [-.72, .72]) walecP(P, x + e, .36, z, .36, .12, 0x2a2b2d, 12); if (typ === 'tram') pudloP(P, 0, H, 0, 2.4, .22, 1.4, 0x8b8f92); const m = new THREE.Mesh(P.geometria(), MATP.lakier); m.castShadow = true; m.userData.dl = L; return m;
+  const kon = nr === 0 ? 1 : nr === ile - 1 ? -1 : 0, id = typ + kon; let g = geoDuzych[id]; if (!g) { const P = new Partia(); duzeAuta.szynowy(P, typ, kon); g = geoDuzych[id] = P.geometria(); if (kon < 0) g.rotateY(Math.PI); }
+  const m = new THREE.Mesh(g.clone(), MATP.lakier); m.castShadow = true; m.userData.dl = typ === 'tram' ? 9 : 19; return m;
 }
 
 /* ---------- auto szkoleniowe z wnętrzem ---------- */

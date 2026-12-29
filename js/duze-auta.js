@@ -1,5 +1,5 @@
 /* ============================================================
-   DUŻE AUTA — autobus miejski i ciężarówka: gładka karoseria
+   DUŻE AUTA — autobus, ciężarówka, tramwaj i pociąg: gładka karoseria
    z nadkolami, przednia szyba zachodząca na boki, drzwi, wyświetlacz
    z numerem linii, kabina z owiewką i skrzynia z drzwiami z tyłu.
    ============================================================ */
@@ -16,8 +16,8 @@ const duzeAuta = (() => {
     const p = [], c = [], X = new Set(), dod = x => { if (x > o.x0 && x < o.x1) X.add(+x.toFixed(3)); }, { Y, F } = o, n = Y.length; X.add(o.x0); X.add(o.x1); for (const x of o.ciecia) dod(x); for (let x = o.x0; x < o.x1; x += .5) dod(x); for (const e of [.05, .12, .22, .36]) { dod(o.x0 + e); dod(o.x1 - e); }
     for (const a of o.osie) for (let i = 0; i <= 16; i++) dod(a + Math.cos(i / 16 * Math.PI) * o.R); const xs = [...X].sort((a, b) => a - b);
     const dol = x => { let y = Y[0]; for (const a of o.osie) { const d = Math.abs(x - a); if (d < o.R) y = Math.max(y, o.k + Math.sqrt(o.R * o.R - d * d)); } return y; };
-    const szer = x => { const f = Math.max(0, 1 - (o.x1 - x) / .36), t = Math.max(0, 1 - (x - o.x0) / .22); return o.w - .2 * f * f - .09 * t * t; };
-    const R = xs.map(x => { const d = dol(x), w = szer(x), f = Math.max(0, 1 - (o.x1 - x) / .9), t = Math.max(0, 1 - (x - o.x0) / .5); return Y.map((y0, j) => { const y = Math.max(y0, d + j * .002); return [x - f * Math.max(0, y - o.yp) * o.poch - f * Math.max(0, y - o.yd) * .5 + t * Math.max(0, y - o.yd) * .4, y, w * F[j]]; }); });
+    const nz = o.nz === undefined ? 1 : o.nz, tz = o.tz === undefined ? 1 : o.tz, szer = x => { const f = Math.max(0, 1 - (o.x1 - x) / (o.nosL || .36)), t = Math.max(0, 1 - (x - o.x0) / .22); return o.w - (o.nosW || .2) * nz * f * f - .09 * tz * t * t; };
+    const R = xs.map(x => { const d = dol(x), w = szer(x), f = nz * Math.max(0, 1 - (o.x1 - x) / (o.pochL || .9)), t = tz * Math.max(0, 1 - (x - o.x0) / .5); return Y.map((y0, j) => { const y = Math.max(y0, d + j * .002); return [x - f * Math.max(0, y - o.yp) * o.poch - f * Math.max(0, y - o.yd) * .5 + t * Math.max(0, y - o.yd) * .4, y, w * F[j]]; }); });
     for (let i = 0; i < xs.length - 1; i++) { const m = (xs[i] + xs[i + 1]) / 2; for (let j = 0; j < n - 1; j++) for (const s of [-1, 1]) { const z = q => [q[0], q[1], q[2] * s], a = R[i][j], b = R[i + 1][j], d = R[i + 1][j + 1], e = R[i][j + 1]; if (Math.max(d[1] - b[1], e[1] - a[1]) < .01 && Math.abs(d[2] - b[2]) < .02) continue; sciana(p, c, z(a), z(b), z(d), z(e), [0, F[j + 1] < .9 ? 1 : 0, s], o.kolor(m, j, s)); } }
     for (const [r, s] of [[R[0], -1], [R[R.length - 1], 1]]) for (let j = 0; j < n - 1; j++) { const a = r[j], b = r[j + 1]; for (let i = 0; i < 4; i++) { const u = i / 2 - 1, v = (i + 1) / 2 - 1; sciana(p, c, [a[0], a[1], a[2] * u], [a[0], a[1], a[2] * v], [b[0], b[1], b[2] * v], [b[0], b[1], b[2] * u], [s, 0, 0], o.czolo(j, s)); } }
     /* wykładzina nadkola: ciemny łuk od karoserii do środka auta */
@@ -78,5 +78,29 @@ const duzeAuta = (() => {
     /* owiewka nad kabiną */
     const a = 3.02, b = 1.75, h0 = 2.77, h1 = 3.2, v = 1.02, o = (...q) => kwadO(P, ...q, kol); for (const z of [-1, 1]) { const q = [[b, h0, z * v], [a, h0, z * v], [a - .16, h0 + .13, z * v * .96], [b, h1, z * v * .92]]; if (z < 0) q.reverse(); o(...q); } o([a, h0, v], [a, h0, -v], [a - .16, h0 + .13, -v * .96], [a - .16, h0 + .13, v * .96]); o([a - .16, h0 + .13, v * .96], [a - .16, h0 + .13, -v * .96], [b, h1, -v * .92], [b, h1, v * .92]);
   }
-  return { autobus, ciezarowka };
+  /* tramwaj i pociąg: kon = 1 to człon z kabiną, 0 to środkowy; człon na końcu składu jest obrócony, więc ma drzwi po drugiej stronie i czerwone lampy */
+  function szynowy(P, typ, kon) {
+    const t = typ === 'tram', nz = kon ? 1 : 0, h = t ? 4.5 : 9.5, w = t ? 1.18 : 1.4, k1 = t ? 0xc8322b : 0x1f4e9c, k2 = t ? 0xf1ecdc : 0xe9ebec, yp = t ? 1 : 1.6, poch = t ? .24 : .36, F = [.985, 1, 1, 1, .994, .994, .988, .985, .97, .89, .6, 0];
+    const Y = t ? [.3, .5, .98, 1.1, 2.06, 2.12, 2.42, 2.56, 2.8, 2.98, 3.1, 3.15] : [.75, .95, 1.5, 1.72, 2.72, 2.8, 3.06, 3.2, 3.5, 3.72, 3.86, 3.9], drzwi = t ? [[-3.1, -1.8], [1.1, 2.4]] : [[-6.3, -4.9], [4.1, 5.5]], kab = nz ? h - (t ? 1.35 : 2) : 99, konB = nz ? kab : h - .4, okna = [-h + .4, konB], strona = q => !t || q === (kon < 0 ? -1 : 1);
+    const n = Math.round((konB + h - .4) / 1.6); for (let i = 1; i < n; i++) okna.push(+(-h + .4 + (konB + h - .4) * i / n).toFixed(3)); if (nz) okna.push(h - (t ? .62 : 1.05)); const wD = x => drzwi.find(d => x > d[0] && x < d[1]);
+    karoseria(P, {
+      x0: -h, x1: h, w, Y, F, osie: [], R: 0, k: 0, yp, poch, yd: t ? 2.7 : 3.3, nz, tz: 0, nosL: t ? 1 : 1.7, nosW: t ? .34 : .46, pochL: t ? 1.1 : 1.8, ciecia: [...okna.flatMap(x => [x - .045, x + .045]), ...drzwi.flatMap(([a, b]) => [a, a + .04, (a + b) / 2 - .03, (a + b) / 2 + .03, b - .04, b]), ...(nz ? [.55, .75, .95, 1.2, 1.45].map(e => h - e) : [])],
+      kolor(x, j, s) {
+        const d = strona(s) && wD(x); if (d && j > 0 && j < 6) return Math.min(x - d[0], d[1] - x, Math.abs(x - (d[0] + d[1]) / 2)) < .04 ? C : j < 3 ? (t ? 0x2b3034 : k2) : SZYBA;
+        if (j === 0) return D; if (j < 3) return k1; if (j < 6) return Math.abs(x) > h - .355 && !(nz && x > 0) || okna.some(q => Math.abs(x - q) < .045) || j === 4 && x < konB ? C : SZYBA; return j === 6 ? (t ? k1 : C) : k2;
+      },
+      czolo: (j, s) => (s < 0 || !nz ? D : j === 0 ? D : j < 3 ? k1 : j < 7 ? SZYBA : k2)
+    });
+    const a = y => h - Math.max(0, y - yp) * poch + .008; if (nz) {
+      for (const z of [-1, 1]) { const y = t ? .7 : 1.22, Z = z * (t ? .52 : .62); plat(P, h + .006, y - .1, Z, .42, .2, C, 1); for (const q of [-.1, .1]) walecX(P, h + .006, y, Z + q, .075, .02, kon < 0 ? 0xa3131a : 0xe9eef1); }
+      if (kon > 0 && t) napis(P, a(2.3), 2.32, '12 CENTRUM', .024); const y0 = Y[3] + .03, y1 = Y[3] + .55; for (const z of t ? [0] : [-.3, .3]) kwadO(P, [a(y0), y0, z + .014], [a(y0), y0, z - .014], [a(y1), y1, z + .34], [a(y1), y1, z + .368], C);
+      if (t) { pudloP(P, h - .05, .3, 0, .22, .16, 1.3, D); for (const z of [-1, 1]) { pudloP(P, h - .62, 2.2, z * 1.2, .05, .05, .3, C); pudloP(P, h - .56, 1.72, z * 1.32, .1, .5, .18, C); } } else { pudloP(P, h + .1, .86, 0, .3, .2, .24, D); for (const z of [-.72, .72]) walecX(P, h + .1, .98, z, .17, .16, 0x3a3e41); pudloP(P, h - .1, .3, 0, .1, .4, 2.1, 0x55595c); }
+    }
+    /* przeguby między członami i wózki z kołami */
+    for (const x of nz ? [-h - .06] : [-h - .06, h + .06]) for (let i = -1; i < 2; i++) pudloP(P, x + i * .045, Y[1], 0, .03, Y[8] - Y[1], w * 2 - (i ? .3 : .22), 0x1a1c1e);
+    for (const x of [-h * .6, h * .6]) { if (!t) for (const z of [-.86, .86]) pudloP(P, x, .42, z, 2.5, .2, .1, 0x33373a); for (const e of [-.8, .8]) for (const z of [-.72, .72]) walecP(P, x + e, .36, z, .36, .12, 0x2a2b2d, 14); }
+    /* dach: klimatyzacja */
+    for (const x of t ? [kon ? -.6 : -2.6] : [-4.6, 3.2]) { pudloP(P, x, Y[11] - .05, 0, 2.4, .26, 1.4, 0xb9bfc2); pudloP(P, x, Y[11] + .2, 0, 2.1, .02, 1.1, 0x6c7276); }
+  }
+  return { autobus, ciezarowka, szynowy };
 })();
