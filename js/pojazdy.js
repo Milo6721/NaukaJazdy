@@ -120,11 +120,27 @@ const mojaRej = () => czystaRej(zapis.ust.rejestracja) || zapis.ust.rejLos || (z
 function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG])) if (G) tablice(G, mojaRej()); }
 
 const geoKola = {};
-function geoKolo(r, sz, rozstaw) {
-  const id = r + '_' + sz + '_' + (rozstaw || 0); if (geoKola[id]) return geoKola[id]; const P = new Partia();
-  for (const z of rozstaw ? [-rozstaw, rozstaw] : [0]) { walecP(P, 0, 0, z, r, sz, 0x1a1b1c, 26); walecP(P, 0, 0, z, r * .7, sz + .008, 0xb4b9bd, 22); walecP(P, 0, 0, z, r * .62, sz + .012, 0x26282b, 22); for (let i = 0; i < 5; i++) for (const e of [-.13, .13]) P.siatka(new THREE.BoxGeometry(r * .56, r * .085, sz + .026), new THREE.Matrix4().makeRotationZ(i / 5 * TAU + e).multiply(new THREE.Matrix4().makeTranslation(r * .36, 0, z)), 0xc3c8cc); walecP(P, 0, 0, z, r * .17, sz + .034, 0x9da2a6, 12); }
+/* koło jak w prawdziwym aucie: opona z obłym bokiem i rowkami, obręcz z rantem i jeden z kilku wzorów ramion;
+   wzor: 0 pięć podwójnych ramion, 1 dziesięć cienkich, 2 pięć szerokich, 3 kołpak, 4 stalowe z otworami (ciężarówki) */
+function geoKolo(r, sz, rozstaw, wzor) {
+  wzor = wzor || 0; const id = r + '_' + sz + '_' + (rozstaw || 0) + '_' + wzor; if (geoKola[id]) return geoKola[id]; const P = new Partia(), w = sz / 2, G = 0x17181a, J = 0xb9bec2, S = 0x8b9095, D = 0x222428, O = new THREE.Matrix4(), K = wzor === 4 ? .6 : .69, ks = (pts, z, s, kol, n) => { const g = new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(q[0] * r, q[1] * w)), n || 30); O.makeRotationX(s * Math.PI / 2).setPosition(0, 0, z); P.siatka(g, O, kol); };
+  for (const z of rozstaw ? [-rozstaw, rozstaw] : [0]) {
+    ks([[K, -.86], [K + .03, -1], [.86, -1.03], [.955, -.9], [.995, -.64], [1, -.5], [1, -.3], [.978, -.27], [.978, -.19], [1, -.16], [1, .16], [.978, .19], [.978, .27], [1, .3], [1, .5], [.995, .64], [.955, .9], [.86, 1.03], [K + .03, 1], [K, .86]], z, 1, G, 32);
+    for (const s of rozstaw ? [Math.sign(z)] : [-1, 1]) {
+      const A = f => z + s * w * f, pl = (R, f, kol, n) => { const g = new THREE.CircleGeometry(R * r, n || 24); if (s < 0) g.rotateY(Math.PI); P.siatka(g, new THREE.Matrix4().makeTranslation(0, 0, A(f)), kol); }, lam = (r0, r1, w0, w1, a0, a1, f0, f1, kol) => { const q = (R, a, e, f) => { const c = Math.cos(a), d = Math.sin(a); return [(R * c - e * d) * r, (R * d + e * c) * r, A(f)]; }, v = [q(r0, a0, -w0, f0), q(r1, a1, -w1, f1), q(r1, a1, w1, f1), q(r0, a0, w0, f0)], u = [q(r0, a0, -w0, f0 - .3), q(r1, a1, -w1, f1 - .3), q(r1, a1, w1, f1 - .3), q(r0, a0, w0, f0 - .3)]; const cz = (...e) => P.czworokat(...(s > 0 ? e : e.reverse()), kol); cz(...v); cz(u[0], u[1], v[1], v[0]); cz(v[3], v[2], u[2], u[3]); };
+      ks([[K - .035, .2], [K - .03, .74], [K - .02, .9], [K + .012, 1.02], [K + .034, .97]], z, s, J, 30); pl(K - .03, .3, D); if (wzor < 3) { pl(.5, .34, 0x5d6165, 20); pl(.17, .36, D, 14); }
+      if (wzor === 0) for (let i = 0; i < 5; i++) for (const e of [-1, 1]) lam(.12, K - .02, .042, .034, i / 5 * TAU + e * .16, i / 5 * TAU + e * .2, .8, .94, J);
+      else if (wzor === 1) for (let i = 0; i < 10; i++) lam(.12, K - .02, .036, .026, i / 10 * TAU, i / 10 * TAU, .8, .95, 0xa9aeb3);
+      else if (wzor === 2) for (let i = 0; i < 5; i++) { lam(.1, K - .02, .1, .066, i / 5 * TAU, i / 5 * TAU, .8, .94, S); lam(.16, K - .03, .045, .03, i / 5 * TAU, i / 5 * TAU, .84, .97, J); }
+      else if (wzor === 3) { pl(K - .015, .8, 0xaab0b4); for (let i = 0; i < 9; i++) lam(.36, .59, .035, .06, i / 9 * TAU, i / 9 * TAU, .83, .85, D); }
+      else { pl(K - .015, .5, 0x9aa0a4); for (let i = 0; i < 8; i++) lam(.38, .5, .055, .055, i / 8 * TAU, i / 8 * TAU, .54, .54, D); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; P.siatka(new THREE.CylinderGeometry(.03 * r, .03 * r, .1 * w, 6), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(Math.cos(a) * .27 * r, Math.sin(a) * .27 * r, A(.55)), 0x6d7276); } }
+      ks([[0, .97], [.1, .97], [.135, .9], [.135, .6]].reverse(), z, s, wzor === 4 ? 0x6d7276 : S, 16); if (wzor < 3) for (let i = 0; i < 5; i++) { const a = (i + .5) / 5 * TAU; P.siatka(new THREE.CylinderGeometry(.022 * r, .022 * r, .1 * w, 6), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(Math.cos(a) * .19 * r, Math.sin(a) * .19 * r, A(.8)), 0x5d6165); }
+    }
+  }
   return (geoKola[id] = P.geometria());
 }
+/* wzór felg pasujący do nadwozia */
+const FELGI = { hatch: 3, sedan: 0, kombi: 1, suv: 2, mini: 2, elektryk: 1, limuzyna: 1, minivan: 0, terenowka: 2, coupe: 0, pickup: 2, kometa: 0, kabrio: 1, sport: 0, dostawczy: 3 };
 const MATP = {};
 function przygotujMatPojazdow() {
   MATP.lakier = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .22, envMapIntensity: .95 }); MATP.lakier.onBeforeCompile = s => { /* szyby aut są gładkie jak lustro, lakier trochę mniej */ s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat szA = 1. - smoothstep(.0045, .011, distance(vColor, vec3(.0091, .0159, .0242))); roughnessFactor = mix(roughnessFactor, .03, szA);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0., szA);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = mix(material.specularColor, vec3(.24), szA);'); }; MATP.kolo = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -137,8 +153,8 @@ function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P
 function zrobAuto(typ, kol, dod) {
   if (typ === 'porsche') return suv.zrob(kol);
   const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol };
-  if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
-  else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, t.sr || .2, h - .02 - (t.sr || .2) / 2 - .015), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
+  if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2, 0, FELGI[typ] || 0), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
+  else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, t.sr || .2, h - .02 - (t.sr || .2) / 2 - .015, FELGI[typ] || 0), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
   dodajSwiatla(G, L, h, 0, 0, t); if (dod === 'karetka') { G.userData.kog = swiatlo(MATP.niebieskie, [[.6, 2.21, .35, .31, .17, .5], [.6, 2.21, -.35, .31, .17, .5]]); G.add(G.userData.kog); } if (dod === 'policja') { G.userData.kog = swiatlo(MATP.niebieskie, [[-.25, t.kab[4] + .01, 0, .27, .13, 1.12]]); G.add(G.userData.kog); }
   return G;
 }
@@ -164,7 +180,7 @@ function zrobDuzy(rodzaj, kol) {
     else { pudloP(P, -1.1, .9, 0, 5.3, 2.35, 2.42, 0xe9e9e4); pudloP(P, -1.1, 1.9, 0, 5.32, .35, 2.44, kol); }
     osie = [-2.5, 2.6];
   }
-  G.userData = { dl, sz, kola: [], t: { kolo: k } }; const c = new THREE.Mesh(P.geometria(), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); for (const x of osie) { const q = new THREE.Mesh(geoKolo(k, .3, sz / 2 - .17), MATP.kolo); q.position.set(x, k, 0); G.add(q); G.userData.kola.push({ q, k: q }); }
+  G.userData = { dl, sz, kola: [], t: { kolo: k } }; const c = new THREE.Mesh(P.geometria(), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); for (const x of osie) { const q = new THREE.Mesh(geoKolo(k, .3, sz / 2 - .17, 4), MATP.kolo); q.position.set(x, k, 0); G.add(q); G.userData.kola.push({ q, k: q }); }
   dodajSwiatla(G, dl / 2, sz / 2, .75, .8, {}); if (rodzaj === 'plug') { const s = G.userData.kog = swiatlo(MATP.zolte, [[2.4, 2.76, .4, .32, .22, .4], [2.4, 2.76, -.4, .32, .22, .4]]); G.add(s); } return G;
 }
 function czlonSzynowy(typ, nr, ile) {
@@ -177,8 +193,8 @@ function czlonSzynowy(typ, nr, ile) {
 /* ---------- auto szkoleniowe z wnętrzem ---------- */
 let daszek = null;
 /* elka widziana z zewnątrz: auto z „L” na dachu */
-function zrobElke() {
-  const G = zrobAuto('hatch', 0xf4f5f4, 'L'), t = TYPY.hatch; if (!daszek) {
+function zrobElke(_, kol) {
+  const G = zrobAuto('hatch', kol || 0xf4f5f4, 'L'), t = TYPY.hatch; if (!daszek) {
   const c = plotno(256, 128), g = c.getContext('2d'); g.fillStyle = '#0d4fa3'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.fillRect(8, 8, 240, 112); g.fillStyle = '#0d4fa3'; g.fillRect(14, 14, 228, 100); g.fillStyle = '#fff'; g.font = "700 104px 'Barlow Semi Condensed',Arial"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L', 128, 68);
   const b = new THREE.MeshLambertMaterial({ map: tekstura(c, false) }), s = new THREE.MeshLambertMaterial({ color: kolLin(0x0d4fa3) }); daszek = [new THREE.BoxGeometry(.12, .3, .62), [b, b, s, s, s, s]]; }
   const L = new THREE.Mesh(...daszek); L.position.set(.02, t.kab[4] + .2, 0); G.add(L); G.userData.tablica = L; return G;

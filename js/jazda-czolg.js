@@ -83,7 +83,7 @@ const pancer = {
   },
   /* auto stojące na parkingu staje się zwykłą bryłą, którą można zgnieść */
   zParkingu(q) {
-    let G, y = 0; if (q.c && q.c.parking) { const l = q.c.parking, i = l.findIndex(e => Math.abs(e[0] - q.x) < .02 && Math.abs(e[1] - q.z) < .02); if (i < 0) return null; const [a, b, k, h] = l.splice(i, 1)[0], t = Math.floor(Math.abs(Math.sin(a * 12.9 + b * 78.2)) * 997) % L_TYPY.length; G = zrobAuto(L_TYPY[t], L_KOLA[t]); G.position.set(a, y = h || 0, b); G.rotation.y = -k; scena.add(G); this.odsun.push(() => { l.push([a, b, k, h]); }); lodz.zmiana = true; }
+    let G, y = 0; if (q.c && q.c.parking) { const l = q.c.parking, i = l.findIndex(e => Math.abs(e[0] - q.x) < .02 && Math.abs(e[1] - q.z) < .02); if (i < 0) return null; const [a, b, k, h, wl] = l.splice(i, 1)[0]; G = LPauto(a, b, wl); G.position.set(a, y = h || 0, b); G.rotation.y = -k; scena.add(G); this.odsun.push(() => { l.push([a, b, k, h, wl]); }); lodz.zmiana = true; }
     else { const i = autaParking.findIndex(a => Math.abs(a.position.x - q.x) < .02 && Math.abs(a.position.z - q.z) < .02); if (i < 0) return null; G = autaParking.splice(i, 1)[0]; y = G.position.y; }
     const x = q.x, U = G.userData, p = { G, x, z: q.z, k: -G.rotation.y, dl: U.dl, sz: U.sz, v: 0, y, stoi: true, dom0: [x, q.z, -G.rotation.y, y] }; q.x += 1e5; this.odsun.push(() => { q.x = x; }); G.rotation.order = 'YXZ'; this.lista.add(p); return p;
   },

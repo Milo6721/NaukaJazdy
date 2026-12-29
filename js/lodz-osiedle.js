@@ -151,8 +151,8 @@ class OSpisak {
   /* okrągły głaz lub kula */
   kula(s, b, r, kol, spl) { this.rz(s, b, 0, R => { const P = partia('mur', 0, 0), n = 10, m = 6; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const f = (a, c) => { const u = a / n * TAU, v = (c / m - .5) * Math.PI; return R.p(Math.cos(u) * Math.cos(v) * r, (Math.sin(v) + .8) * r * (spl || 1), Math.sin(u) * Math.cos(v) * r); }; P.czworokat(f(i + 1, j), f(i, j), f(i, j + 1), f(i + 1, j + 1), kol); } }, r > .3 ? { r: r * .8, h: r * 1.6, stos: .5 } : { r, h: r }); }
   belka(R, a, b, w, h, kol, mat) { OS.belka(R, a, b, w, h, kol, mat); }
-  /* zaparkowane auto; typ: numer modelu z L_TYPY — wybiera go położenie co do centymetra */
-  auto(s, b, k, typ) { for (let i = 0; i < 400; i++) { const [x, z] = OS.P(s + (i % 20) * .011, b + Math.floor(i / 20) * .013); if (typ === undefined || Math.floor(Math.abs(Math.sin(x * 12.9 + z * 78.2)) * 997) % L_TYPY.length === typ) return this.T.auto(x, z, OS.k + k); } }
+  /* zaparkowane auto; typ: numer modelu z L_TYPY */
+  auto(s, b, k, typ) { const [x, z] = OS.P(s, b); this.T.auto(x, z, OS.k + k, typ); }
   /* brama: str −1 posesja po zachodniej, 1 po wschodniej stronie; otwiera się dopiero przed autem, które w nią skręca */
   brama(typ, s0, s1, b, str, h, o) { o = o || {}; const l = s1 - s0, q = OS.P(s0, b), e = OS.P(s1, b), c = OS.P((s0 + s1) / 2, b + str * 4.4), t = { srodek: c, typ, R: 7.2, powt: 1 }; if (o.dwa) this.T.brama({ ...t, skrzydla: [[...q, OS.k, l / 2 - .02, str * Math.PI / 2 * .97, h], [...e, OS.k + Math.PI, l / 2 - .02, -str * Math.PI / 2 * .97, h]] }); else this.T.brama({ ...t, przesuw: (o.w || 1) * l * .96, skrzydla: [[...OS.P(s0, b + str * .13), OS.k, l, 0, h]] }); }
   /* kilka drzew w stałych, przypadkowych miejscach prostokąta */
