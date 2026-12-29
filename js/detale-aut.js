@@ -40,10 +40,14 @@ const detaleAut = (() => {
     /* wlew paliwa po prawej stronie, płetwa anteny, krawędź błotników */
     if (!t.buda && t !== TYPY.elektryk) { const x = t.os[0] + .02, y = Math.max(S.luk(x) + .1, S.g(x) - .2), a = .075, b = .068; for (const [x0, x1, u, v] of [[x - a, x + a, y - b, y - b + .006], [x - a, x + a, y + b - .006, y + b], [x - a, x - a + .006, y - b, y + b], [x + a - .006, x + a, y - b, y + b]]) latka(P, S, x0, x1, u, v, 1, .005, C, 1); }
     if (t.kab && !t.buda && !t.tylDach && !t.skrzynia) { const x = t.kab[2] + .2, y = t.linia ? t.kab[4] - .012 : t.kab[4]; for (const z of [-1, 1]) P.trojkat(...(z > 0 ? [[x + .1, y, 0], [x - .07, y, .02], [x - .075, y + .055, 0]] : [[x - .07, y, -.02], [x + .1, y, 0], [x - .075, y + .055, 0]]), C); }
-    for (const z of [-1, 1]) for (const o of t.os) { const R = t.kolo + .062, f = (a, r, e) => { const x = o - Math.cos(a) * r, y = t.kolo + Math.sin(a) * r; return [x, y, z * (S.bok(x, y) + e)]; }; for (let i = 1; i < 13; i++) { const a = i / 14 * Math.PI, b = (i + 1) / 14 * Math.PI, q = [f(a, R, .012), f(b, R, .012), f(b, R + .03, .004), f(a, R + .03, .004)]; if (z < 0) q.reverse(); kwadO(P, ...q, t.teren ? C : kol); } }
+    nadkola(P, t, S, t.teren ? C : kol);
     if (!t.linia && !t.buda) szyba(P, t);
+  }
+  /* wywinięta krawędź błotników */
+  function nadkola(P, t, S, kol) {
+    for (const z of [-1, 1]) for (const o of t.os) { const R = t.kolo + .062, f = (a, r, e) => { const x = o - Math.cos(a) * r, y = t.kolo + Math.sin(a) * r; return [x, y, z * (S.bok(x, y) + e)]; }; for (let i = 1; i < 13; i++) { const a = i / 14 * Math.PI, b = (i + 1) / 14 * Math.PI, q = [f(a, R, .012), f(b, R, .012), f(b, R + .03, .004), f(a, R + .03, .004)]; if (z < 0) q.reverse(); kwadO(P, ...q, kol); } }
   }
   /* mały prostokąt na tylnej ścianie, przesunięty w bok o z */
   function plaskieZ(P, x, y, z, w, h, kol) { kwadO(P, [x, y, z - w / 2], [x, y, z + w / 2], [x, y + h, z + w / 2], [x, y + h, z - w / 2], kol); }
-  return { rysuj };
+  return { rysuj, nadkola };
 })();
