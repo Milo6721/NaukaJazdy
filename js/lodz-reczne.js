@@ -151,7 +151,7 @@ class LRpisak {
   brama(o) {
     const m = o.srodek; if (!this.w(m[0], m[1])) return; const B = { x: m[0], z: m[1], R: o.R || 13, t: 0, sk: [], C: this.C, padla: 0 }; for (const [x, z, k, w, kat, h] of o.skrzydla) { const P = new Partia(), T = LR_PLOTY[o.typ || 'kuty'].t, U = LR_KAF(T, .004, .004), V = LR_KAF(T, .996, .996), H = h || 1.9; const n = o.powt ? Math.max(1, Math.round(w / (LR_PLOTY[o.typ].dl || 2.3))) : 1; for (let i = 0; i < n; i++) P.czworokat([w * i / n, .1, 0], [w * (i + 1) / n, .1, 0], [w * (i + 1) / n, H, 0], [w * i / n, H, 0], 0xffffff, [U[0], U[1], V[0], U[1], V[0], V[1], U[0], V[1]], [0, .7, .7]); const M = new THREE.Mesh(P.geometria(), MAT[LR_PLOTY[o.typ || 'kuty'].m || 'plot2']); M.castShadow = M.receiveShadow = true; M.matrixAutoUpdate = false; this.C.G.add(M); const q = { x: x + Math.cos(k) * w / 2, z: z + Math.sin(k) * w / 2, k, w, d: .12, plot: 3 }; this.prz(q); const S = { M, x, z, k, w, kat, q, x0: q.x, przes: o.przesuw || 0 }; q.brama = [B, S]; B.sk.push(S); } LR.ustaw(B); LR.bramy.add(B);
   }
-  koniec() { for (const [k, P] of this.pola) if (P.i.length) { const m = k.split('|')[0]; this.C.G.add(P.siatka(MAT[m], m === 'lata' ? 'bok' : undefined)); } }
+  koniec() { for (const [k, P] of this.pola) if (P.i.length) { const m = k.split('|')[0]; this.C.G.add(P.siatka(MAT[m], m === 'lata' ? 'bok' : undefined)); } if (this.miekkie) for (const [m, Q] of this.miekkie) if (Q.I.length) LPsiatka(this.C, Q.P, Q.U, Q.K, 4, Q.I, MAT[m]); }
 }
 const LR_PIEN = { ...PIEN_R, wierzba: .24, tuja: .4, krzew: .8, robinia: .24, tujowy: .4, sosnaM: .2, klonZ: .16, brzozaZ: .2, krzewZ: .5 }, LR_KRZEW = new Set(['krzak', 'krzew', 'tuja', 'tujowy', 'krzewZ']);
 /* nierówny brzeg łaty: krótkie odcinki przesunięte w bok */
