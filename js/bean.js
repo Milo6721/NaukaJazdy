@@ -1,7 +1,8 @@
 /* ============================================================
    MR. BEAN MODE — administrator jeździ małym zielono-czarnym autem.
    1: z reflektorów wylatują rakiety w auto, na którym jest celownik,
-   2: otwiera się maska i wyskakuje wielka bomba.
+   2: otwiera się maska i wyskakuje wielka bomba,
+   3: dym spod auta wypycha je w górę i do przodu, nad autem, które jedzie z przodu.
    Auto, w które Mr. Bean wjedzie, robi salto i ląduje na dachu.
    Po pięciu sekundach wszystkie auta są znowu całe.
    ============================================================ */
@@ -68,17 +69,17 @@ const bean = {
     const c = this.cE, g = c.getContext('2d'), F = (s, w) => { g.font = `${w || 700} ${s}px 'Barlow Semi Condensed',Arial`; }, z = '#8dff6a', ci = '#2f7a2a', T = this.cel, m = gra.czas % .5 < .28; g.fillStyle = '#06170a'; g.fillRect(0, 0, 320, 200); g.strokeStyle = '#0f3314'; g.lineWidth = 1; for (let i = 0; i < 200; i += 5) { g.beginPath(); g.moveTo(0, i); g.lineTo(320, i); g.stroke(); }
     /* po lewej radar z autami przed maską, po prawej stan broni */
     const x0 = 78, y0 = 156, R = 66; g.strokeStyle = ci; g.lineWidth = 2; for (const r of [.5, 1]) { g.beginPath(); g.arc(x0, y0, R * r * 2, -Math.PI / 2 - .55, -Math.PI / 2 + .55); g.stroke(); } g.beginPath(); g.moveTo(x0 - 69, y0 - 112); g.lineTo(x0, y0); g.lineTo(x0 + 69, y0 - 112); g.stroke(); g.fillStyle = z; g.fillRect(x0 - 5, y0, 10, 14); const C = Math.cos(gracz.k), S = Math.sin(gracz.k); for (const p of ruch.auta) { if (p.vr) continue; const dx = p.x - gracz.x, dz = p.z - gracz.z, a = dx * C + dz * S, b = -dx * S + dz * C; if (a < 0 || a > 130 || Math.abs(b) > a * .62 + 3) continue; const q = T && T.q === p; g.fillStyle = q ? '#ff5b3a' : z; const r = q ? (m ? 7 : 5) : 4; g.fillRect(x0 + b - r / 2, y0 - a - r / 2, r, r); }
-    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; const lin = (y, k, n, t) => { g.fillStyle = t > 0 ? ci : z; g.fillRect(162, y - 24, 28, 30); g.fillStyle = '#06170a'; F(28); g.textAlign = 'center'; g.fillText(k, 176, y); g.textAlign = 'left'; g.fillStyle = t > 0 ? ci : z; F(25, 600); g.fillText(n, 200, y); if (t > 0) { g.fillRect(200, y + 6, 104 * (1 - Math.min(1, t)), 3); } }; lin(48, '1', 'Rakiety', this.prze / 1.1); lin(98, '2', 'Bomba', this.przB / 3); g.fillStyle = T && T.q ? '#ff7a50' : ci; F(30); g.fillText(T && T.q ? 'Cel ' + Math.round(T.d) + ' m' : 'Brak celu', 164, 160); F(15, 600); g.fillStyle = ci; g.fillText('BEAN-O-MATIC', 164, 186); this.tE.needsUpdate = true;
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; const lin = (y, k, n, t) => { g.fillStyle = t > 0 ? ci : z; g.fillRect(162, y - 24, 28, 30); g.fillStyle = '#06170a'; F(28); g.textAlign = 'center'; g.fillText(k, 176, y); g.textAlign = 'left'; g.fillStyle = t > 0 ? ci : z; F(25, 600); g.fillText(n, 200, y); if (t > 0) { g.fillRect(200, y + 6, 104 * (1 - Math.min(1, t)), 3); } }; lin(32, '1', 'Rakiety', this.prze / 1.1); lin(75, '2', 'Bomba', this.przB / 3); lin(118, '3', 'Odrzut', this.przS / 3.2); g.fillStyle = T && T.q ? '#ff7a50' : ci; F(30); g.fillText(T && T.q ? 'Cel ' + Math.round(T.d) + ' m' : 'Brak celu', 164, 164); F(15, 600); g.fillStyle = ci; g.fillText('BEAN-O-MATIC', 164, 188); this.tE.needsUpdate = true;
   },
   /* ---- wsiadanie ---- */
   przesiadka(tak) {
-    const g = gracz; if (!!g.bean === tak) return; if (tak) { if (g.sport) g.tryb(false); g.bean = true; g.manual = false; g.wsteczny = false; g.zamien(this.model(), OSIAGI.bean); this.prze = this.przB = 0; this.bombaT = -1; this.lid = this.lidC = this.lamp = this.lampC = 0; } else { const u = this.G.userData.nadwozie.geometry.userData; if (u.ixK) this.G.userData.nadwozie.geometry.setIndex(u.ix0); g.bean = false; g.zamien(g.zwykle, OSIAGI.zwykle); if (this.C) this.C.visible = false; } this.wystroj(tak);
+    const g = gracz; if (!!g.bean === tak) return; if (tak) { if (g.sport) g.tryb(false); g.bean = true; g.manual = false; g.wsteczny = false; g.zamien(this.model(), OSIAGI.bean); this.prze = this.przB = this.przS = this.y = this.vy = 0; this.skokT = this.bombaT = -1; this.lid = this.lidC = this.lamp = this.lampC = 0; } else { const u = this.G.userData.nadwozie.geometry.userData; if (u.ixK) this.G.userData.nadwozie.geometry.setIndex(u.ix0); g.bean = false; g.zamien(g.zwykle, OSIAGI.zwykle); if (this.C) this.C.visible = false; } this.wystroj(tak);
   },
   ustaw(start) {
     const m = this.moze(), byl = !!gracz.bean; this.przesiadka(m); if (m) gracz.manual = false; if (byl === m) return; if (!start) { if (!m && !gracz.czolg && !gracz.heli) gracz.manual = zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); if (m) { dzwiek.sport(); ui.komunikat(this.powitanie(), 'ok', 5500); } }
   },
-  powitanie: () => ['Mr. Bean mode', ui.dotyk() ? 'Przyciski: rakiety i bomba.' : '1 wystrzeliwuje rakiety, 2 wielką bombę spod maski.'],
-  karta() { if (!admin.jest()) return ''; const w = !!zapis.ust.bean; return `<div class="czolg-w bean-w ${w ? 'wl' : ''}"><button type="button" data-a="bean" aria-pressed="${w}"><b>Mr. Bean mode</b><span>${w ? 'Włączony. Jeździsz małym zielono-czarnym autem.' : 'Przesuń dźwignię, a wsiądziesz do zielono-czarnego auta Mr. Beana.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Klawisz 1: z reflektorów wylatują rakiety w auto, na którym jest celownik. Klawisz 2: otwiera się maska i wyskakuje wielka bomba. Auto, w które wjedziesz, robi salto i ląduje na dachu. Po 5 sekundach wszystko jest naprawione. Skrzynia zawsze jest automatyczna. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`; },
+  powitanie: () => ['Mr. Bean mode', ui.dotyk() ? 'Przyciski: rakiety, bomba i odrzut.' : '1 rakiety, 2 wielka bomba, 3 dym wypycha auto nad innymi.'],
+  karta() { if (!admin.jest()) return ''; const w = !!zapis.ust.bean; return `<div class="czolg-w bean-w ${w ? 'wl' : ''}"><button type="button" data-a="bean" aria-pressed="${w}"><b>Mr. Bean mode</b><span>${w ? 'Włączony. Jeździsz małym zielono-czarnym autem.' : 'Przesuń dźwignię, a wsiądziesz do zielono-czarnego auta Mr. Beana.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Klawisz 1: z reflektorów wylatują rakiety w auto, na którym jest celownik. Klawisz 2: otwiera się maska i wyskakuje wielka bomba. Klawisz 3: dym wypycha auto w górę i przelatujesz nad autem z przodu. Auto, w które wjedziesz, robi salto i ląduje na dachu. Po 5 sekundach wszystko jest naprawione. Skrzynia zawsze jest automatyczna. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`; },
   przelacz() { const u = zapis.ust; u.bean = !u.bean; if (u.bean) tylkoTryb('bean'); zapisz(); const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; const b = t.querySelector('[data-a=bean]'); if (b) b.focus({ preventScroll: true }); if (u.bean) dzwiek.start(); dzwiek.bieg(); },
   /* ---- celownik: trzyma się auta, które jest najbardziej na wprost ---- */
   widac(x, y, z) { const g = gracz, d = Math.hypot(x - g.x, z - g.z), n = Math.ceil(d / 3), y0 = (g.wys || 0) + .9; for (let i = 1; i < n; i++) { const f = i / n, D = heli.dach(lerp(g.x, x, f), lerp(g.z, z, f)); if (D && D.h > lerp(y0, y, f)) return false; } return true; },
@@ -94,7 +95,23 @@ const bean = {
   /* ---- strzały ---- */
   punkt(x, y, z) { const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k); return { x: g.x + c * x - s * z, y: (g.wys || 0) + y + x * Math.tan(g.pochyl || 0), z: g.z + s * x + c * z }; },
   gotowe() { return gracz.bean && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie; },
-  strzal(n) { if (!this.gotowe()) return false; if (n === 1) { if (this.prze > 0 || this.lampC > .01 && this.rakT > 0) return false; this.prze = 1.1; this.lampC = 1; this.rakT = .16; dzwiek.stuk(.12); return true; } if (this.przB > 0 || this.bombaT >= 0) return false; this.przB = 3; this.bombaT = 0; this.lidC = 1; dzwiek.stuk(.2); return true; },
+  strzal(n) { if (!this.gotowe()) return false; if (n === 3) return this.skok(); if (n === 1) { if (this.prze > 0 || this.lampC > .01 && this.rakT > 0) return false; this.prze = 1.1; this.lampC = 1; this.rakT = .16; dzwiek.stuk(.12); return true; } if (this.przB > 0 || this.bombaT >= 0) return false; this.przB = 3; this.bombaT = 0; this.lidC = 1; dzwiek.stuk(.2); return true; },
+  /* odrzut: chmura dymu podrzuca auto i pcha je do przodu, tak że przelatuje nad cudzym autem */
+  y: 0, vy: 0, przS: 0, skokT: -1, wisi: 0,
+  skok() {
+    if (this.przS > 0 || this.y > 0) return false; const g = gracz; this.przS = 3.2; this.vy = 10.4; this.y = .02; this.skokT = 0; this.wisi = 0; dzwiek.rakieta(.9); dzwiek.stuk(.35); gra.wstrzas = Math.max(gra.wstrzas || 0, .4);
+    for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, r = losuj(2, 6.5); czastka(g.x + Math.cos(a) * .9, (g.wys || 0) + .2, g.z + Math.sin(a) * .7, Math.cos(g.kv) * g.v * .35 + Math.cos(a) * r, losuj(.2, 1.8), Math.sin(g.kv) * g.v * .35 + Math.sin(a) * r, losuj(.7, 1.5), .5, 2.6, K_DYM, .5, -.15, 2); } return true;
+  },
+  /* czy gracz przelatuje teraz nad tym pojazdem; po torach jeżdżą za wysokie */
+  nad(q) { return this.y > (q.m || q.szyn ? 99 : q.vr ? 1.75 : q.sz > 2.2 ? 3.05 : 1.35); },
+  lot(dt) {
+    this.przS -= dt; if (this.skokT < 0) return; const g = gracz, t = this.skokT += dt; if (t < .55 && g.v > -1) g.v = Math.max(g.v, Math.min(48, g.v + 21 * dt)); this.vy -= 14.5 * dt; let y = this.y + this.vy * dt;
+    /* nad dachem dym podtrzymuje auto jeszcze przez chwilę, żeby nie spadło komuś na głowę */
+    if (this.vy < 0 && this.wisi < 1.4 && y < 3.3) for (const q of [...ruch.auta, ...razem.goscie]) if (!q.m && !q.fik && Math.abs(q.x - g.x) < 12 && Math.abs(q.z - g.z) < 12) { const h = q.sz > 2.2 ? 3.2 : q.vr ? 1.9 : 1.6; if (y < h && this.y > h - .6 && styk({ x: g.x, z: g.z, k: g.k, dl: g.dl + 1.6, sz: g.sz + .3 }, q)) { y = h; this.vy = 0; this.wisi += dt; g.v = Math.min(48, Math.max(g.v, Math.abs(q.v || 0) + 7)); break; } }
+    if (t < .5 || this.wisi && !this.vy) for (let i = 0; i < 3; i++) { const P = this.punkt(-.9 + rozrzut(.5), 0, rozrzut(.6)); czastka(P.x, P.y + .15, P.z, Math.cos(g.kv) * g.v * .4 + rozrzut(1.2), losuj(-5, -2), Math.sin(g.kv) * g.v * .4 + rozrzut(1.2), losuj(.5, 1.1), .35, 2.1, K_DYM, .5, -.1, 1.8); }
+    if (y <= 0) { this.y = 0; this.skokT = -1; const s = kl(-this.vy / 11, .2, 1); this.vy = 0; dzwiek.stuk(s * .6); gra.wstrzas = Math.max(gra.wstrzas || 0, s * .42); g.poch -= .05 * s; for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; czastka(g.x + Math.cos(a) * 1.3, (g.wys || 0) + .15, g.z + Math.sin(a) * 1.1, Math.cos(g.kv) * g.v * .5 + Math.cos(a) * 3, losuj(.2, 1), Math.sin(g.kv) * g.v * .5 + Math.sin(a) * 3, losuj(.3, .8), .3, 1.4, K_DYM, .34, 0, 2.4); } return; }
+    this.y = y; const n = kl(this.vy * .013, -.09, .13) * kl(y, 0, 1); pancer.dy += y; pancer.dn += n; g.wys = (g.wys || 0) + y; g.pochyl = (g.pochyl || 0) + n;
+  },
   rakiety() {
     const D = beanAuta.lampy.bean, T = this.namierz(), z2 = v => Math.round(v * 100) / 100, V = Math.max(0, gracz.v); this.cel = T; for (const s of [-1, 1]) {
       const P = this.punkt(D.x + .25, D.y, s * D.z); Object.assign(P, { heli: true, bean: true, moj: true, t: 0, k: gracz.k + s * .16, vh: 26 + V, vy: 1.6, g: .01, cel: T, m: dzialo.model() }); P.m.scale.setScalar(.45); if (s < 0) { dzialo.nr = dzialo.nr % 9999 + 1; P.nr = dzialo.nr; dzialo.ost = [P.nr, Math.round(razem.teraz()), z2(P.x), z2(P.y), z2(P.z), Math.round(Math.atan2(T.z - P.z, T.x - P.x) * 1e4) / 1e4, z2((T.y - P.y) / Math.max(4, T.d) * 60), 0, 0, 0, 0, 0]; heli.ostV = 60; } else P.nr = -1; P.m.position.set(P.x, P.y, P.z); dzialo.pociski.push(P); heli.blysk(P, s < 0 ? .9 : .5); }
@@ -124,7 +141,7 @@ const bean = {
   /* ---- co krok ruchu ---- */
   krok(dt) {
     fikolki.krok(dt); for (const p of [...dzialo.wraki]) if (p.napT > 0 && (p.napT -= dt) <= 0) this.odbuduj(p); if (!gracz.bean) { if (this.C) this.C.visible = false; return; }
-    this.prze -= dt; this.przB -= dt; this.prowadz(dt); if (this.rakT > 0 && (this.rakT -= dt) <= 0) { if (this.gotowe()) this.rakiety(); this.lampZ = .55; } if (this.lampZ > 0 && (this.lampZ -= dt) <= 0) this.lampC = 0;
+    this.prze -= dt; this.przB -= dt; this.lot(dt); this.prowadz(dt); if (this.rakT > 0 && (this.rakT -= dt) <= 0) { if (this.gotowe()) this.rakiety(); this.lampZ = .55; } if (this.lampZ > 0 && (this.lampZ -= dt) <= 0) this.lampC = 0;
     if (this.bombaT >= 0) { const a = this.bombaT; this.bombaT += dt; if (a < .5 && this.bombaT >= .5) { if (this.gotowe()) this.bomba(); this.pusta = true; } if (this.bombaT > 1.25) this.lidC = 0; if (this.bombaT > 2) { this.bombaT = -1; this.pusta = false; } }
     this.lid += kl(this.lidC - this.lid, -dt * 2.6, dt * 4.2); this.lamp += kl(this.lampC - this.lamp, -dt * 4, dt * 9);
   },
@@ -135,6 +152,6 @@ const bean = {
     const C = this.sprajt(), w = this.gotowe(); this.n++; C.visible = w; if (!w) { this.cel = null; return; } if (this.n % 4 === 1 || !this.cel) { const T = this.namierz(), no = !this.cel || this.cel.q !== T.q; if (no) this.blT = 1; if (no && T.q && gra.czas - (this.pisk || 0) > .6) { this.pisk = gra.czas; dzwiek.stuk(.05); } this.cel = T; } const T = this.cel, q = T.q, Y = q ? q.G.position.y + (q.wrak && Math.cos(q.wrak.fi || 0) < 0 ? -.7 : q.sz > 2.2 ? 1.3 : .7) : T.y, x = q ? q.x : T.x, z = q ? q.z : T.z, f = Math.min(1, (dt || 0) * (q ? 14 : 9) + (this.cel0 ? 0 : 1)); this.cel0 = true; this.blT = Math.max(0, (this.blT || 0) - (dt || 0) * 3.2); const p = C.position; p.x += (x - p.x) * f; p.z += (z - p.z) * f; p.y += (Y - p.y) * f; if (Math.hypot(x - p.x, z - p.z) > 60) p.set(x, Y, z);
     const r = kl(kamera.position.distanceTo(p) * .062, .8, 9) * (1 + this.blT * .7); C.scale.set(r, r, 1); C.material.rotation = q ? this.blT * 1.6 + gra.czas * .5 : 0; C.material.color.setHex(q ? 0xff4a2e : 0xa8f03c); C.material.opacity = q ? .95 : .55;
   },
-  czysc() { fikolki.czysc(); this.cel = null; this.bombaT = -1; this.pusta = false; this.rakT = this.lampZ = 0; this.lid = this.lidC = this.lamp = this.lampC = 0; if (this.C) this.C.visible = false; }
+  czysc() { fikolki.czysc(); this.cel = null; this.y = this.vy = this.przS = 0; this.skokT = -1; this.bombaT = -1; this.pusta = false; this.rakT = this.lampZ = 0; this.lid = this.lidC = this.lamp = this.lampC = 0; if (this.C) this.C.visible = false; }
 };
 AKCJE.bean = () => bean.przelacz();

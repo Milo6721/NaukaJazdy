@@ -79,6 +79,7 @@ const rowerMoze = o => o.u.limit <= 50 && o.u.chodnik && !o.u.tram && !o.u.jedno
 
 /* ---------- ocena gracza przy rowerzystach ---------- */
 function ocenRowery(g, V) {
+  if (bean.y > 1.75) return;
   const c = Math.cos(g.k), s = Math.sin(g.k), wsz = ruch.auta.filter(q => q.rodzaj === 'rower'); for (const e of PRZEJAZDY_R) wsz.push(...e.jezdzcy);
   for (const p of wsz) { if (p.upadek) continue; const dx = p.x - g.x, dz = p.z - g.z; if (Math.abs(dx) > 16 || Math.abs(dz) > 16) continue; const wz = dx * c + dz * s, bo = -dx * s + dz * c, naJ = !p.e;
     const ck = Math.cos(p.k - g.k), hx = (Math.abs(ck) * .85 + Math.abs(Math.sin(p.k - g.k)) * .25), hz = Math.abs(Math.sin(p.k - g.k)) * .85 + Math.abs(ck) * .25; if (Math.abs(wz) < g.dl / 2 + hx && Math.abs(bo) < g.sz / 2 + hz) { const vr = Math.cos(g.kv) * g.v - Math.cos(p.k) * p.v, wr = Math.sin(g.kv) * g.v - Math.sin(p.k) * p.v; if (Math.hypot(vr, wr) > .7 && V > .6) { przewrocRower(p, Math.cos(g.kv) * g.v, Math.sin(g.kv) * g.v); g.v *= .9; gra.wstrzas = Math.min(.5, V / 20); sedzia.blad('kolizjaR', null, 8); gra.wypadek({ typ: 'rower', wina: true }); return; } }

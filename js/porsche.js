@@ -11,7 +11,7 @@ const TRYBY_AUT = ['czolg', 'heli', 'porsche'];
 function tylkoTryb(k) { for (const q of TRYBY_AUT) if (q !== k) zapis.ust[q] = false; }
 const prywatne = {
   Y: .2,
-  moze() { const L = gra.lekcja; return !!(zapis.ust.porsche && admin.jest()) && !heli.moze() && !pancer.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
+  moze() { const L = gra.lekcja; return !!(zapis.ust.porsche && admin.jest() || kolekcja.porsche()) && !heli.moze() && !pancer.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
   model() {
     if (this.G) return this.G; const G = this.G = zrobAuto('porsche', SUV_KOLOR), U = G.userData, A = gracz.zwykle.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = A[k];
     /* własna kopia siatki: z kabiny część blachy znika i nie może zniknąć innym Porsche na ulicy */

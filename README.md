@@ -123,7 +123,7 @@ Dłonie i rękawice są w `js/dlon.js`, a wnętrze auta w `js/kabina.js`.
 
 ## Pieszo i na hulajnodze
 
-Klawisz F działa w jeździe po mieście, na znanych ulicach i w Łodzi, gdy auto stoi. Drzwi się otwierają, postać wstaje z fotela, a auto czeka na miejscu. Wsiąść można tylko do własnego auta.
+Klawisz F działa w jeździe po mieście, na znanych ulicach i w Łodzi, gdy auto stoi. Drzwi się otwierają, postać wstaje z fotela, a auto czeka na miejscu. Zwykłe drzwi otwierają się na zewnątrz, a w Porsche i w aucie elektrycznym unoszą się do góry. W tych dwóch autach kierowca ma granatowy garnitur, a w aucie Mr. Beana tweedową marynarkę, czerwony krawat i minę Mr. Beana.
 
 | Klawisz | Działanie |
 |---|---|
@@ -137,6 +137,12 @@ Klawisz F działa w jeździe po mieście, na znanych ulicach i w Łodzi, gdy aut
 Zielone hulajnogi stoją grupkami przy chodnikach i jeżdżą do 28 km/h. Rozpędzone auto przewraca postać, która po chwili sama wstaje.
 
 Kod: `js/pieszo.js` (chodzenie i kamera), `js/postac.js` (szkielet), `js/drzwi.js`, `js/hulajnogi.js`. Dane postaci robi `narzedzia/postac.py`. Ciało i ubrania pochodzą z projektu MakeHuman (CC0 1.0), a ruch z nagrań prawdziwych ludzi: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+## Kolekcja aut
+
+Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut zaparkowanych i do takich, które zatrzymały się na drodze. Autobusy, ciężarówki, auta służb, auta egzaminacyjne i auto Mr. Beana są zamknięte. Twoje poprzednie auto zostaje tam, gdzie stało, i można do niego wrócić.
+
+Każde auto, którym ruszysz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybierasz je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Na początku w kolekcji czeka białe auto elektryczne. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
 ## Skrzynia biegów
 
@@ -249,6 +255,7 @@ Karta pod Porsche, też tylko dla administratora. Jedziesz małym zielonym autem
 
 - Klawisz **1**: klosze reflektorów się unoszą i wylatują dwie rakiety w auto, na którym jest celownik.
 - Klawisz **2**: otwiera się maska i wyskakuje wielka bomba, po której z auta nie zostaje wiele.
+- Klawisz **3**: chmura dymu wypycha auto w górę i do przodu, więc przelatujesz nad autem, które jedzie przed Tobą. Po trzech sekundach można znowu.
 - Auto, w które wjedziesz, robi salto i ląduje na dachu.
 - Po 5 sekundach wszystkie auta są znowu całe i wracają na swój pas.
 

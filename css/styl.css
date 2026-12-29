@@ -92,10 +92,11 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 #punkty span{pointer-events:none;background:#101a24e0;color:#fff;border-radius:7px;padding:4px 9px;font:600 14px/1.2 var(--nag);white-space:nowrap}
 #d-recz{display:none}
 #hud.czolg #d-recz{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:100px;height:70px;background:#b3261ee0;color:#fff}
-#d-heli,#d-bomba{display:none}
-#hud.heli #d-recz,#hud.heli #d-bomba,#hud.bean #d-recz,#hud.bean #d-bomba{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));width:100px;height:66px;background:#b3261ee0;color:#fff}
+#d-heli,#d-bomba,#d-skok{display:none}
+#hud.heli #d-recz,#hud.heli #d-bomba,#hud.bean #d-recz,#hud.bean #d-bomba,#hud.bean #d-skok{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));width:100px;height:66px;background:#b3261ee0;color:#fff}
 #hud.heli #d-recz,#hud.bean #d-recz{bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px))}
 #hud.heli #d-bomba,#hud.bean #d-bomba{bottom:max(288px,calc(env(safe-area-inset-bottom) + 288px));background:#8a5300e0}
+#hud.bean #d-skok{bottom:max(364px,calc(env(safe-area-inset-bottom) + 364px));background:#3f5a10e0}
 #hud.heli #d-heli{display:grid;grid-auto-flow:column;gap:8px;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px))}
 #d-heli button{width:77px;height:78px}
 #hud.heli #d-mig [data-t=q],#hud.heli #d-mig [data-t=e]{display:none}
@@ -334,6 +335,7 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
   #hud.czolg #d-recz{bottom:max(146px,calc(env(safe-area-inset-bottom) + 146px));height:60px}
   #hud.heli #d-recz,#hud.bean #d-recz{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px}
   #hud.heli #d-bomba,#hud.bean #d-bomba{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px;right:calc(max(14px,env(safe-area-inset-right)) + 110px)}
+  #hud.bean #d-skok{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px;right:calc(max(14px,env(safe-area-inset-right)) + 220px)}
   #hud.heli #d-heli{bottom:max(112px,calc(env(safe-area-inset-bottom) + 112px))}
   #d-heli button{width:81px;height:58px}
   #hud.heli #d-mig{left:50%;right:auto;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom))}
@@ -591,3 +593,14 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 #hud.pieszo #d-recz{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:100px;height:66px;background:#14803fe0;color:#fff}
 #d-f{background:#14803fe0!important}
 #hud.pieszo #d-f{min-width:70px;font-size:20px}
+
+/* wybór auta z kolekcji */
+.kolek-w{margin:0 0 26px}
+.kolek{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin:0 0 10px}
+.kolek button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 9px;border:0;border-radius:10px;background:#e9eef1;color:#1b2733;box-shadow:inset 0 0 0 1px #c9d3d9;min-height:112px}
+.kolek button:hover{background:#dfe7eb}
+.kolek button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px #0d4fa3}
+.kolek img{width:100%;height:auto;aspect-ratio:12/7;object-fit:contain}
+.kolek img:not([src]){visibility:hidden}
+.kolek span{font:600 16px/1.2 var(--nag);text-align:center}
+#okno-w .kolek{max-height:min(52vh,420px);overflow:auto;padding:2px}

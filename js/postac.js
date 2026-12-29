@@ -5,27 +5,32 @@
    Szkielet ma 77 kości: palce, powieki, oczy i szczękę też.
    ============================================================ */
 'use strict';
-const POSTAC = { dane: null, wzor: null, laduje: null };
+const POSTAC = { dane: null, wzor: null, laduje: {} };
 const _bq = new THREE.Quaternion(), _bq2 = new THREE.Quaternion(), _bq3 = new THREE.Quaternion(), _bv = new THREE.Vector3(), _bv2 = new THREE.Vector3(), _bv3 = new THREE.Vector3(), _bv4 = new THREE.Vector3(), _bm = new THREE.Matrix4();
 /* duży plik z postacią wczytuje się dopiero wtedy, gdy jest potrzebny */
-function wczytajPostac() {
-  if (window.POSTAC_DANE) return Promise.resolve(window.POSTAC_DANE);
-  return POSTAC.laduje || (POSTAC.laduje = new Promise((ok, zle) => { const s = document.createElement('script'); s.src = 'js/postac-dane.js'; s.onload = () => ok(window.POSTAC_DANE); s.onerror = () => { POSTAC.laduje = null; zle(new Error('postać')); }; document.head.appendChild(s); }));
+function wczytajPlik(plik, nazwa) {
+  if (window[nazwa]) return Promise.resolve(window[nazwa]);
+  return POSTAC.laduje[plik] || (POSTAC.laduje[plik] = new Promise((ok, zle) => { const s = document.createElement('script'); s.src = 'js/' + plik; s.onload = () => ok(window[nazwa]); s.onerror = () => { POSTAC.laduje[plik] = null; zle(new Error('postać')); }; document.head.appendChild(s); }));
 }
+const wczytajPostac = () => wczytajPlik('postac-dane.js', 'POSTAC_DANE');
 /* światło wchodzi pod skórę: cień na twarzy jest miękki i lekko czerwony */
 function swiatloSkory(m, w) {
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'float nlS = dot( geometry.normal, directLight.direction ); vec3 wS = vec3( ' + w.map(v => v.toFixed(3)).join(',') + ' ); vec3 irradiance = pow( clamp( ( nlS + wS ) / ( 1. + wS ), 0., 1. ), vec3( 1.35 ) ) * directLight.color;')); };
   m.customProgramCacheKey = () => 'skora' + w.join(); return m;
 }
-function wzorPostaci() {
-  if (POSTAC.wzor) return POSTAC.wzor; const D = window.POSTAC_DANE, zr = atob(D.b), B = new Uint8Array(zr.length); for (let i = 0; i < zr.length; i++) B[i] = zr.charCodeAt(i); D.b = ''; const buf = B.buffer, W = { D, obrazy: [], geo: {}, mat: {}, ruch: {} };
-  for (const n in D.cz) {
-    const c = D.cz[n], g = new THREE.BufferGeometry(), P = new Uint16Array(buf, c.P[0], c.P[1]), N = new Int8Array(buf, c.N[0], c.N[1]), T = new Uint16Array(buf, c.T[0], c.T[1]), p = new Float32Array(P.length), q = new Float32Array(P.length), t = new Float32Array(T.length);
+function siatkaPostaci(buf, c) {
+    const g = new THREE.BufferGeometry(), P = new Uint16Array(buf, c.P[0], c.P[1]), N = new Int8Array(buf, c.N[0], c.N[1]), T = new Uint16Array(buf, c.T[0], c.T[1]), p = new Float32Array(P.length), q = new Float32Array(P.length), t = new Float32Array(T.length);
     for (let i = 0; i < P.length; i++) { p[i] = c.a[i % 3] + P[i] / 65535 * (c.b[i % 3] - c.a[i % 3]); q[i] = N[i] / 127; } for (let i = 0; i < T.length; i++) t[i] = T[i] / 65535;
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, c.K[0], c.K[1]), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, c.W[0], c.W[1]), 4, true)); g.setIndex(new THREE.BufferAttribute(c.d === 2 ? new Uint16Array(buf, c.I[0], c.I[1]) : new Uint32Array(buf, c.I[0], c.I[1]), 1)); W.geo[n] = g;
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, c.K[0], c.K[1]), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, c.W[0], c.W[1]), 4, true)); g.setIndex(new THREE.BufferAttribute(c.d === 2 ? new Uint16Array(buf, c.I[0], c.I[1]) : new Uint32Array(buf, c.I[0], c.I[1]), 1)); return g;
+}
+function bajtyPostaci(b) { const z = atob(b), B = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) B[i] = z.charCodeAt(i); return B.buffer; }
+function wzorPostaci() {
+  if (POSTAC.wzor) return POSTAC.wzor; const D = window.POSTAC_DANE, buf = bajtyPostaci(D.b); D.b = ''; const W = { D, obrazy: [], geo: {}, mat: {}, ruch: {} };
+  for (const n in D.cz) {
+    W.geo[n] = siatkaPostaci(buf, D.cz[n]);
   }
   for (const n in D.ruch) { const r = D.ruch[n]; W.ruch[n] = { n: r.n, T: r.T, v: r.v, petla: r.petla, q: Float32Array.from(new Int16Array(buf, r.q[0], r.q[1]), v => v / 32767), p: Float32Array.from(new Int16Array(buf, r.p[0], r.p[1]), v => v / 1e4) }; }
-  const tx = (n, srgb) => { const t = new THREE.Texture(), i = new Image(); W.obrazy.push(new Promise(ok => { i.onload = () => { t.needsUpdate = true; ok(); }; i.onerror = ok; })); i.src = D.tx[n]; t.image = i; if (srgb !== false) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }, M = W.mat, St = o => new THREE.MeshStandardMaterial(Object.assign({ skinning: true, metalness: 0, roughness: .8, envMapIntensity: .5, envMap: typeof MATP !== 'undefined' && MATP.lakier ? MATP.lakier.envMap : null }, o));
+  const tx = W.tx = (n, srgb, Z) => { const t = new THREE.Texture(), i = new Image(); W.obrazy.push(new Promise(ok => { i.onload = () => { t.needsUpdate = true; ok(); }; i.onerror = ok; })); i.src = (Z || D).tx[n]; t.image = i; if (srgb !== false) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }, M = W.mat, St = W.St = o => new THREE.MeshStandardMaterial(Object.assign({ skinning: true, metalness: 0, roughness: .8, envMapIntensity: .5, envMap: typeof MATP !== 'undefined' && MATP.lakier ? MATP.lakier.envMap : null }, o));
   M.skora = swiatloSkory(St({ map: tx('skora'), roughness: .52 }), [.42, .16, .1]); if (D.tx.skoraN) M.skora.normalMap = tx('skoraN', false);
   M.ubr = St({ map: tx('ubr'), normalMap: tx('ubrN', false), roughness: .92, side: THREE.DoubleSide }); M.buty = St({ map: tx('buty'), roughness: .7 });
   M.wlosy = St({ map: tx('wlosy'), roughness: .72, envMapIntensity: .25, alphaTest: .5, side: THREE.DoubleSide }); M.wlosy2 = St({ map: M.wlosy.map, roughness: .55, transparent: true, depthWrite: false, side: THREE.DoubleSide });
@@ -33,16 +38,32 @@ function wzorPostaci() {
   M.oczy = St({ map: tx('oczy'), roughness: .35, alphaTest: .5 }); M.lza = St({ color: 0, roughness: .06, envMapIntensity: 1.3, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   W.nr = {}; D.kosci.forEach((k, i) => { W.nr[k[0]] = i; }); return POSTAC.wzor = W;
 }
+/* dodatkowe stroje na tym samym szkielecie: garnitur i czarne buty albo tweedowa marynarka Mr. Beana razem z jego miną */
+const STROJE_P = { garnitur: 'GARNITUR_DANE', bean: 'BEAN_DANE' }, _stroje = {};
+function wczytajStroj(n) {
+  return _stroje[n] || (_stroje[n] = wczytajPlik('postac-' + n + '.js', STROJE_P[n]).then(async D => {
+    const W = wzorPostaci(), buf = bajtyPostaci(D.b), M = W.mat, m = k => (D.tx[k] ? W.tx(k, k !== 'ubrN', D) : null); D.b = ''; for (const c in D.cz) W.geo[n + c] = siatkaPostaci(buf, D.cz[c]);
+    M[n + 'ubr'] = W.St({ map: m('ubr'), normalMap: m('ubrN'), roughness: n === 'bean' ? .95 : .78, side: THREE.DoubleSide }); M[n + 'buty'] = W.St({ map: m('buty'), roughness: .3, envMapIntensity: .8 });
+    if (D.cz.skora) { const jak = (k, z) => { const q = M[z || k].clone(); q.onBeforeCompile = M[z || k].onBeforeCompile; q.customProgramCacheKey = M[z || k].customProgramCacheKey; q.normalMap = null; q.map = m(k); return M[n + (z || k)] = q; }; for (const k of ['skora', 'wlosy', 'brwi', 'rzesy', 'oczy']) jak(k); jak('wlosy', 'wlosy2').map = M[n + 'wlosy'].map; }
+    await Promise.all(W.obrazy);
+  }).catch(e => { _stroje[n] = null; throw e; }));
+}
 class Bohater {
   constructor() {
     const W = this.W = wzorPostaci(), G = this.G = new THREE.Group(), K = this.K = {}, L = this.L = [];
     W.D.kosci.forEach(([n, r, x, y, z]) => { const b = new THREE.Bone(); b.name = n; if (r < 0) { b.position.set(x, y, z); G.add(b); } else { const p = W.D.kosci[r]; b.position.set(x - p[2], y - p[3], z - p[4]); L[r].add(b); } L.push(b); K[n] = b; });
     this.p0 = K.root.position.clone(); const od = W.D.kosci.map(k => new THREE.Matrix4().makeTranslation(-k[2], -k[3], -k[4])), S = this.S = new THREE.Skeleton(L, od);
     const daj = (g, m, c) => { const s = new THREE.SkinnedMesh(W.geo[g], W.mat[m]); s.frustumCulled = false; s.castShadow = !!c; s.receiveShadow = true; s.bind(S, new THREE.Matrix4()); G.add(s); return s; };
-    daj('skora', 'skora', 1); daj('ubr', 'ubr', 1); daj('buty', 'buty', 1); daj('wlosy', 'wlosy', 1); daj('wlosy', 'wlosy2').renderOrder = 2; daj('brwi', 'brwi').renderOrder = 1; daj('rzesy', 'rzesy').renderOrder = 3; daj('oczy', 'oczy'); daj('oczy', 'lza').renderOrder = 2;
+    this.daj = daj; this.ubierz('zwykly', '');
     this.RK = W.D.ruchKosci.map(n => K[n]); this.palce();
     this.q = new Float32Array(this.RK.length * 4); this.h = [0, 0, 0];
   }
+  /* siatki jednego stroju; p to początek nazw w zasobach. Garnitur nie ma własnej twarzy, więc bierze zwykłą */
+  ubierz(n, p) {
+    const q = this.W.geo[p + 'skora'] ? p : '', l = [], d = (g, m, c, r, z) => { const s = this.daj(z + g, z + m, c); if (r) s.renderOrder = r; l.push(s); }; d('skora', 'skora', 1, 0, q); d('ubr', 'ubr', 1, 0, p); d('buty', 'buty', 1, 0, p); d('wlosy', 'wlosy', 1, 0, q); d('wlosy', 'wlosy2', 0, 2, q); d('brwi', 'brwi', 0, 1, q); d('rzesy', 'rzesy', 0, 3, q); d('oczy', 'oczy', 0, 0, q); { const s = this.daj(q + 'oczy', 'lza'); s.renderOrder = 2; l.push(s); } (this.str || (this.str = {}))[n] = l;
+  }
+  /* 'garnitur', 'bean' albo zwykłe ubranie; strój wczytuje się przy pierwszym użyciu */
+  async stroj(n) { n = STROJE_P[n] ? n : 'zwykly'; this.chce = n; if (!this.str[n]) { await wczytajStroj(n); if (!this.str[n]) this.ubierz(n, n); } for (const k in this.str) for (const m of this.str[k]) m.visible = k === this.chce; }
   /* osie zginania palców wynikają z ułożenia dłoni */
   palce() {
     const W = this.W, p = n => { const k = W.D.kosci[W.nr[n]]; return new THREE.Vector3(k[2], k[3], k[4]); }, og = n => new THREE.Vector3(...W.D.ogony[W.nr[n]]); this.F = {};
