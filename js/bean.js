@@ -1,5 +1,5 @@
 /* ============================================================
-   MR. BEAN MODE — administrator jeździ małym zielono-czarnym autem.
+   AUTO MR. BEANA — administrator jeździ małym zielono-czarnym autem.
    1: z reflektorów wylatują rakiety w auto, na którym jest celownik,
    2: otwiera się maska i wyskakuje wielka bomba,
    3: dym spod auta wypycha je w górę i do przodu, nad autem, które jedzie z przodu.
@@ -78,9 +78,8 @@ const bean = {
   ustaw(start) {
     const m = this.moze(), byl = !!gracz.bean; this.przesiadka(m); if (m) gracz.manual = false; if (byl === m) return; if (!start) { if (!m && !gracz.czolg && !gracz.heli) gracz.manual = zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); if (m) { dzwiek.sport(); ui.komunikat(this.powitanie(), 'ok', 5500); } }
   },
-  powitanie: () => ['Mr. Bean mode', ui.dotyk() ? 'Przyciski: rakiety, bomba i odrzut.' : '1 rakiety, 2 wielka bomba, 3 dym wypycha auto nad innymi.'],
-  karta() { if (!admin.jest()) return ''; const w = !!zapis.ust.bean; return `<div class="czolg-w bean-w ${w ? 'wl' : ''}"><button type="button" data-a="bean" aria-pressed="${w}"><b>Mr. Bean mode</b><span>${w ? 'Włączony. Jeździsz małym zielono-czarnym autem.' : 'Przesuń dźwignię, a wsiądziesz do zielono-czarnego auta Mr. Beana.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Klawisz 1: z reflektorów wylatują rakiety w auto, na którym jest celownik. Klawisz 2: otwiera się maska i wyskakuje wielka bomba. Klawisz 3: dym wypycha auto w górę i przelatujesz nad autem z przodu. Auto, w które wjedziesz, robi salto i ląduje na dachu. Po 5 sekundach wszystko jest naprawione. Skrzynia zawsze jest automatyczna. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`; },
-  przelacz() { const u = zapis.ust; u.bean = !u.bean; if (u.bean) tylkoTryb('bean'); zapisz(); const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; const b = t.querySelector('[data-a=bean]'); if (b) b.focus({ preventScroll: true }); if (u.bean) dzwiek.start(); dzwiek.bieg(); },
+  powitanie: () => ['Auto Mr. Beana', ui.dotyk() ? 'Przyciski: rakiety, bomba i odrzut.' : '1 rakiety, 2 wielka bomba, 3 dym wypycha auto nad innymi.'],
+
   /* ---- celownik: trzyma się auta, które jest najbardziej na wprost ---- */
   widac(x, y, z) { const g = gracz, d = Math.hypot(x - g.x, z - g.z), n = Math.ceil(d / 3), y0 = (g.wys || 0) + .9; for (let i = 1; i < n; i++) { const f = i / n, D = heli.dach(lerp(g.x, x, f), lerp(g.z, z, f)); if (D && D.h > lerp(y0, y, f)) return false; } return true; },
   namierz() {
@@ -154,4 +153,3 @@ const bean = {
   },
   czysc() { fikolki.czysc(); this.cel = null; this.y = this.vy = this.przS = 0; this.skokT = -1; this.bombaT = -1; this.pusta = false; this.rakT = this.lampZ = 0; this.lid = this.lidC = this.lamp = this.lampC = 0; if (this.C) this.C.visible = false; }
 };
-AKCJE.bean = () => bean.przelacz();

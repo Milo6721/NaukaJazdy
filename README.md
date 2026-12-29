@@ -1,6 +1,6 @@
 # Autoszkoła 3D
 
-Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach są też Multiplayer mode (wspólna jazda po mieście) i własna rejestracja, a po zalogowaniu administratora ukryte tryby: Racing mode, czołg, helikopter i Porsche.
+Symulator nauki jazdy w przeglądarce: miasto, lasek i droga za miastem, ruch, piesi, tramwaj, pociąg, karetka i pługopiaskarka. Do tego test teoretyczny na kategorię B, katalog znaków i przepisy. W ustawieniach są też Multiplayer mode (wspólna jazda po mieście) i własna rejestracja, a po zalogowaniu administratora Racing mode, czołg, helikopter, auto Mr. Beana i niebieskie auto na trzech kołach.
 
 ## Jak uruchomić
 
@@ -142,9 +142,11 @@ Kod: `js/pieszo.js` (chodzenie i kamera), `js/postac.js` (szkielet), `js/drzwi.j
 
 Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut zaparkowanych i do takich, które zatrzymały się na drodze. Autobusy, ciężarówki, auta służb, auta egzaminacyjne i auto Mr. Beana są zamknięte. Twoje poprzednie auto zostaje tam, gdzie stało, i można do niego wrócić.
 
-Kolekcję i wybór auta ma tylko zalogowany administrator. Bez logowania cudze auto masz na jedną jazdę, a potem wraca elka.
+Wsiąść można z każdej strony: postać sama obchodzi auto i podchodzi do drzwi kierowcy. Gdy nie da się do nich dojść, wsiada drzwiami pasażera.
 
-U administratora każde auto, do którego wsiądzie, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Na początku w kolekcji czeka białe auto elektryczne. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
+Elkę, Porsche i białe auto elektryczne ma każdy. Czołg, helikopter, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
+
+Każde auto, do którego wsiądziesz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
 ## Skrzynia biegów
 
@@ -205,9 +207,9 @@ Włącznik jest w „Ustawieniach”. Nie ma pokoi ani startu: jest jedno wspól
 
 Włącznik jest w „Ustawieniach” i w pauzie. Nie ma wtedy punktów karnych, mandatów, limitów ani czerwonych uwag, a na ulicach jest dużo więcej pieszych. Rozbite auta zostają na drodze, przy mocnym zderzeniu czas na chwilę zwalnia, a licznik na górze pokazuje koszt szkód. Działa w jeździe dowolnej i w lekcjach w mieście, na egzaminie i placu się wyłącza. Kod jest w `js/crash.js`.
 
-## Czołg mode
+## Czołg
 
-Karta z dźwignią pojawia się w „Ustawieniach”, pod Racing mode, gdy na danym urządzeniu choć raz zalogował się administrator. W jeździe dowolnej, lekcjach w mieście, Łodzi i multiplayerze jedziesz czołgiem. Na egzaminie i na placu wraca elka.
+Wybierasz go w „Twoje auta”, gdy na danym urządzeniu choć raz zalogował się administrator. W jeździe dowolnej, lekcjach w mieście, Łodzi i multiplayerze jedziesz czołgiem. Na egzaminie i na placu wraca elka.
 
 - Czołg zgniata auta, ścina drzewa i latarnie, rozrywa płoty i żywopłoty, a w multiplayerze może zgnieść innego gracza. Zgniecione auto naprawia się samo po 5 sekundach.
 - Spacja (na telefonie przycisk „Strzał”, na padzie A) odpala działo. Kółko pokazuje, gdzie trafi pocisk. Działo ładuje się około półtorej sekundy. Pocisk leci na tyle wolno, że go widać: świeci i ciągnie za sobą smugę dymu.
@@ -224,9 +226,9 @@ Karta z dźwignią pojawia się w „Ustawieniach”, pod Racing mode, gdy na da
 
 Kod jest w `js/jazda-czolg.js`, `js/dzialo.js`, `js/ogien.js`, `js/burzenie.js` i `js/zawalenie.js`.
 
-## Helikopter mode
+## Helikopter
 
-Karta z dźwignią pojawia się pod Czołg mode dopiero po zalogowaniu jako administrator. Działa w jeździe dowolnej, w lekcjach w mieście, na znanych ulicach, w Łodzi i w multiplayerze. Na egzaminie, na placu, w crazy lekcjach i na drodze ekspresowej wraca elka.
+Wybierasz go w „Twoje auta” po zalogowaniu jako administrator. Działa w jeździe dowolnej, w lekcjach w mieście, na znanych ulicach, w Łodzi i w multiplayerze. Na egzaminie, na placu, w crazy lekcjach i na drodze ekspresowej wraca elka.
 
 | Klawisz | Działanie |
 |---|---|
@@ -247,13 +249,13 @@ Karta z dźwignią pojawia się pod Czołg mode dopiero po zalogowaniu jako admi
 
 Kod jest w `js/helikopter.js` (model), `js/lot.js` (latanie i broń) i `js/kurs.js` (droga do celu).
 
-## Porsche mode
+## Porsche
 
-Karta jest pod helikopterem i tak samo działa tylko po zalogowaniu jako administrator. Jedziesz tym samym srebrnym Porsche, które spotyka się na ulicach. Jest szybsze od sportowego auta, mocniej hamuje i lepiej trzyma się drogi oraz trawy. Kod jest w `js/porsche.js` i `js/suv.js`, a siatkę robi `narzedzia/auto_suv.py`.
+W „Twoje auta” ma je każdy. Jedziesz tym samym srebrnym Porsche, które spotyka się na ulicach. Jest szybsze od sportowego auta, mocniej hamuje i lepiej trzyma się drogi oraz trawy. Kod jest w `js/porsche.js` i `js/suv.js`, a siatkę robi `narzedzia/auto_suv.py`.
 
-## Mr. Bean mode
+## Auto Mr. Beana
 
-Karta pod Porsche, też tylko dla administratora. Jedziesz małym zielonym autem z czarną maską. W środku jest brązowa skóra, miś na desce i zielony ekranik z radarem.
+Jest w „Twoje auta”, tylko dla administratora. Jedziesz małym zielonym autem z czarną maską. W środku jest brązowa skóra, miś na desce i zielony ekranik z radarem.
 
 - Klawisz **1**: klosze reflektorów się unoszą i wylatują dwie rakiety w auto, na którym jest celownik.
 - Klawisz **2**: otwiera się maska i wyskakuje wielka bomba, po której z auta nie zostaje wiele.

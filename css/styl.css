@@ -366,34 +366,9 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .adm-pusto{margin-bottom:26px}
 /* multiplayer mode i rejestracja */
 .razem-w{border-radius:12px;margin-bottom:26px;color:#fff;background:#0b4a8f;box-shadow:inset 6px 0 0 #ff8a00;overflow:hidden}
-.racing-w+.razem-w,.czolg-w+.razem-w{margin-top:-12px}
-/* ukryta dźwignia czołgu obok Racing mode */
-.czolg-w{margin:-12px 0 24px;border-radius:12px;color:#fff;background:#2c3026;box-shadow:inset 6px 0 0 #6d7550;overflow:hidden}
-.czolg-w.wl{background:#3b4527;box-shadow:inset 6px 0 0 #b7c46a}
-.heli-w{background:#23303a;box-shadow:inset 6px 0 0 #5f7f94}
-.heli-w.wl{background:#254256;box-shadow:inset 6px 0 0 #8cc3e6}
-.porsche-w{background:#34302a;box-shadow:inset 6px 0 0 #a8997f}
-.porsche-w.wl{background:#4a4236;box-shadow:inset 6px 0 0 #e0cfae}
-.bean-w{background:#2c3312;box-shadow:inset 6px 0 0 #7f9a18}
-.bean-w.wl{background:#3c4a12;box-shadow:inset 6px 0 0 #b8dc1f}
-.heli-kl{padding:2px 18px 12px}
-.heli-kl .klaw>span{grid-column:auto;color:#d9e8f2}
-.heli-kl kbd{color:#17212b}
+.kolek-w+.razem-w{margin-top:0}
 #adm{scroll-margin-bottom:24px}
-.czolg-w>button[data-a]:not(.przyc){display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;padding:13px 18px;min-height:64px}
-.czolg-w>button[data-a]:not(.przyc):hover{background:#ffffff12}
-.czolg-w b{font:700 22px/1.15 var(--nag)}
-.czolg-w span{grid-column:1;color:#cfd4bd;font-size:15px}
-.czolg-w i{grid-column:2;grid-row:1/3;position:relative;width:64px;height:46px;border-radius:9px;background:#171a13;box-shadow:inset 0 0 0 2px #0b0d08,inset 0 5px 8px #0009}
-.czolg-w i:before{content:"";position:absolute;left:12px;right:12px;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#000}
-.czolg-w em{position:absolute;left:50%;bottom:50%;width:7px;height:25px;margin-left:-3.5px;border-radius:4px;background:linear-gradient(90deg,#8d948a,#e2e6dc 45%,#7b8178);transform-origin:50% 100%;transform:rotate(-38deg);transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
-.czolg-w em:before{content:"";position:absolute;left:50%;top:-9px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8f7a,#c81f12 60%,#7c0e06)}
-.czolg-w.ciagnie em{transform:rotate(-12deg)}
-.czolg-w.wl em{transform:rotate(38deg)}
-.czolg-w p{padding:0 18px;margin:0 0 10px;font-size:15px;color:#dfe3cf;max-width:60ch}
-.czolg-w .przyc{margin:4px 18px 18px}
 .kod-st{min-height:1.5em;color:#b0101a;font-weight:600}
-@media (prefers-reduced-motion:reduce){.czolg-w em{transition:none}}
 .razem-w>button[data-a=razem]{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;padding:15px 18px;min-height:64px}
 .razem-w>button[data-a=razem]:hover{background:#ffffff14}
 .razem-w b{font:700 22px/1.15 var(--nag)}
@@ -601,6 +576,7 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .kolek button:hover{background:#dfe7eb}
 .kolek button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px #0d4fa3}
 .kolek img{width:100%;height:auto;aspect-ratio:12/7;object-fit:contain}
+.kolek-o{margin:2px 0 12px;max-width:68ch}
 .kolek img:not([src]){visibility:hidden}
 .kolek span{font:600 16px/1.2 var(--nag);text-align:center}
-#okno-w .kolek{max-height:min(52vh,420px);overflow:auto;padding:2px}
+#okno-w .kolek{max-height:min(54vh,470px);overflow:auto;padding:2px}

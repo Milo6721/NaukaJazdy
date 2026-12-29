@@ -1,5 +1,5 @@
 /* ============================================================
-   CZOŁG MODE — ukryta dźwignia w ustawieniach, obok Racing mode.
+   CZOŁG — jeden z pojazdów administratora w „Twoje auta”.
    Po wpisaniu kodu jeździ się czołgiem: zgniata auta (na parkingach
    też), przewraca drzewa i kruszy ściany. Sam jest wolniejszy, a
    w multiplayerze rozpędza się tak samo jak auto.
@@ -56,7 +56,7 @@ const pancer = {
     const g = gracz; if (!!g.czolg === tak) return; this.przed(); if (tak) { if (g.sport) g.tryb(false); g.G.userData.wnetrze.visible = false; this.moj = new Walec(g); g.czolg = true; g.wysC = 1.55; g.manual = false; g.zamien(this.model(), OSIAGI.czolg); } else { g.czolg = false; g.wysC = 0; g.zamien(g.zwykle, OSIAGI.zwykle); this.moj = null; dzwiek.czolg(0); }
   },
   /* na starcie jazdy i po przestawieniu dźwigni w pauzie */
-  ustaw(start) { if (start) this.czysc(); if (!kolekcja.moze() || kolekcja.wybrane() !== gracz.kolek) { if (gracz.kolek) kolekcja.przesiadka(''); } if (!bean.moze()) bean.ustaw(start); if (!prywatne.moze()) prywatne.ustaw(start); if (!heli.moze()) heli.ustaw(start); const m = this.moze(), byl = !!gracz.czolg; this.przesiadka(m); if (start) this.zgniecione = 0; if (!start && byl !== m) { gracz.manual = !m && zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); } if (m && (start || !byl)) ui.komunikat(['Czołg mode', ui.dotyk() ? 'Przycisk „Strzał” odpala działo.' : 'Spacja odpala działo.'], 'ok', 4500); if (heli.moze()) heli.ustaw(start); if (prywatne.moze()) prywatne.ustaw(start); if (bean.moze()) bean.ustaw(start); if (kolekcja.moze()) kolekcja.ustaw(start); },
+  ustaw(start) { if (start) this.czysc(); if (!kolekcja.moze() || kolekcja.wybrane() !== gracz.kolek) { if (gracz.kolek) kolekcja.przesiadka(''); } if (!bean.moze()) bean.ustaw(start); if (!prywatne.moze()) prywatne.ustaw(start); if (!heli.moze()) heli.ustaw(start); const m = this.moze(), byl = !!gracz.czolg; this.przesiadka(m); if (start) this.zgniecione = 0; if (!start && byl !== m) { gracz.manual = !m && zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); } if (m && (start || !byl)) ui.komunikat(['Czołg', ui.dotyk() ? 'Przycisk „Strzał” odpala działo.' : 'Spacja odpala działo.'], 'ok', 4500); if (heli.moze()) heli.ustaw(start); if (prywatne.moze()) prywatne.ustaw(start); if (bean.moze()) bean.ustaw(start); if (kolekcja.moze()) kolekcja.ustaw(start); },
   /* wszystko wraca na swoje miejsce: drzewa, zaparkowane auta i mój samochód */
   czysc() {
     bean.czysc(); kolekcja.czysc(); dzialo.czysc(); this.napraw(); this.przed(); zawal.odNowa(); burzenie.odNowa(); for (const p of this.lista) { p.usuniety = true; if (p.zgZ) { p.zgZ.napraw(); p.zgZ = null; } scena.remove(p.G); } this.lista.clear(); for (const o of this.odsun) o(); this.odsun = []; this.padaja = []; if (this.pule) for (const P of this.pule.values()) { P.l.length = 0; P.im.count = 0; P.im.visible = false; } this.obce.clear(); if (this.moj) this.moj = new Walec(gracz); for (const S of swiatyDrzew) S.x = 1e9; lodz.zmiana = true;
@@ -138,12 +138,5 @@ const pancer = {
   /* tabliczka „L” zjeżdża na zgnieciony dach */
   dach(p, Z) { const T = p.G.userData.tablica; if (!T) return; if (!Z) { if (T.userData.y0 !== undefined) { T.position.y = T.userData.y0; T.userData.y0 = undefined; } return; } if (T.userData.y0 === undefined) T.userData.y0 = T.position.y; T.position.y = T.userData.y0 - Math.max(0, Z.z(Z.H, .02, 0) - Z.z(Z.C, .02, 0)); },
   napraw() { if (!czolg.zg || czolg.stan) return; for (const W of this.obce.values()) W.cele = W.cele.filter(e => e.p !== gracz); czolg.sprzatnij(); czolg.szyby = 0; this.zgT = 0; this.dach(gracz, null); },
-  napis() { if (gracz.heli) return (ui.dotyk() ? 'Rozbite: ' : 'Zniszczone: ') + (this.zgniecione + zawal.ile); if (ui.dotyk()) return 'Rozbite: ' + (this.zgniecione + zawal.ile); return 'Zgniecione: ' + this.zgniecione + (zawal.ile ? ', domy: ' + zawal.ile : ''); },
-  /* ---------- karta w ustawieniach ---------- */
-  /* czołg widać dopiero wtedy, gdy ktoś na tym urządzeniu choć raz zalogował się jako administrator */
-  karta() {
-    const u = zapis.ust, w = u.czolg; if (!u.ukryte) return ''; return `<div class="czolg-w ${w ? 'wl' : ''}"><button type="button" data-a="czolg" aria-pressed="${!!w}"><b>Czołg mode</b><span>${w ? 'Włączony. Jeździsz czołgiem.' : 'Przesuń dźwignię, a wsiądziesz do czołgu.'}</span><i aria-hidden="true"><em></em></i></button>${w ? '<p>Spacja odpala działo. Zgniatasz auta, burzysz budynki, płoty i latarnie, a przez rzekę przepływasz. Działa w jeździe dowolnej, w lekcjach w mieście i w Łodzi. W multiplayerze czołg jest tak szybki jak auto i zgniecie też innych graczy. Na egzaminie i na placu wraca elka.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>' : ''}</div>`;
-  },
-  odswiez() { const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; const b = t.querySelector('[data-a=czolg]'); if (b) b.focus({ preventScroll: true }); },
-  przelacz() { const u = zapis.ust; if (!u.ukryte) return; u.czolg = !u.czolg; if (u.czolg) { tylkoTryb('czolg'); dzwiek.start(); } zapisz(); this.odswiez(); dzwiek.bieg(); }
+  napis() { if (gracz.heli) return (ui.dotyk() ? 'Rozbite: ' : 'Zniszczone: ') + (this.zgniecione + zawal.ile); if (ui.dotyk()) return 'Rozbite: ' + (this.zgniecione + zawal.ile); return 'Zgniecione: ' + this.zgniecione + (zawal.ile ? ', domy: ' + zawal.ile : ''); }
 };
