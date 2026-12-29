@@ -71,6 +71,16 @@ Jest pięć poziomów:
 
 Poza czołgiem każdą sytuację da się przejechać bez błędu, a gra zawsze zostawia drogę na zatrzymanie. Zasady są tu włączone na stałe, a tryb multiplayer jest wyłączony. Poziomy to listy scenek na końcu pliku `js/szalony.js`.
 
+## Wygląd pojazdów
+
+- `js/pojazdy.js`: zwykłe auta, koła i światła,
+- `js/detale-aut.js`: zderzaki, wycieraczki, klamki, wydechy i nadkola,
+- `js/duze-auta.js`: autobus, ciężarówka, pługopiaskarka, tramwaj i pociąg,
+- `js/superauta.js`: auto sportowe i auta z wyścigów,
+- `js/lzejsze.js`: Porsche widziane z daleka ma prostszą siatkę, żeby gra działała płynnie.
+
+Bryła dużego pojazdu powstaje raz dla każdego koloru, a potem jest kopiowana (`geoDuzych`).
+
 ## Zwierzęta i drzewa
 
 Kaczki, kaczory, kaczątka i gęsi mają własne modele z piórami, chodzą gęsiego, rozglądają się i odlatują, gdy ktoś podjedzie za blisko (`js/zwierzeta.js`). Drzewa, krzaki i żywopłoty są zbudowane z gałązek z liśćmi albo igłami (`js/drzewa.js`).
