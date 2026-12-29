@@ -142,7 +142,8 @@ ruch.licznik = 0;
 
 /* ---------- wpuszczanie i usuwanie pojazdów wokół gracza ---------- */
 function wpusc(rodzaj, dmin, dmax) {
-  for (let n = 0; n < 30; n++) { const o = losEl(odcinki), zw = Math.random() < .5 ? 1 : -1; if (!wolnoJechac(o, zw) || o.u.zamieszkania || rodzaj === 'rower' && !rowerMoze(o) || wezelPoczatku(o, zw).rodzaj === 'k' && Math.random() < .5) continue; if ((rodzaj === 'autobus' || rodzaj === 'ciezarowka') && o.u.pol < 3.7) continue; const t = pas(o, zw), s = losuj(6, t.L - 24), p = t.at(s), d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d < dmin || d > dmax || wspolny.zajete(p.x, p.z, 26)) continue; if (o === ZWEZENIE.o && Math.abs((zw > 0 ? s + t.s0 : o.L - s - t.s0) - (ZWEZENIE.od + ZWEZENIE.do) / 2) < 40) continue; if (PRZEJAZDY.some(q => q.o === o && Math.hypot(q.x - p.x, q.z - p.z) < 18)) continue;
+  /* Porsche ma być widać: najpierw szuka się miejsca przed maską gracza */ const widac = !rodzaj && suv.brak();
+  for (let n = 0; n < (widac ? 70 : 30); n++) { const o = losEl(odcinki), zw = Math.random() < .5 ? 1 : -1; if (!wolnoJechac(o, zw) || o.u.zamieszkania || rodzaj === 'rower' && !rowerMoze(o) || wezelPoczatku(o, zw).rodzaj === 'k' && Math.random() < .5) continue; if ((rodzaj === 'autobus' || rodzaj === 'ciezarowka') && o.u.pol < 3.7) continue; const t = pas(o, zw), s = losuj(6, t.L - 24), p = t.at(s), d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (d < dmin || d > dmax || wspolny.zajete(p.x, p.z, 26) || widac && n < 45 && suv.zaPlecami(p)) continue; if (o === ZWEZENIE.o && Math.abs((zw > 0 ? s + t.s0 : o.L - s - t.s0) - (ZWEZENIE.od + ZWEZENIE.do) / 2) < 40) continue; if (PRZEJAZDY.some(q => q.o === o && Math.hypot(q.x - p.x, q.z - p.z) < 18)) continue;
     if ((ruch.naTorze.get(t.id) || []).some(q => Math.abs(q.s - s) < 17 + q.dl)) continue; const c = new Pojazd(o, zw, s, rodzaj); c.v = Math.min(c.vr || o.u.limit / 3.6 * .7, vNa(t, s)); ruch.auta.push(c); indeksuj(); return c; }
   return null;
 }
@@ -197,7 +198,7 @@ class Pieszy {
 function uruchomRuch(ile, piesi, opcje) {
   opcje = opcje || {}; zatrzymajRuch(); ruch.cel = ile; ruch.celPieszych = Math.min(LUDZIE_N, piesi); ruch.t = 0; ruch.opcje = opcje; ruch.karCzas = opcje.karetka ? losuj(35, 60) : 1e9; ruch.pociag = ruch.pociag || { czl: [] }; Object.assign(ruch.pociag, { jedzie: false, czas: opcje.kolej ? opcje.kolejCzas || 9 : losuj(40, 80) });
   if (!ruch.zebry.length) przygotujZebry(); if (!ludzie) przygotujLudzi(); indeksuj();
-  if (pogoda.rodzaj === 'snieg' && ile) { wpusc('plug', 35, 130); wpusc('plug', 90, 300); } for (let i = 0; i < ile; i++) wpusc(Math.random() < .06 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 32, 230);
+  if (pogoda.rodzaj === 'snieg' && ile) { wpusc('plug', 35, 130); wpusc('plug', 90, 300); } for (let r = 80; ile && r < 240 && suv.brak(); r += 40) wpusc(undefined, 28, r); for (let i = 0; i < ile; i++) wpusc(Math.random() < .06 ? 'autobus' : Math.random() < .06 ? 'ciezarowka' : undefined, 32, 230);
   nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else ukryjCzlowieka(i); }
   pustRowery(opcje);
 }

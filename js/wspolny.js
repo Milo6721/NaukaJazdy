@@ -11,13 +11,13 @@
    ============================================================ */
 'use strict';
 /* wygląd auta zapisany jedną liczbą: rodzaj, model i kolor */
-const RODZAJE_A = ['auto', 'policja', 'autobus', 'ciezarowka', 'karetka', 'plug', 'rower'], K_CIEZ = [0x1d4e89, 0xa31f24, 0x3f6f4a], _k3 = () => Math.floor(Math.random() * 1000);
-function losWyglad(rodzaj, policja) { const n = rodzaj ? RODZAJE_A.indexOf(rodzaj) : Math.random() < policja ? 1 : 0; return n * 1e6 + _k3() * 1000 + _k3(); }
+const RODZAJE_A = ['auto', 'policja', 'autobus', 'ciezarowka', 'karetka', 'plug', 'rower', 'porsche'], K_CIEZ = [0x1d4e89, 0xa31f24, 0x3f6f4a], _k3 = () => Math.floor(Math.random() * 1000);
+function losWyglad(rodzaj, policja) { const n = rodzaj ? RODZAJE_A.indexOf(rodzaj) : Math.random() < policja ? 1 : suv.brak() ? 7 : 0; return n * 1e6 + _k3() * 1000 + _k3(); }
 function zrobWyglad(w) {
   const r = RODZAJE_A[Math.floor(w / 1e6)], a = Math.floor(w / 1000) % 1000 / 1000, b = w % 1000 / 1000;
-  return r === 'rower' ? zrobRower() : r === 'plug' ? zrobDuzy('plug', 0xf07d16) : r === 'karetka' ? zrobAuto('dostawczy', 0xf3f3ee, 'karetka') : r === 'autobus' ? zrobDuzy('autobus', 0xc8322b) : r === 'ciezarowka' ? zrobDuzy('ciezarowka', K_CIEZ[Math.floor(b * K_CIEZ.length)]) : r === 'policja' ? zrobAuto('sedan', 0xd9dadb, 'policja') : losAuto(a, b);
+  return r === 'porsche' ? zrobAuto('porsche', SUV_KOLOR) : r === 'rower' ? zrobRower() : r === 'plug' ? zrobDuzy('plug', 0xf07d16) : r === 'karetka' ? zrobAuto('dostawczy', 0xf3f3ee, 'karetka') : r === 'autobus' ? zrobDuzy('autobus', 0xc8322b) : r === 'ciezarowka' ? zrobDuzy('ciezarowka', K_CIEZ[Math.floor(b * K_CIEZ.length)]) : r === 'policja' ? zrobAuto('sedan', 0xd9dadb, 'policja') : losAuto(a, b);
 }
-const rodzajZ = w => { const r = RODZAJE_A[Math.floor(w / 1e6)]; return r === 'auto' || r === 'policja' ? undefined : r; };
+const rodzajZ = w => { const r = RODZAJE_A[Math.floor(w / 1e6)]; return r === 'auto' || r === 'policja' || r === 'porsche' ? undefined : r; };
 
 /* tory w mieście z lekcji: numer pasa to numer odcinka i kierunek */
 const TORY_M = {

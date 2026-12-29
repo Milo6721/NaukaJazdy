@@ -78,6 +78,8 @@ function budujTor(T) {
     const las = [T.x - 175, T.z + 45]; for (let i = 0; i < 260; i++) { const a = R() * TAU, r = Math.sqrt(R()) * 92, x = las[0] + Math.cos(a) * r * 1.35, z = las[1] + Math.sin(a) * r; if (!wolne(x, z, 5) || zajete.some(q => Math.hypot(q[0] - x, q[1] - z) < 6)) continue; zajete.push([x, z, 2.4]); posadz(R() < .6 ? 'swierk' : 'sosna', x, T.wys(x, z) - .1, z, los(.9, 1.5)); }
     for (let i = 0; i < 70; i++) { const s = R() * P.L, b = R() < .5 ? -1 : 1, q = P.punkt(s, b * (TOR_MUR + los(9, 60))); if (!wolne(q.x, q.z, 5)) continue; zajete.push([q.x, q.z, 4]); posadz(R() < .6 ? 'lipa' : 'brzoza', q.x, T.wys(q.x, q.z) - .1, q.z, los(.9, 1.3)); }
   }
+  /* srebrne Porsche stoją za bandą przy boksach i przy trybunie */
+  for (const [s, b] of [[s0 + 6, -1], [s0 + 78, -1], [s0 + 120, 1]]) { const q = P.punkt(s, b * (TOR_MUR + 2.4)), a = zrobAuto('porsche', SUV_KOLOR); a.position.set(q.x, 0, q.z); a.rotation.y = -q.k; if (T.noc) a.userData.refl.visible = true; G.add(a); }
   wstawPartie(G); wstawDrzewa(G); for (const k in sadzonki) delete sadzonki[k]; G.traverse(o => { if (o.isMesh && !o.isInstancedMesh) { o.matrixAutoUpdate = false; o.updateMatrix(); } }); scena.add(G); return T;
 }
 /* pole startowe nr i: dwa rzędy na przemian; s liczone od mety w tył */

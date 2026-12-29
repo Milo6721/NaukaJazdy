@@ -47,7 +47,7 @@ function budujEkspres() {
 
 /* ---------- samochody na drodze ekspresowej ---------- */
 function autoE(s, pasN, v0, rodzaj) {
-  const G = rodzaj === 'ciezarowka' ? zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a])) : losAuto(), p = { nr: ++ruch.nr, rodzaj: rodzaj || 'auto', G, dl: G.userData.dl, sz: G.userData.sz, s, pasN, bok: pasN ? EKS.lewy : EKS.prawy, v: v0, v0, a: 0, kier: 0, czekaZm: 0, off: 0, offC: 0, x: 0, z: 0, k: 0, tor: { id: 'E' + ruch.nr, L: EKS.os.L, at: q => EKS.os.punkt(q, p.bok) }, plan: null }; scena.add(G); ruch.auta.push(p); ustawE(p, 0); return p;
+  const G = rodzaj === 'ciezarowka' ? zrobDuzy('ciezarowka', losEl([0x1d4e89, 0xa31f24, 0x3f6f4a])) : suv.albo(losAuto), p = { nr: ++ruch.nr, rodzaj: rodzaj || 'auto', G, dl: G.userData.dl, sz: G.userData.sz, s, pasN, bok: pasN ? EKS.lewy : EKS.prawy, v: v0, v0, a: 0, kier: 0, czekaZm: 0, off: 0, offC: 0, x: 0, z: 0, k: 0, tor: { id: 'E' + ruch.nr, L: EKS.os.L, at: q => EKS.os.punkt(q, p.bok) }, plan: null }; scena.add(G); ruch.auta.push(p); ustawE(p, 0); return p;
 }
 function ustawE(p, dt) { const q = EKS.os.punkt(p.s, p.bok), U = p.G.userData; p.x = q.x; p.z = q.z; p.k = q.k + (p.vb || 0) / Math.max(8, p.v); p.G.position.set(p.x, 0, p.z); p.G.rotation.y = -p.k; for (const w of U.kola) w.k.rotation.z -= p.v * dt / U.t.kolo; const m = (ruch.t + p.nr * .13) % .76 < .4; U.lewy.visible = m && p.kier < 0; U.prawy.visible = m && p.kier > 0; U.stop.visible = p.a < -.9; U.refl.visible = true; U.snop.visible = pogoda.noc; }
 

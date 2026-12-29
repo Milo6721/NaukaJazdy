@@ -71,7 +71,7 @@ function kabinaZew(P, t, kol, dachKol) {
 }
 const geoAut = {};
 function geoAuta(typ, kol, dod) {
-  const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id]; if (!['L', 'sport', 'super'].includes(dod)) return (geoAut[id] = przemaluj(typ + (dod === 'kurier' ? dod + kol : dod || ''), k => rysujAuto(typ, k, dod, kol), kol)); return (geoAut[id] = rysujAuto(typ, kol, dod, kol));
+  const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id]; if (typ === 'porsche') return (geoAut[id] = suv.geo(kol)); if (!['L', 'sport', 'super'].includes(dod)) return (geoAut[id] = przemaluj(typ + (dod === 'kurier' ? dod + kol : dod || ''), k => rysujAuto(typ, k, dod, kol), kol)); return (geoAut[id] = rysujAuto(typ, kol, dod, kol));
 }
 /* opływowa obudowa lusterka: zaokrąglona z przodu, z tyłu szkło */
 let _lustG = null;
@@ -135,6 +135,7 @@ function texSnop() { const c = plotno(128, 256), g = c.getContext('2d'), d = g.c
 function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P, ...q, 0xffffff)); const s = new THREE.Mesh(P.geometria(), m); s.visible = false; return s; }
 /* gotowy pojazd osobowy lub dostawczy */
 function zrobAuto(typ, kol, dod) {
+  if (typ === 'porsche') return suv.zrob(kol);
   const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol };
   if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
   else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, t.sr || .2, h - .02 - (t.sr || .2) / 2 - .015), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
