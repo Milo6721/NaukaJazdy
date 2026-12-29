@@ -209,5 +209,13 @@ test('jazda po Łodzi', { concurrency: +process.env.NARAZ || 2 }, async t => { l
       const s = [...lodz.kom.values()].flatMap(C => { const w = new Set(); for (const k of C.klucze) for (const q of L_PRZ.get(k) || []) if (q.drut && q.x < 5e4) w.add(q); return [...w]; })[0]; o.slup = !!s; if (s) { burzenie.zburz(s, s.x, s.z, 1, 0, 6); for (let i = 0; i < 200; i++) burzenie.klatka(1 / 60); } o.zerwane = druty.zerwane.size; burzenie.odNowa(); o.po = [[...grupy.wszystkie()].filter(g => g.padla).length, druty.zerwane.size]; return o; });
     assert.ok(r.n > 0 && r.padly > 0, JSON.stringify(r)); assert.ok(r.slup && r.zerwane > 0, JSON.stringify(r)); assert.deepEqual(r.po, [0, 0], JSON.stringify(r));
   }));
+  dodaj('Retkinia: place zabaw, strzałki na pasach, numery na szczytach i żadnych słupków na jezdni', () => gra({}, async p => {
+    const r = await p.evaluate(async () => {
+      window.STR = 0; const f = LSstrzalka; LSstrzalka = (...a) => { STR++; return f(...a); }; await lodz.wejdz({ id: 'ulica', nazwa: 'T', ul: 'T', x: -3445, z: 1190 }); lodz.doczytaj(-3445, 1190, 1e9); gra.pilot = stoj; const K = [...lodz.kom.values()], o = { str: STR, place: K.filter(C => C.placyk).length };
+      o.dwa = [...LSprzy(-3445, 1290, 40)].filter(e => LSn(e) === 'Retkińska' && e.jedno).every(e => e.dwa); const e = [...LSprzy(-3450, 1300, 30)].find(e => e.syg[1] && LSn(e) === 'Retkińska'); o.kier = LSkierunki(e, 1); o.num = K.filter(C => C.G.children.some(m => m.material === L_NUM.d)).length;
+      const C = K.find(C => C.placyk), M = C.placyk; o.wPlacu = C.drz.filter(d => LSnaPlacu(C, d.x, d.z)).length; o.sprzet = C.grupy.filter(g => String(g.id).startsWith('plac')).length; const zle = []; for (const C of K) for (const k of C.klucze) for (const q of L_PRZ.get(k) || []) if (q.c === C && q.r && q.r < .1 && C.jezd.some(p => LSwPolu(p, q.x, q.z))) zle.push([q.x | 0, q.z | 0, q.r]); o.zle = [...new Set(zle.map(String))].length;
+      /* czołg kładzie wieżę, a naprawa ją stawia */ const W = C.grupy.find(g => g.l.some(q => q.tw)), w = W.l[0]; burzenie.zburz(w, w.x, w.z, 1, 0, 6); for (let i = 0; i < 90; i++) burzenie.klatka(1 / 60); o.padla = W.padla; burzenie.odNowa(); o.stoi = !W.padla; return o; });
+    assert.ok(r.str > 20 && r.place >= 6 && r.dwa && r.num >= 4 && r.sprzet >= 8, JSON.stringify(r)); assert.deepEqual(r.kier, { l: true, s: true, p: true }); assert.equal(r.wPlacu, 0); assert.ok(r.padla && r.stoi, JSON.stringify(r)); assert.ok(r.zle <= 3, JSON.stringify(r));
+  }));
   await Promise.all(T);
 });

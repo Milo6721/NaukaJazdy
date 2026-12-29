@@ -12,9 +12,9 @@ function LSobrazNumerow() {
   const t = tekstura(c, false); t.generateMipmaps = true; return L_NUM.m = new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 });
 }
 function LSnumery(C) {
-  const { X, Z, d } = C; C.adresy = []; if (!d.A) return; const c = new Czytnik(d.A), P = new Partia(), K = L_NUM.K, il = L_NUM.zn.length, nis = zapis.ust.jakosc === 'niska', zrob = new Set();
+  const { X, Z, d } = C; C.adresy = []; if (!d.A) return; const c = new Czytnik(d.A), P = new Partia(), PS = new Partia(), K = L_NUM.K, il = L_NUM.zn.length, nis = zapis.ust.jakosc === 'niska', zrob = new Set();
   while (c.jest) {
-    const nr = c.n(); let [x, z] = c.p(1, X, Z)[0], k = c.n() / 40; const n = d.U[c.n()], u = d.U[c.n()], B = nr ? C.bazy[nr - 1] : null; if (nr) C.adresy.push({ x, z, n, u }); if (nis && !nr || LRpusto(x, z, 'numer')) continue;
+    const nr = c.n(); let [x, z] = c.p(1, X, Z)[0], k = c.n() / 40; const n = d.U[c.n()], u = d.U[c.n()], B = nr ? C.bazy[nr - 1] : null; if (nr) { C.adresy.push({ x, z, n, u }); LSnumerSzczyt(C, PS, nr, n, C.bazy[nr - 1] && WYS.H ? (a, b) => C.bazy[nr - 1].m - WYS.m(a, b) : () => 0); } if (nis && !nr || LRpusto(x, z, 'numer')) continue;
     let y = nr ? 1.75 : .82, s = nr ? 1 : .85; if (B && B.rd >= 1 && B.rd <= 4) { y = 2.75; s = 1.5; } if (B && B.h < 3.6) y = Math.min(y, 1.7);
     if (B && B.wej && !zrob.has(nr)) { const w = B.wej, q = kl(w.u, .25, w.l - .25) / w.l; x = lerp(w.a[0], w.c[0], q); z = lerp(w.a[1], w.c[1], q); k = Math.atan2(-(w.c[0] - w.a[0]), w.c[1] - w.a[1]); } else if (zrob.has(nr) && nr) y += .32 * s; zrob.add(nr);
     const nx = Math.cos(k), nz = Math.sin(k), tx = -nz, tz = nx, h = .24 * s, w1 = h * .72, br = h * .22, od = nr ? .075 : .03, dy = B && WYS.H ? (a, b) => B.m - WYS.m(a, b) : () => 0; let a = -(n.length * w1 + 2 * br) / 2;
@@ -22,6 +22,7 @@ function LSnumery(C) {
     const kaf = (w, u0, u1) => { const p = (b, v) => { const X0 = x + nx * od - tx * b, Z0 = z + nz * od - tz * b; return [X0, v + dy(X0, Z0), Z0]; }; P.czworokat(p(a, y), p(a + w, y), p(a + w, y + h), p(a, y + h), 0xffffff, [u0 / 2048, 0, u1 / 2048, 0, u1 / 2048, 1, u0 / 2048, 1]); a += w; };
     kaf(br, il * K + K / 2, il * K + K / 2 + 14); for (const q of n) { const i = Math.max(0, L_NUM.zn.indexOf(q)); kaf(w1, i * K + 3, (i + 1) * K - 3); } kaf(br, il * K + K * 1.5 - 14, il * K + K * 1.5);
   }
+  C.szczyty = null; if (PS.i.length) { const m = new THREE.Mesh(PS.geometria(), LSobrazSzczytow()); m.matrixAutoUpdate = false; m.receiveShadow = true; C.G.add(m); }
   if (!P.i.length) return; const m = new THREE.Mesh(P.geometria(), LSobrazNumerow()); m.matrixAutoUpdate = false; m.receiveShadow = true; C.G.add(m);
 }
 /* adres domu, przy którym stoi auto: „Janów 2F” */
