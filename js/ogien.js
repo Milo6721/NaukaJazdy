@@ -51,6 +51,8 @@ void main(){ float r = dot(vU, vU); if (r > 1.) discard; vec2 o = vS.xy, u = vU 
     /* w budynku wybucha jeszcze kilka razy, coraz gdzie indziej */
     const H = dom.H; [[.13, .7], [.3, .85], [.52, .62], [.85, .5]].forEach(([t, s], i) => { const a = Math.random() * TAU, X = lerp(x, dom.x, .75) + Math.cos(a) * R * .55, Z = lerp(z, dom.z, .75) + Math.sin(a) * R * .55, Y = gr + H * losuj(.25, .95); this.potem.push({ t, f: () => { this.kula(X, Y, Z, R * s, gr, .62); dzialo.blask(X, Y, Z, R * s * 2.2, 2.2); if (bl) dzwiek.huk(bl * .65, .8 + i * .2); } }); }); for (let i = 0; i < 8; i++) this.zapal(lerp(x, dom.x, losuj(.1, 1.2)) + rozrzut(R * .5), gr, lerp(z, dom.z, losuj(.1, 1.2)) + rozrzut(R * .5), losuj(2.4, 4.4), losuj(34, 60), 1.6 + i * .25, dom.Z);
   },
+  /* mały wybuch mini pocisku: kula ognia i błysk, bez pożaru dookoła */
+  maly(x, y, z, gr, R) { const d = Math.hypot(x - gracz.x, z - gracz.z), s = this.blysk(kl(1.25 - d / 160, 0, 1) * .25); this.kula(x, y, z, R, gr); this.fala(x, z, gr, R * 3); dzialo.blask(x, y + R * .2, z, R * 3.4 * s, 3.2); this.lunT = Math.max(this.lunT || 0, .5); },
   /* biały pierścień powietrza, który pędzi po ziemi */
   fala(x, z, gr, R) {
     if (!this.fT) this.fT = dzialo.tex((g, n) => { const q = g.createRadialGradient(n / 2, n / 2, n * .3, n / 2, n / 2, n / 2); q.addColorStop(0, 'rgba(255,190,110,0)'); q.addColorStop(.62, 'rgba(255,214,160,.28)'); q.addColorStop(.86, 'rgba(255,248,235,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, n, n); }, 256);

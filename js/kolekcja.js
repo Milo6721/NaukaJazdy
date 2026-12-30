@@ -17,7 +17,7 @@ const KOL_MAX = 30, KOL_ELEKTRYK = 'elektryk|' + 0xe8e8e4 + '|', KOL_PORSCHE = '
 const KOL_NOWE = [['bmwx4', 0xb3161c], ['i20', 0x2f6fb4], ['mustang', 0xe8a80f], ['octavia', 0x1f4a38], ['fiat500', 0xa9d3c4]].map(q => q.join('|') + '|');
 if (zapis.ust.porsche) zapis.ust.autoK = KOL_PORSCHE; delete zapis.ust.porsche;
 /* co umieją pojazdy administratora */
-const KOL_OPIS = { czolg: 'Spacja odpala działo. Czołg zgniata auta, burzy budynki, płoty i latarnie, a przez rzekę przepływa.', heli: 'W i S to lot do przodu i do tyłu, A i D obrót, E w górę, Q w dół. Spacja strzela, a B zrzuca bombę.', bean: '1: rakiety z reflektorów. 2: wielka bomba spod maski. 3: dym wypycha auto nad auto z przodu. Auto, w które wjedziesz, robi salto.', [KOL_TRZYK]: 'Małe niebieskie auto na trzech kołach. Jest powolne, a w Łodzi szuka go Mr. Bean.', [KOL_PORSCHE]: 'Najszybsze auto na ulicach: ponad 300 km/h. Drzwi otwierają się do góry, a za kierownicą masz garnitur.', [KOL_NOWE[0]]: 'Czerwony SUV ze ściętym dachem. Mocny i dobrze trzyma się drogi.', [KOL_NOWE[1]]: 'Małe, zwinne auto do miasta.', [KOL_NOWE[2]]: 'Amerykańskie sportowe auto. Bardzo szybko rusza.', [KOL_NOWE[3]]: 'Duże, wygodne auto na dalekie trasy.', [KOL_NOWE[4]]: 'Najmniejsze z nowych aut. Zaparkujesz nim prawie wszędzie.' };
+const KOL_OPIS = { czolg: 'Spacja odpala działo. Czołg zgniata auta, burzy budynki, płoty i latarnie, a przez rzekę przepływa.', heli: 'W i S to lot do przodu i do tyłu, A i D obrót, E w górę, Q w dół. Spacja strzela, a B zrzuca bombę.', bean: '1: rakiety z reflektorów. 2: wielka bomba spod maski. 3: dym wypycha auto nad auto z przodu. Auto, w które wjedziesz, robi salto.', mgs: 'Auto z przyszłości: pad zamiast kierownicy i jazda bokiem. Spacja: ultra sprint. 1: lot. 2: pociski z klapek. 3: niewidzialność. 4: antygrawitacja. 5: przeskok do przodu.', [KOL_TRZYK]: 'Małe niebieskie auto na trzech kołach. Jest powolne, a w Łodzi szuka go Mr. Bean.', [KOL_PORSCHE]: 'Najszybsze auto na ulicach: ponad 300 km/h. Drzwi otwierają się do góry, a za kierownicą masz garnitur.', [KOL_NOWE[0]]: 'Czerwony SUV ze ściętym dachem. Mocny i dobrze trzyma się drogi.', [KOL_NOWE[1]]: 'Małe, zwinne auto do miasta.', [KOL_NOWE[2]]: 'Amerykańskie sportowe auto. Bardzo szybko rusza.', [KOL_NOWE[3]]: 'Duże, wygodne auto na dalekie trasy.', [KOL_NOWE[4]]: 'Najmniejsze z nowych aut. Zaparkujesz nim prawie wszędzie.' };
 const kolekcja = {
   M: new Map(), zost: [], nowe: '', mini: new Map(), kolejka: [], tN: 0,
   /* ---------- zapis ---------- */
@@ -25,18 +25,18 @@ const kolekcja = {
   lista() { const u = zapis.ust; if (!Array.isArray(u.kolekcja)) u.kolekcja = [KOL_ELEKTRYK]; return u.kolekcja.filter(s => this.czytaj(s)); },
   wybrane() { const s = zapis.ust.autoK; return s && this.czytaj(s) && this.wolno(s) ? s : ''; },
   /* czołg zostaje tam, gdzie choć raz zalogował się administrator, reszta tylko przy zalogowanym */
-  wolno: s => s === 'czolg' ? !!zapis.ust.ukryte : s === 'heli' || s === 'bean' || String(s).startsWith('trzyk') ? admin.jest() : true,
+  wolno: s => s === 'czolg' ? !!zapis.ust.ukryte : s === 'heli' || s === 'bean' || s === 'mgs' || String(s).startsWith('trzyk') ? admin.jest() : true,
   /* wszystko, co można teraz wybrać */
-  wszystkie() { return [...new Set(['elka', KOL_PORSCHE, ...KOL_NOWE, 'bean', KOL_TRZYK, 'czolg', 'heli', ...this.lista()])].filter(s => this.wolno(s)); },
-  wybor() { const u = zapis.ust; return ['heli', 'czolg', 'bean'].find(k => u[k] && this.wolno(k)) || this.wybrane() || 'elka'; },
-  nazwa(s) { if (!s || s === 'elka') return 'Elka'; if (s === 'bean') return 'Auto Mr. Beana'; if (s === 'czolg') return 'Czołg'; if (s === 'heli') return 'Helikopter'; const a = this.czytaj(s); return !a ? '' : a.d === 'taxi' ? 'Taksówka' : a.d === 'kurier' ? 'Auto kuriera' : KOL_NAZWY[a.t]; },
+  wszystkie() { return [...new Set(['elka', KOL_PORSCHE, ...KOL_NOWE, 'mgs', 'bean', KOL_TRZYK, 'czolg', 'heli', ...this.lista()])].filter(s => this.wolno(s)); },
+  wybor() { const u = zapis.ust; return ['heli', 'czolg', 'bean', 'mgs'].find(k => u[k] && this.wolno(k)) || this.wybrane() || 'elka'; },
+  nazwa(s) { if (!s || s === 'elka') return 'Elka'; if (s === 'bean') return 'Auto Mr. Beana'; if (s === 'mgs') return 'MGS Vision'; if (s === 'czolg') return 'Czołg'; if (s === 'heli') return 'Helikopter'; const a = this.czytaj(s); return !a ? '' : a.d === 'taxi' ? 'Taksówka' : a.d === 'kurier' ? 'Auto kuriera' : KOL_NAZWY[a.t]; },
   /* z jakiego wpisu powstało auto stojące na ulicy */
   zG(G) { const U = G.userData; return U.typ && KOL_TYPY.includes(U.typ) ? U.typ + '|' + (U.kol || 0) + '|' + (KOL_DOD.includes(U.dod || '') ? U.dod || '' : '') : ''; },
   gdzie: () => { const L = gra.lekcja; return !!L && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
   porsche() { return this.wybrane().startsWith('porsche') && this.gdzie(); },
-  moze() { const s = this.wybrane(); return !!s && !s.startsWith('porsche') && this.gdzie() && !heli.moze() && !pancer.moze() && !prywatne.moze() && !bean.moze(); },
+  moze() { const s = this.wybrane(); return !!s && !s.startsWith('porsche') && this.gdzie() && !heli.moze() && !pancer.moze() && !prywatne.moze() && !bean.moze() && !mgs.moze(); },
   /* ---------- model, w którym siedzi gracz ---------- */
-  buduj(s) { if (s === 'bean') return zrobAuto('bean', BEAN_KOL); if (s === 'czolg') return zrobWozCzolgu(gracz.zwykle); if (s === 'heli') return zrobHeli(gracz.zwykle); const a = this.czytaj(s), G = zrobAuto(a.t, a.kol, a.d || undefined); this.kola(G); return G; },
+  buduj(s) { if (s === 'bean') return zrobAuto('bean', BEAN_KOL); if (s === 'mgs') return zrobAuto('mgs', MGS_KOL); if (s === 'czolg') return zrobWozCzolgu(gracz.zwykle); if (s === 'heli') return zrobHeli(gracz.zwykle); const a = this.czytaj(s), G = zrobAuto(a.t, a.kol, a.d || undefined); this.kola(G); return G; },
   /* auta z ulicy mają koła połączone osią; przednie muszą skręcać osobno */
   kola(G) {
     const U = G.userData, t = U.t; if (U.kola.some(w => w.q !== w.k)) return; for (const w of U.kola) G.remove(w.k); U.kola = []; const sr = t.sr || .2, g = geoKolo(t.kolo, sr, 0, FELGI[U.typ] || 0);
@@ -47,7 +47,7 @@ const kolekcja = {
   },
   osiagi(s) { const [f, trawa] = KOL_OSIAGI[this.czytaj(s).t] || [0, .9], A = OSIAGI.zwykle, B = OSIAGI.sport, o = { gran: f > .3 ? lerp(8, 13, f) : 0, trawa }; for (const k of ['moc', 'mu', 'prz', 'ciag', 'opor', 'zm']) o[k] = lerp(A[k], B[k], f); return o; },
   /* wspólne wnętrze jest zrobione pod elkę: w innym aucie przesuwa się tak, żeby fotel był przy drzwiach, a deska pod szybą */
-  dx(G) { const U = G.userData; return U.kolekcja && !U.t.trzy ? drzwi.pudlo(U).x0 + .42 : 0; }, dy(G) { const U = G.userData; return U.kolekcja ? kl(U.t.pas - .93, -.1, .3) : 0; },
+  dx(G) { const U = G.userData; return U.mgs ? mgs.X : U.kolekcja && !U.t.trzy ? drzwi.pudlo(U).x0 + .42 : 0; }, dy(G) { const U = G.userData; return U.mgs ? mgs.Y : U.kolekcja ? kl(U.t.pas - .93, -.1, .3) : 0; },
   maska() { const t = gracz.G.userData.t; return [t.kab[0] - .22, t.pas + .33]; },
   wystroj(s) {
     const a = s ? this.czytaj(s).t : '', M = kabina.M, k = { elektryk: [2.3, 2.3, 2.25], limuzyna: [2.1, 1.3, .75], kometa: [1.9, .5, .45], kabrio: [2, 1.35, .85], coupe: [.8, .8, .85] }[a] || [1, 1, 1]; M.skora.color.setRGB(...k); if (!this.D) { if (!s) return; const D = this.D = new THREE.Mesh(new THREE.CircleGeometry(.0185, 32), new THREE.MeshStandardMaterial({ color: kolLin(0x1a1c1f), roughness: .45 })); D.position.set(0, .002, .0083); gracz.zwykle.userData.kierownica.add(D); } this.D.visible = !!s;
@@ -59,9 +59,9 @@ const kolekcja = {
   ustaw(start) {
     const s = this.moze() ? this.wybrane() : '', byl = gracz.kolek || ''; this.przesiadka(s); if (byl === s || start) return; if (!gracz.czolg && !gracz.heli) gracz.manual = zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); if (s) { dzwiek.start(); ui.komunikat([this.nazwa(s), 'Miłej jazdy.'], 'ok', 3200); }
   },
-  /* s: 'elka', 'bean', 'czolg', 'heli' albo wpis z kolekcji */
+  /* s: 'elka', 'bean', 'mgs', 'czolg', 'heli' albo wpis z kolekcji */
   zapamietaj(s) { const u = zapis.ust; if (!this.wolno(s)) return; tylkoTryb('autoK'); u.autoK = this.czytaj(s) ? s : ''; if (TRYBY_AUT.includes(s)) u[s] = true; zapisz(); },
-  teraz() { const g = gracz; return g.bean ? 'bean' : g.porsche ? KOL_PORSCHE : g.kolek || 'elka'; },
+  teraz() { const g = gracz; return g.bean ? 'bean' : g.mgs ? 'mgs' : g.porsche ? KOL_PORSCHE : g.kolek || 'elka'; },
   /* ---------- wsiadanie do innego auta ---------- */
   odl(x, z, k, dl, sz) { const g = gracz, dx = g.x - x, dz = g.z - z, c = Math.cos(k), s = Math.sin(k); return Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - dl / 2), Math.max(0, Math.abs(-dx * s + dz * c) - sz / 2)); },
   /* najbliższe auto w zasięgu ręki, poza tym, którym gracz przyjechał */
@@ -81,10 +81,10 @@ const kolekcja = {
   wsiadz(T) {
     const nie = this.czemuNie(T); if (nie) { ui.komunikat(nie, 'zle', 2600); dzwiek.ton(320, .07, .05, 'square'); return false; } const g = gracz, st0 = pieszo.A, s = this.wpis(T), sport = g.sport, sG = g.G, sS = this.teraz(); let x, z, k, wy;
     if (T.p) { const p = T.p; x = p.x; z = p.z; k = p.k; wy = p.wy || 0; if (p.obcy) wspolny.wez(p); usun(p); } else if (T.q) { const p = pancer.zParkingu(T.q); if (!p) return false; x = p.x; z = p.z; k = p.k; wy = p.y || 0; p.usuniety = true; scena.remove(p.G); pancer.lista.delete(p); } else { ({ x, z, k, wy } = T.e); this.usunZost(T.e); }
-    if (sport) g.tryb(false); this.zapamietaj(s); bean.przesiadka(false); prywatne.przesiadka(false); this.przesiadka(''); if (s === 'bean') bean.przesiadka(true); else if (s.startsWith('porsche')) prywatne.przesiadka(true); else if (s !== 'elka') this.przesiadka(s);
+    if (sport) g.tryb(false); this.zapamietaj(s); bean.przesiadka(false); mgs.przesiadka(false); prywatne.przesiadka(false); this.przesiadka(''); if (s === 'bean') bean.przesiadka(true); else if (s === 'mgs') mgs.przesiadka(true); else if (s.startsWith('porsche')) prywatne.przesiadka(true); else if (s !== 'elka') this.przesiadka(s);
     const G = g.G, U = G.userData; for (const e of [...this.zost]) if (e.G === G) this.usunZost(e); g.zm = 1; g.dl = PIESZO.dl; g.sz = PIESZO.sz; G.scale.set(1, 1, 1); G.visible = true; G.position.set(x, wy, z); G.rotation.set(0, -k, 0, 'YXZ'); U.nadwozie.rotation.set(0, 0, 0); pieszo.wylaczSwiatla(U);
     /* auto, którym gracz przyjechał, zostaje tam, gdzie stało */
-    ruch.goscie = ruch.goscie.filter(q => q !== st0); if (!sport && sG !== G) { sG.visible = true; this.zost.push(Object.assign({}, st0, { G: sG, s: sS, zostaje: true, rej: mojaRej() })); } pieszo.A = { x, z, k, kv: k, v: 0, dl: U.dl, sz: U.sz, wys: wy, wy, G, moje: true, d: 0, dx: this.dx(G), dy: this.dy(G) }; Object.assign(pieszo.zapis, { dl: U.dl, sz: U.sz, wysC: 0, manual: zapis.ust.skrzynia === 'man' && !g.bean });
+    ruch.goscie = ruch.goscie.filter(q => q !== st0); if (!sport && sG !== G) { sG.visible = true; this.zost.push(Object.assign({}, st0, { G: sG, s: sS, zostaje: true, rej: mojaRej() })); } pieszo.A = { x, z, k, kv: k, v: 0, dl: U.dl, sz: U.sz, wys: wy, wy, G, moje: true, d: 0, dx: this.dx(G), dy: this.dy(G) }; Object.assign(pieszo.zapis, { dl: U.dl, sz: U.sz, wysC: 0, manual: zapis.ust.skrzynia === 'man' && !g.bean && !g.mgs });
     this.nowe = s; pieszo.dodajAuto(); pieszo.wroc(); return true;
   },
   /* gracz usiadł za kierownicą */

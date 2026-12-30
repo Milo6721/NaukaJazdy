@@ -117,7 +117,7 @@ function tablice(G, tekst) {
 }
 /* napis z ustawień; kto nic nie wpisze, ma wylosowaną tablicę szkoleniową */
 const mojaRej = () => czystaRej(zapis.ust.rejestracja) || zapis.ust.rejLos || (zapis.ust.rejLos = 'NAUKA ' + Math.floor(losuj(10, 999)), zapisz(), zapis.ust.rejLos);
-function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG, prywatne.G, bean.G, ...kolekcja.M.values()])) if (G) tablice(G, mojaRej()); }
+function ustawRejestracje() { if (gracz) for (const G of new Set([gracz.G, gracz.zwykle, gracz.spG, prywatne.G, bean.G, mgs.G, ...kolekcja.M.values()])) if (G) tablice(G, mojaRej()); }
 
 const geoKola = {};
 /* koło jak w prawdziwym aucie: opona z obłym bokiem i rowkami, obręcz z rantem i jeden z kilku wzorów ramion;
@@ -154,7 +154,7 @@ function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P
 /* gotowy pojazd osobowy lub dostawczy */
 function zrobAuto(typ, kol, dod) { const G = zbudujAuto(typ, kol, dod); Object.assign(G.userData, { typ, kol, dod }); return G; }
 function zbudujAuto(typ, kol, dod) {
-  if (typ === 'porsche') return suv.zrob(kol); if (noweAuta.jest(typ)) return noweAuta.zrob(typ, kol); if (typ === 'bean' || typ === 'trzyk') return beanAuta.zrob(typ, kol);
+  if (typ === 'porsche') return suv.zrob(kol); if (typ === 'mgs') return mgsAuto.zrob(kol); if (noweAuta.jest(typ)) return noweAuta.zrob(typ, kol); if (typ === 'bean' || typ === 'trzyk') return beanAuta.zrob(typ, kol);
   const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol };
   if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2, 0, FELGI[typ] || 0), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
   else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, t.sr || .2, h - .02 - (t.sr || .2) / 2 - .015, FELGI[typ] || 0), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
@@ -230,9 +230,9 @@ class AutoGracza {
   }
   /* przesiadka do innego modelu: wnętrze i dźwignia przechodzą razem z kierowcą */
   zamien(B, os) {
-    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : this.bean ? bean.Y : this.kolek ? kolekcja.dy(B) : 0; B.userData.wnetrze.position.x = this.kolek ? kolekcja.dx(B) : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; kabina.stroj(B); this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
+    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : this.bean ? bean.Y : this.mgs ? mgs.Y : this.kolek ? kolekcja.dy(B) : 0; B.userData.wnetrze.position.x = this.mgs ? mgs.X : this.kolek ? kolekcja.dx(B) : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; kabina.stroj(B); this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
   }
-  ustaw(x, z, k, zostaw) { if (this.pieszo) pieszo.koniec(true); if (this.bean) sciana.koniec(); if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0, bokiem: 0, tonie: null, mokre: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; if (this.heli) heli.postaw(); this.pokaz(0); }
+  ustaw(x, z, k, zostaw) { if (this.pieszo) pieszo.koniec(true); if (this.bean) sciana.koniec(); if (this.mgs) mgs.laduj(); if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0, bokiem: 0, tonie: null, mokre: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; if (this.heli) heli.postaw(); this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'burza' ? .82 : pogoda.mokro ? .88 : pogoda.rodzaj === 'mgla' ? 1.16 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); m *= this.os.mu; return poza ? m * .76 : m; }
   /* przełożenie biegu; sportowa skrzynia jest dłuższa */
   prz(b) { return PRZEL[b] * this.os.prz; }

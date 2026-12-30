@@ -56,7 +56,7 @@ const sedzia = {
   zerowanie() { Object.assign(this, { ost: {}, lista: [], pkt: 100, vT: 0, vZgl: false, vEp: 0, lewaT: 0, chT: 0, wlot: null, wSkrz: null, minV: 99, kierB: 0, karT: 0, zielT: 0, odT: 0, toryMin: 99, prevD: null, prevO: null, kolT: 0, jazda: true, zebraB: null, prawyR: false }); },
   /* zapisuje błąd; ten sam rodzaj najwyżej raz na kilka sekund */
   blad(kod, dod, przerwa) {
-    const t = gra.czas, B = BLEDY[kod]; if (czolg.goni || czolg.film) return false; /* przed czołgiem wolno uciekać, jak się da */ if (gra.cicho) { const j = this.ost[kod] === undefined || t - this.ost[kod] >= 1.2; if (j) this.ost[kod] = t; return j; } if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
+    const t = gra.czas, B = BLEDY[kod]; if (czolg.goni || czolg.film || mgs.bezkarne()) return false; /* przed czołgiem wolno uciekać, jak się da */ if (gra.cicho) { const j = this.ost[kod] === undefined || t - this.ost[kod] >= 1.2; if (j) this.ost[kod] = t; return j; } if (gra.duch || (this.ost[kod] !== undefined && t - this.ost[kod] < (przerwa || 6))) return false; this.ost[kod] = t;
     const e = { kod, nazwa: B[0] + (dod && dod.opis ? ' ' + dod.opis : ''), pkt: B[1], kryt: !!B[2], mandat: dod && dod.mandat !== undefined ? dod.mandat : B[3], karne: dod && dod.karne !== undefined ? dod.karne : B[4], rada: B[5], czas: t }; this.lista.push(e); this.pkt = Math.max(0, this.pkt - e.pkt); gra.poBledzie(e); return true;
   },
   krok(dt) {
@@ -108,7 +108,7 @@ const sedzia = {
   },
   /* fizyczne zderzenia: przeszkody stałe i pojazdy */
   zderzenia(dt) {
-    if (sciana.S) return; const g = gracz, V = Math.abs(g.v);
+    if (sciana.S || mgs.y > 3.4) return; const g = gracz, V = Math.abs(g.v);
     /* przy dużej prędkości sprawdzamy też drogę między klatkami, żeby nie przelecieć przez ścianę */
     if (V * dt > .45 && !g.duch) { const n = Math.ceil(V * dt / .4), dx = Math.cos(g.kv) * g.v * dt, dz = Math.sin(g.kv) * g.v * dt; szuk: for (let i = n - 1; i > 0; i--) { const f = i / n, e = { x: g.x - dx * f, z: g.z - dz * f, k: g.k, dl: g.dl, sz: g.sz }; for (const [x, z, r] of kola3(e)) for (const q of przeszkodyPrzy(x, z)) if (!q.znak && !q.plot && !(q.park && bean.y > 1.35) && !pancer.miekki(q) && wypchnij(q, x, z, r * .94, g.wys || 0)) { g.x = e.x; g.z = e.z; break szuk; } } }
     for (const [x, z, r] of kola3(g)) for (const q of przeszkodyPrzy(x, z)) {

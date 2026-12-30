@@ -588,3 +588,20 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .kolek img:not([src]){visibility:hidden}
 .kolek span{font:600 16px/1.2 var(--nag);text-align:center}
 #okno-w .kolek{max-height:min(54vh,470px);overflow:auto;padding:2px}
+/* auto MGS: pasek pięciu mocy i cienka bateria nad licznikiem */
+#m-moce{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-content:center;background:#101a24d9;border-radius:14px;padding:9px 10px}
+#m-moce[hidden]{display:none}
+#hud.wauto #m-moce{visibility:hidden}
+#m-moce button{--u:100%;min-width:58px;min-height:50px;padding:4px 5px;border:0;border-radius:8px;color:#fff;font:600 12.5px/1.15 var(--nag);background:linear-gradient(to top,#1c5480 var(--u),#1a2733 var(--u));display:grid;justify-items:center;align-content:center;cursor:pointer}
+#m-moce button b{font-size:19px;line-height:1.05}
+#m-moce button.czeka{color:#a9bac8}
+#m-moce button.wl{background:#7fd0ff;color:#06202f}
+#m-bat{grid-column:1/-1;height:6px;border-radius:3px;background:#1a2733;overflow:hidden}
+#m-bat i{display:block;height:100%;width:100%;background:#6cc6ff}
+#m-bat.lad i{background:#4dff8e}
+#m-bat.malo i{background:#ff7a6e}
+#hud.mgs #d-recz{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(212px,calc(env(safe-area-inset-bottom) + 212px));width:100px;height:66px;background:#0f5f94e0;color:#fff}
+#hud.dotykowo #m-moce{order:3;padding:7px 8px}
+#hud.dotykowo.wauto #m-moce{visibility:visible}
+#hud.dotykowo #m-moce button{min-width:52px;min-height:48px}
+@media (max-height:520px){#hud.mgs #d-recz{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px}}

@@ -25,7 +25,7 @@ const wyscig = {
   },
   /* auto gracza: model buduje się raz na typ i kolor */
   wezAuto() {
-    const w = this.wu, A = superauto(w.auto), k = w.auto + w.kolor; this.modele = this.modele || {}; let G = this.modele[k]; if (!G) { G = this.modele[k] = zrobSuper(A.id, w.kolor, gracz.zwykle); G.visible = false; scena.add(G); } bean.przesiadka(false); prywatne.przesiadka(false); kolekcja.przesiadka(''); pancer.przesiadka(false); gracz.G.visible = true; gracz.sport = true; gracz.zamien(G, A.os); gracz.G.visible = true; gracz.zm = 1; gracz.duch = false;
+    const w = this.wu, A = superauto(w.auto), k = w.auto + w.kolor; this.modele = this.modele || {}; let G = this.modele[k]; if (!G) { G = this.modele[k] = zrobSuper(A.id, w.kolor, gracz.zwykle); G.visible = false; scena.add(G); } bean.przesiadka(false); mgs.przesiadka(false); prywatne.przesiadka(false); kolekcja.przesiadka(''); pancer.przesiadka(false); gracz.G.visible = true; gracz.sport = true; gracz.zamien(G, A.os); gracz.G.visible = true; gracz.zm = 1; gracz.duch = false;
   },
   garaz(k) {
     if (this.online && k !== 'online') { online.wyjdz(); this.online = false; } this.sprzataj(); gra.stan = 'garaz'; this.faza = 'garaz'; this.pokazTor(this.wu.tor); this.wezAuto(); if (gra.kamera === 'kabina') ustawKamere('za'); const q = this.T.petla.punkt(this.T.start - 26, 0); gracz.ustaw(q.x, q.z, q.k, true); gracz.wys = 0; gracz.pokaz(0); if (menuPrzes) { kamera.clearViewOffset(); menuPrzes = false; } kamera.near = .3; ui.$('hud').hidden = true; ui.$('okno').hidden = true; dzwiek.wlacz(false); racingUI.garaz(k);
