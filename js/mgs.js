@@ -73,7 +73,7 @@ const mgs = {
   /* miejsce dłoni w układzie prawej ręki; pad przechyla się razem z nią */
   dlon(p, q) { const H = this.chwyt(), pad = this.G.userData.mg.wnetrze.userData.pad, a = pad.rotation; q.setFromEuler(_ke.set(a.x * .9 + .03, -.24, a.z * .9 + .02, 'YZX')); p.copy(H.C).applyQuaternion(q).negate(); p.x += pad.position.x - this.X - .028; p.y += pad.position.y + .064 - H.r - this.Y; p.z += pad.position.z - KAB.zk - .012; return p; },
   /* zastępuje w tym aucie ruch kierownicy, dźwigni i wskazówek */
-  kabinaK(dt) { const P = kabina.P; kabina.L.g.visible = false; P.g.visible = true; if (P.tryb !== 'pad') P.idz('pad', .01); P.klatka(dt, 0, gracz.G.userData.lewarek); if (kabina.kn++ % 6 === 0) kabina.rysujEkran(); if (this.n % 5 === 0) this.rysujPanel(); const n = pogoda.noc ? .78 : 1.05; this.mP.color.setScalar(n); this.mN.color.setScalar(n); },
+  kabinaK(dt) { if (!mgsKokpit.wl) mgsKokpit.pokaz(true); const P = kabina.P; kabina.L.g.visible = false; P.g.visible = true; if (P.tryb !== 'pad') P.idz('pad', .01); P.klatka(dt, 0, gracz.G.userData.lewarek); if (kabina.kn++ % 6 === 0) kabina.rysujEkran(); if (this.n % 5 === 0) this.rysujPanel(); const n = pogoda.noc ? .78 : 1.05; this.mP.color.setScalar(n); this.mN.color.setScalar(n); },
 
   /* ---------- wsiadanie ---------- */
   przesiadka(tak) {

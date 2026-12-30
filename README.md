@@ -288,7 +288,7 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 - Klawisz **4**: antygrawitacja. Auta dookoła unoszą się na 5 sekund, więc można pod nimi przejechać, a potem łagodnie wracają na koła.
 - Klawisz **5**: przeskok o około 60 metrów do przodu, na pierwsze wolne miejsce.
 
-Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
+Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
 ## Panel administratora
 
