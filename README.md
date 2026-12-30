@@ -277,7 +277,7 @@ W Łodzi Mr. Bean jeździ też sam, ale nie za często: jest najwyżej jeden, zo
 
 ## Auto MGS
 
-Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Nie ma kierownicy ani pedałów: dłoń leży na świecącym padzie, a cała deska jest jednym ekranem. Po karoserii płynie świetlny wiatr, tym szybciej, im szybciej jedziesz. Z tyłu są 33 klapki, które podnoszą się przy hamowaniu i falują przy dużej prędkości.
+Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowanie nie wystarcza: przy pierwszym wyborze pojawia się ekran z klawiaturą i trzeba podać kod. Po wylogowaniu administratora auto znowu się zamyka. Nie ma kierownicy ani pedałów: dłoń leży na świecącym padzie, a cała deska jest jednym ekranem. Po karoserii płynie świetlny wiatr, tym szybciej, im szybciej jedziesz. Z tyłu są 33 klapki, które podnoszą się przy hamowaniu i falują przy dużej prędkości.
 
 - **Jazda bokiem**: na postoju przytrzymaj samo ← albo →. Koła stają w poprzek i auto przesuwa się w bok.
 - **Spacja**: ultra sprint, do 400 km/h. Zużywa baterię.
@@ -288,7 +288,7 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Nie ma kiero
 - Klawisz **4**: antygrawitacja. Auta dookoła unoszą się na 5 sekund, więc można pod nimi przejechać, a potem łagodnie wracają na koła.
 - Klawisz **5**: przeskok o około 60 metrów do przodu, na pierwsze wolne miejsce.
 
-Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
+Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
 ## Panel administratora
 

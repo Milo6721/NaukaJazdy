@@ -38,7 +38,7 @@ const lewitacja = {
 const K_MGS = [.35, .72, 1];
 const mgs = {
   X: -.10, Y: -.10, bat: 1, ch: [0, 0, 0, 0, 0, 0], tr: [0, 0, 0, 0, 0, 0], y: 0, vy: 0, lotT: -1, bokV: 0, klT: 0, stoi: 0, sprint: false, laduje: false, n: 0, salwa: [], pr: [], mowil: {},
-  moze() { const L = gra.lekcja; return !!(zapis.ust.mgs && admin.jest()) && !heli.moze() && !pancer.moze() && !prywatne.moze() && !bean.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
+  moze() { const L = gra.lekcja; return !!(zapis.ust.mgs && mgsKod.jest()) && !heli.moze() && !pancer.moze() && !prywatne.moze() && !bean.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
   model() {
     if (this.G) return this.G; const G = this.G = zrobAuto('mgs', MGS_KOL), U = G.userData, A = gracz.zwykle.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = A[k]; const c = U.nadwozie; c.geometry = c.geometry.clone(); c.geometry.userData = {}; G.visible = false; scena.add(G); return G;
   },

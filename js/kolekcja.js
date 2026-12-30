@@ -26,9 +26,11 @@ const kolekcja = {
   wybrane() { const s = zapis.ust.autoK; return s && this.czytaj(s) && this.wolno(s) ? s : ''; },
   /* czołg zostaje tam, gdzie choć raz zalogował się administrator, reszta tylko przy zalogowanym */
   wolno: s => s === 'czolg' ? !!zapis.ust.ukryte : s === 'heli' || s === 'bean' || s === 'mgs' || String(s).startsWith('trzyk') ? admin.jest() : true,
+  /* auto z przyszłości trzeba jeszcze odblokować kodem */
+  naKod: s => s === 'mgs' && !mgsKod.jest(),
   /* wszystko, co można teraz wybrać */
   wszystkie() { return [...new Set(['elka', KOL_PORSCHE, ...KOL_NOWE, 'mgs', 'bean', KOL_TRZYK, 'czolg', 'heli', ...this.lista()])].filter(s => this.wolno(s)); },
-  wybor() { const u = zapis.ust; return ['heli', 'czolg', 'bean', 'mgs'].find(k => u[k] && this.wolno(k)) || this.wybrane() || 'elka'; },
+  wybor() { const u = zapis.ust; return ['heli', 'czolg', 'bean', 'mgs'].find(k => u[k] && this.wolno(k) && !this.naKod(k)) || this.wybrane() || 'elka'; },
   nazwa(s) { if (!s || s === 'elka') return 'Elka'; if (s === 'bean') return 'Auto Mr. Beana'; if (s === 'mgs') return 'MGS Vision'; if (s === 'czolg') return 'Czołg'; if (s === 'heli') return 'Helikopter'; const a = this.czytaj(s); return !a ? '' : a.d === 'taxi' ? 'Taksówka' : a.d === 'kurier' ? 'Auto kuriera' : KOL_NAZWY[a.t]; },
   /* z jakiego wpisu powstało auto stojące na ulicy */
   zG(G) { const U = G.userData; return U.typ && KOL_TYPY.includes(U.typ) ? U.typ + '|' + (U.kol || 0) + '|' + (KOL_DOD.includes(U.dod || '') ? U.dod || '' : '') : ''; },
@@ -60,7 +62,7 @@ const kolekcja = {
     const s = this.moze() ? this.wybrane() : '', byl = gracz.kolek || ''; this.przesiadka(s); if (byl === s || start) return; if (!gracz.czolg && !gracz.heli) gracz.manual = zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); if (s) { dzwiek.start(); ui.komunikat([this.nazwa(s), 'Miłej jazdy.'], 'ok', 3200); }
   },
   /* s: 'elka', 'bean', 'mgs', 'czolg', 'heli' albo wpis z kolekcji */
-  zapamietaj(s) { const u = zapis.ust; if (!this.wolno(s)) return; tylkoTryb('autoK'); u.autoK = this.czytaj(s) ? s : ''; if (TRYBY_AUT.includes(s)) u[s] = true; zapisz(); },
+  zapamietaj(s) { const u = zapis.ust; if (!this.wolno(s) || this.naKod(s)) return; tylkoTryb('autoK'); u.autoK = this.czytaj(s) ? s : ''; if (TRYBY_AUT.includes(s)) u[s] = true; zapisz(); },
   teraz() { const g = gracz; return g.bean ? 'bean' : g.mgs ? 'mgs' : g.porsche ? KOL_PORSCHE : g.kolek || 'elka'; },
   /* ---------- wsiadanie do innego auta ---------- */
   odl(x, z, k, dl, sz) { const g = gracz, dx = g.x - x, dz = g.z - z, c = Math.cos(k), s = Math.sin(k); return Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - dl / 2), Math.max(0, Math.abs(-dx * s + dz * c) - sz / 2)); },
@@ -75,7 +77,7 @@ const kolekcja = {
   wpisParkingu(q) { if (q.c && q.c.parking) { const e = q.c.parking.find(e => Math.abs(e[0] - q.x) < .02 && Math.abs(e[1] - q.z) < .02); if (!e) return ''; const i = LPtyp(e[0], e[1], e[4]); return i < L_TYPY.length ? L_TYPY[i] + '|' + LPkolor(e[0], e[1], e[4]) + '|' : 'word'; } const G = autaParking.find(a => Math.abs(a.position.x - q.x) < .02 && Math.abs(a.position.z - q.z) < .02); return G ? this.zG(G) : ''; },
   wpis(T) { return T.e ? T.e.s : T.q ? this.wpisParkingu(T.q) : this.zG(T.p.G); },
   czemuNie(T) {
-    if (T.e) return ''; if (T.p) { const p = T.p, r = p.rodzaj, w = RODZAJE_A[Math.floor((p.wyg || 0) / 1e6)]; if (p.wrak || p.rozw || p.zgZ || p.fik) return 'To auto jest rozbite.'; if (w === 'bean' || p.G.userData.bean) return 'Mr. Bean nikomu nie odda swojego auta.'; if (w === 'policja' || p.G.userData.dod === 'policja' || w === 'karetka' || r === 'karetka') return 'To auto służb. Nie można do niego wsiąść.'; if (!this.wolno(this.wpis(T))) return 'To auto jest zamknięte.'; if (!this.wpis(T)) return 'Na takie auto potrzebujesz innego prawa jazdy.'; if (p.scenka) return 'Ten kierowca nie otwiera drzwi.'; if (Math.abs(p.v) > 2) return 'Poczekaj, aż to auto się zatrzyma.'; return ''; }
+    if (T.e) return this.naKod(T.e.s) ? 'To auto otwiera się tylko na kod.' : ''; if (T.p) { const p = T.p, r = p.rodzaj, w = RODZAJE_A[Math.floor((p.wyg || 0) / 1e6)]; if (p.wrak || p.rozw || p.zgZ || p.fik) return 'To auto jest rozbite.'; if (w === 'bean' || p.G.userData.bean) return 'Mr. Bean nikomu nie odda swojego auta.'; if (w === 'policja' || p.G.userData.dod === 'policja' || w === 'karetka' || r === 'karetka') return 'To auto służb. Nie można do niego wsiąść.'; if (!this.wolno(this.wpis(T))) return 'To auto jest zamknięte.'; if (!this.wpis(T)) return 'Na takie auto potrzebujesz innego prawa jazdy.'; if (p.scenka) return 'Ten kierowca nie otwiera drzwi.'; if (Math.abs(p.v) > 2) return 'Poczekaj, aż to auto się zatrzyma.'; return ''; }
     const s = this.wpis(T); return s === 'word' ? 'To auto egzaminacyjne. Jest zamknięte.' : s ? '' : 'To auto jest zamknięte.';
   },
   wsiadz(T) {
@@ -99,20 +101,20 @@ const kolekcja = {
   czysc() { for (const e of [...this.zost]) this.usunZost(e); this.nowe = ''; },
   /* ---------- wybór w menu ---------- */
   siatka() {
-    const t = this.wybor(); return `<div class="kolek">${this.wszystkie().map(s => { const m = this.miniatura(s); return `<button type="button" data-ka="${s}" aria-pressed="${s === t}"><img alt="" width="240" height="140"${m ? ` src="${m}"` : ''}><span>${this.nazwa(s)}</span></button>`; }).join('')}</div><p class="kolek-o" role="status">${this.opis(t)}</p>`;
+    const t = this.wybor(); return `<div class="kolek">${this.wszystkie().map(s => { const m = this.miniatura(s); return `<button type="button" data-ka="${s}" aria-pressed="${s === t}"><img alt="" width="240" height="140"${m ? ` src="${m}"` : ''}><span>${this.nazwa(s)}</span>${this.naKod(s) ? '<svg class="zamek" viewBox="0 0 24 24" role="img" aria-label="na kod"><path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v10h-13V10zm2.2 0h5.6V7.5a2.8 2.8 0 0 0-5.6 0z"/></svg>' : ''}</button>`; }).join('')}</div><p class="kolek-o" role="status">${this.opis(t)}</p>`;
   },
   opis: s => KOL_OPIS[s] || (s === KOL_ELEKTRYK ? 'Ciche i szybkie. Drzwi otwierają się do góry, a za kierownicą masz garnitur.' : s === 'elka' ? 'Zwykłe auto do nauki.' : 'Auto z Twojej kolekcji.'),
   karta() { return `<div class="kolek-w"><h2>Twoje auta</h2>${this.siatka()}<div class="rzad"><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button></div><p class="cichy">Nowe auto dodasz w czasie jazdy: zatrzymaj się, naciśnij F, podejdź do innego auta i naciśnij F jeszcze raz. Na egzaminie i na placu zawsze jest elka.</p></div>`; },
   okno() { ui.okno(`<h2 id="okno-t">Twoje auta</h2>${this.siatka()}<div class="rzad"><button class="przyc" type="button" data-a="wznow">Jedź dalej</button><button class="przyc drugi" type="button" data-a="autaWroc">Wróć</button></div>`); },
   wybierz(s) {
-    if (!this.wolno(s)) return; this.zapamietaj(s); if (gra.stan === 'pauza') { if (gracz.pieszo) pieszo.koniec(); ustalZasady(); pancer.ustaw(); crash.zmiana(); sedzia.vT = 0; } document.querySelectorAll('[data-ka]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ka === s)); document.querySelectorAll('.kolek-o').forEach(e => { e.textContent = this.opis(s); }); dzwiek.start(); dzwiek.bieg();
+    if (!this.wolno(s)) return; if (this.naKod(s)) { mgsKod.otworz(() => this.wybierz(s)); return; } this.zapamietaj(s); if (gra.stan === 'pauza') { if (gracz.pieszo) pieszo.koniec(); ustalZasady(); pancer.ustaw(); crash.zmiana(); sedzia.vT = 0; } document.querySelectorAll('[data-ka]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ka === s)); document.querySelectorAll('.kolek-o').forEach(e => { e.textContent = this.opis(s); }); dzwiek.start(); dzwiek.bieg();
   },
   /* małe zdjęcia aut robi sama gra, po jednym na raz */
   miniatura(s) { const m = this.mini.get(s); if (m) return m; if (!this.kolejka.includes(s)) this.kolejka.push(s); if (!this.robi) { this.robi = true; setTimeout(() => this.zdjecia(), 30); } return ''; },
   zdjecia() { const s = this.kolejka.shift(); if (!s) { this.robi = false; return; } try { this.mini.set(s, this.zdjecie(s)); document.querySelectorAll('[data-ka]').forEach(b => { if (b.dataset.ka === s) b.querySelector('img').src = this.mini.get(s); }); } catch (e) { /* zostaje sama nazwa */ } setTimeout(() => this.zdjecia(), 12); },
-  zdjecie(s) {
-    const W = 360, H = 210; if (!this.S) { const S = this.S = new THREE.Scene(); S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f94, .75)); const l = new THREE.DirectionalLight(0xffffff, .9); l.position.set(4, 7, -5); S.add(l); this.K = new THREE.PerspectiveCamera(16, W / H, .5, 60); this.R = new THREE.WebGLRenderTarget(W, H); this.R.texture.encoding = render.outputEncoding; }
-    const G = s === 'elka' ? zrobElke() : this.buduj(s), K = this.K, d = G.userData.dl; G.visible = true; this.S.add(G); const wy = s === 'heli' ? 1.6 : s === 'czolg' ? 1 : .62, o = s === 'heli' || s === 'czolg' ? 1.2 : 1; K.position.set(d * 1.75 * o, d * .62 * o + .5, -d * 2.05 * o); K.lookAt(0, wy, 0); const B = new Uint8Array(W * H * 4), c = plotno(W, H), g = c.getContext('2d'), I = g.createImageData(W, H), sh = render.shadowMap.autoUpdate, kc = new THREE.Color(), al = render.getClearAlpha(); render.getClearColor(kc);
+  zdjecie(s, sk) {
+    const W = Math.round(360 * (sk || 1)), H = Math.round(210 * (sk || 1)); if (!this.S) { const S = this.S = new THREE.Scene(); S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f94, .75)); const l = new THREE.DirectionalLight(0xffffff, .9); l.position.set(4, 7, -5); S.add(l); this.K = new THREE.PerspectiveCamera(16, W / H, .5, 60); this.R = new THREE.WebGLRenderTarget(W, H); this.R.texture.encoding = render.outputEncoding; } this.R.setSize(W, H);
+    const G = s === 'elka' ? zrobElke() : this.buduj(s), K = this.K, d = G.userData.dl; G.visible = true; if (G.userData.mg) G.userData.mg.po.visible = G.userData.mg.wi.visible = false; /* świetlnych smug nie da się zapisać na przezroczystym zdjęciu */ this.S.add(G); const wy = s === 'heli' ? 1.6 : s === 'czolg' ? 1 : .62, o = s === 'heli' || s === 'czolg' ? 1.2 : 1; K.position.set(d * 1.75 * o, d * .62 * o + .5, -d * 2.05 * o); K.lookAt(0, wy, 0); const B = new Uint8Array(W * H * 4), c = plotno(W, H), g = c.getContext('2d'), I = g.createImageData(W, H), sh = render.shadowMap.autoUpdate, kc = new THREE.Color(), al = render.getClearAlpha(); render.getClearColor(kc);
     WYS.ustaw(0, 0); render.shadowMap.autoUpdate = false; render.setClearColor(0x000000, 0); render.setRenderTarget(this.R); render.clear(); render.render(this.S, K); render.readRenderTargetPixels(this.R, 0, 0, W, H, B); render.setRenderTarget(null); render.setClearColor(kc, al); render.shadowMap.autoUpdate = sh; this.S.remove(G); for (let y = 0; y < H; y++) I.data.set(B.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); g.putImageData(I, 0, 0); return c.toDataURL('image/png');
   },
   /* ---------- multiplayer: inni widzą, jakim autem jedziesz ---------- */

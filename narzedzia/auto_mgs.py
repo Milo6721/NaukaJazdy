@@ -52,12 +52,15 @@ def slowo(t, wys, gr, odst, poch=.16):
     for c in t: L, w = LIT[c]; g += [LineString([(x + a * wys + b * wys * poch, b * wys) for a, b in q]).buffer(gr / 2, cap_style='flat', join_style='round', quad_segs=2) for q in L]; x += w * wys + odst
     return shapely.union_all(g), x - odst
 def znakMgs(Z, zn, y, r, kolo, lop, tlo):
-    """okrągły znak marki: pierścień i trzy zakrzywione łopatki, które schodzą się w środku"""
+    """okrągły znak marki: pierścień i wirnik z trzema łopatami"""
     p = zPrzodu([(0, y)], zn, 2.9, True)[0]; n = A.grad(p[None], .02, False)[0]; n[2] = 0; n /= np.linalg.norm(n); u = np.cross([0, 1, 0], n); u /= np.linalg.norm(u); w = np.cross(n, u); f = lambda a, b, g: p + np.outer(a, u) + np.outer(b, w) + np.outer(np.asarray(g) + .002, n)
     wytlocz(Z, Point(0, 0).buffer(r, 10).difference(Point(0, 0).buffer(r * .88, 10)), f, kolo, .007); 
     if tlo is not None: wytlocz(Z, Point(0, 0).buffer(r * .88, 10), f, tlo, .002)
+    # trzy szerokie, zawinięte łopaty wirnika, takie same jak w znak() w js/mgs-auto.js
+    B = [[(-4, -10), (-40, -44), (-30, -92), (14, -97)], [(14, -97), (48, -96), (74, -76), (84, -50)], [(84, -50), (52, -66), (20, -58), (12, -32)], [(12, -32), (8, -20), (4, -14), (-4, -10)]]
+    t = np.linspace(0, 1, 8)[:-1, None]; q = np.vstack([(1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d for a, b, c, d in np.array(B, float)]) * [1, -1] * r / 116
     for i in range(3):
-        a0 = np.radians(90 + i * 120); t = np.linspace(0, 1, 9); a = a0 + (1 - t) * 1.05; q = np.column_stack([np.cos(a) * r * .90 * t, np.sin(a) * r * .90 * t]); sz = r * (.115 * (1 - t) + .035); d = np.gradient(q, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); m = np.column_stack([-d[:, 1], d[:, 0]]); wytlocz(Z, Polygon(np.vstack([q + m * sz[:, None], (q - m * sz[:, None])[::-1]])).buffer(0), f, lop, .006)
+        a = np.radians(-120 * i); wytlocz(Z, Polygon(q @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])).buffer(0), f, lop, .006)
 def naKlapie(z0, y0):
     """litery stoją na tylnej klapie, czyta się je z tyłu"""
     def f(u, v, g): u, v, g = map(np.asarray, (u, v, g)); p = zPrzodu(np.column_stack([z0 + u, y0 + v]), -1); return p + A.grad(p) * (g[:, None] + .001)
@@ -82,12 +85,12 @@ def dodatki(Z, c):
     for zz in (.30, .44, .58, .69): t = np.linspace(0, 1, 7); y = .600 - .30 * t - .09 * (zz / .7) ** 4 * (1 - t); X = zPrzodu(np.column_stack([np.full(7, zz), y]), -1, 2.9, True)[:, 0]; rura(Z, np.column_stack([X + .075, y, np.full(7, zz)]), .0065, 2, 6, (1, 8))
     # kamery zamiast lusterek: małe krople na słupkach
     p = bok([(.86, .955)])[0]; A.elipsoida(Z, p + [0, .004, .020], (.075, .014, .026), 2, n=14, m=8, ex=2.2)
-    znakMgs(Z, 1, .528, .082, 5, 5, None)
 def napisy(C, c):
     g1, s1 = slowo('VISION', .058, .0078, .044); g2, s2 = slowo('MGS', .058, .0078, .052); y = .868; o = .125
     g = lambda z0: (lambda u, v, h: naKlapie(z0, y)(np.asarray(u), v, h))
     wytlocz(C, shapely.segmentize(g1, .02), g(-o - s1), 2, .003); wytlocz(C, shapely.segmentize(g2, .02), g(o), 2, .003)
     znakMgs(C, -1, y + .028, .068, 2, 2, None)
+    znakMgs(C, 1, .578, .076, 5, 5, None)  # znaki są tutaj, bo druga połowa auta jest odbiciem pierwszej, a wirnik nie może się odbić
 
 
 def auto():
