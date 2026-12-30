@@ -154,7 +154,7 @@ Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut za
 
 Wsiąść można z każdej strony: postać sama obchodzi auto i podchodzi do drzwi kierowcy. Gdy nie da się do nich dojść, wsiada drzwiami pasażera.
 
-Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Czołg, helikopter, auto MGS, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
+Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Czołg, helikopter, auto MGS, auto Johnny'ego Englisha, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
 
 Każde auto, do którego wsiądziesz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
@@ -289,6 +289,21 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 - Klawisz **5**: przeskok o około 60 metrów do przodu, na pierwsze wolne miejsce.
 
 Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
+
+## Auto Johnny'ego Englisha
+
+Klasyczne ciemnoszare coupé z lat 70., tylko dla administratora, w „Twoje auta”. Najszybsze auto w grze: ponad 430 km/h, a z turbo 500 km/h. Kierowca ma ciemny garnitur, a w kabinie jest okrągły radar, który pokazuje auta dookoła.
+
+- **Spacja**: turbo, z rur wydechowych lecą płomienie.
+- Klawisz **1**: rakiety spod reflektorów w auto, na którym jest celownik.
+- Klawisz **2**: olej na drodze. Auta, które na niego wjadą, wpadają w poślizg.
+- Klawisz **3**: czas staje na 5 sekund, a Ty jedziesz dalej.
+- Klawisz **4**: disco. Z dachu wysuwa się kula, a przechodnie tańczą.
+- Klawisz **5**: katapulta. Wylatujesz przez dach i lądujesz na spadochronie, którym można kierować.
+- **Tunel świetlny**: gdy na dużej mapie wybierzesz miejsce i „Zacznij stąd”, auto leci tam prosto przez ciemny tunel ze światłami. Działa w Łodzi i w zwykłym mieście.
+- **Pistolet**: po wyjściu z auta (F) kierowca trzyma go w dłoni. **P** celuje w najbliższą osobę do 70 metrów, której nie zasłania budynek. Można przy tym chodzić. Drugie **P** to strzał: osoba przewraca się, leży i po chwili wstaje, a ludzie w pobliżu uciekają.
+
+Na telefonie są do tego przyciski na ekranie. Kod: `js/johnny.js` (jazda, moce, spadochron), `js/tunel.js` (tunel), `js/pistolet.js` (pistolet), a siatkę nadwozia robi `narzedzia/auta_sdf.py`.
 
 ## Panel administratora
 

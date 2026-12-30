@@ -208,12 +208,14 @@ def elipsoida(Z, c, r, kol, f=lambda p: p, n=20, m=12, ex=2.0):
     Z.dodaj(P, nn / (np.linalg.norm(nn, axis=1, keepdims=True) + 1e-12), kol, t)
 def wytlocz(Z, w, f, kol, gr):
     """płaski kształt (shapely) z grubością gr; f(u, v, g) daje punkt w aucie"""
+    # z przodu auta u i v są odbite: kształt odwraca się tak, żeby zawsze było go widać z zewnątrz
+    p = w.representative_point(); P = f(np.array([p.x, p.x + .004, p.x, p.x]), np.array([p.y, p.y, p.y + .004, p.y]), np.array([0, 0, 0, .004])); lustro = np.cross(P[1] - P[0], P[2] - P[0]) @ (P[3] - P[0]) < 0
     for q in getattr(w, 'geoms', [w]):
         tr = [g for g in shapely.constrained_delaunay_triangles(q).geoms]; v, t = [], []
         for g in tr: c = np.array(g.exterior.coords)[:3]; c = c if (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) > (c[1][1] - c[0][1]) * (c[2][0] - c[0][0]) else c[::-1]; t.append(len(v) + np.arange(3)); v += list(c)
-        v = np.array(v); Z.plaskie(f(v[:, 0], v[:, 1], np.full(len(v), gr)), t, kol)
+        v = np.array(v); t = np.array(t); Z.plaskie(f(v[:, 0], v[:, 1], np.full(len(v), gr)), t[:, ::-1] if lustro else t, kol)
         for r in [q.exterior, *q.interiors]:
-            c = np.array(r.coords); a, b = c[:-1], c[1:]; n = len(a); P = np.vstack([f(a[:, 0], a[:, 1], np.zeros(n)), f(b[:, 0], b[:, 1], np.zeros(n)), f(b[:, 0], b[:, 1], np.full(n, gr)), f(a[:, 0], a[:, 1], np.full(n, gr))]); i = np.arange(n); t = np.vstack([np.column_stack([i, i + n, i + 2 * n]), np.column_stack([i, i + 2 * n, i + 3 * n])]); t = t if r.is_ccw else t[:, ::-1]; Z.plaskie(P, t, kol)
+            c = np.array(r.coords); a, b = c[:-1], c[1:]; n = len(a); P = np.vstack([f(a[:, 0], a[:, 1], np.zeros(n)), f(b[:, 0], b[:, 1], np.zeros(n)), f(b[:, 0], b[:, 1], np.full(n, gr)), f(a[:, 0], a[:, 1], np.full(n, gr))]); i = np.arange(n); t = np.vstack([np.column_stack([i, i + n, i + 2 * n]), np.column_stack([i, i + 2 * n, i + 3 * n])]); t = t if r.is_ccw != lustro else t[:, ::-1]; Z.plaskie(P, t, kol)
 
 def dodatki(Z):
     lin = lambda *p, n=10: krzywa(p, n)

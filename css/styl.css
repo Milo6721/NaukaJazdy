@@ -652,3 +652,21 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 @media (max-width:700px) and (orientation:portrait){.mk-w{grid-template-columns:1fr;gap:10px}.mk-auto{aspect-ratio:auto;height:min(33vh,280px)}.mk-auto img{width:98%}.mk-krag{height:100%}.mk-krag.dwa{height:84%}#mkod{background:radial-gradient(circle at 50% 24%,#12304c,#081320 46%,#04080d)}}
 @media (max-height:520px){.mk-auto{aspect-ratio:auto;height:min(82vh,340px)}.mk-kod{gap:5px}.mk-kod h2{font-size:23px}.mk-kod p{font-size:14px;min-height:21px}.mk-pola{margin:0 0 3px}.mk-pola i{width:16px;height:16px}.mk-kl{grid-template-columns:repeat(3,56px);gap:6px 16px}.mk-kl button{width:56px;height:56px;font-size:23px}.mk-kl .mk-s{font-size:16px}.mk-w{grid-template-columns:minmax(0,1.2fr) 210px}}
 @media (prefers-reduced-motion:reduce){#mkod,.mk-krag,#mkod.zle .mk-pola{animation:none}.mk-auto img{transition:none}}
+
+/* tunel świetlny auta Johnny'ego: nazwa ulicy, metry do końca i biały blask */
+#tunel{position:fixed;inset:0;z-index:30;pointer-events:none}
+#tunel[hidden]{display:none}
+#tunel p{position:absolute;left:max(28px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));margin:0;color:#fff;font-family:'Barlow Semi Condensed',Arial,sans-serif;text-shadow:0 0 18px #000,0 1px 3px #000}
+#tunel p:has(b:empty){visibility:hidden}
+#tunel span,#tunel b,#tunel strong{display:block}
+#tunel span{font-size:15px;opacity:.75}
+#tunel b{font-size:clamp(22px,3.4vw,34px);line-height:1.15}
+#tunel strong{font-size:clamp(34px,6vw,60px);line-height:1.05;font-variant-numeric:tabular-nums}
+#tu-blask{position:absolute;inset:0;background:#fff;opacity:0}
+#hud.w-tunelu{visibility:hidden}
+#hud.w-tunelu *{visibility:hidden!important}
+
+/* pistolet Johnny'ego: przycisk na telefonie */
+#d-pist{display:none}
+#hud.zpistoletem #d-pist{display:block;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(288px,calc(env(safe-area-inset-bottom) + 288px));width:100px;height:70px;background:#b3261ee0;color:#fff;font-size:18px}
+@media (max-height:520px) and (orientation:landscape){#hud.zpistoletem #d-pist{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px;right:calc(max(14px,env(safe-area-inset-right)) + 110px)}}

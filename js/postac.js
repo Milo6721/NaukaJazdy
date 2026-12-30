@@ -59,11 +59,11 @@ class Bohater {
     this.q = new Float32Array(this.RK.length * 4); this.h = [0, 0, 0];
   }
   /* siatki jednego stroju; p to początek nazw w zasobach. Garnitur nie ma własnej twarzy, więc bierze zwykłą */
-  ubierz(n, p) {
-    const q = this.W.geo[p + 'skora'] ? p : '', l = [], d = (g, m, c, r, z) => { const s = this.daj(z + g, z + m, c); if (r) s.renderOrder = r; l.push(s); }; d('skora', 'skora', 1, 0, q); d('ubr', 'ubr', 1, 0, p); d('buty', 'buty', 1, 0, p); d('wlosy', 'wlosy', 1, 0, q); d('wlosy', 'wlosy2', 0, 2, q); d('brwi', 'brwi', 0, 1, q); d('rzesy', 'rzesy', 0, 3, q); d('oczy', 'oczy', 0, 0, q); { const s = this.daj(q + 'oczy', 'lza'); s.renderOrder = 2; l.push(s); } (this.str || (this.str = {}))[n] = l;
+  ubierz(n, p, tw) {
+    const q = tw || (this.W.geo[p + 'skora'] ? p : ''), l = [], d = (g, m, c, r, z) => { const s = this.daj(z + g, z + m, c); if (r) s.renderOrder = r; l.push(s); }; d('skora', 'skora', 1, 0, q); d('ubr', 'ubr', 1, 0, p); d('buty', 'buty', 1, 0, p); d('wlosy', 'wlosy', 1, 0, q); d('wlosy', 'wlosy2', 0, 2, q); d('brwi', 'brwi', 0, 1, q); d('rzesy', 'rzesy', 0, 3, q); d('oczy', 'oczy', 0, 0, q); { const s = this.daj(q + 'oczy', 'lza'); s.renderOrder = 2; l.push(s); } (this.str || (this.str = {}))[n] = l;
   }
   /* 'garnitur', 'bean' albo zwykłe ubranie; strój wczytuje się przy pierwszym użyciu */
-  async stroj(n) { n = STROJE_P[n] ? n : 'zwykly'; this.chce = n; if (!this.str[n]) { await wczytajStroj(n); if (!this.str[n]) this.ubierz(n, n); } for (const k in this.str) for (const m of this.str[k]) m.visible = k === this.chce; }
+  async stroj(n) { n = STROJE_P[n] || n === 'johnny' ? n : 'zwykly'; this.chce = n; if (!this.str[n]) { /* Johnny ma ciemny garnitur, a twarz tę samą co Mr. Bean */ if (n === 'johnny') { await Promise.all([wczytajStroj('garnitur'), wczytajStroj('bean')]); if (!this.str[n]) this.ubierz(n, 'garnitur', 'bean'); } else { await wczytajStroj(n); if (!this.str[n]) this.ubierz(n, n); } } for (const k in this.str) for (const m of this.str[k]) m.visible = k === this.chce; }
   /* osie zginania palców wynikają z ułożenia dłoni */
   palce() {
     const W = this.W, p = n => { const k = W.D.kosci[W.nr[n]]; return new THREE.Vector3(k[2], k[3], k[4]); }, og = n => new THREE.Vector3(...W.D.ogony[W.nr[n]]); this.F = {};

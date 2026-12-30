@@ -61,8 +61,10 @@ const duzaMapa = {
   },
   prowadz() { const j = this.pkt && this.pkt.jazda; if (!j) return; const ul = this.pkt.o.u.nazwa; gra.celP = j.cel; gra.trasa = j.t; gra.podp = {}; ustawZnacznik(j.cel.x, j.cel.z, j.cel.k, 11, 2.5); this.zamknij(() => ui.komunikat(['Prowadzę: ' + ul, metry(j.d) + '. Cel zmienisz na dużej mapie.'], 'ok', 4500)); },
   zacznijStad() {
-    const p = this.pkt && this.pkt.start; if (!p) return; const ul = p.o.u.nazwa, L = gra.lekcja; gracz.ustaw(p.x, p.z, p.k); gracz.v = 0; gracz.kier = 0; gracz.wys = 0; if (gracz.wsteczny) gracz.wsteczny = false; _wg = null; ruch.graczPas = null; sedzia.wlot = null;
-    uruchomRuch(L.ruch, L.piesi, { karetka: L.karetka, rowery: L.rowery }); ustawNaPasie(); ruch.graczPas = pasGracza(); przeliczTrase(); this.v0 = null; this.lec(gracz.x, gracz.z, 1.6); this.zamknij(() => ui.komunikat('Zaczynasz z ulicy: ' + ul + '.', 'ok'));
+    const p = this.pkt && this.pkt.start; if (!p) return; const ul = p.o.u.nazwa, L = gra.lekcja, d0 = Math.hypot(p.x - gracz.x, p.z - gracz.z), postaw = () => { gracz.ustaw(p.x, p.z, p.k); gracz.v = 0; gracz.kier = 0; gracz.wys = 0; if (gracz.wsteczny) gracz.wsteczny = false; _wg = null; ruch.graczPas = null; sedzia.wlot = null;
+    uruchomRuch(L.ruch, L.piesi, { karetka: L.karetka, rowery: L.rowery }); ustawNaPasie(); ruch.graczPas = pasGracza(); przeliczTrase(); }, powiedz = () => ui.komunikat('Zaczynasz z ulicy: ' + ul + '.', 'ok');
+    /* autem Johnny'ego leci się tam tunelem świetlnym */
+    if (tunel.mozna()) { this.v0 = null; this.zamknij(() => tunel.lec(ul, d0, null, () => { postaw(); wznow(); kamera.userData.nowa = true; powiedz(); })); return; } postaw(); this.v0 = null; this.lec(gracz.x, gracz.z, 1.6); this.zamknij(powiedz);
   },
   usun() { usunCel(); this.pkt = null; this.opis(); },
   /* lista ulic: druga droga do wyboru celu, wygodna na telefonie i z klawiatury */

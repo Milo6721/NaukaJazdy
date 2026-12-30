@@ -30,7 +30,7 @@ const GESTY = {
 /* płynnie wchodzi w gest i z niego wychodzi; gest trzeba podawać co klatkę */
 function gestykuluj(o, q, dt) {
   const c = o.gest || ''; o.gest = ''; if (c && c !== o.gTyp && (o.gw || 0) < .04) { o.gTyp = c; o.gw = 0; } const szyb = o.gTyp === 'zaslania' ? 6.5 : 2.8; o.gw = kl((o.gw || 0) + (c && c === o.gTyp ? 1 : -1) * dt * szyb, 0, 1); if (!o.gw) { o.gTyp = c || o.gTyp; return; }
-  const w = o.gw * o.gw * (3 - 2 * o.gw), G = GESTY[o.gTyp](ruch.t + o.t0); for (const i in G) q[i] = lerp(q[i], G[i], w);
+  const w = o.gw * o.gw * (3 - 2 * o.gw), G = GESTY[o.gTyp](ruch.t + o.t0, o); for (const i in G) q[i] = lerp(q[i], G[i], w);
 }
 /* utykanie po upadku */
 function utykaj(o, q, faza, dt) { o.kul = Math.max(0, o.kul - dt); const w = Math.min(1, o.kul * .5) * o.ruch, i = PZ.nP; q[i] *= lerp(1, .5, w); q[i + 3] *= lerp(1, .4, w); q[2] -= .07 * w; q[3] += .1 * w * Math.cos(faza / o.p.wys); q[8] -= .06 * w; }

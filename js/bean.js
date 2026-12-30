@@ -93,7 +93,7 @@ const bean = {
   },
   /* ---- strzały ---- */
   punkt(x, y, z) { const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k); return { x: g.x + c * x - s * z, y: (g.wys || 0) + y + x * Math.tan(g.pochyl || 0), z: g.z + s * x + c * z }; },
-  gotowe() { return (gracz.bean || gracz.mgs) && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie; },
+  gotowe() { return (gracz.bean || gracz.mgs || gracz.johnny) && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie; },
   strzal(n) { if (!this.gotowe()) return false; if (n === 3) return this.skok(); if (n === 1) { if (this.prze > 0 || this.lampC > .01 && this.rakT > 0) return false; this.prze = 1.1; this.lampC = 1; this.rakT = .16; dzwiek.stuk(.12); return true; } if (this.przB > 0 || this.bombaT >= 0) return false; this.przB = 3; this.bombaT = 0; this.lidC = 1; dzwiek.stuk(.2); return true; },
   /* odrzut: chmura dymu podrzuca auto i pcha je do przodu, tak że przelatuje nad cudzym autem */
   y: 0, vy: 0, przS: 0, skokT: -1, wisi: 0,
@@ -112,7 +112,7 @@ const bean = {
     this.y = y; const n = kl(this.vy * .013, -.09, .13) * kl(y, 0, 1); pancer.dy += y; pancer.dn += n; g.wys = (g.wys || 0) + y; g.pochyl = (g.pochyl || 0) + n;
   },
   rakiety() {
-    const D = beanAuta.lampy.bean, T = this.namierz(), z2 = v => Math.round(v * 100) / 100, V = Math.max(0, gracz.v); this.cel = T; for (const s of [-1, 1]) {
+    const D = gracz.johnny ? johnny.LAMPY : beanAuta.lampy.bean, T = this.namierz(), z2 = v => Math.round(v * 100) / 100, V = Math.max(0, gracz.v); this.cel = T; for (const s of [-1, 1]) {
       const P = this.punkt(D.x + .25, D.y, s * D.z); Object.assign(P, { heli: true, bean: true, moj: true, t: 0, k: gracz.k + s * .16, vh: 26 + V, vy: 1.6, g: .01, cel: T, m: dzialo.model() }); P.m.scale.setScalar(.45); if (s < 0) { dzialo.nr = dzialo.nr % 9999 + 1; P.nr = dzialo.nr; dzialo.ost = [P.nr, Math.round(razem.teraz()), z2(P.x), z2(P.y), z2(P.z), Math.round(Math.atan2(T.z - P.z, T.x - P.x) * 1e4) / 1e4, z2((T.y - P.y) / Math.max(4, T.d) * 60), 0, 0, 0, 0, 0]; heli.ostV = 60; } else P.nr = -1; P.m.position.set(P.x, P.y, P.z); dzialo.pociski.push(P); heli.blysk(P, s < 0 ? .9 : .5); }
     gra.wstrzas = Math.max(gra.wstrzas || 0, .28);
   },
@@ -139,7 +139,7 @@ const bean = {
   },
   /* ---- co krok ruchu ---- */
   krok(dt) {
-    fikolki.krok(dt); for (const p of [...dzialo.wraki]) if (p.napT > 0 && (p.napT -= dt) <= 0) this.odbuduj(p); if (!gracz.bean) { if (this.C && !gracz.mgs) this.C.visible = false; return; }
+    fikolki.krok(dt); for (const p of [...dzialo.wraki]) if (p.napT > 0 && (p.napT -= dt) <= 0) this.odbuduj(p); if (!gracz.bean) { if (this.C && !gracz.mgs && !gracz.johnny) this.C.visible = false; return; }
     this.prze -= dt; this.przB -= dt; if (sciana.S) { this.przS -= dt; sciana.krok(dt); } else { sciana.czolgi(); this.lot(dt); } this.prowadz(dt); if (this.rakT > 0 && (this.rakT -= dt) <= 0) { if (this.gotowe()) this.rakiety(); this.lampZ = .55; } if (this.lampZ > 0 && (this.lampZ -= dt) <= 0) this.lampC = 0;
     if (this.bombaT >= 0) { const a = this.bombaT; this.bombaT += dt; if (a < .5 && this.bombaT >= .5) { if (this.gotowe()) this.bomba(); this.pusta = true; } if (this.bombaT > 1.25) this.lidC = 0; if (this.bombaT > 2) { this.bombaT = -1; this.pusta = false; } }
     this.lid += kl(this.lidC - this.lid, -dt * 2.6, dt * 4.2); this.lamp += kl(this.lampC - this.lamp, -dt * 4, dt * 9);

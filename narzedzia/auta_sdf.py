@@ -333,6 +333,65 @@ AUTA['mustang'] = lambda: Auto(
     slupki=[((.36, .962), (.315, 1.120), .016), ((-.505, .978), (-.535, 1.275), .018)], klamki=[(-.36, .860)], lusterko=(.535, 1.015, .985), wydech=[(.560, .285, .040), (.465, .285, .040)], dod=mus_dodatki, napisy=mus_napisy)
 
 
+# ====================================================================== angielskie coupé z lat 70. (Aston Martin V8 Vantage)
+def _as(l):
+    """punkty zmierzone na zdjęciu z boku: x od środka, y od jezdni; końce auta są tam trochę ściśnięte przez perspektywę"""
+    f = lambda x: x + .08 + (.18 * (x - 1.7) if x > 1.7 else .10 * (x + 1.7) if x < -1.7 else 0); return [(f(q[0]), q[1] * 1.045) + tuple(q[2:]) for q in l]
+A_KR = K([(-.3, .688, 1), (.27, .686), (.345, .662), (.395, .636), (.485, .628), (.520, .592), (.497, .545), (.430, .518), (.33, .508), (-.3, .506, 1)], 8)
+A_DOL = K([(-.3, .372, 1), (.46, .372), (.50, .345), (.47, .292), (-.3, .288, 1)], 6)
+A_WL = K(_as([(.655, .690, 1), (.99, .694), (1.030, .672), (1.000, .612, 1), (.665, .606), (.632, .632)]), 7)
+A_L = (1, 24, (2.12, .640, .672)); A_REFL = np.array(Point(0, 0).buffer(.094, 12).exterior.coords)[:-1]
+A_TYL = [K([(.395 + .118 * i, .700, 1), (.503 + .118 * i, .700, 1), (.503 + .118 * i, .600, 1), (.395 + .118 * i, .600, 1)], 3) for i in range(3)]
+def ast_zderzak(Z, zn, z0, x1, y):
+    """chromowany zderzak: od środka auta po łuku na bok"""
+    a = zPrzodu(np.column_stack([np.linspace(z0, .80, 14), np.full(14, y)]), zn, 2.9, True); xs = np.linspace(a[-1, 0] - .05 * zn, x1, 10); b = bok(np.column_stack([xs, np.full(10, y)])); p = np.vstack([a[:-1], b]); n = A.grad(p, .006, False); n[:, 1] = 0; q = p + n * .030
+    q = np.column_stack([gaussian_filter(q[:, 0], 1.0, mode='nearest'), q[:, 1], gaussian_filter(q[:, 2], 1.0, mode='nearest')]); r = np.full(len(q), .036); r[-3:] = (.032, .024, .012); rura(Z, q, r, 6, 12, (.62, 1.0)); rura(Z, q + n * .012, r * .30, 9, 6, (.8, .8))
+def ast_dodatki(Z, c):
+    # atrapa: chromowana ramka w znanym kształcie, poziome listwy i dwa okrągłe światła
+    ramka(Z, A_KR, 1, .020, .012, 6); zebra(Z, A_KR, np.linspace(.528, .668, 7), .0052, 9, .018, (1.6, .7), 14); ramka(Z, A_DOL, 1, .009, .003, 2); zebra(Z, A_DOL, (.31, .33, .35), .006, 2, .014)
+    for z in (.250,): X = zPrzodu([(z, .595)], 1, 2.9, True)[0, 0]; krazek(Z, [X - .004, .595, z], [1, 0, .04], .066, 6, .010, 32, .057); krazek(Z, [X - .010, .595, z], [1, 0, .04], .058, 12, .010, 32); krazek(Z, [X, .595, z], [1, 0, .04], .017, 6, .0035, 18)
+    # okrągły reflektor w chromowanym pierścieniu
+    C, U, N = c.kat(*A_L); f = c.naLampie(*A_L); p0 = f(np.zeros(1), np.zeros(1), np.zeros(1))[0]; V = np.array([0, 1, 0.]); os3 = lambda r, d: (lambda q: q[:, :1] * N * d + q[:, 1:2] * V * r + q[:, 2:] * U * r)
+    elipsoida(Z, p0 - N * .006, (1, 1, 1), 12, os3(.087, .024), 28, 14); elipsoida(Z, p0 + N * .012, (1, 1, 1), 6, os3(.016, .009), 12, 8)
+    for u in np.linspace(-.066, .066, 9): h = np.sqrt(.080 ** 2 - u * u); t = np.linspace(-h, h, 9); rura(Z, p0 - N * .006 + np.outer(np.sqrt(np.maximum(0, 1 - (t * t + u * u) / .087 ** 2)) * .0243, N) + U * u + np.outer(t, V), .0010, 9, 4)
+    a = np.linspace(0, 2 * np.pi, 41); rura(Z, p0 - N * .010 + np.outer(np.sin(a) * .094, V) + np.outer(np.cos(a) * .094, U), .0135, 6, 10, (1, 1), False)
+    ast_zderzak(Z, 1, .40, 1.93, .480); ast_zderzak(Z, -1, -.02, -1.83, .480)
+    # kierunkowskazy pod zderzakiem i na błotnikach
+    wytlocz(Z, shapely.box(.50, .395, .68, .435).buffer(.006), lambda u, v, g: (lambda p: p + A.grad(p) * (np.asarray(g)[:, None] + .001))(zPrzodu(np.column_stack([u, v]))), 13, .006)
+    p = bok(_as([(1.86, .650)]))[0]; elipsoida(Z, p, (.044, .021, .010), 13, n=16, m=6)
+    # wlot za przednim kołem z chromowaną strzałą
+    q = np.array(Polygon(A_WL).exterior.coords)[:-1]; wstega(Z, bok(q), .009, .004, 2, True); b = bok(_as([(x, .652) for x in np.linspace(.60, 1.04, 9)])); rura(Z, b + [0, 0, .004], np.r_[.004, np.full(7, .0095), .004], 6, 8, (.6, 1))
+    # chrom: próg, słupki szyb, rynienka nad drzwiami, podszybie
+    wstega(Z, bok(_as([(x, .296) for x in np.linspace(.90, -.84, 24)])), .026, .007, 6); wstega(Z, bok(_as([(x, .222) for x in np.linspace(.86, -.83, 24)])), .014, .005, 9)
+    for a, b, w in [((-.745, .868), (-.765, 1.135), .050), ((-.085, .862), (-.045, 1.150), .020)]: t = np.linspace(0, 1, 12)[:, None]; P = np.array(_as([a, b])); wstega(Z, bok(P[0] * (1 - t) + P[1] * t), w, .005, 6)
+    # listwa szyby przedniej i tylnej, wycieraczki
+    for S, zn in ((c.szP, 1), (c.szT, -1)): r = np.array(Polygon(S).buffer(.006).exterior.coords)[:-1:2]; r = r[(r[:, 0] > -.02) & ((r[:, 1] > 1.0) | (r[:, 0] > .43))]; r = r[np.argsort(np.arctan2(r[:, 1] - r[:, 1].mean(), r[:, 0] + .1))]; wstega(Z, zPrzodu(r, zn, 2.75), .014, .004, 6)
+    # tył: trzy pola lamp w chromowanej ramce i kaczy ogon
+    a, b = A_TYL[0], A_TYL[2]; r = np.array(shapely.segmentize(shapely.box(a[:, 0].min() - .012, .588, b[:, 0].max() + .012, .712), .04).exterior.coords)[:-1]; wstega(Z, zPrzodu(r, -1, 2.75), .010, .005, 6, True)
+    for q in A_TYL[:2]: x = q[:, 0].max() + .005; wstega(Z, zPrzodu([(x, y) for y in np.linspace(.60, .70, 5)], -1, 2.75), .008, .004, 2)
+    # znaczek ze skrzydłami: prosty, własny
+    for zn, y in ((1, .742), (-1, .842)):
+        z = np.linspace(.0, .105, 6); X = zPrzodu(np.column_stack([z, np.full(6, y)]), zn, 2.9, True); n = A.grad(X, .006, False); rura(Z, X + n * .004, np.linspace(.012, .004, 6), 6, 8, (1.0, .7))
+def ast_napisy(C, c): napisz(C, 'V8', .30, .745, .040, 6, -1, weight='bold', style='italic')
+AUTA['aston'] = lambda: Auto(
+    osP=1.440, osT=-1.170, R=.345, L=2.255, W=.872, dol=.232, prog=.0, warga=.012, luk=.044, nadkola=0, ramka=6, klamkaK=6, wciecie=.57, wy=skalaY(.86),
+    DOL=K(_as([(1.93, .215), (2.005, .235), (2.030, .34), (2.045, .47), (2.075, .60), (2.090, .675), (2.060, .715), (1.95, .768), (1.75, .820), (1.45, .858), (1.1, .876), (.6, .882), (0, .886), (-.7, .892), (-1.2, .892), (-1.6, .872), (-1.95, .845), (-2.14, .826), (-2.225, .805), (-2.235, .775), (-2.215, .70), (-2.215, .60), (-2.235, .50), (-2.215, .38), (-2.13, .285), (-1.95, .235, 1), (1.8, .205, 1)])),
+    GORA=K(_as([(.80, .80, 1), (.66, .885), (.42, 1.035), (.18, 1.180), (.03, 1.242), (-.14, 1.268), (-.36, 1.271), (-.60, 1.250), (-.85, 1.205), (-1.12, 1.135), (-1.42, 1.040), (-1.72, .944), (-1.95, .880), (-2.08, .846, 1), (-1.95, .76, 1), (.75, .76, 1)])),
+    gw=([-2.3, -1.9, -1.5, -1.0, -.4, .3, .9], [.60, .660, .705, .738, .752, .742, .69]), poch=.56, pasG=.92,
+    zP=(.070, 1.35, 1.3), zT=(.085, 1.30, 1.25), bP=(.044, .46, .60, .27), bT=(.056, .52, .60, .28), pP=(.17, 3.0, .03), pT=(.10, 3.2, .015), rP=(.5, 1.8), rT=(-.8, -1.9), kr=.095,
+    prz=lambda x, y: .010 * ss(.775, .800, y - .012 * x) * ss(1.9, 1.2, x) * ss(-2.1, -1.5, x) - .016 * gs(y, .46, .10) * ss(.95, .55, x) * ss(-.80, -.55, x),
+    maska=lambda x, z: .058 * ss(1.86, 1.44, x) * ss(.430, .270, z) + .016 * ss(.50, .66, z) * ss(2.05, 1.6, x) * ss(.4, .9, x) + .042 * ss(-1.84, -2.20, x) ** 1.4 * ss(.92, .74, z),
+    OKNO=K(_as([(.425, .872, 1), (.1, .868), (-.4, .870), (-.8, .876), (-1.06, .892), (-1.145, .925), (-1.165, .982), (-1.115, 1.042), (-.95, 1.094), (-.70, 1.138), (-.40, 1.162), (-.15, 1.164), (-.03, 1.138), (.16, 1.030), (.32, .932)])),
+    szP=K([(-.3, .992, 1), (.29, .990), (.40, .950), (.56, .934), (.645, .955), (.630, 1.02), (.585, 1.12), (.530, 1.215), (.47, 1.245), (.3, 1.258), (-.3, 1.262, 1)], 8),
+    szT=K([(-.3, 1.010, 1), (.36, 1.012), (.470, 1.026), (.510, 1.060), (.500, 1.12), (.470, 1.185), (.41, 1.212), (-.3, 1.220, 1)], 8), szTx=.95,
+    wneki=[(Pole(A.mniej(A_KR, .008), .004), 2.105, 1), (Pole(A.mniej(A_DOL, .006), .004), 2.055, 1)],
+    obszary=[lambda s: s.lampa(*A_L, A_REFL, 3)] + [(wT(A_TYL[2], 1.9), 13), (wT(A_TYL[1], 1.9), 4), (wT(A_TYL[0], 1.9), 5), (lambda p: np.maximum(sd(A_WL, p[:, 0], p[:, 1]), .5 - p[:, 2]), 2), (wT(K([(-.3, .43, 1), (.55, .43), (.64, .34), (.66, .20, 1), (-.3, .20, 1)], 6), 1.8), 7), (lambda p: np.maximum(np.maximum(np.abs(p[:, 1] - .272) - .026, np.abs(p[:, 0] - .10) - .87), .6 - p[:, 2]), 7)],
+    szczeliny=[(_as([(.440, .862), (.445, .76), (.452, .62), (.455, .46), (.44, .318)]), .0048), (_as([(-.775, .872), (-.785, .78), (-.765, .64), (-.72, .50), (-.665, .400), (-.64, .318)]), .0048)],
+    gorne=[([(.83, .690), (1.20, .690), (1.55, .672), (1.86, .610), (2.02, .505), (2.095, .36), (2.120, .18), (2.126, 0)], .0052), ([(-1.72, .560), (-1.98, .585), (-2.16, .600)], .0045)],
+    tylne=[([(.600, .872), (.600, .79), (.585, .735), (.40, .725), (0, .722)], .0045)],
+    slupki=[], klamki=_as([(-.665, .782)]), lusterko=(.47, .965, .945), wydech=[(.555, .275, .034), (.470, .275, .034)], dod=ast_dodatki, napisy=ast_napisy)
+
+
 # ====================================================================== zapis
 def pak(Z):
     v, n, k, t = np.vstack(Z.v), np.vstack(Z.n), np.concatenate(Z.k), np.vstack(Z.t)

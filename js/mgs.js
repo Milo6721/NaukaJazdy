@@ -37,7 +37,7 @@ const lewitacja = {
 
 const K_MGS = [.35, .72, 1];
 const mgs = {
-  X: -.10, Y: -.10, bat: 1, ch: [0, 0, 0, 0, 0, 0], tr: [0, 0, 0, 0, 0, 0], y: 0, vy: 0, lotT: -1, bokV: 0, klT: 0, stoi: 0, sprint: false, laduje: false, n: 0, salwa: [], pr: [], mowil: {},
+  MOCE: MGS_MOCE, X: -.10, Y: -.10, bat: 1, ch: [0, 0, 0, 0, 0, 0], tr: [0, 0, 0, 0, 0, 0], y: 0, vy: 0, lotT: -1, bokV: 0, klT: 0, stoi: 0, sprint: false, laduje: false, n: 0, salwa: [], pr: [], mowil: {},
   moze() { const L = gra.lekcja; return !!(zapis.ust.mgs && mgsKod.jest()) && !heli.moze() && !pancer.moze() && !prywatne.moze() && !bean.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
   model() {
     if (this.G) return this.G; const G = this.G = zrobAuto('mgs', MGS_KOL), U = G.userData, A = gracz.zwykle.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = A[k]; const c = U.nadwozie; c.geometry = c.geometry.clone(); c.geometry.userData = {}; G.visible = false; scena.add(G); return G;
@@ -160,7 +160,7 @@ const mgs = {
       const d = []; const wn = new Set(); U.wnetrze.traverse(o => wn.add(o)); R.wnetrze.traverse(o => wn.add(o)); const kola = new Set(U.kola.map(w => w.k)); G.traverse(o => { if (!o.isMesh || wn.has(o)) return; if (o === U.nadwozie || kola.has(o)) { d.push([o, o.material, o.castShadow]); o.material = this.mD; o.castShadow = false; } else d.push([o, null, o.visible]); }); this.dL = d; } else { for (const [o, m, w] of this.dL) if (m) { o.material = m; o.castShadow = w; } else o.visible = w; this.dL = null; R.wnetrze.visible = true; }
   },
   klatka(dt) {
-    const g = gracz, H = ui.$('hud'), jest = !!g.mgs && !g.pieszo; if (this.hudB !== jest) { this.hudB = jest; H.classList.toggle('mgs', jest); ui.$('m-moce').hidden = !jest; } for (const P of this.pr) if (P.t < 1) { P.t = Math.min(1, P.t + dt / P.T); const e = 1 - (1 - P.t) ** 2.2, r = lerp(1, P.r, e); P.m.scale.set(r, 1, r); P.m.material.opacity = (1 - P.t) ** 1.2; if (P.t >= 1) P.m.visible = false; }
+    const g = gracz, jest = g.pieszo ? '' : g.mgs ? 'mgs' : g.johnny ? 'johnny' : ''; if (this.hudB !== jest) this.pasek(jest); for (const P of this.pr) if (P.t < 1) { P.t = Math.min(1, P.t + dt / P.T); const e = 1 - (1 - P.t) ** 2.2, r = lerp(1, P.r, e); P.m.scale.set(r, 1, r); P.m.material.opacity = (1 - P.t) ** 1.2; if (P.t >= 1) P.m.visible = false; }
     if (!g.mgs) return; this.n++; if (this.skokKam) { this.skokKam = 0; kamera.userData.nowa = true; } const G = this.G, U = G.userData, R = U.mg, A = pieszo.A && g.pieszo; /* gdy kierowca wysiada, auto zaczyna się ładować */ if (A) { this.sprint = false; this.laduje = this.bat < 1; if (dt) this.bat = Math.min(1, this.bat + dt * .06); }
     const V = g.pieszo ? 0 : g.v, wl = this.lotT >= 0 && !this.koniecL; mgsAuto.anim(G, dt, { v: Math.max(Math.abs(V), Math.abs(this.bokV)), ham: !g.pieszo && g.ham > .12 && Math.abs(V) > .8, sprint: this.sprint, laduje: this.laduje, klapy: this.klT > 0, kab: gra.kamera === 'kabina' && !g.pieszo });
     /* koła: tylne skręcają odwrotnie, przy jeździe bokiem wszystkie stają w poprzek, a w locie kładą się poziomo */
@@ -173,10 +173,12 @@ const mgs = {
     bean.celownik(dt); this.hudM();
   },
   /* małe cyfry mocy obok licznika */
+  /* ten sam pasek mocy ma auto MGS i auto Johnny'ego */
+  pasek(k) { this.hudB = k; const H = ui.$('hud'), P = ui.$('m-moce'); H.classList.toggle('mgs', !!k); P.classList.toggle('johnny', k === 'johnny'); P.hidden = !k; if (k) for (const b of P.querySelectorAll('button')) { b.dataset.s = ''; b.lastChild.textContent = (k === 'mgs' ? MGS_MOCE : JOHNNY_MOCE)[+b.dataset.m][0]; } ui.$('m-bat').dataset.w = ''; },
   hudM() {
-    if (this.n % 4) return; const E = this.hE || (this.hE = [...document.querySelectorAll('#m-moce button')]); for (const b of E) { const i = +b.dataset.m, u = this.ch[i] > 0 ? 1 - this.ch[i] / MGS_MOCE[i][2] : 1, s = (this.tr[i] > 0 ? 'w' : u < 1 ? 'c' : 'g') + Math.round(u * 20); if (b.dataset.s === s) continue; b.dataset.s = s; b.className = this.tr[i] > 0 ? 'wl' : u < 1 ? 'czeka' : ''; b.style.setProperty('--u', Math.round(u * 100) + '%'); } const B = this.hB || (this.hB = ui.$('m-bat')), w = Math.round(this.bat * 100); if (B.dataset.w !== '' + w + this.laduje) { B.dataset.w = '' + w + this.laduje; B.firstChild.style.width = w + '%'; B.className = this.laduje ? 'lad' : w < 15 ? 'malo' : ''; B.setAttribute('aria-label', 'Bateria ' + w + '%'); }
+    if (this.n % 4) return; const E = this.hE || (this.hE = [...document.querySelectorAll('#m-moce button')]); for (const b of E) { const i = +b.dataset.m, u = this.ch[i] > 0 ? 1 - this.ch[i] / this.MOCE[i][2] : 1, s = (this.tr[i] > 0 ? 'w' : u < 1 ? 'c' : 'g') + Math.round(u * 20); if (b.dataset.s === s) continue; b.dataset.s = s; b.className = this.tr[i] > 0 ? 'wl' : u < 1 ? 'czeka' : ''; b.style.setProperty('--u', Math.round(u * 100) + '%'); } const B = this.hB || (this.hB = ui.$('m-bat')), w = Math.round(this.bat * 100); if (B.dataset.w !== '' + w + this.laduje) { B.dataset.w = '' + w + this.laduje; B.firstChild.style.width = w + '%'; B.className = this.laduje ? 'lad' : w < 15 ? 'malo' : ''; B.setAttribute('aria-label', 'Bateria ' + w + '%'); }
   },
   zeruj() { this.ch.fill(0); this.tr.fill(0); this.laduj(); this.klT = this.stoi = 0; this.sprint = this.laduje = false; this.salwa = []; this.pop = this.poz = 0; if (this.G) this.duch(false); },
   czysc() { lewitacja.czysc(); this.zeruj(); this.bat = 1; for (const P of this.pr) { P.t = 1; P.m.visible = false; } }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && gracz && gracz.mgs) mgs.moc(+b.dataset.m); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && gracz) (gracz.johnny ? johnny : mgs).moc(+b.dataset.m); });

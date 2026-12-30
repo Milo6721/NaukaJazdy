@@ -15,6 +15,7 @@
 
 <div id="ladowanie" role="status"><div class="l-srodek"><div class="l-znak"><span>L</span></div><p id="l-tekst">wczytywanie</p><div class="l-pas"><i id="l-pasek"></i></div></div></div>
 
+<div id="tunel" hidden><p><span>Tunel świetlny</span><b id="tu-ul"></b><strong id="tu-km"></strong></p><i id="tu-blask"></i></div>
 <div id="hud" hidden>
   <div id="h-gora"><span id="h-pkt"></span><button id="b-mapa" type="button" data-a="planOtworz" aria-label="Duża mapa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg></button><button id="b-pauza" type="button" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
   <p id="wina" class="uwaga" role="status" hidden></p><p id="kara" class="uwaga" role="status" hidden></p>
@@ -33,7 +34,7 @@
     <button type="button" id="d-recz" data-d="recz">Ręczny</button>
     <div id="d-kier"><button type="button" data-d="lewo" aria-label="Skręć w lewo"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z"/></svg></button><button type="button" data-d="prawo" aria-label="Skręć w prawo"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8z"/></svg></button></div>
     <div id="d-mig"><button type="button" data-t="q" aria-label="Lewy kierunkowskaz"><svg viewBox="0 0 24 24"><path d="M11 5 3 12l8 7v-4h10V9H11z"/></svg></button><button type="button" data-t="c">Kamera</button><button type="button" id="d-f" data-t="f" hidden>Wysiądź</button><button type="button" data-t="r">Na drogę</button><button type="button" data-t="e" aria-label="Prawy kierunkowskaz"><svg viewBox="0 0 24 24"><path d="m13 5 8 7-8 7v-4H3V9h10z"/></svg></button></div>
-    <div id="d-heli"><button type="button" data-d="gora">W górę</button><button type="button" data-d="dol">W dół</button></div><button type="button" id="d-bomba" data-d="bomba">Bomba</button><button type="button" id="d-skok" data-d="skok">Odrzut</button>
+    <div id="d-heli"><button type="button" data-d="gora">W górę</button><button type="button" data-d="dol">W dół</button></div><button type="button" id="d-bomba" data-d="bomba">Bomba</button><button type="button" id="d-skok" data-d="skok">Odrzut</button><button type="button" id="d-pist">Celuj</button>
     <div id="d-ped"><button type="button" data-d="ham">Hamulec</button><button type="button" data-d="gaz">Gaz</button></div>
   </div>
 </div>
@@ -86,6 +87,7 @@
 <script src="js/auta/octavia.js"></script>
 <script src="js/auta/fiat500.js"></script>
 <script src="js/auta/mustang.js"></script>
+<script src="js/auta/aston.js"></script>
 <script src="js/auta/mgs.js"></script>
 <script src="js/nowe-auta.js"></script>
 <script src="js/mgs-auto.js"></script>
@@ -159,7 +161,7 @@
 <script src="js/mgs.js"></script>
 <script src="js/mgs-kod.js"></script>
 <script src="js/mgs-kokpit.js"></script>
-<script src="js/kolekcja.js"></script>
+<script src="js/kolekcja.js"></script><script src="js/johnny.js"></script><script src="js/tunel.js"></script><script src="js/pistolet.js"></script>
 <script src="js/postac.js"></script>
 <script src="js/drzwi.js"></script>
 <script src="js/hulajnogi.js"></script>
