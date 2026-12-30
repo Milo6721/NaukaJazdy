@@ -154,7 +154,7 @@ Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut za
 
 Wsiąść można z każdej strony: postać sama obchodzi auto i podchodzi do drzwi kierowcy. Gdy nie da się do nich dojść, wsiada drzwiami pasażera.
 
-Elkę, Porsche i białe auto elektryczne ma każdy. Czołg, helikopter, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
+Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Czołg, helikopter, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
 
 Każde auto, do którego wsiądziesz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
