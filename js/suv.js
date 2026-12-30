@@ -66,11 +66,15 @@ const suv = {
   zaPlecami: p => (p.x - gracz.x) * Math.cos(gracz.k) + (p.z - gracz.z) * Math.sin(gracz.k) < .35 * Math.hypot(p.x - gracz.x, p.z - gracz.z),
   /* w trybach, gdzie nie losuje się wyglądu liczbą */
   albo(G) { return this.brak() ? zrobAuto('porsche', SUV_KOLOR) : G(); },
-  zrob(kol) {
-    const t = TYPY.porsche, G = new THREE.Group(), c = new THREE.Mesh(geoAuta('porsche', kol), MATP.lakier), U = G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol, porsche: true }; c.castShadow = c.receiveShadow = true; G.add(c); if (!t.S) t.S = ksztalt(t);
+  /* lakier metaliczny i felgi; używają ich też auta z nowe-auta.js */
+  materialy() {
     if (!MATP.felga) { MATP.felga = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .45, envMapIntensity: .9 }); MATP.felga.onBeforeCompile = q => { /* guma jest matowa, metal błyszczy */ q.fragmentShader = q.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat meT = smoothstep(.03, .2, max(vColor.r, vColor.g)); roughnessFactor = mix(.92, roughnessFactor, meT);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= meT;'); }; MATP.lakierM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .40, metalness: .50, envMapIntensity: 1, clearcoat: 1, clearcoatRoughness: .035 });
       /* mocno przyciemnione szyby i czarne plastiki bez metalu; lakier metaliczny pod warstwą bezbarwną */
       MATP.lakierM.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat szA = 1. - smoothstep(.0045, .011, distance(vColor, vec3(.0091, .0159, .0242))); float ciA = 1. - smoothstep(.012, .03, vColor.r), gleA = 1. - smoothstep(.0025, .0042, vColor.r); roughnessFactor = mix(mix(roughnessFactor, .95, gleA), .05, szA);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - ciA; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.006, .007, .008), szA);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= mix(1., .5, ciA * (1. - szA)) * (1. - gleA); material.specularColor *= 1. - .8 * gleA; material.specularColor *= 1. - .6 * szA;'); }; }
+  },
+  zrob(kol) {
+    const t = TYPY.porsche, G = new THREE.Group(), c = new THREE.Mesh(geoAuta('porsche', kol), MATP.lakier), U = G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol, porsche: true }; c.castShadow = c.receiveShadow = true; G.add(c); if (!t.S) t.S = ksztalt(t);
+    this.materialy();
     c.material = MATP.lakierM; for (const x of t.os) for (const s of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(this.kolo(s), MATP.felga); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, s * .832); G.add(q); U.kola.push({ q, k, przod: x > 0 }); }
     const [zg, zm] = this.znaczki(), z = new THREE.Mesh(zg, zm); c.add(z); if (!this.sw) this.sw = { stop: this.nakladka(k => k === 4, .003), refl: this.nakladka((k, x) => k === 5 && x > 1, .0015), wst: this.nakladka((k, x, y, z2) => k === 5 && x < -2.2 && z2 < .80 && z2 > 0, .002), lewy: null, prawy: null };
     for (const [n, s] of [['lewy', -1], ['prawy', 1]]) if (!this.sw[n]) { const a = this.nakladka((k, x, y, z2) => k === 5 && z2 * s > 0 && (x < -2 || x > 1), .003); this.sw[n] = a; }

@@ -3,19 +3,21 @@
    do stojącego na parkingu, zaparkowanego przy ulicy albo do auta,
    które zatrzymało się na drodze. Takie auto trafia do kolekcji
    i od tej pory można je wybrać w ustawieniach albo w pauzie.
-   Elkę, Porsche i zebrane auta ma każdy. Czołg, helikopter, auto
+   Elkę, Porsche, nowe modele (BMW X4, Hyundai i20 i inne) oraz zebrane auta ma każdy. Czołg, helikopter, auto
    Mr. Beana i niebieskie auto na trzech kołach ma tylko administrator.
    Auto w kolekcji to napis „typ|kolor|dodatek”, np. „mini|14240570|”.
    ============================================================ */
 'use strict';
 TRYBY_AUT.push('autoK');
-const KOL_NAZWY = { hatch: 'Hatchback', sedan: 'Sedan', kombi: 'Kombi', suv: 'SUV', mini: 'Małe miejskie', elektryk: 'Elektryczne', limuzyna: 'Limuzyna', minivan: 'Minivan', terenowka: 'Terenówka', coupe: 'Coupé', pickup: 'Pickup', kometa: 'Sportowe', kabrio: 'Kabriolet', dostawczy: 'Dostawcze', porsche: 'Porsche', trzyk: 'Niebieskie na trzech kołach' }, KOL_TYPY = Object.keys(KOL_NAZWY), KOL_DOD = ['', 'taxi', 'kurier'];
+const KOL_NAZWY = { hatch: 'Hatchback', sedan: 'Sedan', kombi: 'Kombi', suv: 'SUV', mini: 'Małe miejskie', elektryk: 'Elektryczne', limuzyna: 'Limuzyna', minivan: 'Minivan', terenowka: 'Terenówka', coupe: 'Coupé', pickup: 'Pickup', kometa: 'Sportowe', kabrio: 'Kabriolet', dostawczy: 'Dostawcze', porsche: 'Porsche', trzyk: 'Niebieskie na trzech kołach', bmwx4: 'BMW X4', i20: 'Hyundai i20', octavia: 'Skoda Octavia', fiat500: 'Fiat 500', mustang: 'Ford Mustang' }, KOL_TYPY = Object.keys(KOL_NAZWY), KOL_DOD = ['', 'taxi', 'kurier'];
 /* jak bardzo auto jest sportowe (0 to zwykłe auto, 1 to superauto) i ile traci na trawie */
-const KOL_OSIAGI = { hatch: [.04, .9], sedan: [.12, .9], kombi: [.08, .85], suv: [.14, .6], mini: [.06, .9], elektryk: [.8, .8], limuzyna: [.4, .9], minivan: [.02, .9], terenowka: [.12, .3], coupe: [.62, .9], pickup: [.16, .4], kometa: [.92, .9], kabrio: [.52, .9], dostawczy: [-.08, .9], trzyk: [-.12, 1.1] };
+const KOL_OSIAGI = { hatch: [.04, .9], sedan: [.12, .9], kombi: [.08, .85], suv: [.14, .6], mini: [.06, .9], elektryk: [.8, .8], limuzyna: [.4, .9], minivan: [.02, .9], terenowka: [.12, .3], coupe: [.62, .9], pickup: [.16, .4], kometa: [.92, .9], kabrio: [.52, .9], dostawczy: [-.08, .9], trzyk: [-.12, 1.1], bmwx4: [.5, .6], i20: [.08, .9], octavia: [.2, .9], fiat500: [.02, .95], mustang: [.78, .8] };
 const KOL_MAX = 30, KOL_ELEKTRYK = 'elektryk|' + 0xe8e8e4 + '|', KOL_PORSCHE = 'porsche|' + SUV_KOLOR + '|', KOL_TRZYK = 'trzyk|' + TRZYK_KOL + '|';
+/* prawdziwe modele, które każdy ma od razu */
+const KOL_NOWE = [['bmwx4', 0xb3161c], ['i20', 0x2f6fb4], ['mustang', 0xe8a80f], ['octavia', 0x1f4a38], ['fiat500', 0xa9d3c4]].map(q => q.join('|') + '|');
 if (zapis.ust.porsche) zapis.ust.autoK = KOL_PORSCHE; delete zapis.ust.porsche;
 /* co umieją pojazdy administratora */
-const KOL_OPIS = { czolg: 'Spacja odpala działo. Czołg zgniata auta, burzy budynki, płoty i latarnie, a przez rzekę przepływa.', heli: 'W i S to lot do przodu i do tyłu, A i D obrót, E w górę, Q w dół. Spacja strzela, a B zrzuca bombę.', bean: '1: rakiety z reflektorów. 2: wielka bomba spod maski. 3: dym wypycha auto nad auto z przodu. Auto, w które wjedziesz, robi salto.', [KOL_TRZYK]: 'Małe niebieskie auto na trzech kołach. Jest powolne, a w Łodzi szuka go Mr. Bean.', [KOL_PORSCHE]: 'Najszybsze auto na ulicach: ponad 300 km/h. Drzwi otwierają się do góry, a za kierownicą masz garnitur.' };
+const KOL_OPIS = { czolg: 'Spacja odpala działo. Czołg zgniata auta, burzy budynki, płoty i latarnie, a przez rzekę przepływa.', heli: 'W i S to lot do przodu i do tyłu, A i D obrót, E w górę, Q w dół. Spacja strzela, a B zrzuca bombę.', bean: '1: rakiety z reflektorów. 2: wielka bomba spod maski. 3: dym wypycha auto nad auto z przodu. Auto, w które wjedziesz, robi salto.', [KOL_TRZYK]: 'Małe niebieskie auto na trzech kołach. Jest powolne, a w Łodzi szuka go Mr. Bean.', [KOL_PORSCHE]: 'Najszybsze auto na ulicach: ponad 300 km/h. Drzwi otwierają się do góry, a za kierownicą masz garnitur.', [KOL_NOWE[0]]: 'Czerwony SUV ze ściętym dachem. Mocny i dobrze trzyma się drogi.', [KOL_NOWE[1]]: 'Małe, zwinne auto do miasta.', [KOL_NOWE[2]]: 'Amerykańskie sportowe auto. Bardzo szybko rusza.', [KOL_NOWE[3]]: 'Duże, wygodne auto na dalekie trasy.', [KOL_NOWE[4]]: 'Najmniejsze z nowych aut. Zaparkujesz nim prawie wszędzie.' };
 const kolekcja = {
   M: new Map(), zost: [], nowe: '', mini: new Map(), kolejka: [], tN: 0,
   /* ---------- zapis ---------- */
@@ -25,7 +27,7 @@ const kolekcja = {
   /* czołg zostaje tam, gdzie choć raz zalogował się administrator, reszta tylko przy zalogowanym */
   wolno: s => s === 'czolg' ? !!zapis.ust.ukryte : s === 'heli' || s === 'bean' || String(s).startsWith('trzyk') ? admin.jest() : true,
   /* wszystko, co można teraz wybrać */
-  wszystkie() { return [...new Set(['elka', KOL_PORSCHE, 'bean', KOL_TRZYK, 'czolg', 'heli', ...this.lista()])].filter(s => this.wolno(s)); },
+  wszystkie() { return [...new Set(['elka', KOL_PORSCHE, ...KOL_NOWE, 'bean', KOL_TRZYK, 'czolg', 'heli', ...this.lista()])].filter(s => this.wolno(s)); },
   wybor() { const u = zapis.ust; return ['heli', 'czolg', 'bean'].find(k => u[k] && this.wolno(k)) || this.wybrane() || 'elka'; },
   nazwa(s) { if (!s || s === 'elka') return 'Elka'; if (s === 'bean') return 'Auto Mr. Beana'; if (s === 'czolg') return 'Czołg'; if (s === 'heli') return 'Helikopter'; const a = this.czytaj(s); return !a ? '' : a.d === 'taxi' ? 'Taksówka' : a.d === 'kurier' ? 'Auto kuriera' : KOL_NAZWY[a.t]; },
   /* z jakiego wpisu powstało auto stojące na ulicy */

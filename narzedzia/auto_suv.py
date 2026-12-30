@@ -74,7 +74,7 @@ mniej = lambda P, o: np.array(Polygon(P).buffer(-o).exterior.coords)[:-1]       
 WNEKI = [(Pole(mniej(KR_S, .009), .004), 2.395, 1), (Pole(mniej(KR_B, .010), .004), 2.29, 1), (Pole(DYF, .004), 2.33, -1)]
 
 # ---------- siatka ----------
-h = float(sys.argv[1]) if len(sys.argv) > 1 else .016
+h = float(sys.argv[1]) if len(sys.argv) > 1 and __name__ == '__main__' else .016
 def gestosc():
     X, Y, Z = np.arange(-2.56, 2.56, h), np.arange(.18, 1.76, h), np.arange(-2 * h, 1.06, h); F = np.empty((len(X), len(Y), len(Z)), np.float32)
     for i, x in enumerate(X): y, z = np.meshgrid(Y, Z, indexing='ij'); F[i] = bryla(np.full_like(y, x), y, z)

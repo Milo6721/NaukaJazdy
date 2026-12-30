@@ -71,7 +71,7 @@ function kabinaZew(P, t, kol, dachKol) {
 }
 const geoAut = {};
 function geoAuta(typ, kol, dod) {
-  const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id]; if (typ === 'porsche') return (geoAut[id] = suv.geo(kol)); if (typ === 'bean' || typ === 'trzyk') return (geoAut[id] = beanAuta.geo(typ, kol)); if (!['L', 'sport', 'super'].includes(dod)) return (geoAut[id] = przemaluj(typ + (dod === 'kurier' ? dod + kol : dod || ''), k => rysujAuto(typ, k, dod, kol), kol)); return (geoAut[id] = rysujAuto(typ, kol, dod, kol));
+  const id = typ + kol + (dod || ''); if (geoAut[id]) return geoAut[id]; if (typ === 'porsche') return (geoAut[id] = suv.geo(kol)); if (noweAuta.jest(typ)) return (geoAut[id] = noweAuta.geo(typ, kol)); if (typ === 'bean' || typ === 'trzyk') return (geoAut[id] = beanAuta.geo(typ, kol)); if (!['L', 'sport', 'super'].includes(dod)) return (geoAut[id] = przemaluj(typ + (dod === 'kurier' ? dod + kol : dod || ''), k => rysujAuto(typ, k, dod, kol), kol)); return (geoAut[id] = rysujAuto(typ, kol, dod, kol));
 }
 /* opływowa obudowa lusterka: zaokrąglona z przodu, z tyłu szkło */
 let _lustG = null;
@@ -154,7 +154,7 @@ function swiatlo(m, lista) { const P = new Partia(); lista.forEach(q => pudloP(P
 /* gotowy pojazd osobowy lub dostawczy */
 function zrobAuto(typ, kol, dod) { const G = zbudujAuto(typ, kol, dod); Object.assign(G.userData, { typ, kol, dod }); return G; }
 function zbudujAuto(typ, kol, dod) {
-  if (typ === 'porsche') return suv.zrob(kol); if (typ === 'bean' || typ === 'trzyk') return beanAuta.zrob(typ, kol);
+  if (typ === 'porsche') return suv.zrob(kol); if (noweAuta.jest(typ)) return noweAuta.zrob(typ, kol); if (typ === 'bean' || typ === 'trzyk') return beanAuta.zrob(typ, kol);
   const t = TYPY[typ], G = new THREE.Group(), h = t.sz / 2, L = t.dl / 2, c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol };
   if (dod === 'L' || dod === 'sport' || dod === 'super') { for (const x of t.os) for (const z of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(geoKolo(t.kolo, dod === 'super' ? .27 : .2, 0, FELGI[typ] || 0), MATP.kolo); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, z * (h - .135)); G.add(q); G.userData.kola.push({ q, k, przod: x > 0 }); } }
   else for (const x of t.os) { const k = new THREE.Mesh(geoKolo(t.kolo, t.sr || .2, h - .02 - (t.sr || .2) / 2 - .015, FELGI[typ] || 0), MATP.kolo); k.position.set(x, t.kolo, 0); G.add(k); G.userData.kola.push({ q: k, k }); }
@@ -279,7 +279,7 @@ class AutoGracza {
   /* prędkość po zderzeniu, podana w osiach mapy */
   nadaj(vx, vz, om) { const c = Math.cos(this.k), s = Math.sin(this.k), f = vx * c + vz * s, b = -vx * s + vz * c, v = Math.hypot(f, b); this.v = (f < 0 ? -1 : 1) * Math.min(v, Math.abs(f) + Math.abs(b) * .5); this.kv = kat(this.k + (v > .4 ? kl(Math.atan2(b, Math.abs(f)) * (f < 0 ? -1 : 1), -.9, .9) : 0)); if (om !== undefined) this.om = kl(om, -3.4, 3.4); }
   pokaz(dt) {
-    if (this.pieszo) { pieszo.pokaz(dt); return; } const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(this.bokiem || 0, -this.k, this.pochyl || 0, 'YXZ'); if (this.zm < 1) { this.zm = Math.min(1, this.zm + dt * 2.8); const e = 1 - (1 - this.zm) ** 3, w = this.sport ? 1.3 : .76; G.scale.set(lerp(this.sport ? .92 : 1.08, 1, e), lerp(w, 1, e), 1); } else G.scale.set(1, 1, 1); if (this.czolg) { U.nadwozie.rotation.set(this.przech * .3, 0, this.poch * .3); ruszajCzolg(U.cz, this.v * dt); } else U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
+    if (this.pieszo) { pieszo.pokaz(dt); return; } const G = this.G, U = G.userData, y = this.wys || 0; G.position.set(this.x, y, this.z); G.rotation.set(this.bokiem || 0, -this.k, this.pochyl || 0, 'YXZ'); if (this.zm < 1) { /* z miejsca kierowcy auto od razu ma właściwą wielkość, inaczej dach przechodziłby przez obraz */ this.zm = gra.kamera === 'kabina' && !this.pieszo ? 1 : Math.min(1, this.zm + dt * 2.8); const e = 1 - (1 - this.zm) ** 3, w = this.sport ? 1.3 : .76; G.scale.set(lerp(this.sport ? .92 : 1.08, 1, e), lerp(w, 1, e), 1); } else G.scale.set(1, 1, 1); if (this.czolg) { U.nadwozie.rotation.set(this.przech * .3, 0, this.poch * .3); ruszajCzolg(U.cz, this.v * dt); } else U.nadwozie.rotation.set(this.przech, 0, this.poch); if (U.tablica) U.tablica.rotation.copy(U.nadwozie.rotation);
     for (const w of U.kola) { w.k.rotation.z -= this.v * dt / U.t.kolo; if (w.przod) w.q.rotation.y = -this.skret; } kabina.klatka(dt || 0);
     const m = performance.now() % 760 < 400; U.lewy.visible = m && (this.kier < 0 || this.awar); U.prawy.visible = m && (this.kier > 0 || this.awar); U.stop.visible = this.ham > .08; U.wst.visible = this.wsteczny; U.refl.visible = true; U.snop.visible = pogoda.noc;
   }

@@ -73,7 +73,9 @@ const FLOTA = [
   ['hatch', 14, [0xd9dadb, 0x23262a, 0x8d9296, 0xa31f24, 0x1d4e89, 0xe8e8e4, 0x2f6f8f, 0xd8912b]], ['sedan', 10, KOL_ZWYKLE], ['kombi', 10, KOL_ZWYKLE], ['suv', 14, KOL_ZWYKLE],
   ['mini', 8, [0xd94b3a, 0xf0e6d0, 0x7fb8c4, 0x23262a, 0xe8e8e4, 0xe0b62e]], ['elektryk', 7, [0xe8e8e4, 0x23262a, 0xb3202a, 0x2b5fa8, 0x9aa0a5]], ['limuzyna', 6, [0x121417, 0x2a2f36, 0xb9bdc0, 0x1b2a44, 0x4a4d50]], ['minivan', 6, [0x9aa0a5, 0x24384f, 0xe8e8e4, 0x5a2326, 0x33463c]],
   ['terenowka', 4.5, [0x3f4a38, 0x15171a, 0xd8d5c8, 0xc77a22, 0x6c7378]], ['coupe', 4.5, [0x15171a, 0x1c5fa8, 0xc21d25, 0xe8e8e4, 0x6f757a]], ['pickup', 3.5, [0x23262a, 0xe8e8e4, 0x7a2e2e, 0x3c4a3e]], ['kometa', 4, [0xc9141a, 0xe6b800, 0xd8dadc, 0x15171a, 0x2f7d4f, 0x1f6fc4]], ['kabrio', 2.5, [0xc21d25, 0xf0efe9, 0x2b5fa8, 0x7fb8a4]],
-  ['sedan', 2, [0xf3c51d, BIEL], 'taxi'], ['elektryk', 1.4, [BIEL, 0x15171a], 'taxi'], ['kombi', 1.2, [BIEL, 0x23262a], 'taxi'], ['dostawczy', 6, [0xe8e8e4, 0xd9dadb, 0x1d4e89, 0x8d9296]], ['dostawczy', 2.4, [0xe8e8e4, 0xf3f3ee, 0xe9ebec, 0xefe9da], 'kurier']
+  ['sedan', 2, [0xf3c51d, BIEL], 'taxi'], ['elektryk', 1.4, [BIEL, 0x15171a], 'taxi'], ['kombi', 1.2, [BIEL, 0x23262a], 'taxi'], ['dostawczy', 6, [0xe8e8e4, 0xd9dadb, 0x1d4e89, 0x8d9296]], ['dostawczy', 2.4, [0xe8e8e4, 0xf3f3ee, 0xe9ebec, 0xefe9da], 'kurier'],
+  /* dokładne modele z nowe-auta.js */
+  ['i20', 5, [0x2f6fb4, 0xe8e8e4, 0xa31f24]], ['octavia', 5, [0x1f4a38, 0x8d9296, 0xe8e8e4]], ['bmwx4', 3, [0xb3161c, 0x15171a]], ['fiat500', 3, [0xa9d3c4, 0xf0e6d0]], ['mustang', 1.5, [0xe8a80f, 0xb3161c]]
 ];
 const _sumaF = FLOTA.reduce((a, q) => a + q[1], 0);
 /* losowe auto osobowe albo dostawcze; r i r2 od 0 do 1 dają zawsze ten sam wynik */
