@@ -605,3 +605,14 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 #hud.dotykowo.wauto #m-moce{visibility:visible}
 #hud.dotykowo #m-moce button{min-width:52px;min-height:48px}
 @media (max-height:520px){#hud.mgs #d-recz{bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));height:58px}}
+/* telefon poziomo: moce są na dole pośrodku, między kierowaniem a pedałami, żeby nie zasłaniały drogi */
+@media (max-height:520px){
+  #hud.dotykowo #m-moce{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:3;padding:5px 6px;gap:4px;background:#101a2499}
+  #hud.dotykowo #m-moce button{min-width:50px;min-height:44px;padding:2px 3px;font-size:10.5px}
+  #hud.dotykowo #m-moce button b{font-size:17px}
+}
+@media (max-width:480px){
+  #hud.dotykowo #m-moce{max-width:calc(100vw - 24px)}
+  #hud.dotykowo #m-moce button{min-width:0;font-size:10.5px;padding:4px 1px}
+  #hud.dotykowo #d-mig button{font-size:13px;padding-left:2px;padding-right:2px}
+}

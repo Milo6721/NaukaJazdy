@@ -154,7 +154,7 @@ Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut za
 
 Wsiąść można z każdej strony: postać sama obchodzi auto i podchodzi do drzwi kierowcy. Gdy nie da się do nich dojść, wsiada drzwiami pasażera.
 
-Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Czołg, helikopter, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
+Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Czołg, helikopter, auto MGS, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
 
 Każde auto, do którego wsiądziesz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
@@ -274,6 +274,21 @@ Jest w „Twoje auta”, tylko dla administratora. Jedziesz małym zielonym aute
 - Po 5 sekundach wszystkie auta są znowu całe i wracają na swój pas.
 
 W Łodzi Mr. Bean jeździ też sam, ale nie za często: jest najwyżej jeden, zostaje około minuty i wraca po trzech, czterech minutach. Nadjeżdża z tyłu, jedzie szybciej od limitu, slalomem wyprzedza inne auta i gracza, a goniąc gracza może jechać dwa razy szybciej od niego. Na drodze ekspresowej z lekcji też przemyka slalomem między autami. Po ulicach jeździ też niebieskie auto na trzech kołach, które Mr. Bean lubi zahaczyć. Kod: `js/bean.js` (tryb i broń), `js/bean-ruch.js` (jazda w ruchu), `js/bean-auta.js` (oba auta).
+
+## Auto MGS
+
+Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Nie ma kierownicy ani pedałów: dłoń leży na świecącym padzie, a cała deska jest jednym ekranem. Po karoserii płynie świetlny wiatr, tym szybciej, im szybciej jedziesz. Z tyłu są 33 klapki, które podnoszą się przy hamowaniu i falują przy dużej prędkości.
+
+- **Jazda bokiem**: na postoju przytrzymaj samo ← albo →. Koła stają w poprzek i auto przesuwa się w bok.
+- **Spacja**: ultra sprint, do 400 km/h. Zużywa baterię.
+- **Ładowanie**: gdy auto stoi, bateria się ładuje, a opony świecą na zielono i drżą.
+- Klawisz **1**: auto wyskakuje w górę i leci przez 5 sekund, także nad domami. Ląduje dopiero tam, gdzie jest wolne miejsce.
+- Klawisz **2**: klapki się otwierają i wylatuje z nich osiem mini pocisków w auto, na którym jest celownik.
+- Klawisz **3**: przez 5 sekund auto jest niewidzialne, także na mapach i u innych graczy.
+- Klawisz **4**: antygrawitacja. Auta dookoła unoszą się na 5 sekund, więc można pod nimi przejechać, a potem łagodnie wracają na koła.
+- Klawisz **5**: przeskok o około 60 metrów do przodu, na pierwsze wolne miejsce.
+
+Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
 ## Panel administratora
 
