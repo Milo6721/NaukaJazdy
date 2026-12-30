@@ -140,7 +140,7 @@ const bean = {
   /* ---- co krok ruchu ---- */
   krok(dt) {
     fikolki.krok(dt); for (const p of [...dzialo.wraki]) if (p.napT > 0 && (p.napT -= dt) <= 0) this.odbuduj(p); if (!gracz.bean) { if (this.C) this.C.visible = false; return; }
-    this.prze -= dt; this.przB -= dt; this.lot(dt); this.prowadz(dt); if (this.rakT > 0 && (this.rakT -= dt) <= 0) { if (this.gotowe()) this.rakiety(); this.lampZ = .55; } if (this.lampZ > 0 && (this.lampZ -= dt) <= 0) this.lampC = 0;
+    this.prze -= dt; this.przB -= dt; if (sciana.S) { this.przS -= dt; sciana.krok(dt); } else { sciana.czolgi(); this.lot(dt); } this.prowadz(dt); if (this.rakT > 0 && (this.rakT -= dt) <= 0) { if (this.gotowe()) this.rakiety(); this.lampZ = .55; } if (this.lampZ > 0 && (this.lampZ -= dt) <= 0) this.lampC = 0;
     if (this.bombaT >= 0) { const a = this.bombaT; this.bombaT += dt; if (a < .5 && this.bombaT >= .5) { if (this.gotowe()) this.bomba(); this.pusta = true; } if (this.bombaT > 1.25) this.lidC = 0; if (this.bombaT > 2) { this.bombaT = -1; this.pusta = false; } }
     this.lid += kl(this.lidC - this.lid, -dt * 2.6, dt * 4.2); this.lamp += kl(this.lampC - this.lamp, -dt * 4, dt * 9);
   },
@@ -151,5 +151,5 @@ const bean = {
     const C = this.sprajt(), w = this.gotowe(); this.n++; C.visible = w; if (!w) { this.cel = null; return; } if (this.n % 4 === 1 || !this.cel) { const T = this.namierz(), no = !this.cel || this.cel.q !== T.q; if (no) this.blT = 1; if (no && T.q && gra.czas - (this.pisk || 0) > .6) { this.pisk = gra.czas; dzwiek.stuk(.05); } this.cel = T; } const T = this.cel, q = T.q, Y = q ? q.G.position.y + (q.wrak && Math.cos(q.wrak.fi || 0) < 0 ? -.7 : q.sz > 2.2 ? 1.3 : .7) : T.y, x = q ? q.x : T.x, z = q ? q.z : T.z, f = Math.min(1, (dt || 0) * (q ? 14 : 9) + (this.cel0 ? 0 : 1)); this.cel0 = true; this.blT = Math.max(0, (this.blT || 0) - (dt || 0) * 3.2); const p = C.position; p.x += (x - p.x) * f; p.z += (z - p.z) * f; p.y += (Y - p.y) * f; if (Math.hypot(x - p.x, z - p.z) > 60) p.set(x, Y, z);
     const r = kl(kamera.position.distanceTo(p) * .062, .8, 9) * (1 + this.blT * .7); C.scale.set(r, r, 1); C.material.rotation = q ? this.blT * 1.6 + gra.czas * .5 : 0; C.material.color.setHex(q ? 0xff4a2e : 0xa8f03c); C.material.opacity = q ? .95 : .55;
   },
-  czysc() { fikolki.czysc(); this.cel = null; this.y = this.vy = this.przS = 0; this.skokT = -1; this.bombaT = -1; this.pusta = false; this.rakT = this.lampZ = 0; this.lid = this.lidC = this.lamp = this.lampC = 0; if (this.C) this.C.visible = false; }
+  czysc() { fikolki.czysc(); sciana.S = null; sciana.ax = 0; this.cel = null; this.y = this.vy = this.przS = 0; this.skokT = -1; this.bombaT = -1; this.pusta = false; this.rakT = this.lampZ = 0; this.lid = this.lidC = this.lamp = this.lampC = 0; if (this.C) this.C.visible = false; }
 };

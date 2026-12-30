@@ -148,7 +148,7 @@ Object.assign(lodz, {
       const srodek = P.s > e.S[P.zw > 0 ? 0 : 1] + 3 && P.d > e.S[P.zw > 0 ? 1 : 0] + 3; if (!e.jedno && srodek && e.w > 2.3 && P.bok < -.6 && V > 2 && !wyprzedza(g, V) && !(e.kl > 4 && e.w < 2.7)) { this.lewaT += dt; if (this.lewaT > 2.8) { this.lewaT = 0; B('lewa', null, 9); } } else this.lewaT = 0; if (e.jedno && srodek && P.zw < 0 && g.v > 1.5 && P.odl < e.w) { this.prT = (this.prT || 0) + dt; if (this.prT > .8) { this.prT = -8; B('podprad', null, 20); } } else this.prT = Math.min(0, (this.prT || 0) + dt);
       this.skrety(P, B);
       const r = this.wjazd; if (r && r.ust && gra.czas - r.t < 6) for (const p of ruch.auta) if (p.zaGraczem && p.a < -3.4 && p.v > 2.5 && Math.hypot(p.x - g.x, p.z - g.z) < 26 && !(p.tor.e === r.e && p.tor.zw === r.zw)) { B('wymuszenie', null, 10); r.ust = false; } }
-    if ((this.teren === 'chodnik' || this.teren === 'trawa') && V > 1.6) { this.chT += dt; if (this.chT > .6) { this.chT = 0; B(this.teren === 'chodnik' ? 'chodnik' : 'pobocze', null, 9); } } else this.chT = 0; if (Math.abs(g.wys || 0) < 1.5) sedzia.piesi(V); sedzia.zderzenia(dt);
+    if ((this.teren === 'chodnik' || this.teren === 'trawa') && !sciana.S && V > 1.6) { this.chT += dt; if (this.chT > .6) { this.chT = 0; B(this.teren === 'chodnik' ? 'chodnik' : 'pobocze', null, 9); } } else this.chT = 0; if (Math.abs(g.wys || 0) < 1.5) sedzia.piesi(V); sedzia.zderzenia(dt);
   },
   /* kierunkowskaz: porównuje kierunek przed skrzyżowaniem i za nim */
   skrety(P, B) {
