@@ -48,7 +48,7 @@ const heli = {
   },
   przeszkody(x, z) { const o = new Set(); for (const a of [-3, 3]) for (const b of [-3, 3]) for (const q of przeszkodyPrzy(x + a, z + b)) if (!q.dom && Math.abs(q.x) < 5e4) o.add(q); return o; },
   niska: q => !q.drzewo && !!(q.park || q.niski || q.plot || q.siatka || q.znak),
-  wysPrz: q => q.drzewo ? 7.5 : q.park ? 1.5 : q.siatka ? 2.2 : q.znak ? (q.plot || q.znak.plot ? 1.3 : 2.5) : q.niski || q.plot ? 1.3 : q.r ? (q.r < .75 ? 8.5 : 4) : jestMurem(q) ? 11 : 3,
+  wysPrz: q => q.rampa ? q.rampa.top : q.drzewo ? 7.5 : q.park ? 1.5 : q.siatka ? 2.2 : q.znak ? (q.plot || q.znak.plot ? 1.3 : 2.5) : q.niski || q.plot ? 1.3 : q.r ? (q.r < .75 ? 8.5 : 4) : jestMurem(q) ? 11 : 3,
   /* ---------- lot ---------- */
   krok(dt) {
     const g = gracz, M = gra.mod, wl = M && M.swiat; gra.czas += dt; if (dzialo.roz) Object.assign(st, { gaz: 0, ham: 0, skret: 0, recz: false }); this.lec(dt); this.bron(dt); gra.dyst += Math.abs(g.v) * dt; gra.pogP = true; krokSwiata(dt); crash.krok(dt); pancer.krok(dt); if (!g.heli) return;

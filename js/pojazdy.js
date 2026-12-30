@@ -183,7 +183,7 @@ function zrobDuzy(rodzaj, kol) {
       const o = Math.sin(.42), c = Math.cos(.42); for (let i = 0; i < 6; i++) { const a = -1.75 + i * .584, b = a + .584, f = (z, y, d) => [4.35 + d - z * o, y, z * c]; for (const [y0, y1, d0, d1] of [[.03, .35, .18, 0], [.35, .8, 0, .04], [.8, 1.05, .04, .26]]) { kwadA(P, f(a, y0, d0), f(b, y0, d0), f(b, y1, d1), f(a, y1, d1), i % 2 ? 0xe5341d : 0xf4f4ee); kwadA(P, f(b, y0, d0), f(a, y0, d0), f(a, y1, d1), f(b, y1, d1), 0x70757a); } } pudloP(P, 3.95, .45, 0, .6, .16, .7, 0x35383b); }
     osie = [-2.5, 2.6];
   }
-  G.userData = { dl, sz, kola: [], t: { kolo: k } }; const c = new THREE.Mesh((geoDuzych[id] || (geoDuzych[id] = P.geometria())).clone(), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); for (const x of osie) { const q = new THREE.Mesh(geoKolo(k, .3, sz / 2 - .17, 4), MATP.kolo); q.position.set(x, k, 0); G.add(q); G.userData.kola.push({ q, k: q }); }
+  G.userData = { dl, sz, kola: [], t: { kolo: k } }; const c = new THREE.Mesh((geoDuzych[id] || (geoDuzych[id] = P.geometria())).clone(), MATP.lakier); c.castShadow = c.receiveShadow = true; G.add(c); Object.assign(G.userData, { nadwozie: c, duzy: true, kol }); for (const x of osie) { const q = new THREE.Mesh(geoKolo(k, .3, sz / 2 - .17, 4), MATP.kolo); q.position.set(x, k, 0); G.add(q); G.userData.kola.push({ q, k: q }); }
   { const b = rodzaj === 'autobus'; dodajSwiatla(G, b ? 5.65 : 3.79, b ? 1.22 : 1.17, b ? .75 : .7, b ? .82 : .62, {}); } if (rodzaj === 'plug') { const s = G.userData.kog = swiatlo(MATP.zolte, [[2.4, 2.76, .4, .32, .22, .4], [2.4, 2.76, -.4, .32, .22, .4]]); G.add(s); } return G;
 }
 function czlonSzynowy(typ, nr, ile) {

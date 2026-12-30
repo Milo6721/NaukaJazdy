@@ -123,7 +123,7 @@ const wspolny = {
   },
   naWrak(p, fl, od, sila) {
     const R = p.cel; if (!p.wrak) { p.wrak = { vx: 0, vz: 0, om: 0, fi: p.swiezy ? R.fi : 0, rv: 0, t: 0 }; p.v = 0; p.a = -3; p.G.rotation.order = 'YXZ'; if (!p.swiezy) { const d = Math.hypot(p.x - gracz.x, p.z - gracz.z), gl = kl(1 - d / 110, 0, 1); if (gl && !(fl & (WF.zgn | WF.rozw))) { dzwiek.stuk(Math.min(.8, sila / 12) * gl); iskry(p.x, .6, p.z, 0, 0, Math.min(8, sila)); } } } const w = p.wrak; w.sila = w.licz = sila; w.wraca = fl & WF.wraca ? .5 : 0;
-    if (fl & WF.rozw && !p.rozw) this.rozwal(p, od, p.x, p.z, 9, p.swiezy ? 0 : .8, false, 9); else if (fl & WF.zgn && !w.zgn) { Object.assign(w, { zgn: true, zostaje: true, fi: 0 }); if (!p.zgZ && p.G.userData.t && p.G.userData.t.S && p.dl < 5.7) dzialo.gniec(p.zgZ = new Zgniot(p), .3); }
+    if (fl & WF.rozw && !p.rozw) this.rozwal(p, od, p.x, p.z, 9, p.swiezy ? 0 : .8, false, 9); else if (fl & WF.zgn && !w.zgn) { Object.assign(w, { zgn: true, zostaje: true, fi: 0 }); if (!p.zgZ && blachaP(p)) dzialo.gniec(p.zgZ = new Zgniot(p), .3); }
   },
   /* auto wysadzone przez innego gracza; bak = najpierw paliło się i wybuchło samo */
   rozwal(p, od, x, z, k, sila, bak, kk) {

@@ -17,8 +17,9 @@ function zrobWozCzolgu(A) {
   const s = new THREE.Mesh(new THREE.PlaneGeometry(11, 26), MATP.snop); s.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); s.position.set(CZG.dl / 2 + 12.6, .05, 0); s.visible = false; s.renderOrder = 3; U.snop = s; G.add(s);
   if (A) for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = A.userData[k]; G.visible = false; return G;
 }
-/* czy da się po tym przejechać: zwykłe auta tak, autobus, ciężarówka i tramwaj nie */
-const doZgniecenia = p => p && p.G && p.G.userData.t && p.G.userData.t.S && p.dl < 5.7 && !p.vr && !(p.wrak && !p.wrak.zgn && Math.cos(p.wrak.fi) < .8);
+/* czy da się po tym przejechać: auta, ciężarówki i autobusy tak, tramwaj i pociąg nie */
+const blachaP = p => { const U = p && p.G && p.G.userData; return !!U && !!U.t && !!(U.duzy || U.t.S && p.dl < 5.7); };
+const doZgniecenia = p => blachaP(p) && !p.vr && !(p.wrak && !p.wrak.zgn && Math.cos(p.wrak.fi) < .8);
 
 /* ---------- jeden czołg i wszystko, po czym właśnie jedzie ---------- */
 class Walec {
@@ -28,17 +29,17 @@ class Walec {
   /* auto wchodzi pod gąsienice; Z to jego zgniatana blacha */
   najedz(p, ofiara) {
     let e = this.cele.find(q => q.p === p); if (e) return e; const w = this.w, V = Math.abs(w.v), c = Math.cos(w.k) * Math.sign(w.v || 1), s = Math.sin(w.k) * Math.sign(w.v || 1), nowy = ofiara ? !czolg.zg : !p.zgZ, Z = ofiara ? czolg.zg || (czolg.zg = new Zgniot(p)) : p.zgZ || (p.zgZ = new Zgniot(p)), [px, pz] = punktStyku(w, p), W = p.wrak, vx = W ? W.vx : Math.cos(p.k) * (p.v || 0), vz = W ? W.vz : Math.sin(p.k) * (p.v || 0);
-    this.cele.push(e = { p, Z, ofiara, t: 0, vx: ofiara ? 0 : vx * .3 + c * V * .42, vz: ofiara ? 0 : vz * .3 + s * V * .42, om: ofiara ? 0 : kl(((px - p.x) * s - (pz - p.z) * c) * -V * .06, -1.6, 1.6) }); if (!nowy) return e;
+    this.cele.push(e = { p, Z, ofiara, t: 0, vx: ofiara ? 0 : vx * .3 + c * V * (Z.duzy ? .14 : .42), vz: ofiara ? 0 : vz * .3 + s * V * (Z.duzy ? .14 : .42), om: ofiara || Z.duzy ? 0 : kl(((px - p.x) * s - (pz - p.z) * c) * -V * .06, -1.6, 1.6) }); if (!nowy) return e;
     const d = Math.hypot(w.x - gracz.x, w.z - gracz.z), gl = kl(1 - d / 90, 0, 1); if (gl > 0) { dzwiek.zgniot(gl); if (gl > .3) dzwiek.szklo(); iskry(px, .7, pz, c, s, 9); for (let i = 0; i < 26; i++) czastka(p.x + rozrzut(.9), losuj(.8, 1.3), p.z + rozrzut(.9), rozrzut(3) + c * V * .3, losuj(1, 4), rozrzut(3) + s * V * .3, losuj(.6, 1.2), .035, .02, K_SZKLO, .9, 9, .3); odpadaZAuta(p.G.userData, p, px, pz, c, s, 15, c * V * .5, s * V * .5); }
     if (w === gracz || ofiara) gra.wstrzas = Math.max(gra.wstrzas || 0, .35 + V * .012); return e;
   }
   krok(dt) {
-    const w = this.w, V = Math.abs(w.v), zw = w.v < -.2 ? -1 : 1; let p1 = 0, t1 = 0, sr = 0, dot = false, ub = 0; this.dzT -= dt;
+    const w = this.w, V = Math.abs(w.v), zw = w.v < -.2 ? -1 : 1; let p1 = 0, t1 = 0, sr = 0, dot = false, ub = 0, duzy = false; this.dzT -= dt;
     for (let i = this.cele.length - 1; i >= 0; i--) {
-      const e = this.cele[i], p = e.p; if (p.usuniety || !p.G) { this.cele.splice(i, 1); continue; } e.t += dt; if (!e.ofiara) this.przesun(e, dt); const M = this.uklad(e), d = Math.hypot(p.x - w.x, p.z - w.z); if (d > 6.4 + p.dl / 2 && e.t > .3) { this.cele.splice(i, 1); continue; } if (e.dot = this.dotyka(e, M)) { dot = true; ub += e.Z.prasuj(M, this.hS, this.nach * zw); p1 = Math.max(p1, e.Z.podpora(M, .5, 2.5)); t1 = Math.max(t1, e.Z.podpora(M, -2.5, -.5)); sr = Math.max(sr, e.Z.podpora(M, -.5, .5)); }
+      const e = this.cele[i], p = e.p; if (p.usuniety || !p.G) { this.cele.splice(i, 1); continue; } e.t += dt; if (!e.ofiara) this.przesun(e, dt); const M = this.uklad(e), d = Math.hypot(p.x - w.x, p.z - w.z); if (d > 6.4 + p.dl / 2 && e.t > .3) { this.cele.splice(i, 1); continue; } if (e.dot = this.dotyka(e, M)) { dot = true; const u = e.Z.prasuj(M, this.hS, this.nach * zw, dt, V); ub += u; if (e.Z.duzy && u > .02) duzy = true; p1 = Math.max(p1, e.Z.podpora(M, .5, 2.5)); t1 = Math.max(t1, e.Z.podpora(M, -2.5, -.5)); sr = Math.max(sr, e.Z.podpora(M, -.5, .5)); }
     }
-    const f = Math.min(1, dt * (dot ? 6 + V * 1.1 : 5)), m = Math.max(0, sr - (p1 + t1) / 2); this.hP += (p1 + (dot ? m : 0) - this.hP) * f; this.hT += (t1 + (dot ? m : 0) - this.hT) * f; if (zw < 0) { this.nach += (kl((this.hT - this.hP) / 4.1, -.28, .28) - this.nach) * Math.min(1, dt * 8); } else this.nach += (kl((this.hP - this.hT) / 4.1, -.28, .28) - this.nach) * Math.min(1, dt * 8);
-    this.hS = this.y = kl((this.hP + this.hT) / 2 * .97, 0, .8); if (Math.abs(this.nach) < .0005 && this.y < .002) this.nach = this.y = this.hS = 0; this.dot = dot; if (ub > .5 && this.dzT <= 0) { this.dzT = losuj(.12, .26); const gl = kl(1 - Math.hypot(w.x - gracz.x, w.z - gracz.z) / 80, 0, 1); if (gl) { dzwiek.zgniot(gl * losuj(.4, .8)); const q = this.cele.find(e => e.dot); if (q) iskry(q.p.x + rozrzut(1), .25, q.p.z + rozrzut(1), 0, 0, 5); } } return ub;
+    this.duzT = duzy ? .3 : Math.max(0, (this.duzT || 0) - dt); const mx = this.cele.some(e => e.Z.duzy && e.dot) ? 1.25 : .8, f = Math.min(1, dt * (dot ? 6 + V * 1.1 : 5)), m = Math.max(0, sr - (p1 + t1) / 2); this.hP += (p1 + (dot ? m : 0) - this.hP) * f; this.hT += (t1 + (dot ? m : 0) - this.hT) * f; if (zw < 0) { this.nach += (kl((this.hT - this.hP) / 4.1, -.28, .28) - this.nach) * Math.min(1, dt * 8); } else this.nach += (kl((this.hP - this.hT) / 4.1, -.28, .28) - this.nach) * Math.min(1, dt * 8);
+    this.hS = this.y = kl((this.hP + this.hT) / 2 * .97, 0, Math.max(mx, this.y - dt * 2)); if (Math.abs(this.nach) < .0005 && this.y < .002) this.nach = this.y = this.hS = 0; this.dot = dot; if (ub > .5 && this.dzT <= 0) { this.dzT = losuj(.12, .26); const gl = kl(1 - Math.hypot(w.x - gracz.x, w.z - gracz.z) / 80, 0, 1); if (gl) { dzwiek.zgniot(gl * losuj(.4, .8)); const q = this.cele.find(e => e.dot); if (q) iskry(q.p.x + rozrzut(1), .25, q.p.z + rozrzut(1), 0, 0, 5); } } return ub;
   }
   /* uderzone auto czołg jeszcze kawałek pcha przed sobą, a potem trzyma je w miejscu */
   przesun(e, dt) {
@@ -65,14 +66,14 @@ const pancer = {
   przed() { gracz.wys = (gracz.wys || 0) - this.dy; gracz.pochyl = (gracz.pochyl || 0) - this.dn; this.dy = this.dn = 0; },
   krok(dt) {
     zawal.krok(dt); const g = gracz; if (g.czolg) {
-      g.os = razem.jest() || razem.goscie.length ? OSIAGI.czolgRazem : OSIAGI.czolg; g.uszk = 0; const W = this.moj, V = Math.abs(g.v); this.szukaj(W); const ub = W.krok(dt); if (ub > .02 && V > 2) g.v -= Math.sign(g.v) * Math.min(V * .4, (.9 + V * .12) * dt * 3); this.dy = W.y + (g.falaY || 0); this.dn = W.nach + (g.falaP || 0); g.wys = (g.wys || 0) + this.dy; g.pochyl = (g.pochyl || 0) + this.dn; czolg.dym.call(this.ruraD = Object.assign(this.ruraD || {}, { x: g.x, z: g.z, k: g.k, v: g.v }), dt, .5 + g.gaz * .8);
+      g.os = razem.jest() || razem.goscie.length ? OSIAGI.czolgRazem : OSIAGI.czolg; g.uszk = 0; const W = this.moj, V = Math.abs(g.v); this.szukaj(W); const ub = W.krok(dt); if (W.duzT > 0 && V > 2.3) g.v -= Math.sign(g.v) * Math.min(V - 2.3, 26 * dt); /* przez ciężarówkę czołg przebija się powoli */ else if (ub > .02 && V > 2) g.v -= Math.sign(g.v) * Math.min(V * .4, (.9 + V * .12) * dt * 3); this.dy = W.y + (g.falaY || 0); this.dn = W.nach + (g.falaP || 0); g.wys = (g.wys || 0) + this.dy; g.pochyl = (g.pochyl || 0) + this.dn; czolg.dym.call(this.ruraD = Object.assign(this.ruraD || {}, { x: g.x, z: g.z, k: g.k, v: g.v }), dt, .5 + g.gaz * .8);
       const cel = -(st.obejrz || 0) * 1.5 + (st.wstecz ? Math.PI : 0) - g.skret * .55; this.wz += kl(kat(cel - this.wz), -1.1 * dt, 1.1 * dt); const w = this.G.userData.cz; w.W.rotation.y = this.wz; w.W.rotation.z = Math.sin(gra.czas * 21) * .0012 * (1 + V * .1);
     } else if (czolg.zg && !czolg.stan) this.zgnieciony(dt);
     for (const q of ruch.goscie) if (q.czolg) { let W = this.obce.get(q.id); if (!W || W.w !== q) this.obce.set(q.id, W = new Walec(q)); this.szukaj(W, dt); W.krok(dt); for (const [x, z, r] of kola3(q)) for (const e of [...przeszkodyPrzy(x, z)]) if (Math.abs(q.v) > .8 && (e.dom || e.drzewo || !e.znak && burzenie.da(e, 1)) && !e.park && wypchnij(e, x, z, r * .94 + (e.drzewo || e.krzak ? .3 : 0))) this.taranuj(e, x, z, q); }
     dzialo.krok(dt); for (const p of this.lista) if (!p.trwaly && Math.hypot(p.x - g.x, p.z - g.z) > 190) { p.usuniety = true; scena.remove(p.G); if (p.zgZ) p.zgZ.napraw(); this.lista.delete(p); }
   },
   szukaj(W) {
-    const w = W.w, V = Math.abs(w.v), blisko = p => Math.abs(p.x - w.x) < 8 && Math.abs(p.z - w.z) < 8, moj = w === gracz;
+    const w = W.w, V = Math.abs(w.v), blisko = p => { const r = 6 + (p.dl || 4) * .5; return Math.abs(p.x - w.x) < r && Math.abs(p.z - w.z) < r; }, moj = w === gracz;
     for (const p of ruch.auta) if (blisko(p) && doZgniecenia(p) && !W.cele.some(e => e.p === p) && (V > .5 || p.zgZ) && styk(w, p) && (moj || p.wrak && p.wrak.zgn || !wspolny.dzieli(w))) { const nowy = !p.zgZ; if (moj && p.obcy && !(p.wrak && p.wrak.zgn)) wspolny.wez(p); if (!p.wrak) rozbij(p, { vx: 0, vz: 0, om: 0 }, 0, 0); Object.assign(p.wrak, { zgn: true, fi: 0, rv: 0, om: 0, wraca: 0, zostaje: true, sila: Math.max(p.wrak.sila || 0, gra.crash ? 12.5 : 7) }); if (p.G.rotation.x) p.G.rotation.x = 0; W.najedz(p); if (moj && nowy) this.zgniecione++; }
     for (const p of this.lista) if (blisko(p) && !W.cele.some(e => e.p === p) && styk(w, p)) W.najedz(p);
     const byly = new Set(); for (const [x, z] of kola3(w)) for (const q of przeszkodyPrzy(x, z)) { if (!q.park || byly.has(q)) continue; byly.add(q); if (V > .5 && styk(w, { x: q.x, z: q.z, k: q.k, dl: q.w, sz: q.d })) { const p = this.zParkingu(q); if (p) { W.najedz(p); if (moj) this.zgniecione++; if (Math.hypot(p.x - gracz.x, p.z - gracz.z) < 60) setTimeout(() => { if (gra.stan === 'jazda') dzwiek.klaks(12); }, 500); } } }

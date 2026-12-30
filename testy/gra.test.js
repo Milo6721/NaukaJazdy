@@ -340,5 +340,13 @@ test('świat, auto i menu', rownolegle, async t => { let nr = 0; const T = [], d
     for (const [a, b, c] of r) { const j = JSON.stringify(r); assert.ok(!a.zle && !b.zle && !c.zle, j); assert.ok(a.szyba > 0 && b.szyba === 0 && c.szyba > 0, j); assert.ok(a.biale && !a.czerw && c.czerw && !c.biale, j); }
     for (const q of r[0]) assert.ok(q.pr > 0 && q.le === 0, JSON.stringify(r[0]));
   }));
+  dodaj('czołg zgniata ciężarówkę, autobus i pług stopniowo, wjeżdża na nie i zwalnia, a naprawione są znowu całe', () => gra({}, async p => {
+    const r = await p.evaluate(() => { Object.assign(zapis.ust, { czolg: true, ukryte: true }); return ['ciezarowka', 'autobus', 'plug'].map(rodz => {
+      zacznij(JAZDA_DOWOLNA, -1); gra.stan = 'jazda'; gra.pilot = () => Object.assign(st, { gaz: 0, ham: 0, skret: 0, recz: false, obejrz: 0, wstecz: false, analog: true }); for (let i = 0; i < 30; i++) krokGry(1 / 60); const P = ruch.auta.find(q => q.rodzaj === 'auto' && !q.vr); for (const q of ruch.auta.slice()) if (q !== P) usun(q); ruch.cel = ruch.celR = 0;
+      const G = zrobDuzy(rodz, 0x1d4e89), U = G.userData; G.rotation.order = 'YXZ'; scena.remove(P.G); P.G = G; scena.add(G); Object.assign(P, { rodzaj: rodz, dl: U.dl, sz: U.sz, v: 0 }); krokGry(1 / 60); rozbij(P, { vx: 0, vz: 0, om: 0 }, 0, 0); P.wrak.zostaje = true; const d = P.dl / 2 + 5; gracz.ustaw(P.x - Math.cos(P.k) * d, P.z - Math.sin(P.k) * d, P.k); gracz.v = 6; gra.pilot = () => Object.assign(st, { gaz: 1, ham: 0, skret: 0, recz: false, obejrz: 0, wstecz: false, analog: true });
+      let s0 = 1, skok = 0, y = 0, v = 0, t = 0; for (let i = 0; i < 60 * 9; i++) { krokGry(1 / 60); pancer.klatka(1 / 60); const Z = P.zgZ; if (!Z) continue; const s = Z.C.reduce((a, b) => a + b) / Z.H.reduce((a, b) => a + b); skok = Math.max(skok, s0 - s); if (s < s0 - 1e-4) t++; s0 = s; if (pancer.moj.duzT > 0) v = Math.max(v, i > 90 ? gracz.v : 0); y = Math.max(y, pancer.moj.y); }
+      const kola = U.kola.length; P.zgZ.napraw(); return { rodz, zostalo: s0, skok, klatek: t, y, v, kola, po: U.kola.length, cale: !U.geoOryg && U.nadwozie.geometry.attributes.position.count > 100 }; }); });
+    for (const q of r) { const j = JSON.stringify(q); assert.ok(q.zostalo < .5, j); assert.ok(q.skok < .06 && q.klatek > 90, 'nie nagle ' + j); assert.ok(q.y > .3, 'czołg wjeżdża na blachę ' + j); assert.ok(q.kola === 4 && q.po === 2 && q.cale, j); }
+  }));
   await Promise.all(T);
 });

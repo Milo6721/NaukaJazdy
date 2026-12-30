@@ -17,7 +17,10 @@ function dodajPrzeszkode(q) {
 const przeszkodyMiasta = { f: null };   // Łódź ma własną siatkę przeszkód
 const przeszkodyPrzy = (x, z) => (przeszkodyMiasta.f ? przeszkodyMiasta.f(x, z) : siatkaPrzeszkod.get(Math.floor(x / KP) + ':' + Math.floor(z / KP)) || []);
 /* wektor wypychający okrąg (x,z,r) z przeszkody albo null */
-function wypchnij(q, x, z, r) {
+/* ściana rampy albo bariera wiaduktu: nie zatrzymuje tego, kto jest nad nią, ani tego, kto przejeżdża dołem pod wiaduktem */
+const mijaRampe = (R, y) => (y === undefined ? R.dol > -50 || R.top < 0 : y > R.top || y < R.dol);
+function wypchnij(q, x, z, r, y) {
+  if (q.rampa && mijaRampe(q.rampa, y)) return null;
   if (q.r) { const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz), m = r + q.r - d; return m > 0 ? [dx / (d || 1) * m, dz / (d || 1) * m] : null; }
   const c = Math.cos(q.k), s = Math.sin(q.k), dx = x - q.x, dz = z - q.z, lx = dx * c + dz * s, lz = -dx * s + dz * c, nx = kl(lx, -q.w / 2, q.w / 2), nz = kl(lz, -q.d / 2, q.d / 2);
   let ex = lx - nx, ez = lz - nz, d = Math.hypot(ex, ez);
