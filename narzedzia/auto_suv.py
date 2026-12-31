@@ -75,8 +75,9 @@ WNEKI = [(Pole(mniej(KR_S, .009), .004), 2.395, 1), (Pole(mniej(KR_B, .010), .00
 
 # ---------- siatka ----------
 h = float(sys.argv[1]) if len(sys.argv) > 1 and __name__ == '__main__' else .016
+ZAKRES = [2.56, 1.76]  # największe x i y, jakie obejmuje siatka
 def gestosc():
-    X, Y, Z = np.arange(-2.56, 2.56, h), np.arange(.18, 1.76, h), np.arange(-2 * h, 1.06, h); F = np.empty((len(X), len(Y), len(Z)), np.float32)
+    X, Y, Z = np.arange(-ZAKRES[0], ZAKRES[0], h), np.arange(.18, ZAKRES[1], h), np.arange(-2 * h, 1.06, h); F = np.empty((len(X), len(Y), len(Z)), np.float32)
     for i, x in enumerate(X): y, z = np.meshgrid(Y, Z, indexing='ij'); F[i] = bryla(np.full_like(y, x), y, z)
     return F, np.array([X[0], Y[0], Z[0]])
 def grad(p, e=.0025, w=True):

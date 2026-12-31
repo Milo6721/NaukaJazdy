@@ -17,9 +17,11 @@ const policja = {
   },
   /* napis: kawałki ustawione wokół środka (0, 0), h = wysokość, sx = rozciągnięcie */
   napis(t, h, sx) { const K = []; let x = 0; const sz = { I: .2, A: .71, L: .56 }; for (const z of t) { for (const p of this.litera(z)) K.push(p.map(([a, b]) => [(x + a) * h * sx, (b - .5) * h])); x += (sz[z] || .62) + .15; } const s = (x - .15) * h * sx / 2; return K.map(p => p.map(([a, b]) => [a - s, b])); },
+  /* jeden wypukły kształt do namalowania */
+  wzor(p, f, w, kol) { let pole = 0; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; pole += a * d - b * c; }); const q = pole < 0 ? [...p].reverse() : p; return { p: q, f, w, kol, u0: Math.min(...q.map(e => e[0])), u1: Math.max(...q.map(e => e[0])), v0: Math.min(...q.map(e => e[1])), v1: Math.max(...q.map(e => e[1])) }; },
   /* co i gdzie maluje się na aucie: wielokąt w rzucie (u, v), rzut punktu blachy i warunek, który bok auta */
   wzory() {
-    if (this.wz) return this.wz; const W = [], dodaj = (P, f, w, kol) => { for (const p of P) { let pole = 0; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; pole += a * d - b * c; }); const q = pole < 0 ? [...p].reverse() : p; W.push({ p: q, f, w, kol, u0: Math.min(...q.map(e => e[0])), u1: Math.max(...q.map(e => e[0])), v0: Math.min(...q.map(e => e[1])), v1: Math.max(...q.map(e => e[1])) }); } };
+    if (this.wz) return this.wz; const W = [], dodaj = (P, f, w, kol) => { for (const p of P) W.push(this.wzor(p, f, w, kol)); };
     for (const s of [-1, 1]) { const f = (x, y) => [s * x, y], bok = (x, y, z, nx, ny, nz) => z * s > .55 && nz * s > .25, X = P => P.map(p => p.map(([a, b]) => [s * a, b]));
       /* pas z przodu jest węższy i lekko się podnosi ku tyłowi */
       dodaj(X([[[.95, .545], [2.16, .600], [2.16, .735], [.95, .800]], [[-.95, .545], [.95, .545], [.95, .800], [-.95, .815]], [[-2.20, .600], [-.95, .545], [-.95, .815], [-2.20, .900]]]), f, bok, POL_GRANAT);
@@ -33,8 +35,8 @@ const policja = {
     const L = [], R = [], d = P.map(q => { const [u, v] = f(q[0], q[1], q[2]); return (b[0] - a[0]) * (v - a[1]) - (b[1] - a[1]) * (u - a[0]); }); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length, A = P[i], B = P[j]; if (d[i] >= 0) L.push(A); if (d[i] <= 0) R.push(A); if (d[i] * d[j] < 0) { const t = d[i] / (d[i] - d[j]), C = A.map((v, k) => v + (B[k] - v) * t); L.push(C); R.push(C); } } return [L, R];
   },
   /* maluje pasy i napisy na blasze: trójkąt przecięty linią rozpada się na części w różnych kolorach */
-  maluj(C) {
-    const W = this.wzory(), p = Array.from(C.p), q = Array.from(C.q), k = Array.from(C.k), T = [], kol = new Map(); for (let i = 0; i < C.t.length; i += 3) {
+  maluj(C, wz) {
+    const W = wz || this.wzory(), p = Array.from(C.p), q = Array.from(C.q), k = Array.from(C.k), T = [], kol = new Map(); for (let i = 0; i < C.t.length; i += 3) {
       const I = [C.t[i], C.t[i + 1], C.t[i + 2]]; if (C.k[I[0]] !== 0) { T.push(...I); continue; } const V = I.map(j => [C.p[j * 3], C.p[j * 3 + 1], C.p[j * 3 + 2], C.q[j * 3], C.q[j * 3 + 1], C.q[j * 3 + 2]]), s = V[0].map((_, j) => (V[0][j] + V[1][j] + V[2][j]) / 3); let cz = null; for (const w of W) {
         if (!w.w(...s)) continue; const uv = V.map(v => w.f(v[0], v[1], v[2])); if (Math.max(uv[0][0], uv[1][0], uv[2][0]) < w.u0 || Math.min(uv[0][0], uv[1][0], uv[2][0]) > w.u1 || Math.max(uv[0][1], uv[1][1], uv[2][1]) < w.v0 || Math.min(uv[0][1], uv[1][1], uv[2][1]) > w.v1) continue;
         const nowe = []; for (const e of cz || [{ P: V, kol: 0 }]) { let P = e.P; for (let j = 0; j < w.p.length && P.length > 2; j++) { const [L, R] = this.tnij(P, w.f, w.p[j], w.p[(j + 1) % w.p.length]); if (R.length > 2) nowe.push({ P: R, kol: e.kol }); P = L; } if (P.length > 2) nowe.push({ P, kol: w.kol }); } cz = nowe; }

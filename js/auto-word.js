@@ -16,7 +16,7 @@ const autoWord = {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
   },
   geometrie() {
-    if (this.geo) return this.geo; const c = new THREE.Mesh(geoAuta('hatch', this.ODM.word[0], 'L'), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); c.updateMatrixWorld(true); const y0 = .4, y1 = .69, sk = (u, v, z) => { const x = lerp(-.84, .8, z > 0 ? u : 1 - u); return [x + (v - .5) * .12, lerp(y0, y1, v) + (x + .84) * .03, 0]; };
+    if (this.geo) return this.geo; const c = new THREE.Mesh(geoAuta('hatch', this.ODM.word[0]), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); c.updateMatrixWorld(true); const y0 = .4, y1 = .69, sk = (u, v, z) => { const x = lerp(-.84, .8, z > 0 ? u : 1 - u); return [x + (v - .5) * .12, lerp(y0, y1, v) + (x + .84) * .03, 0]; };
     return (this.geo = [this.naklej(c, 18, 5, (u, v) => sk(u, v, 1), [0, 0, -1]), this.naklej(c, 18, 5, (u, v) => sk(u, v, -1), [0, 0, 1]), this.naklej(c, 12, 4, (u, v) => [0, lerp(.735, .852, v), lerp(-.42, .42, u)], [1, 0, 0]), this.naklej(c, 8, 6, (u, v) => [lerp(1.62, 1.2, v), 0, lerp(.34, -.34, u)], [0, -1, 0])]);
   },
   materialy(nr) {
@@ -27,10 +27,10 @@ const autoWord = {
   },
   naklejki(nr) { const g = this.geometrie(), m = this.materialy(nr); return g.map((q, i) => { const s = new THREE.Mesh(q, m[i]); s.userData.naklejka = 1; s.receiveShadow = true; return s; }); },
   /* całe auto z daszkiem „L”, stojące przed ośrodkiem */
-  zrob(id) { const [kol, nr] = this.ODM[id], G = zrobElke(0, kol); for (const n of this.naklejki(nr)) G.userData.nadwozie.add(n); G.userData.tablica.userData.naklejka = 1; return G; },
+  zrob(id) { const [kol, nr] = this.ODM[id], G = zrobElke(0, kol, true); for (const n of this.naklejki(nr)) G.userData.nadwozie.add(n); G.userData.tablica.userData.naklejka = 1; return G; },
   /* przemalowanie auta gracza; tak = barwy WORD, nie = zwykła elka */
   maluj(tak) {
-    if (this.jest === tak || !gracz) return; this.jest = tak; const U = gracz.zwykle.userData, M = U.nadwozie, st = M.geometry; wyklep(U); const g0 = M.geometry.userData; if (g0.ixK && M.geometry.index === g0.ixK) M.geometry.setIndex(g0.ix0); void st; U.kol = tak ? this.ODM.word[0] : 0xf4f5f4; M.geometry = geoAuta('hatch', U.kol, 'L');
+    if (this.jest === tak || !gracz) return; this.jest = tak; const U = gracz.zwykle.userData, M = U.nadwozie, st = M.geometry; wyklep(U); const g0 = M.geometry.userData; if (g0.ixK && M.geometry.index === g0.ixK) M.geometry.setIndex(g0.ix0); void st; U.kol = tak ? this.ODM.word[0] : 0xf4f5f4; lzejsze.podmien(U, geoAuta('hatch', U.kol, tak ? '' : 'L'));
     if (tak && !U.nakl) { U.nakl = this.naklejki('06'); for (const n of U.nakl) M.add(n); } for (const n of U.nakl || []) n.visible = tak;
     if (gra.stan === 'jazda' && gracz.G === gracz.zwykle) ui.komunikat(tak ? ['Jedziesz teraz autem egzaminacyjnym WORD.', 'Po wyjeździe z placu wróci Twoja elka.'] : 'Znowu jedziesz swoją elką.', 'ok', 3600);
   },

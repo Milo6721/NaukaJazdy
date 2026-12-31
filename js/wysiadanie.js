@@ -15,7 +15,7 @@ const wysiadka = {
   /* wymiary drzwi i fotela w tym aucie */
   miary(A) {
     const P = drzwi.P, t = A.G.userData.t, h = A.sz / 2, dx = A.dx || 0, gora = drzwi.gora, aS = -.22 + dx, prog = P.y0 + .10, hs = kl(Math.min(t.pas - .47, t.kab[4] - .97), .34, .95) + (A.dy || 0) * .2, x0 = Math.max(P.x0, aS - .22), [mK, xK] = drzwi.stan(A.G);
-    return { P, h, aS, prog, hs, x0, x1: P.x1, L: P.x1 - P.x0, pod: Math.max(.10, P.y0 + .03), gora, aK: xK, bK: h + mK, uW: kl(P.x1 - x0 - .42, .26, .56), bS: Math.min(.36, h - .42), pas: t.pas, dach: t.kab[4],
+    return { P, h, aS, prog, hs, x0, x1: P.x1, L: P.x1 - P.x0, pod: Math.max(.10, P.y0 + .03), gora, aK: xK, bK: h + mK, uW: kl(P.x1 - x0 - .42, .26, .56), bS: Math.min(.36, h - .42), pas: t.pas, dach: t.kab[4], /* dłoń po wewnętrznej stronie blachy */ zR: noweAuta.obrysAuta(A.G.userData) ? h - .03 - noweAuta.obrysAuta(A.G.userData).bok(P.x0 + .42, t.pas - .16) + .15 : .10,
       /* oparcie: im dalej od słupka siedzi kierowca, tym bardziej się opiera; schyl: ile trzeba się pochylić pod dachem */ opar: kl(.36 + (aS - P.x0) * 2, .16, .78), schyl: kl(Math.acos(kl((t.kab[4] - .15 - hs) / .88, .6, 1)), .16, .72) };
   },
   /* płynna linia przez punkty [czas, wartości...]; na końcach się zatrzymuje */
@@ -73,7 +73,7 @@ const wysiadka = {
   rece(P, A, Z, W) {
     if (!drzwi.Z || drzwi.gora) return; const p = this.p, B = drzwi.P, M = this.M, q = p.q, okno = o => (o ? gladko(o[0][0], o[0][1], q) * (1 - gladko(o[1][0], o[1][1], q)) : 0), wys = this.plan.stan === 'wysiada', kc = A.k + A.str * p.k, lok = _wv2.set(-Math.cos(kc) * .5, -1, -Math.sin(kc) * .5).clone(); drzwi.Z.updateMatrixWorld(true);
     const chwyt = (r, x, y, z, w) => { if (w < .02) return; const c = _wv.set(x, y, z).applyMatrix4(drzwi.Z.matrixWorld).clone(), b = new THREE.Vector3().setFromMatrixPosition(P.K['upperarm01.' + r].matrixWorld), d = b.distanceTo(c); w *= 1 - gladko(.54, .72, d); if (w < .02) return; P.siegnij(r, false, c, lok, w); P.dlon(r, lerp(.3, .55, w)); }, s = A.str;
-    if (wys) { chwyt(Z, B.x0 - B.x1 + .42, M.pas - .16, -s * .10, okno(this.plan.rZ)); chwyt(W, B.x0 - B.x1 + .07, M.pas + .05, s * .01, okno(this.plan.rW)); }
-    else { chwyt(W, B.x0 - B.x1 + .13, M.pas - .12, s * .05, okno(this.plan.rZ)); chwyt(Z, B.x0 - B.x1 + .40, M.pas - .16, -s * .10, okno(this.plan.rZ2)); }
+    if (wys) { chwyt(Z, B.x0 - B.x1 + .42, M.pas - .16, -s * M.zR, okno(this.plan.rZ)); chwyt(W, B.x0 - B.x1 + .07, M.pas + .05, s * .01, okno(this.plan.rW)); }
+    else { chwyt(W, B.x0 - B.x1 + .13, M.pas - .12, s * .05, okno(this.plan.rZ)); chwyt(Z, B.x0 - B.x1 + .40, M.pas - .16, -s * M.zR, okno(this.plan.rZ2)); }
   }
 };

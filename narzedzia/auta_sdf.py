@@ -30,7 +30,7 @@ class Auto:
 
     def __init__(s, **k):
         for a, b in k.items(): setattr(s, a, b)
-        s.pD, s.pG = Pole(s.DOL, .016), Pole(s.GORA, .009); yy = np.linspace(-.1, 1.5, 801); w = PchipInterpolator(*s.wy)(np.clip(yy, .1, 1.3)); s._yy, s._ww = yy, gaussian_filter(w, 26); s.gwI = PchipInterpolator(*s.gw)
+        s.pD, s.pG = Pole(s.DOL, .016), Pole(s.GORA, .009); gy = max(1.3, s.wy[0][-1]); yy = np.arange(-.1, gy + .201, .002); w = PchipInterpolator(*s.wy)(np.clip(yy, .1, gy)); s._yy, s._ww = yy, gaussian_filter(w, 26); s.gwI = PchipInterpolator(*s.gw)
 
     def szer(s, x, y):
         w = s.W - s.zP[0] * ss(s.zP[1], s.L + .06, x) ** s.zP[2] - s.zT[0] * ss(-s.zT[1], -s.L - .06, x) ** s.zT[2] + np.interp(y, s._yy, s._ww)

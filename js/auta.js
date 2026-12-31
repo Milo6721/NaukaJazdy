@@ -66,7 +66,7 @@ function osprzet(P, t, S, kol, dod) {
 }
 /* jedno auto z dużym wyborem kolorów: kształt jest wspólny, zmienia się tylko lakier */
 const LAKIER_WZ = 0x0b5c17, _bazaAut = {};
-function przemaluj(id, buduj, kol) { const B = _bazaAut[id] || (_bazaAut[id] = buduj(LAKIER_WZ)), g = new THREE.BufferGeometry(), a = B.attributes, w = rgb(LAKIER_WZ), k = rgb(kol), C = Float32Array.from(a.color.array); for (let i = 0; i < C.length; i += 3) if (Math.abs(C[i] - w[0]) < 1e-5 && Math.abs(C[i + 1] - w[1]) < 1e-5 && Math.abs(C[i + 2] - w[2]) < 1e-5) { C[i] = k[0]; C[i + 1] = k[1]; C[i + 2] = k[2]; } for (const n of ['position', 'normal', 'uv']) g.setAttribute(n, a[n]); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(B.index); g.boundingSphere = B.boundingSphere.clone(); return g; }
+function przemaluj(id, buduj, kol) { const B = _bazaAut[id] || (_bazaAut[id] = buduj(LAKIER_WZ)), g = new THREE.BufferGeometry(), a = B.attributes, w = rgb(LAKIER_WZ), k = rgb(kol), C = Float32Array.from(a.color.array); for (let i = 0; i < C.length; i += 3) if (Math.abs(C[i] - w[0]) < 1e-5 && Math.abs(C[i + 1] - w[1]) < 1e-5 && Math.abs(C[i + 2] - w[2]) < 1e-5) { C[i] = k[0]; C[i + 1] = k[1]; C[i + 2] = k[2]; } for (const n of ['position', 'normal', 'uv']) g.setAttribute(n, a[n]); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(B.index); g.boundingSphere = B.boundingSphere.clone(); g.userData.baza = [id, B, kol]; return g; }
 /* jakie auta jeżdżą po ulicach: [typ, ile na sto, kolory, dodatek] */
 const BIEL = 0xe8e8e4, KOL_ZWYKLE = [0xd9dadb, 0x23262a, 0x8d9296, 0xe8e8e4, 0x5b6770, 0x1d4e89, 0xa31f24, 0x2f6f8f, 0xc9b99a, 0x3c4a3e, 0x7a2e2e];
 const FLOTA = [

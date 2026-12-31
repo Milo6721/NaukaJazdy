@@ -194,16 +194,16 @@ function czlonSzynowy(typ, nr, ile) {
 /* ---------- auto szkoleniowe z wnętrzem ---------- */
 let daszek = null;
 /* elka widziana z zewnątrz: auto z „L” na dachu */
-function zrobElke(_, kol) {
-  const G = zrobAuto('hatch', kol || 0xf4f5f4, 'L'), t = TYPY.hatch; if (!daszek) {
+function zrobElke(_, kol, gladka) {
+  const G = zrobAuto('hatch', kol || 0xf4f5f4, gladka ? '' : 'L'), t = TYPY.hatch; if (!daszek) {
   const c = plotno(256, 128), g = c.getContext('2d'); g.fillStyle = '#0d4fa3'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.fillRect(8, 8, 240, 112); g.fillStyle = '#0d4fa3'; g.fillRect(14, 14, 228, 100); g.fillStyle = '#fff'; g.font = "700 104px 'Barlow Semi Condensed',Arial"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L', 128, 68);
-  const b = new THREE.MeshLambertMaterial({ map: tekstura(c, false) }), s = new THREE.MeshLambertMaterial({ color: kolLin(0x0d4fa3) }); daszek = [new THREE.BoxGeometry(.12, .3, .62), [b, b, s, s, s, s]]; }
-  const L = new THREE.Mesh(...daszek); L.position.set(.02, t.kab[4] + .2, 0); G.add(L); G.userData.tablica = L; return G;
+  const b = new THREE.MeshLambertMaterial({ map: tekstura(c, false) }), s = new THREE.MeshLambertMaterial({ color: kolLin(0x0d4fa3) }); daszek = [new THREE.BoxGeometry(.12, .3, .62), [b, b, s, s, s, s]]; const P = new Partia(); for (const z of [-.2, .2]) pudloP(P, 0, -.19, z, .2, .05, .09, 0x1a1c1e); daszek.stopy = P.geometria(); }
+  const L = new THREE.Mesh(...daszek); L.position.set(-.12, t.kab[4] + .175, 0); G.add(L); L.add(new THREE.Mesh(daszek.stopy, MATP.lakier)); G.userData.tablica = L; return G;
 }
 function zrobAutoL() {
   const G = zrobElke(), U = G.userData;
   /* wnętrze: widoczne tylko z kabiny, patrz kabina.js */
-  U.wnetrze = kabina.zbuduj(U); G.add(U.wnetrze); return G;
+  U.wnetrze = kabina.zbuduj(U); U.elka = true; U.wnetrze.position.set(kolekcja.dx(G), kolekcja.dy(G), 0); G.add(U.wnetrze); return G;
 }
 
 /* sportowe auto gracza: ma wspólne wnętrze ze zwykłym, tylko niżej */
@@ -230,7 +230,7 @@ class AutoGracza {
   }
   /* przesiadka do innego modelu: wnętrze i dźwignia przechodzą razem z kierowcą */
   zamien(B, os) {
-    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : this.bean ? bean.Y : this.mgs ? mgs.Y : this.kolek ? kolekcja.dy(B) : 0; B.userData.wnetrze.position.x = this.mgs ? mgs.X : this.kolek ? kolekcja.dx(B) : 0; B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; kabina.stroj(B); this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
+    const A = this.G; this.os = os; if (A === B) return; wyklep(A.userData); wyklep(B.userData); tablice(B, mojaRej()); B.visible = A.visible; A.visible = false; B.add(B.userData.wnetrze); B.userData.wnetrze.position.y = this.sport ? -.11 : this.porsche ? prywatne.Y : this.bean ? bean.Y : this.mgs ? mgs.Y : kolekcja.dy(B); B.userData.wnetrze.position.x = this.mgs ? mgs.X : kolekcja.dx(B); B.userData.nadwozie.castShadow = A.userData.nadwozie.castShadow; this.G = B; kabina.stroj(B); this.dl = B.userData.dl; this.sz = B.userData.sz; this.zm = 0; this.pokaz(0);
   }
   ustaw(x, z, k, zostaw) { if (this.pieszo) pieszo.koniec(true); if (this.bean) sciana.koniec(); if (this.mgs) mgs.laduj(); if (!zostaw) this.tryb(false); this.zm = 1; Object.assign(this, { trzyma: false, x, z, k, kv: k, v: 0, skret: 0, wsteczny: false, kier: 0, bieg: 1, om: 0, uszk: 0, poslizg: 0, buksuje: 0, zmiana: 0, nowy: 1, zgasl: false, dlawi: 0, galka: [...KULISA[1]], galka0: KULISA[1], zgrzyt: 0, pochyl: 0, spad: 0, bokiem: 0, tonie: null, mokre: 0 }); wyklep(this.G.userData); slady.ost = [null, null]; if (this.heli) heli.postaw(); this.pokaz(0); }
   przyczepnosc(poza) { const s = poziomSniegu(this.x, this.z); let m = pogoda.rodzaj === 'burza' ? .82 : pogoda.mokro ? .88 : pogoda.rodzaj === 'mgla' ? 1.16 : 1.24; if (pogoda.rodzaj === 'snieg') m = lerp(.76, .5, kl(s * 1.7, 0, 1)); m *= this.os.mu; return poza ? m * .76 : m; }

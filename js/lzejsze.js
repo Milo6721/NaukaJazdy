@@ -9,6 +9,8 @@ const lzejsze = {
   /* łączy punkty leżące w tej samej kostce o boku q i mające ten sam kolor */
   siatka(g, q) {
     const id = g.uuid + q; if (this.siatki.has(id)) return this.siatki.get(id);
+    /* ten sam kształt w innym kolorze: upraszcza się go tylko raz */
+    if (g.userData.baza) { const [n, B, kol] = g.userData.baza, w = przemaluj('l' + n + q, () => this.siatka(B, q), kol); this.siatki.set(id, w); return w; }
     const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index, M = new Map(), nr = new Uint32Array(P.count), S = [], K = [];
     for (let i = 0; i < P.count; i++) {
       const x = P.getX(i), y = P.getY(i), z = P.getZ(i), kol = C ? [C.getX(i), C.getY(i), C.getZ(i)] : [1, 1, 1], k = ((Math.round(x / q) + 512) * 1024 + Math.round(y / q) + 512) * 1024 + Math.round(z / q) + 512 + ',' + Math.round(kol[0] * 255) + ',' + Math.round(kol[1] * 255) + ',' + Math.round(kol[2] * 255);
@@ -26,6 +28,8 @@ const lzejsze = {
   zmien(G, tak) {
     const U = G.userData, L = U.lzej, M = U.nadwozie; if (!L || L.z === tak || M.geometry !== (tak ? L.pelna : L.lekka)) return; L.z = tak; M.geometry = tak ? L.lekka : L.pelna; U.kola.forEach((w, i) => { if (w.k.geometry === L.kola[i][tak ? 0 : 1]) w.k.geometry = L.kola[i][tak ? 1 : 0]; });
   },
+  /* nowa karoseria dla stojącego auta, na przykład inny lakier */
+  podmien(U, g) { this.pelny(U); U.nadwozie.geometry = g; if (U.lzej) { U.lzej.pelna = g; U.lzej.lekka = U.lzej.cien.geometry = this.siatka(g, .06); } },
   /* przed wgnieceniem albo otwarciem drzwi potrzebna jest pełna siatka */
   pelny(U) { if (U.lzej && U.lzej.z) this.zmien({ userData: U }, false); },
   klatka() {
