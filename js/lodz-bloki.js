@@ -34,7 +34,7 @@ function LSnumerSzczyt(C, P, nr, n, dy) {
 }
 function LSobrazSzczytow() {
   if (L_NUM.d) return L_NUM.d; const c = plotno(2048, 64), g = c.getContext('2d'), K = L_NUM.K; g.fillStyle = '#262b31'; g.font = "700 62px 'Barlow Semi Condensed',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; [...L_NUM.zn].forEach((z, i) => { g.save(); g.beginPath(); g.rect(i * K, 0, K, 64); g.clip(); g.fillText(z, i * K + K / 2, 36); g.restore(); });
-  const D = g.getImageData(0, 0, 2048, 64), d = D.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 38; d[i + 1] = 43; d[i + 2] = 49; d[i + 3] = 1; } g.putImageData(D, 0, 0); const t = tekstura(c, false); t.premultiplyAlpha = false; return L_NUM.d = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4 });
+  const t = wycinanka(c); return L_NUM.d = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4 });
 }
 
 /* ---------- strzałki na pasach przed skrzyżowaniem (P-8) ---------- */

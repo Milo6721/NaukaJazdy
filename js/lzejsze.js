@@ -22,20 +22,21 @@ const lzejsze = {
   },
   dodaj(G) {
     const U = G.userData, M = U.nadwozie; if (!this.mat) this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-    U.lzej = { pelna: M.geometry, lekka: this.siatka(M.geometry, .06), kola: U.kola.map(w => [w.k.geometry, this.siatka(w.k.geometry, .035)]), z: false }; const c = U.lzej.cien = new THREE.Mesh(U.lzej.lekka, this.mat); c.castShadow = true; c.renderOrder = -1; M.add(c); M.castShadow = false; U.kola.forEach(w => { w.k.castShadow = false; const k = new THREE.Mesh(this.siatka(w.k.geometry, .035), this.mat); k.castShadow = true; k.renderOrder = -1; w.k.add(k); }); this.lista.push(G);
+    U.lzej = { pelna: M.geometry, lekka: this.siatka(M.geometry, .06), kola: U.kola.map(w => ({ pelna: w.k.geometry, lekka: this.siatka(w.k.geometry, .07) })), z: 0 }; this.nowe = true; const c = U.lzej.cien = new THREE.Mesh(U.lzej.lekka, this.mat); c.castShadow = true; c.renderOrder = -1; M.add(c); M.castShadow = false; U.kola.forEach(w => { w.k.castShadow = false; const k = new THREE.Mesh(this.siatka(w.k.geometry, .07), this.mat); k.castShadow = true; k.renderOrder = -1; w.k.add(k); }); this.lista.push(G);
   },
-  /* true = lekka siatka */
-  zmien(G, tak) {
-    const U = G.userData, L = U.lzej, M = U.nadwozie; if (!L || L.z === tak || M.geometry !== (tak ? L.pelna : L.lekka)) return; L.z = tak; M.geometry = tak ? L.lekka : L.pelna; U.kola.forEach((w, i) => { if (w.k.geometry === L.kola[i][tak ? 0 : 1]) w.k.geometry = L.kola[i][tak ? 1 : 0]; });
+  /* poziom 0 = pełna siatka, 1 = prawie taka sama na kilkanaście metrów, 2 = lekka */
+  poziom(L, p, i) { const w = i === undefined ? L : L.kola[i], n = ['pelna', 'srednia', 'lekka'][p]; return w[n] || (w[n] = this.siatka(w.pelna, i === undefined ? .03 : .035)); },
+  zmien(G, p) {
+    const U = G.userData, L = U.lzej, M = U.nadwozie; if (!L || L.z === p || M.geometry !== this.poziom(L, L.z)) return; const st = L.z; L.z = p; M.geometry = this.poziom(L, p); U.kola.forEach((w, i) => { if (L.kola[i] && w.k.geometry === this.poziom(L, st, i)) w.k.geometry = this.poziom(L, p, i); });
   },
   /* nowa karoseria dla stojącego auta, na przykład inny lakier */
-  podmien(U, g) { this.pelny(U); U.nadwozie.geometry = g; if (U.lzej) { U.lzej.pelna = g; U.lzej.lekka = U.lzej.cien.geometry = this.siatka(g, .06); } },
+  podmien(U, g) { this.pelny(U); U.nadwozie.geometry = g; if (U.lzej) { U.lzej.pelna = g; U.lzej.srednia = null; U.lzej.lekka = U.lzej.cien.geometry = this.siatka(g, .06); } },
   /* przed wgnieceniem albo otwarciem drzwi potrzebna jest pełna siatka */
-  pelny(U) { if (U.lzej && U.lzej.z) this.zmien({ userData: U }, false); },
+  pelny(U) { if (U.lzej && U.lzej.z) this.zmien({ userData: U }, 0); },
   klatka() {
-    if (++this.n % 5) return; const k = kamera.position; for (let i = this.lista.length - 1; i >= 0; i--) {
-      const G = this.lista[i], U = G.userData, L = U.lzej; if (!G.parent) { this.zmien(G, false); if ((L.sam = (L.sam || 0) + 1) > 400) this.lista.splice(i, 1); continue; } L.sam = 0; if (U.geoOryg) { L.cien.visible = false; U.nadwozie.castShadow = true; continue; } if (!L.cien.visible) { L.cien.visible = true; U.nadwozie.castShadow = false; }
-      const d = Math.hypot(G.position.x - k.x, G.position.y - k.y, G.position.z - k.z) * kamera.fov / 58; this.zmien(G, G !== gracz.G && d > (L.z ? 30 : 34));
+    if (++this.n % 5 && !this.nowe) return; this.nowe = false; const k = kamera.position; for (let i = this.lista.length - 1; i >= 0; i--) {
+      const G = this.lista[i], U = G.userData, L = U.lzej; if (!G.parent) { this.zmien(G, 0); if ((L.sam = (L.sam || 0) + 1) > 400) this.lista.splice(i, 1); continue; } L.sam = 0; if (U.geoOryg) { L.cien.visible = false; U.nadwozie.castShadow = true; continue; } if (!L.cien.visible) { L.cien.visible = true; U.nadwozie.castShadow = false; }
+      const d = Math.hypot(G.position.x - k.x, G.position.y - k.y, G.position.z - k.z) * kamera.fov / 58; this.zmien(G, G === gracz.G || d < (L.z ? 11 : 14) ? 0 : d < (L.z === 2 ? 30 : 34) ? 1 : 2);
     }
   }
 };

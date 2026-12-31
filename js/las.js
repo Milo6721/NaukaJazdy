@@ -62,7 +62,7 @@ function texPoszycia() {
   g.save(); g.translate(256, 1022); for (let i = 0; i < 130; i++) { const x = lzL(-215, 215), h = lzL(170, 480), q = lzL(-90, 90), w = lzL(2, 4.5), v = lzL(130, 240); g.fillStyle = kol(v, .92, 1, .62); g.beginPath(); g.moveTo(x - w, 0); g.quadraticCurveTo(x - w + q * .2, -h * .6, x + q, -h); g.quadraticCurveTo(x + w + q * .3, -h * .55, x + w, 0); g.fill(); } g.restore();
   /* leżące gałązki, szyszki i suche liście, widziane z góry */
   g.save(); g.translate(512, 512); for (let i = 0; i < 9; i++) { let x = lzL(60, 450), y = lzL(60, 450), k = lsL() * TAU; g.strokeStyle = kol(lzL(80, 140), 1, .86, .7); for (let j = 0; j < 9; j++) { const nx = kl(x + Math.cos(k) * 24, 8, 504), ny = kl(y + Math.sin(k) * 24, 8, 504); g.lineWidth = 7 - j * .6; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; k += lzL(-.3, .3); if (j % 3 === 1) { g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(k + 1) * 36, y + Math.sin(k + 1) * 36); g.stroke(); } } } for (let i = 0; i < 60; i++) { const v = lzL(110, 210); g.fillStyle = kol(v, 1, lzL(.66, .9), lzL(.36, .55)); g.save(); g.translate(lzL(24, 488), lzL(24, 488)); g.rotate(lsL() * TAU); g.beginPath(); if (i % 4) { g.moveTo(-15, 0); g.quadraticCurveTo(0, -13, 17, 0); g.quadraticCurveTo(0, 13, -15, 0); } else g.ellipse(0, 0, 14, 8, 0, 0, TAU); g.fill(); g.restore(); } g.restore();
-  const t = tekstura(c, false); t.premultiplyAlpha = false; const d = g.getImageData(0, 0, N, N), D = d.data; for (let i = 0; i < D.length; i += 4) if (D[i + 3] < 8) { D[i] = 120; D[i + 1] = 134; D[i + 2] = 80; D[i + 3] = 1; } g.putImageData(d, 0, 0); return t;
+  return wycinanka(c);
 }
 /* ściółka: igły, liście, mech */
 function texSciolka() {

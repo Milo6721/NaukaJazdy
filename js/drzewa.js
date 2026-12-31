@@ -40,12 +40,12 @@ function texLisci() {
   /* prawdziwe płaty kory: pęknięcia to granice komórek, a powierzchnię łamie drobny szum */
   const hK = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }, sK = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(hK(i, j), hK(i + 1, j), a), lerp(hK(i, j + 1), hK(i + 1, j + 1), a), b); };
   const plyty = (i, cx, cy, szp, ton) => { const w = H / 4 | 0, h = H / 2 | 0, I = g.createImageData(w, h), nx = Math.round(w / cx); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x / cx + (sK(x / 17, y / 23) - .5) * .7, Y = y / cy + (sK(x / 13 + 40, y / 19) - .5) * .5, I0 = Math.floor(X), J0 = Math.floor(Y); let d1 = 9, d2 = 9, id = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const p = I0 + a, q = J0 + b, m = ((p % nx) + nx) % nx, D = Math.hypot(p + hK(m, q) - X, q + hK(m + 7, q + 3) - Y); if (D < d1) { d2 = d1; d1 = D; id = hK(m + 31, q); } else if (D < d2) d2 = D; } const e = kl((d2 - d1) / szp, 0, 1), dr = sK(x / 3.1, y / 5) * .5 + sK(x / 1.4, y / 2.2) * .3 + sK(x / 9, y / 30) * .5, k = ton(e, id, dr - .65), o = (y * w + x) * 4; I.data[o] = k[0]; I.data[o + 1] = k[1]; I.data[o + 2] = k[2]; I.data[o + 3] = 255; } g.putImageData(I, H + i * w, H * 1.5); };
-  plyty(0, 17, 74, .34, (e, id, s) => { const v = lerp(74, 158 + id * 34, Math.pow(e, .7)) * (1 + s * .5); return [v, v * .95, v * .87]; });
+  plyty(0, 7.4, 62, .42, (e, id, s) => { const v = lerp(98, 150 + id * 26, Math.pow(e, .8)) * (1 + s * .62); return [v, v * .965, v * .9]; });
   kora(1, (w, h) => { g.fillStyle = 'rgb(233,231,224)'; g.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { g.fillStyle = kol(lzD(205, 250), 1, .985, .95); g.fillRect(lsD() * w, lsD() * h, lzD(20, 90), lzD(1, 4)); } for (let i = 0; i < 95; i++) { g.fillStyle = kol(lzD(40, 120), 1, .95, .9); g.fillRect(lsD() * w, lsD() * h, lzD(10, 50), lzD(2, 5)); } for (let i = 0; i < 11; i++) { const x = lsD() * w, y = h * (1 - Math.pow(lsD(), 1.6)); g.fillStyle = kol(lzD(34, 62), 1, .95, .9); g.beginPath(); g.ellipse(x, y, lzD(16, 42), lzD(8, 20), lzD(-.3, .3), 0, TAU); g.fill(); } });
-  plyty(2, 24, 44, .3, (e, id, s) => { const v = lerp(84, 158 + id * 46, Math.pow(e, .6)) * (1 + s * .55); return [v, v * lerp(.86, .92, id), v * lerp(.74, .85, id)]; });
-  plyty(3, 13, 17, .5, (e, id, s) => { const v = lerp(92, 138 + id * 44, e) * (1 + s * .5); return [v, v * .94, v * .88]; });
+  plyty(2, 13, 38, .32, (e, id, s) => { const v = lerp(98, 154 + id * 40, Math.pow(e, .7)) * (1 + s * .55); return [v, v * lerp(.86, .92, id), v * lerp(.74, .85, id)]; });
+  plyty(3, 8, 13, .5, (e, id, s) => { const v = lerp(102, 138 + id * 36, e) * (1 + s * .5); return [v, v * .94, v * .88]; });
   /* kolor pod przezroczystością: bez jasnych obwódek przy zmniejszaniu */
-  const t = tekstura(c, false); t.premultiplyAlpha = false; const d = g.getImageData(0, 0, N, N), D = d.data; for (let i = 0; i < D.length; i += 4) if (D[i + 3] < 8) { D[i] = 128; D[i + 1] = 140; D[i + 2] = 108; D[i + 3] = 1; } g.putImageData(d, 0, 0); return t;
+  return wycinanka(c);
 }
 /* drzewa bez liści: każda gałązka jest osobną, cienką bryłką */
 const ZIMOWE = new Set(['klonZ', 'brzozaZ', 'krzewZ']);

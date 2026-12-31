@@ -10,9 +10,10 @@ from auto_suv import krzywa, sd, Pole, ss, gs, wstega, bok, rura, wytlocz
 
 def slownik(n):
     """ustawienia gotowego auta jako słownik, żeby można było je zmieniać"""
-    f = M.Auto; M.Auto = lambda **k: k
+    global Auto
+    f, g = M.Auto, Auto; M.Auto = Auto = lambda **k: k
     try: return M.AUTA[n]()
-    finally: M.Auto = f
+    finally: M.Auto, Auto = f, g
 
 
 def led(Z, f, P, y=0): wytlocz(Z, shapely.segmentize(Polygon(P), .025), f, 5, .005)
