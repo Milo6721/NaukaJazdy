@@ -303,7 +303,8 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 - Klawisz **5**: tarcza. Przez 8 sekund auta i pociski odbijają się od świecącej kopuły, a nasze auto się nie uszkadza.
 - Klawisz **6**: zielona fala. Przez 12 sekund światła na trasie są zielone, a auta z przodu zjeżdżają do krawędzi.
 - Klawisz **7**: autopilot. Auto samo jedzie przepisowo do celu z mapy, a bez celu wybiera przejażdżkę. Gaz, hamulec albo skręt oddaje sterowanie.
-- Klawisz **8**: gigant. Przez 10 sekund auto jest dwa razy większe, a jedzie tak samo szybko jak zwykle: zgniata inne auta, przewraca drzewa, latarnie i płoty, a ściany burzy tak jak czołg. Potem maleje.
+- Klawisz **8**: gigant. Przez 10 sekund auto jest dwa razy większe, a jedzie tak samo szybko jak zwykle: zgniata inne auta, przewraca drzewa, latarnie i płoty, a ściany burzy tak jak czołg. Zgniata też auto Mr. Beana, które czołgowi zawsze ucieka górą. Potem maleje.
+- Mocne uderzenie w auto Mr. Beana w zwykłym rozmiarze też składa mu karoserię: wrak zostaje na drodze, a Mr. Bean wraca nowym autem dopiero po kilku minutach.
 - Klawisz **9**: konwój. Przez 10 sekund jadą obok trzy hologramy auta, a klawisz 2 strzela wtedy także z nich.
 
 Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–9. W multiplayerze te moce widzą też inni gracze (`js/moce-razem.js`). Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–4), `js/mgs-moce.js` (moce 5–7 i 9, autopilot, woda), `js/mgs-gigant.js` (moc 8), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.

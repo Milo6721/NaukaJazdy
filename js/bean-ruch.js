@@ -17,7 +17,7 @@ const beanRuch = {
   /* ---- pojawia się za plecami gracza, żeby go wyprzedzić ---- */
   krok(dt) {
     let p = this.p; if (p && (!ruch.auta.includes(p) || p.rozw)) { p = this.p = null; this.czas = this.przerwa(1); } if (p && gracz.bean && !p.wrak && !p.obcy) { usun(p); this.p = null; return; } if (p) { this.wstaje(p, dt); if (this.p) this.minal(p, dt); return; }
-    if (!dt || gracz.bean || gra.stan !== 'jazda' || gra.lekcja.egzamin || poscig.trwa() || (this.czas -= dt) > 0) return; this.czas = 1.2; const o = [...ruch.auta, ...razem.goscie].find(this.jego); if (o) { if (o.tor && !o.obcy) this.p = o; return; } this.p = this.wpusc();
+    if (!dt || gracz.bean || gra.stan !== 'jazda' || gra.lekcja.egzamin || poscig.trwa() || (this.czas -= dt) > 0) return; this.czas = 1.2; const o = [...ruch.auta, ...razem.goscie].find(q => this.jego(q) && !(q.wrak && q.wrak.naDobre)); if (o) { if (o.tor && !o.obcy) this.p = o; return; } this.p = this.wpusc();
   },
   wpusc() {
     const g = gracz, kg = g.v < -.5 ? g.k + Math.PI : g.k, l = [], P = lodz.P; for (const e of LSprzy(g.x, g.z, 170)) { if (!Ljezdna(e) || e.kl > 5 || e.L < 16) continue; for (const zw of e.jedno ? [1] : [1, -1]) for (let s = LodS(e, zw) + 3; s < LdoS(e, zw) - 6; s += 9) { const q = LSjazda(e, zw, s, Lpas(e, 0)), dx = q.x - g.x, dz = q.z - g.z, d = Math.hypot(dx, dz), w = dx * Math.cos(kg) + dz * Math.sin(kg); if (d < 48 || d > 165 || w > -d * .25 && d < 110) continue; const pr = Math.cos(q.k - Math.atan2(-dz, -dx)); if (pr < .2) continue; l.push([d * .5 - pr * 40 + (P && P.e === e ? P.zw === zw ? -90 : 60 : 0) + (w > 0 ? 80 : 0) + Math.random() * 14, e, zw, s, q]); } }
@@ -34,7 +34,7 @@ const beanRuch = {
     /* przez dach: podjeżdża pod dom, wjeżdża pionowo po ścianie i zjeżdża już przed graczem */
     if (p.osz > 0 && p.kaskader && !p.fig && !p.wrak && w < -1 && w > -48 && Math.cos(p.k - g.k) > .9 && Math.abs(g.v) > 2 && (p.domT -= dt) < 0) { p.domT = .45; const R = sciana.trasa(p); if (R) { p.kaskader = false; p.fig = { typ: 'dom', t: 0, T: 1, l: 0, trasa: R }; this.dymi(p, 30, 2.4); dzwiek.klaks(d); } }
     /* trawą się nie da, a gracz blokuje pas: skok nad nim na poduszce z dymu */
-    if (p.osz > 0 && !p.fig && !p.wrak && w < -5.5 && w > -17 && (p.skokC -= dt) < 0 && Math.cos(p.k - g.k) > .97 && Math.abs(-(p.x - g.x) * Math.sin(g.k) + (p.z - g.z) * Math.cos(g.k)) < 1.6 && Math.abs(g.v) < 38 && this.pusto(p, Math.abs(g.v) * 1.7 + 22)) { p.fig = { typ: 'skok', t: 0, T: 1.6, h: 3.9 }; this.dymi(p, 46, 3); dzwiek.klaks(d); dzwiek.rakieta(kl(1 - d / 60, 0, .8)); }
+    if (p.osz > 0 && !p.fig && !p.wrak && !g.wielki && w < -5.5 && w > -17 && (p.skokC -= dt) < 0 && Math.cos(p.k - g.k) > .97 && Math.abs(-(p.x - g.x) * Math.sin(g.k) + (p.z - g.z) * Math.cos(g.k)) < 1.6 && Math.abs(g.v) < 38 && this.pusto(p, Math.abs(g.v) * 1.7 + 22)) { p.fig = { typ: 'skok', t: 0, T: 1.6, h: 3.9 }; this.dymi(p, 46, 3); dzwiek.klaks(d); dzwiek.rakieta(kl(1 - d / 60, 0, .8)); }
   },
   /* czy droga przed nim jest prosta, bez skrzyżowania ze światłem i bez innych aut w miejscu lądowania */
   pusto(p, dl) { const a = lodz.przed(p, 1).k, t = p.tor; if (t.luk) return false; const sy = LsygS(t.e, t.zw); if (sy && sy.s > p.s && sy.s < p.s + dl) return false; for (let d = 4; d <= dl; d += 4) { const q = lodz.przed(p, d); if (Math.abs(kat(q.k - a)) > .22) return false; if (d > 8) for (const o of [...ruch.auta, ...ruch.goscie]) if (o !== p && Math.abs(o.x - q.x) < 5 && Math.abs(o.z - q.z) < 5 && Math.abs(o.x - gracz.x) + Math.abs(o.z - gracz.z) > 2) return false; } return true; },
@@ -53,7 +53,16 @@ const beanRuch = {
     p.yF = y; G.position.y += y; if (u >= 1) { p.fig = null; p.yF = 0; const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); if (F.h > 1) { dzwiek.stuk(kl(.7 - d / 70, 0, .6)); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; czastka(p.x + Math.cos(a) * 1.2, (p.wy || 0) + .12, p.z + Math.sin(a), Math.cos(a) * 3 + Math.cos(p.k) * p.v * .4, losuj(.2, .9), Math.sin(a) * 3 + Math.sin(p.k) * p.v * .4, losuj(.3, .8), .3, 1.3, K_DYM, .36, 0, 2.2); } } }
   },
   leci: q => q.yF > 1.45,
-  /* zgnieciony czołgiem albo wywrócony: po chwili nadmuchuje się z powrotem i jedzie dalej */
+  /* auto MGS zgniotło go na dobre: auto zostaje płaskie, a Mr. Bean wraca nowym dopiero po paru minutach */
+  plaski(p) { p.wrak.naDobre = true; p.fig = null; p.yF = p.cy = p.osz = 0; p.G.position.y = p.wy || 0; p.G.rotation.set(0, -p.k, 0, 'YXZ'); if (this.p === p) { this.p = null; this.czas = this.przerwa(1); } },
+  /* mocne uderzenie autem MGS w zwykłym rozmiarze: karoseria się składa, a auto już nie odjeżdża */
+  zmiazdz(p, B, dvx, dvz, px, pz, nx, nz, sila) {
+    rozbij(p, B, dvx, dvz); Object.assign(p.wrak, { zostaje: true, sila: Math.max(8, p.wrak.sila || 0) }); this.plaski(p); const U = p.G.userData, W = Math.max(17, sila * 1.4); for (const o of [0, .5, -.5, .15]) wgniec(U, px - nz * o + nx * .12, pz + nx * o + nz * .12, nx, nz, p.x, p.z, p.k, W);
+    /* im bliżej miejsca uderzenia, tym niżej opada blacha razem z dachem */
+    if (!p.zgZ && blachaP(p)) { const Z = p.zgZ = new Zgniot(p), c = Math.cos(p.k), s = Math.sin(p.k), lx = (px - p.x) * c + (pz - p.z) * s, lz = -(px - p.x) * s + (pz - p.z) * c, m = kl(.62 - sila * .012, .3, .56), n1 = Z.nz + 1; for (let i = 0; i < Z.C.length; i++) { const X = (Math.floor(i / n1) / Z.nx * 2 - 1) * Z.L, Y = (i % n1 / Z.nz * 2 - 1) * Z.h, f = m + (1 - m) * gladko(.5, 2.5, Math.hypot(X - lx, Y - lz)); Z.C[i] = Math.min(Z.C[i], Math.max(.16, Z.H[i] * (f + (1 - f) * (.16 * Math.sin(i * 1.7) + .12 * Math.sin(i * .37))))); Z.T[i] = Math.max(Z.T[i], (1 - f) * .9); } Z.brud = true; Z.ile = Math.max(Z.ile, 40); }
+    odpadaZAuta(U, p, px, pz, nx, nz, 15, B.vx * .6, B.vz * .6); peknijSzyba(U, rozrzut(.7), true); dzwiek.zgniot(.9);
+  },
+  /* wywrócony i zgnieciony czołgiem: po chwili nadmuchuje się z powrotem i jedzie dalej */
   wstaje(p, dt) {
     const w = p.wrak; if (w && p.fig) { p.fig = null; p.yF = p.cy = 0; } if (!w || p.obcy || p.fik || p.rozw || w.lot || w.wraca) return; const g = gracz, d = Math.hypot(p.x - g.x, p.z - g.z); if (p.zgZ || w.zgn) { p.zgT = d > 7.5 ? (p.zgT || 0) + dt : 0; if (p.zgT < 2.2) return; p.zgT = 0; pancer.odgnij(p); this.dymi(p, 50, 3); dzwiek.klaks(d); dzwiek.stuk(kl(.8 - d / 80, 0, .6)); } else if (w.t < 1.1 || Math.hypot(w.vx, w.vz) > 1) return;
     Object.assign(w, { zgn: false, vx: 0, vz: 0, om: 0, rv: 0, fi: 0, sila: 0, zostaje: false, kier: false, t: 5.6, dal: true }); p.G.rotation.x = 0; p.osz = 14; p.skokC = 3; p.oszN = (p.oszN || 0) + 1;

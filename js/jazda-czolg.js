@@ -19,6 +19,8 @@ function zrobWozCzolgu(A) {
 }
 /* czy da się po tym przejechać: auta, ciężarówki i autobusy tak, tramwaj i pociąg nie */
 const blachaP = p => { const U = p && p.G && p.G.userData; return !!U && !!U.t && !!(U.duzy || U.t.S && p.dl < 5.7); };
+/* Mr. Bean przejeżdża po czołgu górą, ale auto MGS w rozmiarze gigant go zgniata; ucieknie tylko, gdy akurat jest wysoko w powietrzu */
+const beanGora = (p, w) => !!p.bean && !p.wrak && (!w.wielki || (p.yF || 0) > 2.4);
 const doZgniecenia = p => blachaP(p) && !p.vr && !(p.wrak && !p.wrak.zgn && Math.cos(p.wrak.fi) < .8);
 
 /* ---------- jeden czołg i wszystko, po czym właśnie jedzie ---------- */
@@ -76,12 +78,12 @@ const pancer = {
   },
   szukaj(W) {
     const w = W.w, V = Math.abs(w.v), blisko = p => { const r = 6 + (p.dl || 4) * .5; return Math.abs(p.x - w.x) < r && Math.abs(p.z - w.z) < r; }, moj = w === gracz;
-    for (const p of ruch.auta) if (blisko(p) && doZgniecenia(p) && !(p.bean && !p.wrak) /* Mr. Bean przejeżdża po czołgu górą */ && !W.cele.some(e => e.p === p) && (V > .5 || p.zgZ) && styk(w, p) && (moj || p.wrak && p.wrak.zgn || !wspolny.dzieli(w))) { const nowy = !p.zgZ; if (moj && p.obcy && !(p.wrak && p.wrak.zgn)) wspolny.wez(p); if (!p.wrak) rozbij(p, { vx: 0, vz: 0, om: 0 }, 0, 0); Object.assign(p.wrak, { zgn: true, fi: 0, rv: 0, om: 0, wraca: 0, zostaje: true, sila: Math.max(p.wrak.sila || 0, gra.crash ? 12.5 : 7) }); if (p.G.rotation.x) p.G.rotation.x = 0; W.najedz(p); if (moj && nowy) this.zgniecione++; }
+    for (const p of ruch.auta) if (blisko(p) && doZgniecenia(p) && !beanGora(p, w) && !W.cele.some(e => e.p === p) && (V > .5 || p.zgZ) && styk(w, p) && (moj || p.wrak && p.wrak.zgn || !wspolny.dzieli(w))) { const nowy = !p.zgZ; if (moj && p.obcy && !(p.wrak && p.wrak.zgn)) wspolny.wez(p); if (!p.wrak) rozbij(p, { vx: 0, vz: 0, om: 0 }, 0, 0); Object.assign(p.wrak, { zgn: true, fi: 0, rv: 0, om: 0, wraca: 0, zostaje: true, sila: Math.max(p.wrak.sila || 0, gra.crash ? 12.5 : 7) }); if (p.bean && w.wielki) beanRuch.plaski(p); if (p.G.rotation.x) p.G.rotation.x = 0; W.najedz(p); if (moj && nowy) this.zgniecione++; }
     for (const p of this.lista) if (blisko(p) && !W.cele.some(e => e.p === p) && styk(w, p)) W.najedz(p);
     const byly = new Set(); for (const [x, z] of kola3(w)) for (const q of przeszkodyPrzy(x, z)) { if (!q.park || byly.has(q)) continue; byly.add(q); if (V > .5 && styk(w, { x: q.x, z: q.z, k: q.k, dl: q.w, sz: q.d })) { const p = this.zParkingu(q); if (p) { W.najedz(p); if (moj) this.zgniecione++; if (Math.hypot(p.x - gracz.x, p.z - gracz.z) < 60) setTimeout(() => { if (gra.stan === 'jazda') dzwiek.klaks(12); }, 500); } } }
-    for (const q of razem.goscie) if (q !== w && q.twardy && !ciezki(q) && !q.heli && !moceR.tarcza(q) && blisko(q) && !W.cele.some(e => e.p === q) && V > .5 && styk(w, q)) { const nowy = !q.zgZ; W.najedz(q); q.zgT = 2.2; if (moj && nowy) { this.zgniecione++; razem.powiedz('Zgniatasz: ' + q.rej); } }
+    for (const q of razem.goscie) if (q !== w && q.twardy && !ciezki(q) && !q.heli && !(q.rodz === 'b' && w.czolg) && !moceR.tarcza(q) && blisko(q) && !W.cele.some(e => e.p === q) && V > .5 && styk(w, q)) { const nowy = !q.zgZ; W.najedz(q); q.zgT = 2.2; if (moj && nowy) { this.zgniecione++; razem.powiedz('Zgniatasz: ' + q.rej); } }
     if (!moj && gracz.heli) { if (!gracz.duch && blisko(gracz) && V > .5 && styk(w, gracz)) dzialo.trafiony(w.rej, [w.rej + ' taranuje Twój helikopter!', 'Naprawa potrwa 5 sekund.']); }
-    else if (!moj && !ciezki(gracz) && !gracz.bean && !gracz.duch && !(mgs.y > 2.5) && !mgs.oslona() && blisko(gracz) && !W.cele.some(e => e.p === gracz) && V > .5 && styk(w, gracz)) { const nowy = !czolg.zg; W.najedz(gracz, true); if (nowy) { this.zgT = 0; if (gra.kamera === 'kabina') kabina.wytnij(czolg.zg.M.geometry, gracz.G.userData.t); gracz.v *= .3; ui.komunikat([w.rej + (w.czolg ? ' zgniata Cię czołgiem!' : ' zgniata Cię wielkim autem!'), 'Naprawa potrwa 5 sekund.'], 'zle', 4600); } }
+    else if (!moj && !ciezki(gracz) && !(gracz.bean && (w.czolg || sciana.S || bean.y > 2.4)) && !gracz.duch && !(mgs.y > 2.5) && !mgs.oslona() && blisko(gracz) && !W.cele.some(e => e.p === gracz) && V > .5 && styk(w, gracz)) { const nowy = !czolg.zg; W.najedz(gracz, true); if (nowy) { this.zgT = 0; if (gra.kamera === 'kabina') kabina.wytnij(czolg.zg.M.geometry, gracz.G.userData.t); gracz.v *= .3; ui.komunikat([w.rej + (w.czolg ? ' zgniata Cię czołgiem!' : ' zgniata Cię wielkim autem!'), 'Naprawa potrwa 5 sekund.'], 'zle', 4600); } }
   },
   /* auto stojące na parkingu staje się zwykłą bryłą, którą można zgnieść */
   zParkingu(q) {
