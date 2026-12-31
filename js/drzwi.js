@@ -39,13 +39,13 @@ const drzwi = {
   czesci(g, d) { const m = this.tyl || (this.tyl = new THREE.MeshLambertMaterial({ color: 0x1b1d20, side: THREE.BackSide })), t = new THREE.Mesh(g, m); d.add(t); },
   /* 0 zamknięte, 1 otwarte na oścież */
   kat(f) {
-    const Z = this.Z; if (!Z) return; this.f = f; if (!this.gora) { Z.rotation.y = this.P.st * f * 1.12; return; }
+    const Z = this.Z; if (!Z) return; this.f = f; if (!this.gora) { /* krótkie drzwi otwierają się szerzej */ Z.rotation.y = this.P.st * f * (1.3 - .18 * gladko(.72, 1.1, this.P.x1 - this.P.x0)); return; }
     /* najpierw łokieć idzie w górę, a dolna część zostaje przy aucie, potem całe skrzydło się prostuje */
     const a = gladko(0, .8, f) * 2.25, b = gladko(.32, 1, f) * 1.78; Z.rotation.x = -this.P.st * a; this.Z2.rotation.x = -this.P.st * (b - a);
   },
   /* ręce z widoku kierowcy nie zostają w pustym aucie */
   rece(t) { for (const R of [kabina.L, kabina.P]) if (R) R.g.visible = t; },
   /* gdzie stoi człowiek, gdy drzwi się otwierają: [odległość od auta, miejsce wzdłuż auta]. Zwykłe drzwi zataczają łuk, więc staje się za nimi */
-  stan(G) { if (this.doGory(G)) return [.98, -.36 + kolekcja.dx(G)]; const P = this.pudlo(G.userData), l = P.x1 - P.x0 + .3; return [.5, P.x1 - Math.sqrt(Math.max(.3, l * l - .53 * .53))]; },
+  stan(G) { if (this.doGory(G)) return [.98, -.36 + kolekcja.dx(G)]; const P = this.pudlo(G.userData); return [.56, P.x0 - .26]; },
   zamknij() { if (!this.G) return; for (const m of this.ukr) m.visible = true; for (const [m, g, b, a] of this.lista) { m.geometry = g; b.dispose(); a.dispose(); } for (const g of this.dod) g.dispose(); this.dod = []; this.Z.parent.remove(this.Z); this.pd.parent.remove(this.pd); this.pd.geometry.dispose(); const w = this.G.userData.wnetrze; if (w && this.wn !== undefined) { w.visible = this.wn; w.position.x -= this.wnX; if (this.wnX) w.scale.set(1, 1, 1); } this.rece(true); this.G = this.Z = null; this.lista = []; }
 };

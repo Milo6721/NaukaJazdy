@@ -28,7 +28,7 @@ const pieszo = {
     if (!this.P) { ui.komunikat('Chwila, odpinam pasy.', '', 1800); try { await this.przygotuj(); } catch (e) { ui.komunikat('Nie udało się wczytać postaci. Sprawdź internet.', 'zle', 3500); return; } if (!this.moze() || g.pieszo || Math.abs(g.v) > 1.6) return; }
     if (g.skala) mgs.malej(); const A = this.A = { x: g.x, z: g.z, k: g.k, kv: g.k, v: 0, dl: g.dl, sz: g.sz, wys: g.wys || 0, wy: g.wys || 0, G: g.G, moje: true, d: 0, dx: kolekcja.dxO(g.G), dy: kolekcja.dy(g.G) }; const wolna = [-1, 1].find(s => !this.zajete(...this.obok(s))); if (wolna === undefined) { this.A = null; ui.komunikat('Nie ma miejsca, żeby otworzyć drzwi. Podjedź kawałek.', 'zle', 3000); return; } A.str = wolna;
     this.zapis = { dl: g.dl, sz: g.sz, wysC: g.wysC, kamera: gra.kamera, manual: g.manual, trasa: gra.trasa }; this.wylaczSwiatla(g.G.userData); if (g.sport !== undefined && g.zm < 1) { g.zm = 1; g.pokaz(0); } Object.assign(g, { pieszo: true, duch: false, dl: PIESZO.dl, sz: PIESZO.sz, v: 0, kier: 0, awar: false, wysC: 1.75, om: 0, poslizg: 0, gaz: 0, ham: 0, uszkA: g.uszk });
-    if (gra.kamera !== 'za') ustawKamere('za'); else kamera.userData.nowa = true; g.G.visible = true; this.ky = A.k + (A.str < 0 ? .5 : -.5); this.kp = .2; this.od = 3.6; this.mysz = 9; this.h = this.vy = 0; this.zacznij('wysiada'); g.zm = 1; g.G.scale.set(1, 1, 1); this.P.stroj(this.ubior(g.G)).catch(() => {}); this.P.G.visible = true; const F = this.fotel(); g.x = F[0]; g.z = F[1]; g.k = g.kv = A.k; drzwi.otworz(A.G, A.str); this.stuk0 = this.stuk1 = false; pozaP.jest = false; this.dodajAuto(); this.napis(); dzwiek.ton(150, .06, .12, 'triangle');
+    if (gra.kamera !== 'za') ustawKamere('za'); else kamera.userData.nowa = true; g.G.visible = true; this.ky = A.k + (A.str < 0 ? .5 : -.5); this.kp = .2; this.od = 3.6; this.mysz = 9; this.h = this.vy = 0; this.zacznij('wysiada'); this.sc = null; g.zm = 1; g.G.scale.set(1, 1, 1); this.P.stroj(this.ubior(g.G)).catch(() => {}); this.P.G.visible = true; this.kS = 0; this.pS = null; drzwi.otworz(A.G, A.str); this.stuk0 = this.stuk1 = false; this.scena(0); pozaP.jest = false; this.dodajAuto(); this.napis(); dzwiek.ton(150, .06, .12, 'triangle');
   },
   wylaczSwiatla(U) { for (const k of ['lewy', 'prawy', 'stop', 'wst']) if (U[k]) U[k].visible = false; },
   /* miejsce przy drzwiach: strona −1 lewa, 1 prawa; m = odległość od karoserii, x = wzdłuż auta */
@@ -69,21 +69,20 @@ const pieszo = {
   },
   /* idzie do drzwi swojego auta */
   s_idzieDo(dt) {
-    const g = gracz, p = this.droga[0]; if (!p) return; const dx = p[0] - g.x, dz = p[1] - g.z, d = Math.hypot(dx, dz), ost = this.droga.length === 1, A = this.A; if (d < (ost ? .06 : .25) || this.t > 7) { this.droga.shift(); if (this.t > 7 || !this.droga.length) { this.kS = kat(g.k - A.k); this.pS = [g.x, g.z]; g.v = 0; this.zacznij('wsiada'); this.stuk0 = this.stuk1 = false; drzwi.otworz(A.G, A.str); } return; }
+    const g = gracz, p = this.droga[0]; if (!p) return; const dx = p[0] - g.x, dz = p[1] - g.z, d = Math.hypot(dx, dz), ost = this.droga.length === 1, A = this.A; if (d < (ost ? .06 : .25) || this.t > 7) { this.droga.shift(); if (this.t > 7 || !this.droga.length) { this.kS = kat(g.k - A.k); this.pS = [g.x, g.z]; g.v = 0; this.zacznij('wsiada'); this.stuk0 = this.stuk1 = false; drzwi.otworz(A.G, A.str); this.sc = null; this.scena(0); } return; }
     const vd = Math.min(ost ? Math.max(.5, d * 3) : 9, d > 3 || !ost ? PIESZO.trucht : 1.9); g.v += kl(vd - g.v, -9 * dt, 7 * dt); g.k = g.kv = kat(g.k + kl(kat(Math.atan2(dz, dx) - g.k), -10 * dt, 10 * dt)); const v = Math.min(g.v * dt, d); g.x += dx / d * v; g.z += dz / d * v; if (this.chce() && this.t > .6 && Math.cos(this.chce().k - Math.atan2(dz, dx)) < -.3) this.zacznij('chodzi');
   },
-  /* wysiada: 0 drzwi, .45 obrót na fotelu, .95 wstaje, 1.75 odsuwa się i zamyka drzwi */
-  s_wysiada() { const T = drzwi.gora ? 3.6 : 2.5; this.scena(this.t / T); if (this.t >= T) { this.scena(1); drzwi.zamknij(); this.zacznij('chodzi'); this.t = 9; this.P.s0 = null; ui.komunikat([ui.dotyk() ? 'Przyciski: idź i skręcaj' : 'WSAD: idź, Shift: biegnij, spacja: skok', gracz.johnny ? (ui.dotyk() ? 'Czerwony przycisk: celuj, a potem strzelaj' : 'P: celuj w najbliższą osobę, drugie P: strzał. F: wróć do auta') : ui.dotyk() ? 'Przeciągnij palcem, żeby się rozejrzeć' : 'Kliknij obraz, żeby rozglądać się myszą. F: wróć do auta'], '', 6000); } },
-  s_wsiada() { if (this.t < .1 && this.P) this.P.stroj(this.ubior(this.A.G)).catch(() => {}); const T = drzwi.gora ? 3.8 : 3; this.scena(1 - this.t / T); if (this.t >= T) { this.koniec(); dzwiek.start(); kolekcja.wsiadl(); } },
-  /* q od 0 (siedzi w aucie) do 1 (stoi obok) */
+  /* przebieg ruchu przy drzwiach jest w wysiadanie.js */
+  s_wysiada() { const T = wysiadka.ile('wysiada'); this.scena(this.t / T); if (this.t >= T) { this.scena(1); this.pokaz(0); drzwi.zamknij(); this.zacznij('chodzi'); ui.komunikat([ui.dotyk() ? 'Przyciski: idź i skręcaj' : 'WSAD: idź, Shift: biegnij, spacja: skok', gracz.johnny ? (ui.dotyk() ? 'Czerwony przycisk: celuj, a potem strzelaj' : 'P: celuj w najbliższą osobę, drugie P: strzał. F: wróć do auta') : ui.dotyk() ? 'Przeciągnij palcem, żeby się rozejrzeć' : 'Kliknij obraz, żeby rozglądać się myszą. F: wróć do auta'], '', 6000); } },
+  s_wsiada() { if (this.t < .1 && this.P) this.P.stroj(this.ubior(this.A.G)).catch(() => {}); const T = wysiadka.ile('wsiada'); this.scena(this.t / T); if (this.t >= T) { this.koniec(); dzwiek.start(); kolekcja.wsiadl(); } },
+  /* q od 0 do 1: początek i koniec wysiadania albo wsiadania */
   scena(q) {
-    q = kl(q, 0, 1); const g = gracz, A = this.A, s = A.str, wys = this.stan === 'wysiada', F = this.fotel(), P1 = this.punkt(s, -.2, -.26), P2 = this.punkt(s, .46, -.34), P3 = this.obok(s), m = (u, v, t) => [lerp(u[0], v[0], t), lerp(u[1], v[1], t)]; let a, b, c, k, D;
-    if (wys) { a = gladko(.12, .4, q); b = gladko(.4, .66, q); c = gladko(.66, .8, q); k = A.k + s * (Math.PI / 2 * a - .75 * c); D = q < .5 ? gladko(0, .2, q) : 1 - gladko(.76, .97, q); }
-    else { /* staje przodem do auta, otwiera drzwi, robi krok i obraca się, siada, wciąga nogi i zamyka drzwi */
-      const t = 1 - q, o = gladko(0, .12, t), e = gladko(.23, .43, t); a = 1 - gladko(.62, .84, t); b = 1 - gladko(.42, .64, t); c = 1 - gladko(.24, .42, t); k = A.k + (t < .23 ? this.kS + kat(-s * Math.PI / 2 - this.kS) * o : s * Math.PI / 2 * (e < 1 ? 2 * e - 1 : a)); D = t < .6 ? gladko(.07, .25, t) : 1 - gladko(.84, .985, t); }
-    let p = m(F, P1, a); p = m(p, P2, b); p = m(p, P3, c); if (!wys && q > .85) p = m(this.pS, p, gladko(0, .1, 1 - q)); const x0 = g.x, z0 = g.z; g.x = p[0]; g.z = p[1]; g.k = g.kv = kat(k); g.v = 0; this.krS = Math.hypot(g.x - x0, g.z - z0); this.sc = { a, b, c, q };
-    drzwi.kat(D); if (D > .15 && !this.stuk0) { this.stuk0 = true; dzwiek.ton(110, .09, .1, 'triangle'); } if ((wys ? q > .95 : q < .03) && !this.stuk1) { this.stuk1 = true; dzwiek.stuk(.28); } this.D = D; g.wys = A.wys;
+    q = kl(q, 0, 1); const g = gracz, A = this.A, wys = this.stan === 'wysiada'; if (!this.sc || !q) wysiadka.planuj(A, this.stan, A.str * this.kS, wys ? null : this.pS ? this.wAucie(...this.pS) : [0, 0]); const p = this.sc = wysiadka.chwila(q);
+    [g.x, g.z] = this.punkt(A.str, p.b - A.sz / 2, p.a - (A.dx || 0)); g.k = g.kv = kat(A.k + A.str * p.k); g.v = 0; g.wys = A.wys; drzwi.kat(p.D); if (p.D > .15 && !this.stuk0) { this.stuk0 = true; dzwiek.ton(110, .09, .1, 'triangle'); } if (q > .8 && p.D < .02 && !this.stuk1) { this.stuk1 = true; dzwiek.stuk(.28); }
+    /* postawienie stopy na ziemi słychać */ for (const n of 'ZW') { const o = p[n], w = Math.abs(o.z) > .02 || o.y > .2; if (this['po' + n] && !w && o.y < .05) dzwiek.krokB(.22, losuj(.9, 1.1)); this['po' + n] = w; }
   },
+  /* miejsce w świecie na osie auta: wzdłuż i na zewnątrz po stronie drzwi */
+  wAucie(x, z) { const A = this.A, c = Math.cos(A.k), s = Math.sin(A.k), dx = x - A.x, dz = z - A.z; return [dx * c + dz * s, A.str * (-dx * s + dz * c)]; },
   /* ---------- zderzenia, skok i podłoże ---------- */
   grunt(x, z) { return heli.teren(x, z)[0]; },
   fizyka(dt, x0, z0) {
@@ -124,12 +123,7 @@ const pieszo = {
     /* w zakręcie ciało kładzie się do środka, a przy ruszaniu pochyla */
     const l = kl((this.om || 0) * V * .02, -.24, .24); this.pr = lerp(this.pr || 0, l, Math.min(1, dt * 7)); P.G.rotation.x = this.pr; this.vP = lerp(this.vP === undefined ? V : this.vP, V, Math.min(1, dt * 4)); P.G.rotation.z = -kl((V - this.vP) * .07, -.13, .16); const zc = lerp(.24, .5, t); P.dlon('L', zc); P.dlon('R', zc);
   },
-  pozaDrzwi(P, dt) {
-    const { a, b, c } = this.sc, n = this.stan === 'wsiada' ? 'siada' : 'wstaje', w = this.stan === 'wsiada' ? 1 - b : b, K = P.K, A = this.A; P.nagranie(n, w, 1 - c, true); if (c > 0) { const R = P.W.ruch, kr = kl(Math.sin(c * Math.PI) * 1.3, 0, 1); /* między drzwiami a autem robi prawdziwy krok */ this.faza += Math.min(.1, this.krS || 0) / (R.chod.v * R.chod.T * .7); P.nagranie('stoi', gra.czas / R.stoi.T, c * (1 - kr), false); if (kr > .01) P.nagranie('chod', this.faza, c * kr, false); } P.uloz(); /* w środku siedzi się niżej, a pod dachem trzeba schylić głowę */
-    const nis = (1 - b) * (A.sz > 1.9 && TYPY.sport === A.G.userData.t ? .16 : .05), sch = Math.sin(kl(b * 1.25, 0, 1) * Math.PI) * .42 + (1 - b) * .06; P.G.position.y -= nis - (1 - b) * (A.dy || 0); for (const q of ['spine05', 'spine03', 'spine01']) K[q].rotateZ(-sch / 3); K.head.rotateZ(sch * .45); P.dlon('L', .3); P.dlon('R', .3); if (this.stan === 'wsiada') { if (this.t < .35) P.przejscie(this.t / .35); }
-    /* dłoń popycha albo przyciąga drzwi */
-    if (drzwi.Z) { const t = 1 - this.sc.q, u = this.stan === 'wysiada' ? gladko(.7, .78, this.sc.q) * (1 - gladko(.93, .99, this.sc.q)) : gladko(.02, .1, t) * (1 - gladko(.2, .27, t)); if (u > .01) { const B = drzwi.P; drzwi.Z.updateMatrixWorld(true); _cz.set(B.x0 - B.x1 + .12, A.G.userData.t.pas + .02, A.str * .02).applyMatrix4(drzwi.Z.matrixWorld); const s = A.str < 0 === (this.stan === 'wysiada') ? 'R' : 'L', kr = _ck.set(0, -1, 0).addScaledVector(_bv4.set(-Math.cos(gracz.k), 0, -Math.sin(gracz.k)), .5).clone(); P.siegnij(s, false, _cz.clone(), kr, u); P.dlon(s, .12); } }
-  },
+  pozaDrzwi(P) { wysiadka.poza(P, this.A); if (this.stan === 'wsiada' && this.t < .3) P.przejscie(this.t / .3); },
   /* odgłos stóp i kurz */
   slad(dt, V) { if (this.hul || this.h > .05 || V < .4 || this.stan !== 'chodzi' && this.stan !== 'idzieDo') { this.fK = Math.floor(this.faza * 2); return; } const n = Math.floor(this.faza * 2 + .1); if (n !== this.fK) { this.fK = n; dzwiek.krokB(kl(V / 6, .15, .9), losuj(.85, 1.15)); } },
   /* ---------- kamera za plecami ---------- */
