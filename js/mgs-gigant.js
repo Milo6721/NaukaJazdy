@@ -2,10 +2,11 @@
    MGS VISION, moc 8: GIGANT. Na 10 sekund auto rośnie dwa razy
    i jedzie jak potwór: zgniata auta, przewraca drzewa, płoty
    i latarnie, a w ściany domów wjeżdża na wylot. Potem maleje.
+   Jedzie tak samo szybko jak zwykłe MGS i nic go nie hamuje.
    Zgniatanie liczy ten sam kod co w czołgu (jazda-czolg.js).
    ============================================================ */
 'use strict';
-const GIGANT = { razy: 2, rosnie: .8, vMax: 55 };
+const GIGANT = { razy: 2, rosnie: .8 };
 /* czołg i auto w rozmiarze gigant: wszystko, co zgniata, zamiast się zderzać */
 const ciezki = g => !!(g && (g.czolg || g.wielki));
 Object.assign(mgs, {
@@ -18,8 +19,7 @@ Object.assign(mgs, {
     const p = this.rosT = kl(p0 + (chce ? dt : -dt) / GIGANT.rosnie, 0, 1); if (!p) { this.malej(); return; }
     /* rośnie z lekkim odbiciem, jak sprężyna */
     const e = chce ? 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2 : p * p * (3 - 2 * p), s = g.skala = 1 + (GIGANT.razy - 1) * e; g.dl = U.dl * s; g.sz = U.sz * s; g.wysC = s - 1; g.wielki = s > 1.35 && !(this.y > .3); U.pancerny = true; g.uszk = 0;
-    /* za szybki gigant przeskakiwałby nad tym, co ma zgnieść */
-    dzialo.oslona = Math.max(dzialo.oslona || 0, .25); if (Math.abs(g.v) > GIGANT.vMax) g.v = Math.sign(g.v) * Math.max(GIGANT.vMax, Math.abs(g.v) - 90 * dt);
+    dzialo.oslona = Math.max(dzialo.oslona || 0, .25);
   },
   /* od razu wraca do zwykłej wielkości */
   malej() {

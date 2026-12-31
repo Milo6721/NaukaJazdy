@@ -204,7 +204,7 @@ function uruchomRuch(ile, piesi, opcje) {
   nowyTramwaj(0, 120); nowyTramwaj(1, 260); for (let i = 0; i < LUDZIE_N; i++) { if (i < ruch.celPieszych) ruch.piesi.push(new Pieszy(i)); else ukryjCzlowieka(i); }
   pustRowery(opcje);
 }
-function zatrzymajRuch() { szalony.schowaj(); wspolny.koniec(); wspolny.cicho = true; while (ruch.auta.length) usun(ruch.auta[0]); wspolny.cicho = false; sprzatnijRowery(); ruch.celR = 0; ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); for (const p of ruch.piesi) if (p.zebra && p.zebra.osoby) p.zebra.osoby.delete(p); /* także pasy w Łodzi: inaczej auta czekałyby na pieszych, których już nie ma */ ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
+function zatrzymajRuch() { poscig.odNowa(); szalony.schowaj(); wspolny.koniec(); wspolny.cicho = true; while (ruch.auta.length) usun(ruch.auta[0]); wspolny.cicho = false; sprzatnijRowery(); ruch.celR = 0; ruch.tramy.forEach(t => t.czl.forEach(c => scena.remove(c.m))); ruch.tramy.length = 0; ruch.zebry.forEach(z => z.osoby.clear()); for (const p of ruch.piesi) if (p.zebra && p.zebra.osoby) p.zebra.osoby.delete(p); /* także pasy w Łodzi: inaczej auta czekałyby na pieszych, których już nie ma */ ruch.piesi.length = 0; ruch.leza.clear(); ZWEZENIE.w.clear(); ruch.karetka = null; PRZEJAZDY.forEach(q => { q.zamkniety = false; q.stan = 0; }); }
 let _tSnieg = 0, _tDos = 0, _tUp = 0;
 function krokRuchu(dt) {
   ruch.t += dt; aktualizujSwiatla(dt); _wg = gracz ? wezelW(gracz.x, gracz.z) : null; ruch.graczPas = gracz && !gracz.duch ? pasGracza() : null;

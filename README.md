@@ -276,6 +276,17 @@ Jest w „Twoje auta”, tylko dla administratora. Jedziesz małym zielonym aute
 
 W Łodzi Mr. Bean jeździ też sam, ale nie za często: jest najwyżej jeden, zostaje około minuty i wraca po trzech, czterech minutach. Nadjeżdża z tyłu, jedzie szybciej od limitu, slalomem wyprzedza inne auta i gracza, a goniąc gracza może jechać dwa razy szybciej od niego. Na drodze ekspresowej z lekcji też przemyka slalomem między autami. Po ulicach jeździ też niebieskie auto na trzech kołach, które Mr. Bean lubi zahaczyć. Kod: `js/bean.js` (tryb i broń), `js/bean-ruch.js` (jazda w ruchu), `js/bean-auta.js` (oba auta).
 
+## Pościg na autostradzie
+
+Na drodze ekspresowej i na autostradach w Łodzi co jakiś czas z tyłu nadjeżdża wyścigówka, z której okna wylatują banknoty, a za nią trzy radiowozy na sygnale. Nie gonią gracza, ale jadą całą szerokością jezdni, więc trzeba zjechać na pobocze i je przepuścić. Inne auta też zjeżdżają na boki.
+
+- Kto zjedzie, słyszy pochwałę i wraca na pas. W tym czasie nie ma kar za jazdę poboczem ani za brak kierunkowskazu.
+- Kto zostanie na pasie, tego radiowóz uderza z tyłu. Auto wylatuje w powietrze, robi obrót, ląduje i po chwili jedzie dalej. Kosztuje to 25 punktów.
+- Pod wiaduktem radiowóz czeka z uderzeniem, aż nad drogą będzie wolne niebo.
+- Około kilometra dalej widać koniec pościgu: wyścigówka stoi na poboczu między radiowozami, a na drodze leżą banknoty.
+
+Pościgu nie ma na egzaminie, w crazy lekcjach, w czołgu, w helikopterze, pieszo ani wtedy, gdy obok jeżdżą inni gracze. Droga ekspresowa ma ponad 9 km między wjazdem a zjazdem, więc cała lekcja trwa około sześciu minut. Kod: `js/poscig.js`, trasa: `js/ekspres.js`.
+
 ## Auto MGS
 
 Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowanie nie wystarcza: przy pierwszym wyborze pojawia się ekran z klawiaturą i trzeba podać kod. Po wylogowaniu administratora auto znowu się zamyka. Nie ma kierownicy ani pedałów: dłoń leży na świecącym padzie, a cała deska jest jednym ekranem. Po karoserii płynie świetlny wiatr, tym szybciej, im szybciej jedziesz. Z tyłu są 33 klapki, które podnoszą się przy hamowaniu i falują przy dużej prędkości.
@@ -292,7 +303,7 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 - Klawisz **5**: tarcza. Przez 8 sekund auta i pociski odbijają się od świecącej kopuły, a nasze auto się nie uszkadza.
 - Klawisz **6**: zielona fala. Przez 12 sekund światła na trasie są zielone, a auta z przodu zjeżdżają do krawędzi.
 - Klawisz **7**: autopilot. Auto samo jedzie przepisowo do celu z mapy, a bez celu wybiera przejażdżkę. Gaz, hamulec albo skręt oddaje sterowanie.
-- Klawisz **8**: gigant. Przez 10 sekund auto jest dwa razy większe: zgniata inne auta, przewraca drzewa, latarnie i płoty, a ściany burzy tak jak czołg. Potem maleje.
+- Klawisz **8**: gigant. Przez 10 sekund auto jest dwa razy większe, a jedzie tak samo szybko jak zwykle: zgniata inne auta, przewraca drzewa, latarnie i płoty, a ściany burzy tak jak czołg. Potem maleje.
 - Klawisz **9**: konwój. Przez 10 sekund jadą obok trzy hologramy auta, a klawisz 2 strzela wtedy także z nich.
 
 Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–9. W multiplayerze te moce widzą też inni gracze (`js/moce-razem.js`). Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–4), `js/mgs-moce.js` (moce 5–7 i 9, autopilot, woda), `js/mgs-gigant.js` (moc 8), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.

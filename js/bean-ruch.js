@@ -17,7 +17,7 @@ const beanRuch = {
   /* ---- pojawia się za plecami gracza, żeby go wyprzedzić ---- */
   krok(dt) {
     let p = this.p; if (p && (!ruch.auta.includes(p) || p.rozw)) { p = this.p = null; this.czas = this.przerwa(1); } if (p && gracz.bean && !p.wrak && !p.obcy) { usun(p); this.p = null; return; } if (p) { this.wstaje(p, dt); if (this.p) this.minal(p, dt); return; }
-    if (!dt || gracz.bean || gra.stan !== 'jazda' || gra.lekcja.egzamin || (this.czas -= dt) > 0) return; this.czas = 1.2; const o = [...ruch.auta, ...razem.goscie].find(this.jego); if (o) { if (o.tor && !o.obcy) this.p = o; return; } this.p = this.wpusc();
+    if (!dt || gracz.bean || gra.stan !== 'jazda' || gra.lekcja.egzamin || poscig.trwa() || (this.czas -= dt) > 0) return; this.czas = 1.2; const o = [...ruch.auta, ...razem.goscie].find(this.jego); if (o) { if (o.tor && !o.obcy) this.p = o; return; } this.p = this.wpusc();
   },
   wpusc() {
     const g = gracz, kg = g.v < -.5 ? g.k + Math.PI : g.k, l = [], P = lodz.P; for (const e of LSprzy(g.x, g.z, 170)) { if (!Ljezdna(e) || e.kl > 5 || e.L < 16) continue; for (const zw of e.jedno ? [1] : [1, -1]) for (let s = LodS(e, zw) + 3; s < LdoS(e, zw) - 6; s += 9) { const q = LSjazda(e, zw, s, Lpas(e, 0)), dx = q.x - g.x, dz = q.z - g.z, d = Math.hypot(dx, dz), w = dx * Math.cos(kg) + dz * Math.sin(kg); if (d < 48 || d > 165 || w > -d * .25 && d < 110) continue; const pr = Math.cos(q.k - Math.atan2(-dz, -dx)); if (pr < .2) continue; l.push([d * .5 - pr * 40 + (P && P.e === e ? P.zw === zw ? -90 : 60 : 0) + (w > 0 ? 80 : 0) + Math.random() * 14, e, zw, s, q]); } }
@@ -105,7 +105,7 @@ const beanRuch = {
   eCzas: 0, eP: null,
   eOdNowa() { this.eP = null; this.eCzas = losuj(5, 10); },
   krokE(E, dt) {
-    const p = this.eP; if (p) { if (!ruch.auta.includes(p)) { this.eP = null; this.eCzas = losuj(45, 70); } else if (gracz.bean && !p.wrak) { usun(p); this.eP = null; } return; } if (!dt || gracz.bean || gra.stan !== 'jazda' || E.faza < 1 || E.s < 800 || E.s > 2500 || ruch.goscie.some(this.jego) || (this.eCzas -= dt) > 0) return;
+    const p = this.eP; if (p) { if (!ruch.auta.includes(p)) { this.eP = null; this.eCzas = losuj(110, 150); } else if (gracz.bean && !p.wrak) { usun(p); this.eP = null; } return; } if (!dt || gracz.bean || gra.stan !== 'jazda' || poscig.stan || poscig.czas < 14 || E.faza < 1 || E.s < 800 || E.s > EKS.wyl[0] - 360 || ruch.goscie.some(this.jego) || (this.eCzas -= dt) > 0) return;
     const s = E.s - 230; if (ruch.auta.some(q => Math.abs(q.s - s) < 30)) { this.eCzas = .5; return; } this.eP = autoE(s, 0, 46, undefined, zrobAuto('bean', BEAN_KOL)); this.eP.bean = true; this.eP.offC = this.eP.bok; this.eP.minal = 0;
   },
   jedzE(p, dt, inni, ja) {
