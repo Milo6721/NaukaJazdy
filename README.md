@@ -319,13 +319,15 @@ Najszybsze auto w grze: 490 km/h, a z nitro ponad 570 km/h. Jest tylko dla admin
 - Klawisz **2**: auto z celownika hamuje i staje przy krawędzi.
 - Klawisz **3**: pocisk. Inny gracz traci na minutę wszystkie moce, Mr. Bean swoje sztuczki, a zwykłe auto gubi koła i po chwili dostaje nowe.
 - Klawisz **4**: kolczatka na drodze za Tobą. Kto na nią wjedzie, łapie kapcia.
-- Klawisz **5**: wsparcie, czyli dwa radiowozy, które jadą przed Tobą.
+- Klawisz **5**: wsparcie, czyli dwa prawdziwe radiowozy z kierowcami. Wyjeżdżają z tyłu na sygnale, same szukają drogi, omijają auta i otwierają Ci drogę.
+  - Gdy w celowniku jest auto, radiowozy je gonią. Jeden zajeżdża mu drogę, drugi staje za nim, a policjant wysiada, podchodzi do kierowcy i wypisuje mandat.
+  - Kiedy wsparcie już jest przy Tobie, ustaw nowe auto w celowniku i naciśnij 5 jeszcze raz.
 - Klawisz **6**: fotoradar. Pokazuje prędkość aut z przodu i daje mandat tym, które jadą za szybko.
 - Klawisz **7**: magnes. Auto z celownika przelatuje nad dachem i jedzie za Tobą. Drugie naciśnięcie je puszcza.
 - Klawisz **8**: megafon. Przechodnie podnoszą ręce.
 - Klawisz **9**: policyjny helikopter, który świeci reflektorem i sam zatrzymuje auta.
 
-Na drodze ekspresowej radiowóz może złapać uciekającą wyścigówkę: wystarczy dogonić ją i użyć klawisza 2 albo 3. Na telefonie moce są przyciskami. Kod: `js/radiowoz.js`, ekran z kodem: `js/mgs-kod.js`, siatkę nadwozia robi `narzedzia/auta_sdf.py`.
+Na drodze ekspresowej radiowóz może złapać uciekającą wyścigówkę: wystarczy dogonić ją i użyć klawisza 2 albo 3. Na telefonie moce są przyciskami. Kod: `js/radiowoz.js`, jazda wsparcia i policjanci: `js/wsparcie.js`, malowanie radiowozu: `js/policja.js`, ekran z kodem: `js/mgs-kod.js`, siatkę nadwozia robi `narzedzia/auta_sdf.py`.
 
 ## Auto Johnny'ego Englisha
 

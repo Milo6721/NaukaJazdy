@@ -52,7 +52,7 @@ const poscig = {
   },
   /* modele powstają po jednym na sekundę, zanim zacznie się pościg, żeby obraz nie szarpnął */
   model() {
-    const Z = this.zap; if (!this.typ) this.typ = losEl(SUPERAUTA).id; if (!Z.w[this.typ]) { const G = Z.w[this.typ] = zrobAuto(this.typ, losEl([0xc9141a, 0xf2b705, 0x7a35c8, 0xf26a1b, 0x14b38a])); this.worek(G); G.visible = false; scena.add(G); return false; } if (Z.p.length < 3) { const G = zrobAuto('sedan', 0xd9dadb, 'policja'); this.lampy(G); G.visible = false; scena.add(G); Z.p.push(G); return false; } if (!this.B) { this.banknoty(); return false; } return true;
+    const Z = this.zap; if (!this.typ) this.typ = losEl(SUPERAUTA).id; if (!Z.w[this.typ]) { const G = Z.w[this.typ] = zrobAuto(this.typ, losEl([0xc9141a, 0xf2b705, 0x7a35c8, 0xf26a1b, 0x14b38a])); this.worek(G); G.visible = false; scena.add(G); return false; } if (Z.p.length < 3) { const G = zrobAuto('octavia', POL_KOL, 'policja'); G.visible = false; scena.add(G); Z.p.push(G); return false; } if (!this.B) { this.banknoty(); return false; } return true;
   },
   /* worek z pieniędzmi wystaje przez otwarte okno od strony pasażera */
   worek(G) {
@@ -64,7 +64,7 @@ const poscig = {
     const U = G.userData, y = U.t.kab[4] + .1; if (!this.tPos) { const c = plotno(128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(225,238,255,1)'); q.addColorStop(.14, 'rgba(90,145,255,.95)'); q.addColorStop(.42, 'rgba(30,80,255,.42)'); q.addColorStop(1, 'rgba(20,60,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); this.tPos = new THREE.CanvasTexture(c); }
     U.blask = [-1, 1].map(z => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tPos, depthWrite: false, fog: false, transparent: true })); s.position.set(-.25, y, z * .36); s.scale.setScalar(2.1); G.add(s); return s; }); const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: this.tPos, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .34 })); m.rotation.x = -Math.PI / 2; m.position.y = .05; m.renderOrder = 2; G.add(m); U.blaskZ = m;
   },
-  mruga(p) { const U = p.G.userData, f = (ruch.t * 3.1 + p.nr * .37) % 1, a = f < .18 || f > .26 && f < .42, b = f > .5 && f < .68 || f > .76 && f < .92, n = pogoda.noc ? 1.5 : 1; U.kog.visible = a || b; U.blask[0].visible = a; U.blask[1].visible = b; U.blask[0].scale.setScalar(2.1 * n); U.blask[1].scale.setScalar(2.1 * n); U.blaskZ.visible = a || b; U.blaskZ.material.opacity = pogoda.noc ? .7 : .28; },
+  mruga(p) { const U = p.G.userData; if (U.pat) { U.pat.t = ruch.t + p.nr * .37; radiowoz.mrugaj(p.G, true, 0); return; } const f = (ruch.t * 3.1 + p.nr * .37) % 1, a = f < .18 || f > .26 && f < .42, b = f > .5 && f < .68 || f > .76 && f < .92, n = pogoda.noc ? 1.5 : 1; U.kog.visible = a || b; U.blask[0].visible = a; U.blask[1].visible = b; U.blask[0].scale.setScalar(2.1 * n); U.blask[1].scale.setScalar(2.1 * n); U.blaskZ.visible = a || b; U.blaskZ.material.opacity = pogoda.noc ? .7 : .28; },
 
   /* ---------- przebieg ---------- */
   krok(dt) {
@@ -162,7 +162,7 @@ const poscig = {
   syrena(t) { if (this.stan !== 'jedzie' || !this.l.length) return null; const g = gracz; let m = 1e9; for (const p of this.l) if (p.typ === 'p') m = Math.min(m, Math.hypot(p.x - g.x, p.z - g.z)); const d0 = this.dS; this.dS = m; if (d0 !== undefined && t > this.tS) this.dop = lerp(this.dop, kl(340 / (340 + (m - d0) / (t - this.tS)), .82, 1.25), .15); this.tS = t; const f = t * 2.3 % 1; return { v: kl(1 - m / 380, 0, 1) ** 2 * .2, f: (640 + 560 * (f < .5 ? f * 2 : 2 - f * 2)) * this.dop }; },
   silnik() { if (this.stan !== 'jedzie') return [0, 200]; const p = this.l[0], d = Math.hypot(p.x - gracz.x, p.z - gracz.z); return [kl(1 - d / 130, 0, 1) ** 2 * .16, (130 + p.v * 2.1) * (p.s > (this.ja ? this.ja.s : 0) ? .86 : 1.14)]; },
   /* kropki na mapce: wyścigówka na fioletowo, policja na niebiesko */
-  naMapce(rys) { if (!this.stan) return; for (const p of this.l) rys(p, p.typ === 'w' ? '#a626b8' : (ruch.t * 4 + p.nr) % 1 < .5 ? '#1f5cff' : '#6f9bff'); },
+  naMapce(rys) { wsparcie.naMapce(rys); if (!this.stan) return; for (const p of this.l) rys(p, p.typ === 'w' ? '#a626b8' : (ruch.t * 4 + p.nr) % 1 < .5 ? '#1f5cff' : '#6f9bff'); },
 
   /* ---------- zakończenie: policja łapie wyścigówkę kilometr dalej ---------- */
   koniec(ja) {

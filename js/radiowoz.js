@@ -5,7 +5,7 @@
    2: auto z celownika hamuje i staje przy krawędzi.
    3: pocisk, po którym inny gracz traci na minutę wszystkie moce,
       Mr. Bean traci swoje sztuczki, a zwykłe auto gubi koła.
-   4: kolczatka. 5: dwa radiowozy jadą z przodu. 6: fotoradar.
+   4: kolczatka. 5: wsparcie, dwa radiowozy (wsparcie.js). 6: fotoradar.
    7: magnes, który ciągnie auto za sobą. 8: megafon.
    9: policyjny helikopter, który sam zatrzymuje auta.
    Auto jest wpisem w kolekcji (kolekcja.js), a nadwozie robi
@@ -15,7 +15,7 @@
 OSIAGI.radiowoz = { moc: 1100, gran: 17, mu: 2.3, prz: .46, ciag: .4, opor: .0004, zm: 2.5, trawa: .3 };
 OSIAGI.radiowozNitro = { moc: 4200, gran: 35, mu: 5, prz: .46, ciag: .4, opor: .00036, zm: 2.5, trawa: .15 };
 /* ile trwa moc i po ilu sekundach od użycia działa znowu; sygnały włącza się i wyłącza */
-const RADIO_MOCE = [null, ['Sygnały', 0, .4], ['Stop', .8, 1.2], ['Pocisk', .8, 2.6], ['Kolczatka', .9, 5], ['Wsparcie', 25, 32], ['Fotoradar', 1, 4], ['Magnes', 12, 14], ['Megafon', 4, 6], ['Helikopter', 24, 32]];
+const RADIO_MOCE = [null, ['Sygnały', 0, .4], ['Stop', .8, 1.2], ['Pocisk', .8, 2.6], ['Kolczatka', .9, 5], ['Wsparcie', WSP.CZAS, 1], ['Fotoradar', 1, 4], ['Magnes', 12, 14], ['Megafon', 4, 6], ['Helikopter', 24, 32]];
 const RADIO_NAZWY = ['', 'sygnaly', 'stop', 'pocisk', 'kolce', 'wsparcie', 'radar', 'magnes', 'megafon', 'smiglo'];
 /* największa prędkość z nitro i bez niego w metrach na sekundę, a potem: na ile sekund tracą moce inny gracz i Mr. Bean */
 const RADIO_MAX = 160, RADIO_BEZ = 136, BEZ_MOCY = 60, BEAN_BEZ_MOCY = 90, K_PAT = [.3, .55, 1], K_ELEK = [.75, .88, 1];
@@ -24,7 +24,7 @@ const RADIO_MAX = 160, RADIO_BEZ = 136, BEZ_MOCY = 60, BEAN_BEZ_MOCY = 90, K_PAT
 GESTY.rece = t => ({ 5: -.03, 8: .04, 14: .06, 15: 2.55 + .04 * Math.sin(t * 5), 16: .28, 17: 0, 18: .42, 20: 2.55 - .04 * Math.sin(t * 5), 21: .28, 22: 0, 23: .42 });
 
 const radiowoz = {
-  bat: 1, laduje: false, ch: Array(10).fill(0), tr: Array(10).fill(0), n: 0, turbo: false, syg: false, mowil: {}, MOCE: RADIO_MOCE, kule: [], pasy: [], toczy: [], napisy: [], bezKol: [], hol: null, holA: 0, esk: null, blyski: [], bezT: 0, mStop: 0, kapT: 0, gasT: 0, zatrzymane: 0, mandaty: 0,
+  bat: 1, laduje: false, ch: Array(10).fill(0), tr: Array(10).fill(0), n: 0, turbo: false, syg: false, mowil: {}, MOCE: RADIO_MOCE, kule: [], pasy: [], toczy: [], napisy: [], bezKol: [], hol: null, holA: 0, blyski: [], bezT: 0, mStop: 0, kapT: 0, gasT: 0, zatrzymane: 0, mandaty: 0,
 
   /* ---------- wsiadanie ---------- */
   przesiadka(tak) { const g = gracz; if (!!g.patrol === tak) return; g.patrol = tak; if (tak) { g.manual = false; g.wsteczny = false; this.bat = 1; } this.zeruj(); if (!tak) { if (bean.C) bean.C.visible = false; bean.cel = null; } },
@@ -45,16 +45,20 @@ const radiowoz = {
   /* ---------- 1: światła i syrena ---------- */
   sygnaly() { this.syg = !this.syg; dzwiek.ton(this.syg ? 880 : 520, .1, .05, 'square'); if (this.syg) this.raz(1, ['Sygnały włączone', 'Wszystkie auta zjeżdżają Ci z drogi. Na sygnale wolno jechać szybko i na czerwonym.']); return true; },
   /* kto jedzie teraz na sygnale: ja albo inni gracze w radiowozach */
-  zrodla() { const l = []; if (this.syg && gracz.patrol) { const g = gracz.pieszo && pieszo.A || gracz; l.push({ x: g.x, z: g.z, k: g.k, v: Math.abs(g.v || 0), wy: g.wys || 0 }); } for (const q of razem.goscie) if (moceR.bity(q) & FL.sygnaly && this.toRadiowoz(q)) l.push({ x: q.x, z: q.z, k: q.k, v: Math.abs(q.v || 0), wy: q.G.position.y }); return l; },
+  zrodla() { const l = []; if (this.syg && gracz.patrol) { const g = gracz.pieszo && pieszo.A || gracz; l.push({ x: g.x, z: g.z, k: g.k, v: Math.abs(g.v || 0), wy: g.wys || 0 }); } for (const q of razem.goscie) if (moceR.bity(q) & FL.sygnaly && this.toRadiowoz(q)) l.push({ x: q.x, z: q.z, k: q.k, v: Math.abs(q.v || 0), wy: q.G.position.y }); return [...l, ...wsparcie.zrodla()]; },
   toRadiowoz: q => String(q.rodz || '').startsWith('k:radiowoz'),
   /* każde auto dostaje polecenie: patV to największa prędkość, a patO miejsce, na które ma zjechać */
   kazania() {
     const Z = this.zrodla(), t = gra.czas; let byly = false; if (!Z.length && !this.byly && !(this.stopDo > t)) return; for (const p of ruch.auta) {
-      const stop = p.stopR > t; let blisko = stop, l0 = 0; if (p.bean || p.wrak || p.vr || p.m || p.obcy || p.rodzaj === 'karetka') { if (!p.bean) p.patV = p.patO = undefined; continue; }
+      const stop = p.stopR > t; let blisko = stop, l0 = 0; if (!stop && wsparcie.scigany(p) || p.bean || p.wrak || p.vr || p.m || p.obcy || p.rodzaj === 'karetka') { if (!p.bean) p.patV = p.patO = undefined; continue; }
       if (!stop) for (const z of Z) { const dx = p.x - z.x, dz = p.z - z.z; if (Math.abs(dx) > 260 || Math.abs(dz) > 260 || Math.abs((p.wy || 0) - z.wy) > 5) continue; const c = Math.cos(z.k), s = Math.sin(z.k), l = dx * c + dz * s, b = Math.abs(-dx * s + dz * c); if (l > -13 && l < kl(75 + z.v * 1.5, 75, 240) && b < 15 + Math.max(0, l) * .55) { blisko = true; l0 = l; break; } }
-      if (!blisko) { p.patV = p.patO = undefined; continue; } byly = true; this.poleceZjazd(p, stop, l0);
+      if (!blisko) { p.patV = p.patO = undefined; continue; } byly = true; this.poleceZjazd(p, stop, l0); if (!stop && p.patV === 0) { if (this.naprzeciw(p)) p.patV = 3.2; } else if (p.patV) p.napT = 0;
     }
     this.byly = byly;
+  },
+  /* dwa auta stojące naprzeciw siebie zatkałyby wąską ulicę, więc jedno podjeżdża kawałek dalej */
+  naprzeciw(p) {
+    if (gra.mod === ekspres || p.napT > 9) return false; const c = Math.cos(p.k), s = Math.sin(p.k); for (const q of ruch.auta) { if (q === p || q.vr || q.v > 1.2 || Math.abs(q.x - p.x) > 11 || Math.abs(q.z - p.z) > 11) continue; const dx = q.x - p.x, dz = q.z - p.z, l = dx * c + dz * s, b = Math.abs(-dx * s + dz * c); if (b < 1.2 || b > (p.sz + q.sz) / 2 + 2.75 || Math.abs(l) > (p.dl + q.dl) / 2 + 2.2 || q.patV !== undefined && !(q.napT > 9) && q.nr > p.nr) continue; p.napT = (p.napT || 0) + 1 / 60; return true; } return false;
   },
   poleceZjazd(p, stop) {
     if (gra.mod === ekspres) { const m = Math.min(...[0, 20, 40, 60].map(d => TOR_E.pob(p.s + d))); p.patO = p.pasN ? Math.max(TOR_E.lewa(p.s), -m - 9) : m; p.patV = stop ? 0 : 22; return; }
@@ -149,14 +153,8 @@ const radiowoz = {
     for (const z of [-1, 1]) for (let i = 0; i < 9; i++) czastka(p.x + c * p.dl * .3 - s * z * p.sz * .45, p.G.position.y + .2, p.z + s * p.dl * .3 + c * z * p.sz * .45, rozrzut(2.4), losuj(.3, 2.6), rozrzut(2.4), losuj(.4, .9), .12, .6, i % 3 ? K_DYM : [.05, .05, .05], .6, 1, 1.6);
   },
 
-  /* ---------- 5: wsparcie, dwa radiowozy otwierają drogę ---------- */
-  MIEJSCA: [[10.5, -1.75], [18.5, 1.75]],
-  wsparcie() { this.eskT = 0; this.syg = true; dzwiek.powiedz('Tu patrol. Jedziemy z tobą.'); this.raz(5, ['Wsparcie jedzie!', 'Dwa radiowozy otwierają Ci drogę.']); return true; },
-  zbudujEskorte() { return this.MIEJSCA.map((_, i) => { const G = zrobAuto('sedan', 0xd9dadb, 'policja'); poscig.lampy(G); G.visible = false; scena.add(G); return { G, nr: i, k: 0, y: 0 }; }); },
-  /* dojeżdżają od tyłu i ustawiają się przed autem g */
-  ustawEskorte(l, g, a, t, dt) {
-    for (const E of l) { const U = E.G.userData, [L0, B] = this.MIEJSCA[E.nr], nowy = !E.G.visible, L = lerp(-34 - E.nr * 9, L0 + kl(Math.abs(g.v) * .05, 0, 6), a); E.G.visible = true; E.k = nowy ? g.k : E.k + kat(g.kv - E.k) * Math.min(1, dt * 4); const c = Math.cos(E.k), s = Math.sin(E.k), b = B + (1 - a) * (B > 0 ? 1.7 : -1.7), x = g.x + c * L - s * b, z = g.z + s * L + c * b, h = heli.teren(x, z)[0], y = Math.abs(h - g.y0) < 3 ? h : g.y0; E.y = nowy ? y : lerp(E.y, y, Math.min(1, dt * 9)); E.x = x; E.z = z; E.G.position.set(x, E.y, z); E.G.rotation.set(0, -E.k, 0, 'YXZ'); for (const w of U.kola) w.k.rotation.z -= (g.v + (1 - a) * 9) * dt / U.t.kolo; U.refl.visible = true; if (U.snop) U.snop.visible = pogoda.noc; U.stop.visible = !!g.ham; poscig.mruga(E); }
-  },
+  /* ---------- 5: wsparcie, patrz wsparcie.js ---------- */
+  wsparcie: () => wsparcie.wezwij(),
 
   /* ---------- 6: fotoradar ---------- */
   limit(p) { return gra.mod === lodz ? LRlim(p.tor.luk ? p.tor.do[0] : p.tor.e, p.x, p.z) : gra.mod === ekspres ? 120 : gra.mod === ulice ? gra.mod.U.lim : p.naPasie ? p.tor.o.u.limit : 50; },
@@ -240,11 +238,11 @@ const radiowoz = {
   },
   /* światła, nitro, wsparcie i helikopter przy radiowozie innego gracza */
   gosc(q, f, dt) {
-    const G = q.G, wid = !!G && G.visible, R = this.toRadiowoz(q); if (!R && !q.patE && !q.patH) return; if (R && G) { this.mrugaj(G, wid && !!(f & FL.sygnaly), dt); this.plomienie(G, wid && f & FL.turbo ? 1 : 0, dt); } const g = { x: q.x, z: q.z, k: q.k, kv: q.kv, v: q.v || 0, y0: G ? G.position.y : 0, ham: q.hamuje };
-    q.eskA = kl((q.eskA || 0) + (R && wid && f & FL.konwoj ? dt : -dt) / 1.6, 0, 1); if (q.eskA > 0) this.ustawEskorte(q.patE || (q.patE = this.zbudujEskorte()), g, gladko(0, 1, q.eskA), 0, dt); else if (q.patE) for (const E of q.patE) E.G.visible = false;
+    const G = q.G, wid = !!G && G.visible, R = this.toRadiowoz(q); if (!R && !wsparcie.inni.has(q) && !q.patH) return; if (R && G) { this.mrugaj(G, wid && !!(f & FL.sygnaly), dt); this.plomienie(G, wid && f & FL.turbo ? 1 : 0, dt); } const g = { x: q.x, z: q.z, k: q.k, kv: q.kv, v: q.v || 0, y0: G ? G.position.y : 0, ham: q.hamuje };
+    wsparcie.gosc(q, !!(R && wid && f & FL.konwoj));
     q.heliA = kl((q.heliA || 0) + (R && wid && f & FL.smiglo ? dt : -dt) / 2, 0, 1); if (q.heliA > 0) this.lec(q.patH || (q.patH = this.zbudujHeli()), g, gladko(0, 1, q.heliA), null, dt, gra.czas); else if (q.patH && q.patH.G.visible) this.schowajHeli(q.patH);
   },
-  usun(q) { for (const E of q.patE || []) scena.remove(E.G); if (q.patH) scena.remove(q.patH.G, q.patH.S, q.patH.P); q.patE = q.patH = null; },
+  usun(q) { wsparcie.usun(q); if (q.patH) scena.remove(q.patH.G, q.patH.S, q.patH.P); q.patH = null; },
 
   /* ---------- jazda ---------- */
   przed(dt) {
@@ -256,18 +254,18 @@ const radiowoz = {
   },
   po(dt) { const g = gracz; if (!g.patrol || g.pieszo) return; const V = Math.abs(g.v); if (V > RADIO_MAX) g.v = Math.sign(g.v) * RADIO_MAX; if (g.ham > .3 && V > 5) g.v -= Math.sign(g.v) * Math.min(V, g.ham * (3 + V * .19) * dt); else if (!this.turbo && V > RADIO_BEZ) g.v -= Math.sign(g.v) * 8 * dt; },
   krok(dt) {
-    this.kazania(); this.krokKul(dt); this.krokKol(dt); this.krokPasow(dt); this.krokIskier(dt); this.krokHol(dt); const g = gracz; if (!g.patrol) return; for (let i = 1; i < 10; i++) { this.ch[i] = Math.max(0, this.ch[i] - dt); if (i > 1) this.tr[i] = Math.max(0, this.tr[i] - dt); } this.tr[1] = this.syg ? 1 : 0; this.krokHeli(dt); if (g.pieszo) { this.turbo = false; this.bat = Math.min(1, this.bat + dt * .06); }
+    this.kazania(); this.krokKul(dt); this.krokKol(dt); this.krokPasow(dt); this.krokIskier(dt); this.krokHol(dt); wsparcie.krok(dt); const g = gracz; if (!g.patrol) return; for (let i = 1; i < 10; i++) { this.ch[i] = Math.max(0, this.ch[i] - dt); if (i > 1) this.tr[i] = Math.max(0, this.tr[i] - dt); } this.tr[1] = this.syg ? 1 : 0; this.tr[5] = wsparcie.jest() ? Math.max(.1, wsparcie.ja.t) : 0; this.krokHeli(dt); if (g.pieszo) { this.turbo = false; this.bat = Math.min(1, this.bat + dt * .06); }
   },
 
   /* ---------- wygląd ---------- */
   /* niska belka na dachu: niebieskie klosze, czerwony środek, a do tego błyski w atrapie i na szybie z tyłu */
-  belka(G) {
-    const U = G.userData, N = U.nadwozie, P = new Partia(), y = 1.232, X = -.24, n = 9, kr = z => y - z * z * .085; if (!this.mB) { const nm = (k, i) => new THREE.MeshBasicMaterial({ color: kolLin(k).multiplyScalar(i), toneMapped: false }); this.mB = { kl: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .12, metalness: .1, envMap: MATP.lakier.envMap, envMapIntensity: 1.1 }), n: nm(0x2f74ff, 2.6), c: nm(0xff2a2a, 2.2) }; }
+  belka(G, o) {
+    o = o || { y: 1.232, X: -.24, kr: .085, p: [2.285, .50, .33], t: [-2.02, .985, .264] }; const U = G.userData, N = U.nadwozie, P = new Partia(), { y, X } = o, n = 9, kr = z => y - z * z * o.kr, [px, py, pz] = o.p, [tx, ty, tz] = o.t; if (!this.mB) { const nm = (k, i) => new THREE.MeshBasicMaterial({ color: kolLin(k).multiplyScalar(i), toneMapped: false }); this.mB = { kl: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .12, metalness: .1, envMap: MATP.lakier.envMap, envMapIntensity: 1.1 }), n: nm(0x2f74ff, 2.6), c: nm(0xff2a2a, 2.2) }; }
     pudR(P, X, y + .018, 0, .21, .03, .98, .012, 0x111316); for (const z of [-.40, .40]) pudR(P, X, kr(.4) + .012, z, .1, .06, .05, .01, 0x15181b); const kl0 = [], we = (z, w, k) => { pudR(P, X, y + .058, z, .185, .056, w - .008, .02, k); kl0.push([z, w]); }; for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * .106; we(z, .106, Math.abs(i - 4) < 1 ? 0x6b1016 : 0x12348c); } const B = new THREE.Mesh(P.geometria(), this.mB.kl); B.castShadow = true; N.add(B);
     /* świecące wkładki, trochę większe od kloszy */
-    const sw = (l, m) => { const Q = new Partia(); for (const i of l) pudR(Q, X, y + .059, (i - 4) * .106, .19, .060, .100, .02, 0xffffff); const s = new THREE.Mesh(Q.geometria(), m); s.visible = false; N.add(s); return s; }, at = z => { const Q = new Partia(); pudR(Q, 2.285, .50, z, .03, .028, .13, .008, 0xffffff); pudR(Q, -2.02, .985, z * .8, .03, .022, .16, .008, 0xffffff); const s = new THREE.Mesh(Q.geometria(), this.mB.n); s.visible = false; N.add(s); return s; };
+    const sw = (l, m) => { const Q = new Partia(); for (const i of l) pudR(Q, X, y + .059, (i - 4) * .106, .19, .060, .100, .02, 0xffffff); const s = new THREE.Mesh(Q.geometria(), m); s.visible = false; N.add(s); return s; }, at = z => { const Q = new Partia(); pudR(Q, px, py, z * pz, .03, .028, .13, .008, 0xffffff); pudR(Q, tx, ty, z * tz, .03, .022, .16, .008, 0xffffff); const s = new THREE.Mesh(Q.geometria(), this.mB.n); s.visible = false; N.add(s); return s; };
     if (!poscig.tPos) { const q = new THREE.Group(); q.userData = { t: { kab: [0, 0, 0, 0, 1] } }; poscig.lampy(q); } const bl = (x, Y, z, s) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: poscig.tPos, depthWrite: false, fog: false, transparent: true })); q.position.set(x, Y, z); q.scale.setScalar(s); q.visible = false; q.userData.s = s; N.add(q); return q; }, zi = new THREE.Mesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poscig.tPos, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .3 })); zi.position.y = .05; zi.renderOrder = 2; zi.visible = false; G.add(zi);
-    U.pat = { a: [sw([0, 1, 2], this.mB.n), at(-.33), bl(X, y + .08, -.34, 1.9), bl(2.34, .5, -.33, .7), bl(-2.1, .98, -.27, .6)], b: [sw([6, 7, 8], this.mB.n), at(.33), bl(X, y + .08, .34, 1.9), bl(2.34, .5, .33, .7), bl(-2.1, .98, .27, .6)], c: [sw([3, 4, 5], this.mB.c)], zi, t: Math.random(), wl: false };
+    U.pat = { a: [sw([0, 1, 2], this.mB.n), at(-1), bl(X, y + .08, -.34, 1.9), bl(px + .055, py, -pz, .7), bl(tx - .08, ty, -tz, .6)], b: [sw([6, 7, 8], this.mB.n), at(1), bl(X, y + .08, .34, 1.9), bl(px + .055, py, pz, .7), bl(tx - .08, ty, tz, .6)], c: [sw([3, 4, 5], this.mB.c)], zi, t: Math.random(), wl: false };
   },
   /* podwójne błyski na zmianę: lewa strona, prawa strona, środek */
   mrugaj(G, wl, dt) {
@@ -284,19 +282,18 @@ const radiowoz = {
 
   /* ---------- co klatkę ---------- */
   klatka(dt) {
-    const g = gracz; this.n++; /* gdy magnes ciągnie auto, kamera się oddala, żeby było je widać */ this.holA = kl((this.holA || 0) + (this.hol && !g.pieszo ? dt || 0 : -(dt || 0)) / .9, 0, 1); this.gasBlyski(dt || 0); this.klatkaNapisow(dt || 0); if (this.hol) this.pokazWiazke(); else if (this.wiazka) this.wiazka.visible = false; if (!g.patrol) { if (this.H && this.H.G.visible) { this.schowajHeli(this.H); dzwiek.heli(0, 0, 0); } if (this.esk) for (const E of this.esk) E.G.visible = false; return; }
+    const g = gracz; this.n++; /* gdy magnes ciągnie auto, kamera się oddala, żeby było je widać */ this.holA = kl((this.holA || 0) + (this.hol && !g.pieszo ? dt || 0 : -(dt || 0)) / .9, 0, 1); this.gasBlyski(dt || 0); this.klatkaNapisow(dt || 0); if (this.hol) this.pokazWiazke(); else if (this.wiazka) this.wiazka.visible = false; if (!g.patrol) { if (this.H && this.H.G.visible) { this.schowajHeli(this.H); dzwiek.heli(0, 0, 0); } return; }
     const G = g.G, A = g.pieszo && pieszo.A || g, ja = { x: A.x, z: A.z, k: A.k, kv: A.kv === undefined ? A.k : A.kv, v: g.pieszo ? 0 : g.v, y0: A.wys || 0, ham: g.ham > .1 && !g.pieszo }; this.mrugaj(G, this.syg && gra.stan !== 'menu', dt || 0); const zry = !g.pieszo && g.ham < .1 && g.gaz > .8 && Math.abs(g.v) < 26 ? .2 : 0; this.plomienie(G, this.turbo ? 1 : zry, dt);
-    const e = this.tr[5] > 0 ? 1 : 0; this.eskA = kl((this.eskA || 0) + (e ? dt || 0 : -(dt || 0)) / 1.8, 0, 1); if (this.eskA > 0) this.ustawEskorte(this.esk || (this.esk = this.zbudujEskorte()), ja, gladko(0, 1, this.eskA), 0, dt || 0); else if (this.esk) for (const E of this.esk) E.G.visible = false;
     this.heliA = kl((this.heliA || 0) + (this.tr[9] > 0 ? dt || 0 : -(dt || 0)) / 2.2, 0, 1); if (this.heliA > 0) { this.lec(this.lotnia(), ja, gladko(0, 1, this.heliA), this.tr[9] > 0 ? this.V : null, dt || 0, this.hT || 0); dzwiek.heli(gra.stan === 'jazda' ? .3 * this.heliA : 0, 0, 1); } else if (this.H && this.H.G.visible) { this.schowajHeli(this.H); this.V = null; dzwiek.heli(0, 0, 0); }
     bean.celownik(dt); if (g.pieszo) return; mgs.hudM.call(this); if (gra.kamera === 'kabina' && this.W && this.n % 6 === 0) this.ekranik();
   },
   /* syrena: moja gra cicho i równo, a cudza zależy od odległości. Dźwięk faluje jak w prawdziwym radiowozie */
-  syrena(t) { let v = this.syg && gracz.patrol && !gracz.pieszo ? .055 : 0; for (const q of razem.goscie) if (moceR.bity(q) & FL.sygnaly && this.toRadiowoz(q)) v = Math.max(v, kl(1 - q.d / 330, 0, 1) ** 2 * .16); if (!v) return null; const f = t * .62 % 1, w = f < .5 ? f * 2 : 2 - f * 2; return { v, f: 610 + 640 * w * w * (3 - 2 * w) }; },
+  syrena(t) { let v = this.syg && gracz.patrol && !gracz.pieszo ? .055 : 0; for (const q of razem.goscie) if (moceR.bity(q) & FL.sygnaly && this.toRadiowoz(q)) v = Math.max(v, kl(1 - q.d / 330, 0, 1) ** 2 * .16); const W = wsparcie.syrena(t); if (W && W.v > v) return W; if (!v) return null; const f = t * .62 % 1, w = f < .5 ? f * 2 : 2 - f * 2; return { v, f: 610 + 640 * w * w * (3 - 2 * w) }; },
   zeruj() {
-    this.ch.fill(0); this.tr.fill(0); this.turbo = this.laduje = this.syg = false; this.pusc(); this.V = null; this.eskA = this.heliA = 0; if (this.esk) for (const E of this.esk) E.G.visible = false; if (this.H && this.H.G.visible) { this.schowajHeli(this.H); dzwiek.heli(0, 0, 0); } if (gracz && gracz.G && gracz.G.userData.pat) this.mrugaj(gracz.G, false, 0); for (const p of ruch.piesi || []) if (p.rea && p.rea.g === 'rece') p.rea = null;
+    this.ch.fill(0); this.tr.fill(0); this.turbo = this.laduje = this.syg = false; this.pusc(); this.V = null; this.heliA = 0; if (wsparcie.ja) wsparcie.ja.zeruj(); if (this.H && this.H.G.visible) { this.schowajHeli(this.H); dzwiek.heli(0, 0, 0); } if (gracz && gracz.G && gracz.G.userData.pat) this.mrugaj(gracz.G, false, 0); for (const p of ruch.piesi || []) if (p.rea && p.rea.g === 'rece') p.rea = null;
   },
   czysc() {
-    this.zeruj(); this.bat = 1; this.bezT = this.mStop = this.kapT = this.gasT = this.stopDo = this.bnT = this.pusT = 0; this.byly = false; if (this.bezByl) { this.bezByl = false; ui.$('hud').classList.remove('bezmocy'); } for (const K of this.kule) scena.remove(K.m); for (const P of this.pasy) scena.remove(P.m); for (const e of this.toczy) scena.remove(e.m); for (const e of this.bezKol) { e.U.nadwozie.position.y = 0; for (const k of e.w) k.visible = true; } for (const e of [...this.napisy]) this.zdejmij(e); for (const e of this.blyski) scena.remove(e.m); this.blyski = []; this.holA = 0; this.kule = []; this.pasy = []; this.toczy = []; this.bezKol = []; if (this.iskry) this.iskry.clear(); for (const q of razem.goscie) q.patR = null; for (const p of ruch.auta || []) { p.stopR = 0; p.patV = p.patO = undefined; }
+    this.zeruj(); wsparcie.zeruj(); this.bat = 1; this.bezT = this.mStop = this.kapT = this.gasT = this.stopDo = this.bnT = this.pusT = 0; this.byly = false; if (this.bezByl) { this.bezByl = false; ui.$('hud').classList.remove('bezmocy'); } for (const K of this.kule) scena.remove(K.m); for (const P of this.pasy) scena.remove(P.m); for (const e of this.toczy) scena.remove(e.m); for (const e of this.bezKol) { e.U.nadwozie.position.y = 0; for (const k of e.w) k.visible = true; } for (const e of [...this.napisy]) this.zdejmij(e); for (const e of this.blyski) scena.remove(e.m); this.blyski = []; this.holA = 0; this.kule = []; this.pasy = []; this.toczy = []; this.bezKol = []; if (this.iskry) this.iskry.clear(); for (const q of razem.goscie) q.patR = null; for (const p of ruch.auta || []) { p.stopR = 0; p.patV = p.patO = undefined; }
   },
 
   /* ---------- wnętrze: grafitowa deska i policyjny komputer ---------- */

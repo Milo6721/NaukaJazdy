@@ -21,9 +21,9 @@ const noweAuta = {
   D: {}, G: {}, sw: {}, kl: {},
   jest: typ => !!(window.AUTA_DANE && window.AUTA_DANE[typ]),
   dane(typ) { return this.D[typ] || (this.D[typ] = [suv.czesc(AUTA_DANE[typ].a, true), ...(AUTA_DANE[typ].b ? [suv.czesc(AUTA_DANE[typ].b, false)] : [])]); },
-  geo(typ, kol) {
-    const C = this.dane(typ), n = C.reduce((a, c) => a + c.k.length, 0), p = new Float32Array(n * 3), q = new Float32Array(n * 3), w = new Float32Array(n * 3), I = [], pal = NOWE_PAL.map((e, i) => rgb(i ? e : kol)), kl2 = rgb(SUV_KLOSZ); let o = 0;
-    for (const c of C) { p.set(c.p, o * 3); q.set(c.q, o * 3); for (let i = 0; i < c.k.length; i++) w.set(c.k[i] === 5 && c.p[i * 3] < 0 ? kl2 : pal[c.k[i]], (o + i) * 3); for (const i of c.t) I.push(i + o); o += c.k.length; }
+  geo(typ, kol, dod) {
+    /* radiowóz: pasy i napisy w blasze zamiast znaczka na klapie */ const C = dod === 'policja' ? [policja.maluj(this.dane(typ)[0])] : this.dane(typ), n = C.reduce((a, c) => a + c.k.length, 0), p = new Float32Array(n * 3), q = new Float32Array(n * 3), w = new Float32Array(n * 3), I = [], pal = NOWE_PAL.map((e, i) => rgb(i ? e : kol)), kl2 = rgb(SUV_KLOSZ); let o = 0;
+    for (const c of C) { p.set(c.p, o * 3); q.set(c.q, o * 3); for (let i = 0; i < c.k.length; i++) w.set(c.kol && c.kol.has(i) ? rgb(c.kol.get(i)) : c.k[i] === 5 && c.p[i * 3] < 0 ? kl2 : pal[c.k[i]], (o + i) * 3); for (const i of c.t) I.push(i + o); o += c.k.length; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('color', new THREE.BufferAttribute(w, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(I); g.computeBoundingSphere(); return g;
   },
   nakladka(typ, f, e) { const c = this.dane(typ)[0], p = []; for (let i = 0; i < c.t.length; i += 3) { const v = [c.t[i], c.t[i + 1], c.t[i + 2]]; if (!f(c.k[v[0]], c.p[v[0] * 3], c.p[v[0] * 3 + 1], c.p[v[0] * 3 + 2])) continue; for (const j of v) for (let m = 0; m < 3; m++) p.push(c.p[j * 3 + m] + c.q[j * 3 + m] * e); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return g; },
@@ -49,11 +49,11 @@ const noweAuta = {
     function lamR(r, d) { P.siatka(new THREE.TorusGeometry(r, d, 8, 36), new THREE.Matrix4().makeTranslation(0, 0, zz), 0xc4c8ca); }
     s(.050, zz - .03, zz + .014, t.kolFelgi || 0x9ea3a7); s(.030, zz, zz + .018, t.dekiel || 0x1a1c1e); s(.024, zz, zz + .0186, 0x8d9195); s(.019, zz, zz + .0191, t.dekiel2 || 0x202326); for (let i = 0; i < 5; i++) { const a = (i + .5) / 5 * TAU; P.siatka(new THREE.CylinderGeometry(.0075, .0075, .012, 6), O.clone().setPosition(Math.cos(a) * .040, Math.sin(a) * .040, zz + .012), 0x55595d); }
   },
-  zrob(typ, kol) {
-    const t = TYPY[typ], G = new THREE.Group(); suv.materialy(); const c = new THREE.Mesh(geoAuta(typ, kol), MATP.lakierM), U = G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol, nowe: true }; c.castShadow = c.receiveShadow = true; G.add(c); if (!t.S) t.S = ksztalt(t);
+  zrob(typ, kol, dod) {
+    const t = TYPY[typ], G = new THREE.Group(); suv.materialy(); const c = new THREE.Mesh(geoAuta(typ, kol, dod), MATP.lakierM), U = G.userData = { t, dl: t.dl, sz: t.sz, kola: [], nadwozie: c, kol, nowe: true }; c.castShadow = c.receiveShadow = true; G.add(c); if (!t.S) t.S = ksztalt(t);
     for (const x of t.os) for (const s of [-1, 1]) { const q = new THREE.Group(), k = new THREE.Mesh(this.kolo(typ, s), MATP.felga); k.castShadow = true; q.add(k); q.position.set(x, t.kolo, s * (t.sz / 2 - .012 - t.sr / 2)); G.add(q); U.kola.push({ q, k, przod: x > 0 }); }
     const N = (f, e) => this.nakladka(typ, f, e), W = this.sw[typ] || (this.sw[typ] = { stop: N((k, x) => k === 4 && x < 0, .003), refl: N((k, x) => k === 12 || typ !== 'aston' && k === 5 && x > 0, .0015), wst: N((k, x, y, z) => k === 5 && x < 0 && z > 0, .002), lewy: N((k, x, y, z) => (typ === 'aston' ? k === 13 : k === 5 || k === 4) && z < 0 && Math.abs(z) > (x > 0 ? .0 : t.sz * .3), .003), prawy: N((k, x, y, z) => (typ === 'aston' ? k === 13 : k === 5 || k === 4) && z > 0 && Math.abs(z) > (x > 0 ? .0 : t.sz * .3), .003) });
     for (const [n, m] of [['stop', MATP.stop], ['wst', MATP.wst], ['lewy', MATP.kier], ['prawy', MATP.kier], ['refl', MATP.reflektor]]) { const s = U[n] = new THREE.Mesh(W[n], m); s.visible = false; G.add(s); }
-    const s = new THREE.Mesh(geoLamp.snop || (geoLamp.snop = new THREE.PlaneGeometry(11, 26)), MATP.snop); s.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); s.position.set(t.dl / 2 + 12.6, .05, .6); s.visible = false; s.renderOrder = 3; U.snop = s; G.add(s); tablice(G, t.rej || 'NAUKA 20'); if (typ === 'radiowoz') radiowoz.belka(G); lzejsze.dodaj(G); return G;
+    const s = new THREE.Mesh(geoLamp.snop || (geoLamp.snop = new THREE.PlaneGeometry(11, 26)), MATP.snop); s.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); s.position.set(t.dl / 2 + 12.6, .05, .6); s.visible = false; s.renderOrder = 3; U.snop = s; G.add(s); tablice(G, t.rej || 'NAUKA 20'); if (typ === 'radiowoz') radiowoz.belka(G); else if (dod === 'policja') radiowoz.belka(G, BELKA_O); lzejsze.dodaj(G); return G;
   }
 };

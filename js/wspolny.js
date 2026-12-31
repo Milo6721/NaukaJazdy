@@ -15,7 +15,7 @@ const RODZAJE_A = ['auto', 'policja', 'autobus', 'ciezarowka', 'karetka', 'plug'
 function losWyglad(rodzaj, policja) { const n = rodzaj ? RODZAJE_A.indexOf(rodzaj) : Math.random() < policja ? 1 : suv.brak() ? 7 : beanRuch.brakTrzyk() ? 9 : 0; return n * 1e6 + _k3() * 1000 + _k3(); }
 function zrobWyglad(w) {
   const r = RODZAJE_A[Math.floor(w / 1e6)], a = Math.floor(w / 1000) % 1000 / 1000, b = w % 1000 / 1000;
-  return r === 'porsche' ? zrobAuto('porsche', SUV_KOLOR) : r === 'bean' ? zrobAuto('bean', BEAN_KOL) : r === 'trzykolowe' ? zrobAuto('trzyk', TRZYK_KOL) : r === 'rower' ? zrobRower() : r === 'plug' ? zrobDuzy('plug', 0xf07d16) : r === 'karetka' ? zrobAuto('dostawczy', 0xf3f3ee, 'karetka') : r === 'autobus' ? zrobDuzy('autobus', 0xc8322b) : r === 'ciezarowka' ? zrobDuzy('ciezarowka', K_CIEZ[Math.floor(b * K_CIEZ.length)]) : r === 'policja' ? zrobAuto('sedan', 0xd9dadb, 'policja') : losAuto(a, b);
+  return r === 'porsche' ? zrobAuto('porsche', SUV_KOLOR) : r === 'bean' ? zrobAuto('bean', BEAN_KOL) : r === 'trzykolowe' ? zrobAuto('trzyk', TRZYK_KOL) : r === 'rower' ? zrobRower() : r === 'plug' ? zrobDuzy('plug', 0xf07d16) : r === 'karetka' ? zrobAuto('dostawczy', 0xf3f3ee, 'karetka') : r === 'autobus' ? zrobDuzy('autobus', 0xc8322b) : r === 'ciezarowka' ? zrobDuzy('ciezarowka', K_CIEZ[Math.floor(b * K_CIEZ.length)]) : r === 'policja' ? zrobAuto('octavia', POL_KOL, 'policja') : losAuto(a, b);
 }
 const rodzajZ = w => { const r = RODZAJE_A[Math.floor(w / 1e6)]; return r === 'auto' || r === 'policja' || r === 'porsche' || r === 'bean' || r === 'trzykolowe' ? undefined : r; };
 
