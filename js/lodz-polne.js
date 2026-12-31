@@ -46,7 +46,7 @@ function LPkoleiny(C, pola) {
     /* przesunięcie wierzchołka w głąb o jeden metr, ścięte na ostrych zakrętach */
     const wek = kr.map((e, i) => { const p = kr[(i + n - 1) % n]; if (zly[i]) return [p.nx, p.nz]; if (zly[(i + n - 1) % n]) return [e.nx, e.nz]; const x = p.nx + e.nx, z = p.nz + e.nz, c = Math.max(.6, (x * x + z * z) / 2); return [x / c, z / c]; }); let s = 0;
     for (let i = 0; i < n; i++) {
-      const e = kr[i]; if (zly[i]) { s = 0; continue; } const w0 = zly[(i + n - 1) % n] ? [e.nx, e.nz] : wek[i], w1 = zly[(i + 1) % n] ? [e.nx, e.nz] : wek[(i + 1) % n], m = Math.max(1, Math.ceil(e.l / 3)), k0 = P.length / 3;
+      const e = kr[i]; if (zly[i] || LRpusto((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, 'koleiny')) { s = 0; continue; } const w0 = zly[(i + n - 1) % n] ? [e.nx, e.nz] : wek[i], w1 = zly[(i + 1) % n] ? [e.nx, e.nz] : wek[(i + 1) % n], m = Math.max(1, Math.ceil(e.l / 3)), k0 = P.length / 3;
       for (let j = 0; j <= m; j++) { const t = j / m, x = lerp(e.a[0], e.b[0], t), z = lerp(e.a[1], e.b[1], t), wx = lerp(w0[0], w1[0], t), wz = lerp(w0[1], w1[1], t), v = (s + e.l * t) / 9; for (const d of [-.5, 1.35]) { P.push(x + wx * d, LG + .022, z + wz * d); U.push(d < 0 ? 0 : 1, v); K.push(1, 1, 1); } if (j < m) { const q = k0 + j * 2; if (zn > 0) I.push(q, q + 1, q + 3, q, q + 3, q + 2); else I.push(q, q + 3, q + 1, q, q + 2, q + 3); } if (G && j < m) { const r = h(x, z, 1) * 3, y = h(z, x, 2); if (y < .55) kepa(x + e.tx * r - e.nx * (.15 + .5 * y), z + e.tz * r - e.nz * (.15 + .5 * y), .2); if (y > .4) kepa(x + e.tx * r + e.nx * (1.15 + .2 * y), z + e.tz * r + e.nz * (1.15 + .2 * y), .1); } }
       s += e.l;
     }

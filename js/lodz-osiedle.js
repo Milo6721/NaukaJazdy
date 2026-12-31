@@ -48,16 +48,17 @@ OS.maty = () => {
 OS.prety = (co, wys, ryg, kol, g) => (R, L, h0, h1, q) => { const P = partia('metal', 0, 0), n = Math.max(1, Math.round(L / co)), y0 = q.y || 0, r = rgb(kol); void r; for (let i = 0; i < n; i++) { const x = -L / 2 + (i + .5) * L / n, w = g / 2, y1 = y0 + wys(i); for (const [a, b, c, d] of [[-w, w, w, w], [w, w, w, -w], [w, -w, -w, -w], [-w, -w, -w, w]]) P.czworokat(R.p(x + a, y0, b), R.p(x + c, y0, d), R.p(x + c, y1, d), R.p(x + a, y1, b), kol); } for (const y of ryg) R.pudlo('metal', odcien(kol, .92), 0, y0 + y, 0, L, .04, .035, {}); };
 
 /* ---------- rama w układzie osiedla: wysokości liczone od podłogi domu ---------- */
+/* U: układ, w którym liczone są s i b; bez podania to ulica osiedlowa */
 class RamaOs extends Rama {
-  constructor(C, s, b, k) { const q = OS.P(s, b); super(q[0], 0, q[1], OS.k + (k || 0)); this.C = C; }
+  constructor(C, s, b, k, U) { U = U || OS; const q = U.P(s, b); super(q[0], 0, q[1], U.k + (k || 0)); this.C = C; }
   p(x, y, z) { const q = super.p(x, y, z); if (q[1] > .02) q[1] = LSsur(this.C, q[0], q[2], q[1]); return q; }
 }
 
 /* ---------- dom składany z brył, okien, balkonów i belek ---------- */
 class OSdom {
-  constructor(C, b, o) { OS.maty(); this.C = C; this.b = b; this.F = new RamaOs(C, 0, 0); this.nis = zapis.ust.jakosc === 'niska'; this.w = {}; Object.assign(this, { kol: 0xe9e2d0, cok: 0x6b6e70, cokH: .34, dachK: 0x8a3a34, dachM: 'dachG', drewno: 0x4a3026, rynna: 0x8f9498, okK: 0xf6f6f3, op: 0, szk: 0x2c343a }, o); }
+  constructor(C, b, o) { OS.maty(); this.C = C; this.b = b; const U = this.U = o && o.U || OS; this.F = new RamaOs(C, 0, 0, 0, U); this.nis = zapis.ust.jakosc === 'niska'; this.w = {}; Object.assign(this, { kol: 0xe9e2d0, cok: 0x6b6e70, cokH: .34, dachK: 0x8a3a34, dachM: 'dachG', drewno: 0x4a3026, rynna: 0x8f9498, okK: 0xf6f6f3, op: 0, szk: 0x2c343a }, o); }
   /* ściana: E, W, N, S i stała współrzędna; x rośnie w prawo, gdy patrzy się z zewnątrz, z na zewnątrz */
-  sc(kier, c) { const k = kier + c; if (!this.w[k]) { const [a, zn] = OS.KIER[kier]; this.w[k] = { zn, r: kier === 'E' || kier === 'W' ? new RamaOs(this.C, 0, c, a) : new RamaOs(this.C, c, 0, a) }; } return this.w[k]; }
+  sc(kier, c) { const k = kier + c; if (!this.w[k]) { const [a, zn] = OS.KIER[kier]; this.w[k] = { zn, r: kier === 'E' || kier === 'W' ? new RamaOs(this.C, 0, c, a, this.U) : new RamaOs(this.C, c, 0, a, this.U) }; } return this.w[k]; }
   mur(kier, c, t0, t1, y0, y1, kol, mat, od) { const W = this.sc(kier, c), a = Math.min(W.zn * t0, W.zn * t1), b = Math.max(W.zn * t0, W.zn * t1), m = LSmiara[mat] || 2, z = od || 0; partia(mat || 'mur', 0, 0).czworokat(W.r.p(a, y0, z), W.r.p(b, y0, z), W.r.p(b, y1, z), W.r.p(a, y1, z), kol === undefined ? this.kol : kol, [a / m, y0 / m, b / m, y0 / m, b / m, y1 / m, a / m, y1 / m]); }
   /* element na ścianie: t środek, y dół, z0–z1 odległość od ściany */
   el(W, mat, kol, t, y, w, h, z0, z1, o) { W.r.pudlo(mat, kol, W.zn * t, y, (z0 + z1) / 2, w, h, z1 - z0, o || {}); }
@@ -70,7 +71,7 @@ class OSdom {
   plaski(s0, s1, b0, b1, y, at, kol, kolD) { this.box('mur', kolD || 0x74716b, s0 + .1, s1 - .1, b0 + .1, b1 - .1, y - .1, y + .02); for (const [a, b, c, d] of [[s0 - .06, s1 + .06, b0 - .06, b0 + .2], [s0 - .06, s1 + .06, b1 - .2, b1 + .06], [s0 - .06, s0 + .2, b0, b1], [s1 - .2, s1 + .06, b0, b1]]) this.box('metal', kol, a, b, c, d, y - .06, y + at); }
   /* dach: kal 's' — kalenica wzdłuż ulicy, 'b' — w poprzek; e: końce od południa / od zachodu */
   dach(s0, s1, b0, b1, E, h, kal, e, o) {
-    const wz = kal === 's', w = wz ? s1 - s0 : b1 - b0, d = wz ? b1 - b0 : s1 - s0, r = new RamaOs(this.C, (s0 + s1) / 2, (b0 + b1) / 2, wz ? 0 : Math.PI / 2), q = Object.assign({ kol: this.dachK, mat: this.dachM, ok: .55, og: .5, sof: this.drewno, wiatr: this.wiatr || this.drewno, rynna: this.rynna, kolS: this.kol }, o); LSdach2(this.C, r, w, d, E, h, { ...q, e });
+    const wz = kal === 's', w = wz ? s1 - s0 : b1 - b0, d = wz ? b1 - b0 : s1 - s0, r = new RamaOs(this.C, (s0 + s1) / 2, (b0 + b1) / 2, wz ? 0 : Math.PI / 2, this.U), q = Object.assign({ kol: this.dachK, mat: this.dachM, ok: .55, og: .5, sof: this.drewno, wiatr: this.wiatr || this.drewno, rynna: this.rynna, kolS: this.kol }, o); LSdach2(this.C, r, w, d, E, h, { ...q, e });
     /* gąsiory wzdłuż kalenicy i szczytów */ return { r, w, d, E, h, m: wz ? (s0 + s1) / 2 : (b0 + b1) / 2, q };
   }
   /* okno dachowe, kolektor albo panel; str: 1 = wschód / południe, −1 = zachód / północ; x: współrzędna wzdłuż kalenicy */
@@ -105,7 +106,7 @@ class OSdom {
   /* lukarna z własnym daszkiem na połaci wschodniej lub zachodniej: b0 front, b1 miejsce wejścia w dach */
   lukarna(s0, s1, b0, b1, y0, E, h, o) { const wsch = b0 > b1, W = wsch ? 'E' : 'W'; this.mur(W, b0, s0, s1, y0, E, o && o.kol); this.mur('S', s0, b0, b1, y0, E, o && o.kol); this.mur('N', s1, b0, b1, y0, E, o && o.kol); return this.dach(s0, s1, Math.min(b0, b1), Math.max(b0, b1), E, h, 'b', wsch ? ['o', 'g'] : ['g', 'o'], Object.assign({ ok: .3, og: .4, rynna: undefined, kolS: o && o.kol || this.kol }, o && o.d)); }
   /* przeszkoda, która należy do domu */
-  prz(s, b, w, d) { const q = OS.P(s, b); LSprzeszkoda(this.C, { x: q[0], z: q[1], k: OS.k, w, d, bud: this.b.dom && this.b.dom.rodz, dom: this.b.dom }); }
+  prz(s, b, w, d) { const q = this.U.P(s, b); LSprzeszkoda(this.C, { x: q[0], z: q[1], k: this.U.k, w, d, bud: this.b.dom && this.b.dom.rodz, dom: this.b.dom }); }
   rura(W, t, y0, y1, kol) { W.r.pudlo('metal', kol || this.rynna, W.zn * t, y0, .09, .09, y1 - y0, .09, { bezGory: true }); }
   komin(s, b, y0, y1, w, d, kol, mat, o) { o = o || {}; const F = this.F; F.pudlo(mat || 'cegly', kol, s, y0, b, w, y1 - y0, d, { pw: .5, ph: .5 }); F.pudlo('mur', o.cz || 0x4a4846, s, y1, b, w + .16, .08, d + .16, {}); for (const e of o.rury || [-.2, .2]) F.pudlo('metal', 0x8b9094, s + (w > d ? e : 0), y1 + .08, b + (w > d ? 0 : e), .15, .22, .15, {}); }
   /* napis na ścianie */
@@ -124,23 +125,23 @@ OS.belka = (R, a, b, w, h, kol, mat) => {
 
 /* ---------- pisak ogrodowy: rzeczy ustawiane w układzie osiedla ---------- */
 class OSpisak {
-  constructor(T) { OS.maty(); this.T = T; this.C = T.C; }
-  w(s, b) { return this.T.w(...OS.P(s, b)); }
+  constructor(T, U) { OS.maty(); this.T = T; this.C = T.C; this.U = U || OS; }
+  w(s, b) { return this.T.w(...this.U.P(s, b)); }
   h(s, b, n) { return this.T.h(Math.round(s * 20), Math.round(b * 20), n); }
   /* rzecz rysowana w całości przez tę komórkę mapy, w której stoi; prz: przeszkoda */
   /* razem: { drz: drzewo, na którym wisi; slup, konce, D: słupy i przęsła wiaty } — wtedy cała rzecz przewraca się naraz */
   rz(s, b, kat, f, prz, razem) {
-    const q = OS.P(s, b); if (!this.T.w(...q)) return; const R = this.T.rama(q[0], q[1], OS.k + (kat || 0)), G = razem && { ...razem, x: q[0], z: q[1], k: R.k, l: [], miekkie: !!razem.drz, drz: razem.drz && OS.P(...razem.drz) }; if (G) grupy.nagraj(this.C, G, () => f(R)); else f(R);
+    const q = this.U.P(s, b); if (!this.T.w(...q)) return; const R = this.T.rama(q[0], q[1], this.U.k + (kat || 0)), G = razem && { ...razem, x: q[0], z: q[1], k: R.k, l: [], miekkie: !!razem.drz, drz: razem.drz && this.U.P(...razem.drz) }; if (G) grupy.nagraj(this.C, G, () => f(R)); else f(R);
     if (prz) for (const e of Array.isArray(prz) ? prz : [prz]) { const v = R.p(e.dx || 0, 0, e.dz || 0), o = { ...e, x: v[0], z: v[2], k: R.k }; if (G) { o.grupa = G; G.l.push(o); } this.T.prz(o); }
   }
-  pla(mat, l, kol, y, sk, post) { this.T.plama(mat, l.map(q => OS.P(...q)), kol, y === undefined ? undefined : LG + y, sk, post); }
-  pro(mat, s0, s1, b0, b1, kol, y, sk) { /* prostokąt, dzielony na kawałki, żeby każda komórka mapy rysowała swoje */ const n = Math.max(1, Math.ceil(Math.abs(s1 - s0) / 14)), m = Math.max(1, Math.ceil(Math.abs(b1 - b0) / 14)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) this.T.plama(mat, OS.pr(lerp(s0, s1, i / n), lerp(s0, s1, (i + 1) / n), lerp(b0, b1, j / m), lerp(b0, b1, (j + 1) / m)), kol, y === undefined ? undefined : LG + y, sk, 0); }
-  podj(mat, l, kol, sk) { this.T.podjazd(mat, l.map(q => OS.P(...q)), kol, sk); }
+  pla(mat, l, kol, y, sk, post) { this.T.plama(mat, l.map(q => this.U.P(...q)), kol, y === undefined ? undefined : LG + y, sk, post); }
+  pro(mat, s0, s1, b0, b1, kol, y, sk) { /* prostokąt, dzielony na kawałki, żeby każda komórka mapy rysowała swoje */ const n = Math.max(1, Math.ceil(Math.abs(s1 - s0) / 14)), m = Math.max(1, Math.ceil(Math.abs(b1 - b0) / 14)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) this.T.plama(mat, this.U.pr(lerp(s0, s1, i / n), lerp(s0, s1, (i + 1) / n), lerp(b0, b1, j / m), lerp(b0, b1, (j + 1) / m)), kol, y === undefined ? undefined : LG + y, sk, 0); }
+  podj(mat, l, kol, sk) { this.T.podjazd(mat, l.map(q => this.U.P(...q)), kol, sk); }
   elipsa(s, b, rs, rb, n, f) { const O = []; for (let i = 0; i < (n || 18); i++) { const a = i / (n || 18) * TAU, q = 1 + (f || 0) * Math.sin(a * 3 + s); O.push([s + Math.cos(a) * rs * q, b + Math.sin(a) * rb * q]); } return O; }
-  plot(l, typ, o) { this.T.plot(l.map(q => OS.P(...q)), typ, o); }
-  zyw(l, h, g, o) { this.T.zywoplot(l.map(q => OS.P(...q)), h, g, o); }
-  ziele(l, ...r) { this.T.ziele(l.map(q => OS.P(...q)), ...r); }
-  ro(t, s, b, o) { this.T.roslina(t, ...OS.P(s, b), o); }
+  plot(l, typ, o) { this.T.plot(l.map(q => this.U.P(...q)), typ, o); }
+  zyw(l, h, g, o) { this.T.zywoplot(l.map(q => this.U.P(...q)), h, g, o); }
+  ziele(l, ...r) { this.T.ziele(l.map(q => this.U.P(...q)), ...r); }
+  ro(t, s, b, o) { this.T.roslina(t, ...this.U.P(s, b), o); }
   rzad(t, a, b, co, o) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / co)); for (let i = 0; i <= n; i++) { const s = lerp(a[0], b[0], i / n), q = lerp(a[1], b[1], i / n), h = this.h(s, q, 3), g = this.h(s, q, 4), roz = o.roz || 0; this.ro(t, s + (h - .5) * roz, q + (g - .5) * roz, { ...o, s: (o.s || 1) * (.92 + .16 * h), sy: (o.sy || o.s || 1) * (.9 + .2 * g) }); } }
   /* czarna latarnia osiedlowa: cokół, smukły słup, szklany walec i płaski talerz */
   latarnia(s, b) { this.rz(s, b, 0, R => { const K = 0x1b1e20; R.walec('metal', K, 0, -.1, 0, .13, .16, .35, 10); R.walec('metal', K, 0, .25, 0, .075, .1, .55, 10); R.walec('metal', K, 0, .8, 0, .1, .1, .07, 10); R.walec('metal', K, 0, .87, 0, .035, .05, 2.75, 8); R.walec('metal', K, 0, 2.2, 0, .06, .06, .06, 8); R.walec('metal', K, 0, 3.62, 0, .13, .07, .1, 10); R.walec('lampa', 0xffffff, 0, 3.72, 0, .11, .11, .34, 10); for (const a of [0, 1, 2]) R.pudlo('metal', K, Math.cos(a * 2.09) * .125, 3.72, Math.sin(a * 2.09) * .125, .016, .36, .016, { bezGory: true }); R.walec('metal', K, 0, 4.06, 0, .1, .4, .05, 14); R.walec('metal', K, 0, 4.11, 0, .03, .1, .12, 8); const q = R.p(0, 0, 0); this.C.swiatla.push([q[0], 0, q[2], 6]); }, { r: .13, h: 4.2, zas: .5 }); }
@@ -152,15 +153,15 @@ class OSpisak {
   kula(s, b, r, kol, spl) { this.rz(s, b, 0, R => { const P = partia('mur', 0, 0), n = 10, m = 6; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const f = (a, c) => { const u = a / n * TAU, v = (c / m - .5) * Math.PI; return R.p(Math.cos(u) * Math.cos(v) * r, (Math.sin(v) + .8) * r * (spl || 1), Math.sin(u) * Math.cos(v) * r); }; P.czworokat(f(i + 1, j), f(i, j), f(i, j + 1), f(i + 1, j + 1), kol); } }, r > .3 ? { r: r * .8, h: r * 1.6, stos: .5 } : { r, h: r }); }
   belka(R, a, b, w, h, kol, mat) { OS.belka(R, a, b, w, h, kol, mat); }
   /* zaparkowane auto; typ: numer modelu z L_TYPY */
-  auto(s, b, k, typ) { const [x, z] = OS.P(s, b); this.T.auto(x, z, OS.k + k, typ); }
+  auto(s, b, k, typ) { const [x, z] = this.U.P(s, b); this.T.auto(x, z, this.U.k + k, typ); }
   /* brama: str −1 posesja po zachodniej, 1 po wschodniej stronie; otwiera się dopiero przed autem, które w nią skręca */
-  brama(typ, s0, s1, b, str, h, o) { o = o || {}; const l = s1 - s0, q = OS.P(s0, b), e = OS.P(s1, b), c = OS.P((s0 + s1) / 2, b + str * 4.4), t = { srodek: c, typ, R: 7.2, powt: 1 }; if (o.dwa) this.T.brama({ ...t, skrzydla: [[...q, OS.k, l / 2 - .02, str * Math.PI / 2 * .97, h], [...e, OS.k + Math.PI, l / 2 - .02, -str * Math.PI / 2 * .97, h]] }); else this.T.brama({ ...t, przesuw: (o.w || 1) * l * .96, skrzydla: [[...OS.P(s0, b + str * .13), OS.k, l, 0, h]] }); }
+  brama(typ, s0, s1, b, str, h, o) { o = o || {}; const l = s1 - s0, q = this.U.P(s0, b), e = this.U.P(s1, b), c = this.U.P((s0 + s1) / 2, b + str * 4.4), t = { srodek: c, typ, R: 7.2, powt: 1 }; if (o.dwa) this.T.brama({ ...t, skrzydla: [[...q, this.U.k, l / 2 - .02, str * Math.PI / 2 * .97, h], [...e, this.U.k + Math.PI, l / 2 - .02, -str * Math.PI / 2 * .97, h]] }); else this.T.brama({ ...t, przesuw: (o.w || 1) * l * .96, skrzydla: [[...this.U.P(s0, b + str * .13), this.U.k, l, 0, h]] }); }
   /* kilka drzew w stałych, przypadkowych miejscach prostokąta */
   las(s0, s1, b0, b1, ile, typy, o) { o = o || {}; for (let i = 0; i < ile; i++) { const n = Math.ceil(Math.sqrt(ile * Math.abs((s1 - s0) / (b1 - b0)))), m = Math.ceil(ile / n), a = i % n, c = Math.floor(i / n), h = j => this.h(s0 + i * 1.7, b0 + i * 2.3, j), s = lerp(s0, s1, (a + .15 + .7 * h(1)) / n), b = lerp(b0, b1, (c + .15 + .7 * h(2)) / m); if (o.nie && o.nie(s, b)) continue; const t = typy[Math.floor(h(3) * typy.length)], q = (o.s || 1) * (.8 + .45 * h(4)); this.ro(t, s, b, { s: q, sy: q * (.9 + .3 * h(5)) * (o.sy || 1) }); } }
   /* zwarta tuja: trzy obrócone krzewy jeden w drugim */
   tuja(s, b, h, r, c) { for (let i = 0; i < 3; i++) this.ro('tuja', s + (i % 2) * .09 - .04, b + (i >> 1) * .1 - .05, { s: r / .56 * (1 - i * .12), sy: h / 3.5 * (1 - i * .13), a: i * 2.1 + s, c: c || [.7, .8, .68] }); }
   tuje(a, b, co, h, r, c) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / co)); for (let i = 0; i <= n; i++) { const s = lerp(a[0], b[0], i / n), q = lerp(a[1], b[1], i / n); this.tuja(s, q, h * (.88 + .22 * this.h(s, q, 6)), r * (.92 + .14 * this.h(s, q, 7)), c); } }
-  dom(l, h, rysuj, o) { this.T.budynek({ p: l.map(q => OS.P(...q)), h, rd: 0, o: { rysuj, ...o } }); }
+  dom(l, h, rysuj, o) { this.T.budynek({ p: l.map(q => this.U.P(...q)), h, rd: 0, o: { rysuj, ...o } }); }
   /* krawężnik wzdłuż łamanej */
   kraw(l, kol) { for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / 6)); for (let j = 0; j < n; j++) { const s = lerp(a[0], b[0], (j + .5) / n), q = lerp(a[1], b[1], (j + .5) / n); this.rz(s, q, Math.atan2(b[1] - a[1], b[0] - a[0]), R => R.pudlo('mur', kol || 0xbcbab2, 0, -.12, 0, d / n, .2, .13, {})); } } }
   /* skraj drogi: piach schodzący z pobocza na asfalt; str 1 albo −1 mówi, po której stronie łamanej jest pobocze */
