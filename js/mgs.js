@@ -5,15 +5,15 @@
    Spacja: ultra sprint. 1: skok i pięć sekund lotu. 2: mini pociski
    z klapek. 3: niewidzialność, także na mapie. 4: antygrawitacja,
    auta dookoła unoszą się w powietrze. 5: przeskok do przodu,
-   nawet przez budynek.
+   nawet przez budynek. Moce 6–0 są w pliku mgs-moce.js.
    Na postoju bateria się ładuje, a opony świecą na zielono i drżą.
    ============================================================ */
 'use strict';
-OSIAGI.mgs = { moc: 560, gran: 14, mu: 1.8, prz: .7, ciag: .4, opor: .0008, zm: 1.45, trawa: .3 };
-OSIAGI.mgsSprint = { moc: 2600, gran: 29, mu: 4.2, prz: .7, ciag: .4, opor: .0005, zm: 2.4, trawa: .1 };
+OSIAGI.mgs = { moc: 900, gran: 16, mu: 2.2, prz: .6, ciag: .4, opor: .0007, zm: 1.9, trawa: .3 };
+OSIAGI.mgsSprint = { moc: 3800, gran: 34, mu: 4.8, prz: .5, ciag: .4, opor: .0004, zm: 2.8, trawa: .1 };
 TRYBY_AUT.push('mgs');
 /* ile trwa moc i po ilu sekundach od użycia działa znowu */
-const MGS_MOCE = [null, ['Lot', 5, 9], ['Pociski', .8, 3], ['Znikanie', 5, 10], ['Unoszenie', 5, 12], ['Przeskok', .5, 3]], MGS_MAX = 111;
+const MGS_MOCE = [null, ['Lot', 5, 9], ['Pociski', .8, 3], ['Znikanie', 5, 10], ['Unoszenie', 5, 12], ['Przeskok', .5, 3], ['Tarcza', 8, 14], ['Konwój', 10, 14], ['Zielone', 12, 16], ['Autopilot', 0, .5], ['Kolor', .3, .5]], MGS_MAX = 132;
 
 /* ---------- antygrawitacja: auta wiszą w powietrzu, a potem łagodnie opadają na koła ---------- */
 const lewitacja = {
@@ -37,7 +37,7 @@ const lewitacja = {
 
 const K_MGS = [.35, .72, 1];
 const mgs = {
-  MOCE: MGS_MOCE, X: -.10, Y: -.10, bat: 1, ch: [0, 0, 0, 0, 0, 0], tr: [0, 0, 0, 0, 0, 0], y: 0, vy: 0, lotT: -1, bokV: 0, klT: 0, stoi: 0, sprint: false, laduje: false, n: 0, salwa: [], pr: [], mowil: {},
+  MOCE: MGS_MOCE, X: -.10, Y: -.10, bat: 1, ch: Array(11).fill(0), tr: Array(11).fill(0), y: 0, vy: 0, lotT: -1, bokV: 0, klT: 0, stoi: 0, sprint: false, laduje: false, n: 0, salwa: [], pr: [], mowil: {},
   moze() { const L = gra.lekcja; return !!(zapis.ust.mgs && mgsKod.jest()) && !heli.moze() && !pancer.moze() && !prywatne.moze() && !bean.moze() && !L.egzamin && !L.szalona && !naPlacu() && !['gorka', 'kontrola', 'parking', 'zawracanie', 'garaz'].includes(gra.typ); },
   model() {
     if (this.G) return this.G; const G = this.G = zrobAuto('mgs', MGS_KOL), U = G.userData, A = gracz.zwykle.userData; for (const k of ['kierownica', 'lewarek', 'wnetrze', 'lustroRT']) U[k] = A[k]; const c = U.nadwozie; c.geometry = c.geometry.clone(); c.geometry.userData = {}; G.visible = false; scena.add(G); return G;
@@ -55,15 +55,15 @@ const mgs = {
     G.add(new THREE.Mesh(pas(-.715, -.235, .803, .950, .002), this.mP), new THREE.Mesh(pas(-.205, .055, .801, .952, .002), this.mN), new THREE.Mesh(lu, M(gracz.zwykle.userData.lustroRT.texture))); this.G.userData.mg.wnetrze.add(G);
   },
   rysujPanel() {
-    const c = this.cP, g = c.getContext('2d'), F = (s, w) => { g.font = `${w || 700} ${s}px 'Barlow Semi Condensed',Arial`; }, v = Math.round(Math.abs(gracz.v) * 3.6), lim = ui.lim || 50, k = this.laduje ? '#4dff8e' : this.sprint ? '#c79bff' : '#6cc6ff', m = performance.now() % 760 < 400; g.fillStyle = '#05080c'; g.fillRect(0, 0, 1152, 368); g.textBaseline = 'middle'; g.lineCap = 'round';
+    const c = this.cP, g = c.getContext('2d'), F = (s, w) => { g.font = `${w || 700} ${s}px 'Barlow Semi Condensed',Arial`; }, v = Math.round(Math.abs(gracz.v) * 3.6), lim = ui.lim || 50, k = this.laduje ? '#4dff8e' : this.sprint ? '#c79bff' : this.kH || '#6cc6ff', m = performance.now() % 760 < 400; g.fillStyle = '#05080c'; g.fillRect(0, 0, 1152, 368); g.textBaseline = 'middle'; g.lineCap = 'round';
     /* prędkość w świetlnym łuku */
     const r = 150, x0 = 190, y0 = 190; g.lineWidth = 12; g.strokeStyle = '#13212e'; g.beginPath(); g.arc(x0, y0, r, 2.5, 6.92); g.stroke(); const f = kl(v / (MGS_MAX * 3.6), 0, 1); if (f > .004) { g.strokeStyle = k; g.beginPath(); g.arc(x0, y0, r, 2.5, 2.5 + 4.42 * f); g.stroke(); } g.textAlign = 'center'; g.fillStyle = lim && v > lim + 4 && !this.ukryta() ? '#ff9a8f' : '#fff'; F(140); g.fillText(v, x0, y0 - 2); F(34, 600); g.fillStyle = '#8fa4b5'; g.fillText('km/h', x0, y0 + 82); F(46); g.fillStyle = k; g.fillText(gracz.wsteczny ? 'R' : 'D', x0, y0 + 134);
     if (m && gracz.kier) { g.fillStyle = '#35e070'; const s = gracz.kier, x = x0 + s * 150; g.beginPath(); g.moveTo(x + s * 34, 40); g.lineTo(x, 12); g.lineTo(x, 68); g.closePath(); g.fill(); }
     if (lim) { g.fillStyle = '#fff'; g.beginPath(); g.arc(424, 74, 52, 0, 7); g.fill(); g.lineWidth = 13; g.strokeStyle = '#d3141c'; g.beginPath(); g.arc(424, 74, 45, 0, 7); g.stroke(); g.fillStyle = '#111'; F(lim > 99 ? 42 : 52); g.fillText(lim, 424, 78); }
     /* bateria i napis, co teraz robi auto */
-    g.textAlign = 'left'; F(50); g.fillStyle = k; g.fillText(this.laduje ? 'Ładowanie' : this.sprint ? 'Ultra sprint' : this.lotT >= 0 ? 'Lot' : this.ukryta() ? 'Niewidzialność' : 'Bateria', 510, 48); g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText(Math.round(this.bat * 100) + '%', 1120, 48); g.fillStyle = '#13212e'; g.fillRect(510, 88, 610, 20); g.fillStyle = this.bat < .15 ? '#ff6a5e' : k; g.fillRect(510, 88, 610 * this.bat, 20);
+    g.textAlign = 'left'; F(50); g.fillStyle = k; g.fillText(this.laduje ? 'Ładowanie' : this.sprint ? 'Ultra sprint' : this.lotT >= 0 ? 'Lot' : this.ukryta() ? 'Niewidzialność' : mgsPilot.wl ? 'Autopilot' : this.oslona() ? 'Tarcza' : this.tr[8] > 0 ? 'Zielona fala' : 'Bateria', 510, 48); g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText(Math.round(this.bat * 100) + '%', 1120, 48); g.fillStyle = '#13212e'; g.fillRect(510, 88, 610, 20); g.fillStyle = this.bat < .15 ? '#ff6a5e' : k; g.fillRect(510, 88, 610 * this.bat, 20);
     /* moce pod cyframi: wypełniają się, gdy znowu są gotowe */
-    for (let i = 1; i < 6; i++) { const [n, , cz] = MGS_MOCE[i], x = 384 + (i - 1) * 150, go = this.ch[i] <= 0, u = go ? 1 : 1 - this.ch[i] / cz, w = this.tr[i] > 0; g.fillStyle = w ? k : '#101c27'; g.fillRect(x, 160, 136, 176); if (!w) { g.fillStyle = go ? '#1b4a6c' : '#173247'; g.fillRect(x, 160 + 176 * (1 - u), 136, 176 * u); } g.textAlign = 'center'; g.fillStyle = w ? '#04121d' : go ? '#fff' : '#6f8496'; F(92); g.fillText(i, x + 68, 226); F(30, 600); g.fillText(n, x + 68, 306); }
+    for (let i = 1; i < 11; i++) { const [n, , cz] = MGS_MOCE[i], x = 384 + (i - 1) % 5 * 150, y = i < 6 ? 146 : 248, go = this.ch[i] <= 0, u = go ? 1 : 1 - this.ch[i] / cz, w = this.tr[i] > 0; g.fillStyle = w ? k : '#101c27'; g.fillRect(x, y, 140, 94); if (!w) { g.fillStyle = go ? '#1b4a6c' : '#173247'; g.fillRect(x, y + 94 * (1 - u), 140, 94 * u); } g.textAlign = 'center'; g.fillStyle = w ? '#04121d' : go ? '#fff' : '#6f8496'; F(54); g.fillText(i % 10, x + 70, y + 33); F(28, 600); g.fillText(n, x + 70, y + 74, 134); }
     this.tP.needsUpdate = true;
   },
   /* ---- dłoń na padzie: auto czyta z niej, dokąd jechać ---- */
@@ -82,7 +82,7 @@ const mgs = {
   ustaw(start) {
     const m = this.moze(), byl = !!gracz.mgs; this.przesiadka(m); if (m) gracz.manual = false; if (byl === m) return; if (!start) { if (!m && !gracz.czolg && !gracz.heli) gracz.manual = zapis.ust.skrzynia === 'man'; gracz.wsteczny = false; gracz.bieg = gracz.nowy = 1; gracz.G.visible = true; dymTrybu(gracz); ustawKamere(gra.kamera); if (m) { this.dzwonek(); ui.komunikat(this.powitanie(), 'ok', 6500); } }
   },
-  powitanie: () => ['MGS Vision', ui.dotyk() ? 'Przyciski 1–5 to moce. Stań i skręć, a auto pojedzie bokiem.' : 'Spacja: ultra sprint, 1–5: moce. Stań i trzymaj ← albo →, a auto pojedzie bokiem.'],
+  powitanie: () => ['MGS Vision', ui.dotyk() ? 'Przyciski to moce, a strzałka obok nich pokazuje następne pięć.' : 'Spacja: ultra sprint, 1–9 i 0: moce. Stań i trzymaj ← albo →, a auto pojedzie bokiem.'],
   dzwonek() { [523, 784, 1047, 1568].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .28, .05, 'sine'), i * 90)); },
   raz(k, t) { if (this.mowil[k]) return; this.mowil[k] = true; ui.komunikat(t, 'ok', 3600); },
 
@@ -90,16 +90,16 @@ const mgs = {
   gotowe() { return gracz.mgs && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie; },
   ukryta() { return gracz.mgs && this.tr[3] > 0; },
   /* w powietrzu i pod niewidzialnością nikt nie wystawi mandatu */
-  bezkarne() { return !!gracz.mgs && (this.y > 1 || this.tr[3] > 0); },
+  bezkarne() { return !!gracz.mgs && (this.y > 1 || this.tr[3] > 0 || this.tr[6] > 0); },
   moc(n) {
-    if (!this.gotowe() || !MGS_MOCE[n]) return false; if (this.ch[n] > 0) { dzwiek.ton(210, .07, .05, 'sine'); return false; } if (this[['', 'skok', 'pociski', 'znikaj', 'fala', 'przeskok'][n]]() === false) return false; this.ch[n] = MGS_MOCE[n][2]; this.tr[n] = MGS_MOCE[n][1]; return true;
+    if (!this.gotowe() || !MGS_MOCE[n]) return false; if (this.ch[n] > 0) { dzwiek.ton(210, .07, .05, 'sine'); return false; } if (this[['', 'skok', 'pociski', 'znikaj', 'fala', 'przeskok', 'tarcza', 'konwoj', 'zielona', 'autopilot', 'kolor'][n]]() === false) return false; this.ch[n] = MGS_MOCE[n][2]; this.tr[n] = MGS_MOCE[n][1]; return true;
   },
   /* 1: koła kładą się poziomo i auto leci */
   skok() { this.lotT = 0; this.vy = 12.5; this.y = Math.max(this.y, .02); dzwiek.rakieta(.6); [196, 294, 440].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .5, .05, 'sine'), i * 110)); this.pierscien(gracz.x, gracz.wys || 0, gracz.z, 5); this.iskierki(26, 5); gra.wstrzas = Math.max(gra.wstrzas || 0, .3); },
   /* 2: klapki się otwierają i z każdej strony wylatują małe pociski w cel */
-  pociski() { this.klT = 1.5; const L = mgsAuto.klapki(), k = [5, 10, 14, 1, 20, 24, 28, 31]; this.salwa = k.map((i, j) => ({ t: .24 + j * .075, f: L[i], j })); dzwiek.stuk(.15); },
+  pociski() { this.klT = 1.5; const L = mgsAuto.klapki(), k = [5, 10, 14, 1, 20, 24, 28, 31]; this.salwa = k.map((i, j) => ({ t: .24 + j * .075, f: L[i], j })); this.salwaKonwoju(); dzwiek.stuk(.15); },
   wystrzel(S) {
-    const z2 = v => Math.round(v * 100) / 100, T = bean.namierz(), P = bean.punkt(S.f.x, S.f.h + .10, S.f.z), V = Math.max(0, gracz.v); bean.cel = T; Object.assign(P, { heli: true, bean: true, mini: true, moj: true, t: 0, k: gracz.k + kl(S.f.z * .5, -.3, .3), vh: 20 + V, vy: 6.5, g: .01, cel: T, m: dzialo.model() }); P.m.scale.setScalar(.45);
+    const z2 = v => Math.round(v * 100) / 100, T = bean.namierz(), P = S.H ? { x: S.H.x + Math.cos(S.H.k) * S.f.x - Math.sin(S.H.k) * S.f.z, y: S.H.y + S.f.h + .10, z: S.H.z + Math.sin(S.H.k) * S.f.x + Math.cos(S.H.k) * S.f.z } : bean.punkt(S.f.x, S.f.h + .10, S.f.z), V = Math.max(0, gracz.v); bean.cel = T; Object.assign(P, { heli: true, bean: true, mini: true, moj: true, t: 0, k: gracz.k + kl(S.f.z * .5, -.3, .3), vh: 20 + V, vy: 6.5, g: .01, cel: T, m: dzialo.model() }); P.m.scale.setScalar(.45);
     if (!S.j) { dzialo.nr = dzialo.nr % 9999 + 1; P.nr = dzialo.nr; dzialo.ost = [P.nr, Math.round(razem.teraz()), z2(P.x), z2(P.y), z2(P.z), Math.round(Math.atan2(T.z - P.z, T.x - P.x) * 1e4) / 1e4, z2((T.y - P.y) / Math.max(4, T.d) * 60), 0, 0, 0, 0, 0]; heli.ostV = 60; } else P.nr = -1; P.m.position.set(P.x, P.y, P.z); dzialo.pociski.push(P); if (S.j % 2) dzialo.blask(P.x, P.y, P.z, .9, 7); else heli.blysk(P, .22); gra.wstrzas = Math.max(gra.wstrzas || 0, .12);
   },
   /* 3: auto znika, także z mapy */
@@ -117,23 +117,23 @@ const mgs = {
   },
   iskierki(n, v) { const g = gracz; for (let i = 0; i < n; i++) { const a = i / n * TAU; czastka(g.x + Math.cos(a) * 1.6, (g.wys || 0) + losuj(.1, .7), g.z + Math.sin(a) * 1.6, Math.cos(g.kv) * g.v * .5 + Math.cos(a) * v, losuj(.2, 2), Math.sin(g.kv) * g.v * .5 + Math.sin(a) * v, losuj(.4, .9), .13, .02, K_MGS, .95, .4, 1.2); } },
   /* świetlny pierścień, który rozchodzi się po ziemi */
-  pierscien(x, y, z, r, T) {
-    let P = this.pr.find(q => q.t >= 1); if (!P) { if (!this.tR) { const c = plotno(256, 256), g = c.getContext('2d'), t = g.createRadialGradient(128, 128, 60, 128, 128, 127); t.addColorStop(0, '#000'); t.addColorStop(.62, '#0b2a45'); t.addColorStop(.86, '#8fd6ff'); t.addColorStop(.91, '#ffffff'); t.addColorStop(1, '#000'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.fillStyle = t; g.beginPath(); g.arc(128, 128, 127, 0, 7); g.fill(); this.tR = tekstura(c, false); } P = { m: new THREE.Mesh(this.gR || (this.gR = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: this.tR, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })) }; P.m.renderOrder = 4; P.m.frustumCulled = false; scena.add(P.m); this.pr.push(P); }
-    Object.assign(P, { t: 0, r, T: T || .6 }); P.m.position.set(x, y + .25, z); P.m.visible = true;
+  pierscien(x, y, z, r, T, kol) {
+    let P = this.pr.find(q => q.t >= 1); if (!P) { if (!this.tR) { const c = plotno(256, 256), g = c.getContext('2d'), t = g.createRadialGradient(128, 128, 60, 128, 128, 127); t.addColorStop(0, '#000'); t.addColorStop(.62, '#262626'); t.addColorStop(.86, '#d8d8d8'); t.addColorStop(.91, '#ffffff'); t.addColorStop(1, '#000'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.fillStyle = t; g.beginPath(); g.arc(128, 128, 127, 0, 7); g.fill(); this.tR = tekstura(c, false); } P = { m: new THREE.Mesh(this.gR || (this.gR = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: this.tR, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })) }; P.m.renderOrder = 4; P.m.frustumCulled = false; scena.add(P.m); this.pr.push(P); }
+    Object.assign(P, { t: 0, r, T: T || .6 }); /* w aucie MGS ma kolor jego świateł */ if (kol) P.m.material.color.copy(kolLin(kol)); else if (gracz.mgs) P.m.material.color.setRGB(...K_MGS); else P.m.material.color.setHex(0x8fd6ff); P.m.position.set(x, y + .25, z); P.m.visible = true;
   },
 
   /* ---------- jazda ---------- */
   /* przed ruchem auta: sprint, hamowanie klapkami, bateria */
   przed(dt) {
-    const g = gracz; if (!g.mgs || g.pieszo) return; const V = Math.abs(g.v), chce = !!st.recz && this.gotowe(); st.recz = false; if (chce && this.bat <= .005 && !this.sprint && !(this.pusT > gra.czas)) { this.pusT = gra.czas + 5; ui.komunikat(['Bateria jest pusta', 'Zatrzymaj się na chwilę, żeby ją naładować.'], 'zle', 2600); }
-    const byl = this.sprint; this.sprint = chce && this.bat > (byl ? .002 : .06) && st.ham < .3 && !g.wsteczny; if (this.sprint) { st.gaz = 1; this.bat = Math.max(0, this.bat - dt * .075); if (!byl) { dzwiek.rakieta(.7); dzwiek.ton(140, .5, .08, 'sawtooth'); this.iskierki(18, 4); this.pierscien(g.x, g.wys || 0, g.z, 4, .35); kamera.fov += 5; } } g.os = this.sprint ? OSIAGI.mgsSprint : OSIAGI.mgs;
+    const g = gracz; if (!g.mgs || g.pieszo) return; if (mgsPilot.wl) mgsPilot.krok(dt); const V = Math.abs(g.v), chce = !!st.recz && this.gotowe(); st.recz = false; if (chce && this.bat <= .005 && !this.sprint && !(this.pusT > gra.czas)) { this.pusT = gra.czas + 5; ui.komunikat(['Bateria jest pusta', 'Zatrzymaj się na chwilę, żeby ją naładować.'], 'zle', 2600); }
+    const byl = this.sprint; this.sprint = chce && this.bat > (byl ? .002 : .06) && st.ham < .3 && !g.wsteczny; if (this.sprint) { st.gaz = 1; this.bat = Math.max(0, this.bat - dt * .045); if (!byl) { dzwiek.rakieta(.7); dzwiek.ton(140, .5, .08, 'sawtooth'); this.iskierki(18, 4); this.pierscien(g.x, g.wys || 0, g.z, 4, .35); kamera.fov += 5; } } g.os = this.sprint ? OSIAGI.mgsSprint : OSIAGI.mgs;
     /* na postoju bateria się ładuje, a w czasie jazdy powoli ubywa */
-    this.stoi = V < .25 && Math.abs(this.bokV) < .1 && st.gaz < .1 && this.y <= 0 ? this.stoi + dt : 0; const lad = this.stoi > .9 && this.bat < 1; if (lad && !this.laduje) [330, 440, 660].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .22, .04, 'sine'), i * 120)); this.laduje = lad; if (lad) { this.bat = Math.min(1, this.bat + dt * .13); if (this.bat === 1) { dzwiek.ton(880, .3, .05, 'sine'); this.laduje = false; } } else if (V > 1) this.bat = Math.max(0, this.bat - dt * .004);
+    this.stoi = V < .25 && Math.abs(this.bokV) < .1 && st.gaz < .1 && this.y <= 0 ? this.stoi + dt : 0; const lad = this.stoi > .9 && this.bat < 1; if (lad && !this.laduje) [330, 440, 660].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .22, .04, 'sine'), i * 120)); this.laduje = lad; if (lad) { this.bat = Math.min(1, this.bat + dt * .24); if (this.bat === 1) { dzwiek.ton(880, .3, .05, 'sine'); this.laduje = false; } } else if (V > 5 && st.ham > .3) this.bat = Math.min(1, this.bat + dt * .06); /* hamowanie oddaje energię */ else if (V > 1) this.bat = Math.max(0, this.bat - dt * .003);
   },
   /* po ruchu auta: jazda bokiem i hamulec aerodynamiczny */
   po(dt) {
-    const g = gracz; if (!g.mgs || g.pieszo) return; const V = Math.abs(g.v); if (V > MGS_MAX) g.v = Math.sign(g.v) * MGS_MAX; if (g.ham > .3 && V > 5) g.v -= Math.sign(g.v) * Math.min(V, g.ham * (3 + V * .16) * dt); else if (!this.sprint && V > 66) g.v -= Math.sign(g.v) * 9 * dt;
-    const f = st.gaz < .1 && st.ham < .1 ? 1 - gladko(1.6, 5, V) : 0, cel = f * st.skret * 5.4; this.bokV += (cel - this.bokV) * Math.min(1, dt * (Math.abs(cel) > Math.abs(this.bokV) ? 4.5 : 8)); if (Math.abs(this.bokV) < .02 && !cel) this.bokV = 0; if (this.bokV) { g.x -= Math.sin(g.k) * this.bokV * dt; g.z += Math.cos(g.k) * this.bokV * dt; gra.dyst += Math.abs(this.bokV) * dt; if (f > .5) { g.v *= Math.exp(-dt * 3 * f); g.skret *= Math.exp(-dt * 9); } }
+    const g = gracz; if (!g.mgs || g.pieszo) return; const V = Math.abs(g.v); if (V > MGS_MAX) g.v = Math.sign(g.v) * MGS_MAX; if (g.ham > .3 && V > 5) g.v -= Math.sign(g.v) * Math.min(V, g.ham * (3 + V * .16) * dt); else if (!this.sprint && V > 92) g.v -= Math.sign(g.v) * 9 * dt; this.bariera(dt);
+    const f = st.gaz < .1 && st.ham < .1 && !mgsPilot.wl ? 1 - gladko(1.6, 5, V) : 0, cel = f * st.skret * 5.4; this.bokV += (cel - this.bokV) * Math.min(1, dt * (Math.abs(cel) > Math.abs(this.bokV) ? 4.5 : 8)); if (Math.abs(this.bokV) < .02 && !cel) this.bokV = 0; if (this.bokV) { g.x -= Math.sin(g.k) * this.bokV * dt; g.z += Math.cos(g.k) * this.bokV * dt; gra.dyst += Math.abs(this.bokV) * dt; if (f > .5) { g.v *= Math.exp(-dt * 3 * f); g.skret *= Math.exp(-dt * 9); } }
   },
   /* najwyższa rzecz, nad którą auto zaraz przeleci */
   pulap() {
@@ -149,7 +149,7 @@ const mgs = {
   laduj() { this.y = this.vy = 0; this.lotT = -1; this.tr[1] = 0; bean.y = 0; this.bokV = 0; this.xz = null; },
   /* ---- co krok ruchu ---- */
   krok(dt) {
-    lewitacja.krok(dt); const g = gracz; if (!g.mgs) return; for (let i = 1; i < 6; i++) { this.ch[i] = Math.max(0, this.ch[i] - dt); if (i !== 1 || this.lotT < 0) this.tr[i] = Math.max(0, this.tr[i] - dt); else this.tr[1] = Math.max(.01, MGS_MOCE[1][1] - this.lotT); } this.klT = Math.max(0, this.klT - dt); if (g.pieszo) { bean.y = 0; return; }
+    lewitacja.krok(dt); const g = gracz; if (!g.mgs) return; for (let i = 1; i < 11; i++) { this.ch[i] = Math.max(0, this.ch[i] - dt); if (i === 9) this.tr[9] = mgsPilot.wl ? 1 : 0; else if (i !== 1 || this.lotT < 0) this.tr[i] = Math.max(0, this.tr[i] - dt); else this.tr[1] = Math.max(.01, MGS_MOCE[1][1] - this.lotT); } this.klT = Math.max(0, this.klT - dt); this.krokMocy(dt); if (g.pieszo) { bean.y = 0; return; }
     this.lot(dt); bean.y = this.y; bean.prowadz(dt); for (let i = this.salwa.length - 1; i >= 0; i--) if ((this.salwa[i].t -= dt) <= 0) { const S = this.salwa[i]; this.salwa.splice(i, 1); if (this.gotowe()) this.wystrzel(S); }
   },
 
@@ -162,23 +162,23 @@ const mgs = {
   klatka(dt) {
     const g = gracz, jest = g.pieszo ? '' : g.mgs ? 'mgs' : g.johnny ? 'johnny' : ''; if (this.hudB !== jest) this.pasek(jest); for (const P of this.pr) if (P.t < 1) { P.t = Math.min(1, P.t + dt / P.T); const e = 1 - (1 - P.t) ** 2.2, r = lerp(1, P.r, e); P.m.scale.set(r, 1, r); P.m.material.opacity = (1 - P.t) ** 1.2; if (P.t >= 1) P.m.visible = false; }
     if (!g.mgs) return; this.n++; if (this.skokKam) { this.skokKam = 0; kamera.userData.nowa = true; } const G = this.G, U = G.userData, R = U.mg, A = pieszo.A && g.pieszo; /* gdy kierowca wysiada, auto zaczyna się ładować */ if (A) { this.sprint = false; this.laduje = this.bat < 1; if (dt) this.bat = Math.min(1, this.bat + dt * .06); }
-    const V = g.pieszo ? 0 : g.v, wl = this.lotT >= 0 && !this.koniecL; mgsAuto.anim(G, dt, { v: Math.max(Math.abs(V), Math.abs(this.bokV)), ham: !g.pieszo && g.ham > .12 && Math.abs(V) > .8, sprint: this.sprint, laduje: this.laduje, klapy: this.klT > 0, kab: gra.kamera === 'kabina' && !g.pieszo });
+    const V = g.pieszo ? 0 : g.v, wl = this.lotT >= 0 && !this.koniecL; mgsAuto.anim(G, dt, { v: Math.max(Math.abs(V), Math.abs(this.bokV)), ham: !g.pieszo && g.ham > .12 && Math.abs(V) > .8, sprint: this.sprint, laduje: this.laduje, klapy: this.klT > 0, led: this.led(), kab: gra.kamera === 'kabina' && !g.pieszo });
     /* koła: tylne skręcają odwrotnie, przy jeździe bokiem wszystkie stają w poprzek, a w locie kładą się poziomo */
     const e = dt ? Math.min(1, dt * 7) : 0; this.pop = lerp(this.pop || 0, Math.abs(this.bokV) > .25 ? 1 : 0, Math.min(1, e * 1.4)); this.poz = lerp(this.poz || 0, wl ? 1 : 0, e * .8); const sk = g.pieszo ? 0 : g.skret; for (const w of U.kola) { const s = Math.sign(w.z0), b = w.przod ? -sk : sk * .55 * (1 - gladko(9, 20, Math.abs(V))); w.q.rotation.order = 'ZYX'; w.q.rotation.y = lerp(b, -Math.PI / 2, this.pop); w.q.rotation.x = -s * Math.PI / 2 * this.poz * .92; w.k.rotation.z -= (this.bokV / .43 * this.pop + this.poz * 16) * (dt || 0); w.q.position.y = U.t.kolo + this.poz * .10; }
     /* pad idzie za dłonią */
     const pad = R.wnetrze.userData.pad, gz = g.pieszo ? 0 : (g.gaz - g.ham) * (g.wsteczny ? -1 : 1), bo = g.pieszo ? 0 : Math.abs(this.bokV) > .2 ? this.bokV / 5.4 : kl(sk * 2.2, -1, 1), a = dt ? Math.min(1, dt * 9) : 1; pad.rotation.z += (-gz * .20 - pad.rotation.z) * a; pad.rotation.x += (bo * .24 - pad.rotation.x) * a; pad.position.x = mgsAuto.PAD[0] + gz * .010; pad.position.z = mgsAuto.PAD[2] + bo * .012; if (this.mL) this.mL.color.copy(R.wnetrze.userData.led.color);
-    if (g.pieszo) { this.duch(false); bean.celownik(dt); return; } U.nadwozie.rotation.x += this.poz * kl(st.skret, -1, 1) * -.10 + (this.pop || 0) * kl(this.bokV * .008, -.05, .05);
+    this.klatkaMocy(dt || 0); if (g.pieszo) { this.duch(false); bean.celownik(dt); return; } U.nadwozie.rotation.x += this.poz * kl(st.skret, -1, 1) * -.10 + (this.pop || 0) * kl(this.bokV * .008, -.05, .05);
     /* światła zawsze należą do auta z przyszłości: w lotnym trybie snop reflektorów gaśnie */
-    if (this.y > 2) U.snop.visible = false; const uk = this.ukryta(); this.duch(uk); if (uk) { const t = this.tr[3], M = this.mD.uniforms; M.uT.value = gra.czas; M.uM.value = (t < 1 ? .6 + .7 * Math.abs(Math.sin(t * 9)) : 1) * (pogoda.noc ? .8 : 1.15) + (this.blT = Math.max(0, (this.blT || 0) - dt * 2)) * 3; const k = gra.kamera === 'kabina'; for (const [o, m] of this.dL) if (!m) o.visible = false; R.wnetrze.visible = k; }
+    if (this.y > 2) U.snop.visible = false; const uk = this.ukryta(); this.duch(uk); if (uk) { const t = this.tr[3], M = this.mD.uniforms; M.uK.value.copy(this.led()); M.uT.value = gra.czas; M.uM.value = (t < 1 ? .6 + .7 * Math.abs(Math.sin(t * 9)) : 1) * (pogoda.noc ? .8 : 1.15) + (this.blT = Math.max(0, (this.blT || 0) - dt * 2)) * 3; const k = gra.kamera === 'kabina'; for (const [o, m] of this.dL) if (!m) o.visible = false; R.wnetrze.visible = k; }
     bean.celownik(dt); this.hudM();
   },
   /* małe cyfry mocy obok licznika */
   /* ten sam pasek mocy ma auto MGS i auto Johnny'ego */
-  pasek(k) { this.hudB = k; const H = ui.$('hud'), P = ui.$('m-moce'); H.classList.toggle('mgs', !!k); P.classList.toggle('johnny', k === 'johnny'); P.hidden = !k; if (k) for (const b of P.querySelectorAll('button')) { b.dataset.s = ''; b.lastChild.textContent = (k === 'mgs' ? MGS_MOCE : JOHNNY_MOCE)[+b.dataset.m][0]; } ui.$('m-bat').dataset.w = ''; },
+  pasek(k) { this.hudB = k; const H = ui.$('hud'), P = ui.$('m-moce'); H.classList.toggle('mgs', !!k); P.classList.toggle('johnny', k === 'johnny'); P.classList.toggle('dwa', k === 'mgs'); P.classList.remove('str2'); P.hidden = !k; if (k) for (const b of P.querySelectorAll('[data-m]')) { const o = (k === 'mgs' ? MGS_MOCE : JOHNNY_MOCE)[+b.dataset.m]; b.dataset.s = ''; b.hidden = !o; if (o) b.lastChild.textContent = o[0]; } ui.$('m-bat').dataset.w = ''; },
   hudM() {
-    if (this.n % 4) return; const E = this.hE || (this.hE = [...document.querySelectorAll('#m-moce button')]); for (const b of E) { const i = +b.dataset.m, u = this.ch[i] > 0 ? 1 - this.ch[i] / this.MOCE[i][2] : 1, s = (this.tr[i] > 0 ? 'w' : u < 1 ? 'c' : 'g') + Math.round(u * 20); if (b.dataset.s === s) continue; b.dataset.s = s; b.className = this.tr[i] > 0 ? 'wl' : u < 1 ? 'czeka' : ''; b.style.setProperty('--u', Math.round(u * 100) + '%'); } const B = this.hB || (this.hB = ui.$('m-bat')), w = Math.round(this.bat * 100); if (B.dataset.w !== '' + w + this.laduje) { B.dataset.w = '' + w + this.laduje; B.firstChild.style.width = w + '%'; B.className = this.laduje ? 'lad' : w < 15 ? 'malo' : ''; B.setAttribute('aria-label', 'Bateria ' + w + '%'); }
+    if (this.n % 4) return; const E = this.hE || (this.hE = [...document.querySelectorAll('#m-moce [data-m]')]); for (const b of E) { if (b.hidden) continue; const i = +b.dataset.m, u = this.ch[i] > 0 ? 1 - this.ch[i] / this.MOCE[i][2] : 1, s = (this.tr[i] > 0 ? 'w' : u < 1 ? 'c' : 'g') + Math.round(u * 20); if (b.dataset.s === s) continue; b.dataset.s = s; b.className = this.tr[i] > 0 ? 'wl' : u < 1 ? 'czeka' : ''; b.style.setProperty('--u', Math.round(u * 100) + '%'); } const B = this.hB || (this.hB = ui.$('m-bat')), w = Math.round(this.bat * 100); if (B.dataset.w !== '' + w + this.laduje) { B.dataset.w = '' + w + this.laduje; B.firstChild.style.width = w + '%'; B.className = this.laduje ? 'lad' : w < 15 ? 'malo' : ''; B.setAttribute('aria-label', 'Bateria ' + w + '%'); }
   },
-  zeruj() { this.ch.fill(0); this.tr.fill(0); this.laduj(); this.klT = this.stoi = 0; this.sprint = this.laduje = false; this.salwa = []; this.pop = this.poz = 0; if (this.G) this.duch(false); },
+  zeruj() { this.ch.fill(0); this.tr.fill(0); this.laduj(); this.klT = this.stoi = 0; this.sprint = this.laduje = false; this.salwa = []; this.zerujMoce(); this.pop = this.poz = 0; if (this.G) this.duch(false); },
   czysc() { lewitacja.czysc(); this.zeruj(); this.bat = 1; for (const P of this.pr) { P.t = 1; P.m.visible = false; } }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && gracz) (gracz.johnny ? johnny : mgs).moc(+b.dataset.m); });
+document.addEventListener('click', e => { if (!e.target.closest) return; const b = e.target.closest('[data-m]'); if (b && gracz) (gracz.johnny ? johnny : mgs).moc(+b.dataset.m); /* telefon: pięć mocy naraz, a strzałka pokazuje drugie pięć */ if (e.target.closest('#m-wiec')) ui.$('m-moce').classList.toggle('str2'); });

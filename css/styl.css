@@ -588,7 +588,7 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .kolek img:not([src]){visibility:hidden}
 .kolek span{font:600 16px/1.2 var(--nag);text-align:center}
 #okno-w .kolek{max-height:min(54vh,470px);overflow:auto;padding:2px}
-/* auto MGS: pasek pięciu mocy i cienka bateria nad licznikiem */
+/* auto MGS: dziesięć mocy w dwóch rzędach i cienka bateria; auto Johnny'ego ma jeden rząd */
 #m-moce{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-content:center;background:#101a24d9;border-radius:14px;padding:9px 10px}
 #m-moce[hidden]{display:none}
 #hud.wauto #m-moce{visibility:hidden}
@@ -596,6 +596,16 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 #m-moce button b{font-size:19px;line-height:1.05}
 #m-moce button.czeka{color:#a9bac8}
 #m-moce button.wl{background:#7fd0ff;color:#06202f}
+#m-moce button[hidden]{display:none}
+#m-wiec{display:none!important}
+#hud:not(.dotykowo) #m-moce.dwa button{min-height:38px;padding:3px 5px;grid-auto-flow:column;gap:6px;justify-content:center;align-items:center;font-size:12px;line-height:1.05}
+#hud:not(.dotykowo) #m-moce.dwa button b{font-size:17px}
+#m-wiec svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* na dotyk widać pięć mocy i strzałkę do następnych pięciu */
+#hud.dotykowo #m-moce.dwa{grid-template-columns:repeat(5,1fr) 40px}
+#hud.dotykowo #m-moce.dwa #m-wiec{display:grid!important;min-width:0;background:#2c3d4c}
+#hud.dotykowo #m-moce.dwa:not(.str2) [data-s2],#hud.dotykowo #m-moce.dwa.str2 [data-m]:not([data-s2]){display:none}
+#hud.dotykowo #m-moce.dwa.str2 #m-wiec svg{transform:rotate(180deg)}
 #m-bat{grid-column:1/-1;height:6px;border-radius:3px;background:#1a2733;overflow:hidden}
 #m-bat i{display:block;height:100%;width:100%;background:#6cc6ff}
 #m-bat.lad i{background:#4dff8e}

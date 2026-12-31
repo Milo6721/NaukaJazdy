@@ -280,15 +280,22 @@ W Łodzi Mr. Bean jeździ też sam, ale nie za często: jest najwyżej jeden, zo
 Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowanie nie wystarcza: przy pierwszym wyborze pojawia się ekran z klawiaturą i trzeba podać kod. Po wylogowaniu administratora auto znowu się zamyka. Nie ma kierownicy ani pedałów: dłoń leży na świecącym padzie, a cała deska jest jednym ekranem. Po karoserii płynie świetlny wiatr, tym szybciej, im szybciej jedziesz. Z tyłu są 33 klapki, które podnoszą się przy hamowaniu i falują przy dużej prędkości.
 
 - **Jazda bokiem**: na postoju przytrzymaj samo ← albo →. Koła stają w poprzek i auto przesuwa się w bok.
-- **Spacja**: ultra sprint, do 400 km/h. Zużywa baterię.
-- **Ładowanie**: gdy auto stoi, bateria się ładuje, a opony świecą na zielono i drżą.
+- **Gaz**: bez sprintu do około 330 km/h, setka w niecałe 2 sekundy.
+- **Spacja**: ultra sprint, do około 475 km/h (setka w niecałą sekundę, 400 km/h w trzy i pół). Zużywa baterię. Przy 400 km/h auto z hukiem przebija ścianę powietrza.
+- **Ładowanie**: gdy auto stoi, bateria się ładuje, a opony świecą na zielono i drżą. Trochę prądu wraca też przy hamowaniu.
+- **Woda**: auto nie tonie, tylko sunie nad powierzchnią na poduszce powietrznej.
 - Klawisz **1**: auto wyskakuje w górę i leci przez 5 sekund, także nad domami. Ląduje dopiero tam, gdzie jest wolne miejsce.
 - Klawisz **2**: klapki się otwierają i wylatuje z nich osiem mini pocisków w auto, na którym jest celownik.
 - Klawisz **3**: przez 5 sekund auto jest niewidzialne, także na mapach i u innych graczy.
 - Klawisz **4**: antygrawitacja. Auta dookoła unoszą się na 5 sekund, więc można pod nimi przejechać, a potem łagodnie wracają na koła.
 - Klawisz **5**: przeskok o około 60 metrów do przodu, na pierwsze wolne miejsce.
+- Klawisz **6**: tarcza. Przez 8 sekund auta i pociski odbijają się od świecącej kopuły, a nasze auto się nie uszkadza.
+- Klawisz **7**: konwój. Przez 10 sekund jadą obok trzy hologramy auta, a klawisz 2 strzela wtedy także z nich.
+- Klawisz **8**: zielona fala. Przez 12 sekund światła na trasie są zielone, a auta z przodu zjeżdżają do krawędzi.
+- Klawisz **9**: autopilot. Auto samo jedzie przepisowo do celu z mapy, a bez celu wybiera przejażdżkę. Gaz, hamulec albo skręt oddaje sterowanie.
+- Klawisz **0**: kolor wszystkich świateł, osiem do wyboru, ostatni to tęcza.
 
-Na telefonie moce są przyciskami obok licznika. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
+Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–0. W multiplayerze zieloną falę, hologramy i tarczę widzi tylko ten, kto je włączył. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–5), `js/mgs-moce.js` (moce 6–0, autopilot, woda), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
 ## Auto Johnny'ego Englisha
 
