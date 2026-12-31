@@ -18,7 +18,7 @@ const aura = {
     POGODA.uKaluze.value = r === 'burza' ? 1 : r === 'deszcz' ? .5 : 0; POGODA.uWiatr.value = r === 'burza' ? 1 : r === 'deszcz' ? .3 : 0; niebo.material.uniforms.blask.value.setScalar(0); if (this.mP) this.mP.visible = false; if (this.m) this.m.visible = false; this.stT = 0;
   },
   krok(dt) {
-    const r = pogoda.rodzaj, b = this.baza; if (!b) return; this.czas += dt; POGODA.uCzas.value = this.czas % 900; if (r === 'mgla' || r === 'burza') this.swiatla(dt); if (r !== 'burza') return;
+    const r = pogoda.rodzaj, b = this.baza; if (!b) return; this.czas += dt; POGODA.uCzas.value = this.czas % 900; if (r === 'mgla' || r === 'burza' || pogoda.noc) this.swiatla(dt); if (r !== 'burza') return;
     this.wiatr = .55 + .3 * Math.sin(this.czas * .41) + .15 * Math.sin(this.czas * 1.13 + 2); if (dt > 0) { if ((this.tP -= dt) <= 0) this.uderz(); for (let i = this.grzmoty.length - 1; i >= 0; i--) if ((this.grzmoty[i][0] -= dt) <= 0) dzwiek.grzmot(this.grzmoty.splice(i, 1)[0][1]); }
     if (this.cel || this.jas) {
       /* szybko, ale płynnie w górę, potem prawie sekundę gaśnie */
@@ -61,6 +61,7 @@ const aura = {
   zbierz() {
     const S = this.stale = [], c = kamera.position, R = this.zas, blisko = (x, z) => Math.abs(x - c.x) < R && Math.abs(z - c.z) < R, lampa = (x, y, z, w) => { if (S.length < 380 && blisko(x, z)) S.push([x, y, z, c.x - x, c.z - z, 1, .78, .48, w]); };
     if (gra.mod === lodz && lodz.LA) { const L = lodz.LA, m = L.instanceMatrix.array, k = L.instanceColor.array; for (let i = 0; i < L.count && S.length < 200; i++) { const o = i * 16, x = m[o + 12], z = m[o + 14]; if (!blisko(x, z)) continue; const w = Math.hypot(m[o], m[o + 2]) || 1; S.push([x - m[o] / w * .1, m[o + 13], z - m[o + 2] / w * .1, -m[o] / w, -m[o + 2] / w, k[i * 3], k[i * 3 + 1], k[i * 3 + 2], 1.5 * w]); } if (pogoda.noc) for (const C of lodz.kom.values()) if (C.gotowa) for (const [x, , z, r] of C.swiatla) lampa(x, r > 8 ? 8.3 : r > 6 ? 5.2 : 3.9, z, 5); }
+    else if (gra.mod === ulice && ulice.U) { if (pogoda.noc) for (const [x, z, h] of ulice.U.lampy || []) lampa(x, h - .4, z, 3); }
     else if (swiat.miasto.visible) { for (const w of swiat.sygnaly) if (blisko(w.x, w.z)) w.stan.forEach((s, g) => { for (const [x, y, z, k, sk] of w.glow[g]) w.lampy[g].forEach((m, i) => { if (m.color.r + m.color.g > .5) S.push([x, y - i * .33 * sk, z, -Math.cos(k), -Math.sin(k), m.color.r, m.color.g, m.color.b, 1.5 * sk]); }); }); if (pogoda.noc) for (const [x, y, z] of swiat.lampy) lampa(x, y, z, 5); }
   },
   /* jedno zdanie na początku jazdy */
