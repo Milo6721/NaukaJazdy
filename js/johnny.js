@@ -25,7 +25,7 @@ const johnny = {
   raz(k, t) { if (this.mowil[k]) return; this.mowil[k] = true; ui.komunikat(t, 'ok', 3600); },
 
   /* ---------- moce ---------- */
-  gotowe() { return !!gracz.johnny && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie; },
+  gotowe() { return !!gracz.johnny && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
   /* gdy czas stoi, nikt nie patrzy na zegarek ani na radar */
   bezkarne: () => !!gracz && !!gracz.johnny && johnny.tr[3] > 0,
   moc(n) {
@@ -38,14 +38,14 @@ const johnny = {
   /* 2: z tyłu leje się olej; kto w niego wjedzie, kręci bączki */
   olej() { this.lej = 1.05; this.lejD = 0; dzwiek.ton(90, .5, .07, 'triangle'); this.raz(2, ['Olej na drodze', 'Auta za Tobą wpadną w poślizg.']); return true; },
   /* 3: świat stoi, a Johnny jedzie dalej */
-  stop() { [880, 660, 440, 220, 110].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .32, .06, 'sine'), i * 85)); this.szaro(true); gra.wstrzas = Math.max(gra.wstrzas || 0, .2); mgs.pierscien(gracz.x, gracz.wys || 0, gracz.z, 50, .9); this.raz(3, ['Czas stoi', 'Przez 5 sekund rusza się tylko Twoje auto.']); return true; },
+  stop() { [880, 660, 440, 220, 110].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .32, .06, 'sine'), i * 85)); this.szaro(true); gra.wstrzas = Math.max(gra.wstrzas || 0, .2); mgs.pierscien(gracz.x, gracz.wys || 0, gracz.z, 50, .9); if (!moceR.oglosStop()) this.raz(3, ['Czas stoi', 'Przez 5 sekund rusza się tylko Twoje auto.']); return true; },
   szaro(tak) { if (!!this.sz === tak) return; this.sz = tak; const S = render.domElement.style; S.transition = 'filter .35s'; S.filter = tak ? 'saturate(.1) contrast(1.1) brightness(1.02)' : ''; },
   /* ile czasu mija w świecie dookoła */
   tempo(dt) { return this.tr[3] > 0 && gracz.johnny ? dt * .0008 : dt; },
   /* 4: kula dyskotekowa nad dachem, a przechodnie tańczą */
   disco() { this.dT = 0; this.zbudujDisco().visible = true; dzwiek.disco(JOHNNY_MOCE[4][1]); this.tancza = this.zapros(); this.raz(4, ['Disco!', this.tancza ? 'Wszyscy dookoła tańczą.' : 'Podjedź tam, gdzie są ludzie, a zaczną tańczyć.']); return true; },
-  zapros() {
-    const g = gracz, T = JOHNNY_MOCE[4][1] - (this.dT || 0); let n = 0; for (const p of ruch.piesi) { if (!p.jest || p.upadek || p.x === undefined || p.stan === 'przechodzi' || Math.hypot(p.x - g.x, p.z - g.z) > 62) continue; n++; if (p.rea && p.rea.g === 'tanczy') { p.rea.x = g.x; p.rea.z = g.z; continue; } p.rea = { typ: 'gapi', x: g.x, z: g.z, g: 'tanczy', t: T + losuj(0, .8), op: losuj(0, .35) }; } return n;
+  zapros(kto, ile) {
+    const g = kto || gracz, T = ile || JOHNNY_MOCE[4][1] - (this.dT || 0); let n = 0; for (const p of ruch.piesi) { if (!p.jest || p.upadek || p.x === undefined || p.stan === 'przechodzi' || Math.hypot(p.x - g.x, p.z - g.z) > 62) continue; n++; if (p.rea && p.rea.g === 'tanczy') { p.rea.x = g.x; p.rea.z = g.z; p.rea.t = Math.max(p.rea.t, T); continue; } p.rea = { typ: 'gapi', x: g.x, z: g.z, g: 'tanczy', t: T + losuj(0, .8), op: losuj(0, .35) }; } return n;
   },
   zbudujDisco() {
     if (this.D) return this.D; const D = this.D = new THREE.Group(), kule = new THREE.IcosahedronGeometry(.34, 4), n = kule.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i += 3) { const j = losuj(.55, 1); for (let k = 0; k < 9; k++) c[i * 3 + k] = j; } kule.setAttribute('color', new THREE.BufferAttribute(c, 3)); kule.computeVertexNormals();
@@ -57,9 +57,13 @@ const johnny = {
   },
   kolko() { if (this.tK) return this.tK; const c = plotno(128, 128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 4, 64, 64, 63); q.addColorStop(0, '#fff'); q.addColorStop(.6, '#9a9a9a'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return (this.tK = tekstura(c, false)); },
   tancz(dt) {
-    const D = this.D; if (!D || !D.visible) return; const g = gracz, A = g.pieszo && pieszo.A ? pieszo.A : g, w = this.tr[4]; this.dT += dt; if (w <= 0 || !g.johnny) { D.visible = false; for (const s of this.snopy) s.pl.visible = false; return; } const t = this.dT, u = gladko(0, .5, t) * gladko(0, .6, w), b = t * BPM_DISCO / 60, ud = Math.pow(1 - (b - Math.floor(b)), 2); D.position.set(A.x, (A.wys || 0) + 1.27 + 1.0 * u, A.z); D.scale.setScalar(.3 + .7 * u); this.kula.rotation.y = t * 1.6;
-    for (const s of this.snopy) { const a = s.a + t * .9 * (this.snopy.indexOf(s) % 2 ? -1 : 1), k = .85 + .28 * Math.sin(t * 1.3 + s.f); s.m.rotation.set(k, a, 0); s.m.material.opacity = u * (.42 + .35 * ud); const r = Math.tan(k) * (1.27 + u), X = A.x - Math.sin(a) * r, Z = A.z - Math.cos(a) * r; s.pl.visible = true; s.pl.position.set(X, (A.wys || 0) + .06, Z); s.pl.scale.set(1.6 + k, 1, 1.6 + k); s.pl.material.opacity = u * (.35 + .4 * ud) * (pogoda.noc ? 1 : .7); }
+    const D = this.D; if (!D || !D.visible) return; const g = gracz, A = g.pieszo && pieszo.A ? pieszo.A : g, w = this.tr[4]; this.dT += dt; if (w <= 0 || !g.johnny) { D.visible = false; for (const s of this.snopy) s.pl.visible = false; return; } const [u, b] = this.swiec(A, this.dT, w);
     if (!g.pieszo) { const U = g.G.userData; U.nadwozie.rotation.x += Math.sin(b * Math.PI) * .028 * u; U.nadwozie.position.y = Math.abs(Math.sin(b * Math.PI)) * .03 * u; }
+  },
+  /* kula i snopy nad autem A: moim albo innego gracza */
+  swiec(A, t, w) {
+    const D = this.D, u = gladko(0, .5, t) * gladko(0, .6, w), b = t * BPM_DISCO / 60, ud = Math.pow(1 - (b - Math.floor(b)), 2); D.position.set(A.x, (A.wys || 0) + 1.27 + 1.0 * u, A.z); D.scale.setScalar(.3 + .7 * u); this.kula.rotation.y = t * 1.6;
+    for (const s of this.snopy) { const a = s.a + t * .9 * (this.snopy.indexOf(s) % 2 ? -1 : 1), k = .85 + .28 * Math.sin(t * 1.3 + s.f); s.m.rotation.set(k, a, 0); s.m.material.opacity = u * (.42 + .35 * ud); const r = Math.tan(k) * (1.27 + u), X = A.x - Math.sin(a) * r, Z = A.z - Math.cos(a) * r; s.pl.visible = true; s.pl.position.set(X, (A.wys || 0) + .06, Z); s.pl.scale.set(1.6 + k, 1, 1.6 + k); s.pl.material.opacity = u * (.35 + .4 * ud) * (pogoda.noc ? 1 : .7); } return [u, b];
   },
   /* 5: fotel wystrzeliwuje kierowcę, a auto samo hamuje */
   katapulta() {
@@ -80,14 +84,14 @@ const johnny = {
 
   /* ---------- plamy oleju ---------- */
   plama(x, y, z, r) {
-    let P = this.plamy.length > 17 ? this.plamy.shift() : null; if (!P) { P = { m: new THREE.Mesh(this.gP || (this.gP = new THREE.PlaneGeometry(2, 2, 6, 6).rotateX(-Math.PI / 2)), new THREE.MeshStandardMaterial({ map: this.texPlamy(), transparent: true, depthWrite: false, roughness: .16, metalness: .35, envMap: MATP.lakier.envMap, envMapIntensity: .55, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })) }; P.m.receiveShadow = true; P.m.renderOrder = 3; scena.add(P.m); } Object.assign(P, { x, y, z, r, t: 0 }); P.m.position.set(x, y + .02, z); P.m.rotation.y = Math.random() * TAU; P.m.visible = true; this.plamy.push(P); return P;
+    let P = this.plamy.length > 17 ? this.plamy.shift() : null; if (!P) { P = { m: new THREE.Mesh(this.gP || (this.gP = new THREE.PlaneGeometry(2, 2, 6, 6).rotateX(-Math.PI / 2)), new THREE.MeshStandardMaterial({ map: this.texPlamy(), transparent: true, depthWrite: false, roughness: .16, metalness: .35, envMap: MATP.lakier.envMap, envMapIntensity: .55, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })) }; P.m.receiveShadow = true; P.m.renderOrder = 3; scena.add(P.m); } Object.assign(P, { x, y, z, r, t: 0, od: '' }); P.m.position.set(x, y + .02, z); P.m.rotation.y = Math.random() * TAU; P.m.visible = true; this.plamy.push(P); return P;
   },
   texPlamy() {
     if (this.tP) return this.tP; const c = plotno(256, 256), g = c.getContext('2d'); g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff'; const n = 40, R = Array.from({ length: n }, (_, i) => 84 + 15 * Math.sin(i * .9) + 9 * Math.sin(i * 2.3 + 1) + 6 * Math.sin(i * 4.1)); g.filter = 'blur(2px)'; g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, r = R[i % n], X = 128 + Math.cos(a) * r, Y = 128 + Math.sin(a) * r; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); } g.fill(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 104 + (i % 3) * 7; g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 3 + i % 4 * 1.6, 0, 7); g.fill(); } /* czarna plama z cienką tęczą, jak benzyna na mokrym asfalcie */ g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#07070a'; g.fillRect(0, 0, 256, 256); g.filter = 'blur(5px)'; for (let i = 0; i < 26; i++) { g.strokeStyle = `hsla(${(i * 47) % 360},85%,46%,${i > 11 ? .24 : .13})`; g.lineWidth = 6; g.beginPath(); for (let j = 0; j <= 60; j++) { const a = j / 60 * TAU, r = i * 4.4 + 7 * Math.sin(a * 3 + i * .5) + 5 * Math.sin(a * 5 - i * .3), X = 122 + Math.cos(a) * r, Y = 133 + Math.sin(a) * r * .9; if (j) g.lineTo(X, Y); else g.moveTo(X, Y); } g.stroke(); } return (this.tP = tekstura(c, true));
   },
   krokPlam(dt) {
-    for (let i = this.plamy.length - 1; i >= 0; i--) { const P = this.plamy[i]; P.t += dt; const s = P.r * gladko(-.15, .7, P.t); P.m.scale.set(s, 1, s); P.m.material.opacity = 1 - gladko(16, 20, P.t); if (P.t > 20) { P.m.visible = false; scena.remove(P.m); P.m.material.dispose(); this.plamy.splice(i, 1); } } if (!this.plamy.length || this.tr[3] > 0) return;
-    for (const p of ruch.auta) { if (p.vr || p.m || p.wrak || p.rozw || p.zgZ || p.fik || p.bean || !p.dl || Math.abs(p.v) < 2.2 || (p.olT || 0) > gra.czas) continue; const P = this.plamy.find(q => Math.hypot(q.x - p.x, q.z - p.z) < q.r * .8 + p.dl * .32 && Math.abs(q.y - (p.wy || 0)) < 1.5); if (!P || wspolny.cudze(p, true, 0)) continue; p.olT = gra.czas + 9; const V = Math.min(17, p.v * 1.15), k = p.k, z = Math.random() < .5 ? -1 : 1; rozbij(p, { vx: Math.cos(k) * V - Math.sin(k) * z * 1.2, vz: Math.sin(k) * V + Math.cos(k) * z * 1.2, om: z * losuj(4.2, 6.4) }, 0, 0); p.wrak.rv = 0; this.wPoslizgu = (this.wPoslizgu || 0) + 1; const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); dzwiek.klaks(d); if (d < 70) dzwiek.pisnij(1 - d / 70); }
+    for (let i = this.plamy.length - 1; i >= 0; i--) { const P = this.plamy[i]; P.t += dt; const s = P.r * gladko(-.15, .7, P.t); P.m.scale.set(s, 1, s); P.m.material.opacity = 1 - gladko(16, 20, P.t); if (P.t > 20) { P.m.visible = false; scena.remove(P.m); P.m.material.dispose(); this.plamy.splice(i, 1); } } if (!this.plamy.length || this.tr[3] > 0) return; moceR.olej(this.plamy); /* autami z miasta na cudzym oleju zajmuje się ten, kto go rozlał */
+    for (const p of ruch.auta) { if (p.vr || p.m || p.wrak || p.rozw || p.zgZ || p.fik || p.bean || !p.dl || Math.abs(p.v) < 2.2 || (p.olT || 0) > gra.czas) continue; const P = this.plamy.find(q => !q.od && Math.hypot(q.x - p.x, q.z - p.z) < q.r * .8 + p.dl * .32 && Math.abs(q.y - (p.wy || 0)) < 1.5); if (!P || wspolny.cudze(p, true, 0)) continue; p.olT = gra.czas + 9; const V = Math.min(17, p.v * 1.15), k = p.k, z = Math.random() < .5 ? -1 : 1; rozbij(p, { vx: Math.cos(k) * V - Math.sin(k) * z * 1.2, vz: Math.sin(k) * V + Math.cos(k) * z * 1.2, om: z * losuj(4.2, 6.4) }, 0, 0); p.wrak.rv = 0; this.wPoslizgu = (this.wPoslizgu || 0) + 1; const d = Math.hypot(p.x - gracz.x, p.z - gracz.z); dzwiek.klaks(d); if (d < 70) dzwiek.pisnij(1 - d / 70); }
     for (const p of ruch.piesi) if (p.jest && !p.upadek && p.x !== undefined && (p.v || 0) > .4 && this.plamy.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.r * .7)) powalPieszego(p, Math.cos(p.k) * 2.4, Math.sin(p.k) * 2.4);
   },
 
@@ -100,7 +104,7 @@ const johnny = {
   },
   plomienie(G, sila, dt) { if (!sila && !G.userData.plom) return; const O = this.ogien(G); O.userData.s += (sila - O.userData.s) * Math.min(1, (dt || 0) * 9); const s = O.userData.s; O.visible = s > .03; if (O.visible) O.children.forEach((m, i) => { const f = losuj(.82, 1.18); m.scale.set(s * f * (i % 2 ? 1 : 1.15), lerp(.6, 1, s) * losuj(.9, 1.1), lerp(.6, 1, s) * losuj(.9, 1.1)); }); },
   klatka(dt) {
-    const g = gracz; this.n++; pistolet.klatka(dt || 0); if (!g.johnny) return; const G = g.G; spadochron.klatka(dt); this.szaro(this.tr[3] > 0 && gra.stan !== 'menu'); const zry = !g.pieszo && g.ham < .1 && g.gaz > .8 && Math.abs(g.v) < 26 ? .22 : 0; this.plomienie(G, this.turbo ? 1 : zry, dt); if (this.turbo && dt && this.n % 2) { const P = bean.punkt(-3.4, .22, rozrzut(.5)); czastka(P.x, P.y, P.z, Math.cos(g.k) * g.v * .3, .3, Math.sin(g.k) * g.v * .3, .5, .3, 1.5, K_DYM, .2, -.2, 1.5); }
+    const g = gracz; this.n++; pistolet.klatka(dt || 0); if (!g.johnny) return; const G = g.G; spadochron.klatka(dt); this.szaro((this.tr[3] > 0 || moceR.stoi()) && gra.stan !== 'menu'); const zry = !g.pieszo && g.ham < .1 && g.gaz > .8 && Math.abs(g.v) < 26 ? .22 : 0; this.plomienie(G, this.turbo ? 1 : zry, dt); if (this.turbo && dt && this.n % 2) { const P = bean.punkt(-3.4, .22, rozrzut(.5)); czastka(P.x, P.y, P.z, Math.cos(g.k) * g.v * .3, .3, Math.sin(g.k) * g.v * .3, .5, .3, 1.5, K_DYM, .2, -.2, 1.5); }
     G.userData.nadwozie.position.y = 0; this.tancz(dt || 0); bean.celownik(dt); if (g.pieszo) return; mgs.hudM.call(this); if (gra.kamera === 'kabina' && this.W && this.n % 8 === 0) this.ekranik();
   },
   zeruj() { this.ch.fill(0); this.tr.fill(0); this.turbo = this.laduje = false; this.salwa = this.lej = 0; this.szaro(false); if (this.D) { this.D.visible = false; for (const s of this.snopy) s.pl.visible = false; } spadochron.schowaj(); pistolet.czysc(); for (const p of ruch.piesi || []) if (p.rea && p.rea.g === 'tanczy') p.rea = null; },

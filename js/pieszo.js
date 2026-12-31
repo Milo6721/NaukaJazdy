@@ -19,7 +19,7 @@ const pieszo = {
   ubior: G => G && G.userData.bean ? 'bean' : G && G.userData.typ === 'aston' ? 'johnny' : drzwi.doGory(G) ? 'garnitur' : 'zwykly',
   /* ---------- klawisz F ---------- */
   klawiszF() {
-    if (gra.stan !== 'jazda') return; const g = gracz; if (!g.pieszo) { this.wysiadz(); return; } if (this.stan === 'wysiada' || this.stan === 'wsiada' || this.stan === 'idzieDo' || this.stan === 'lot' || this.stan === 'lezy' || this.stan === 'spada') return; if (this.hul) { hulajnogi.zejdz(); return; }
+    if (gra.stan !== 'jazda' || moceR.stoi()) return; const g = gracz; if (!g.pieszo) { this.wysiadz(); return; } if (this.stan === 'wysiada' || this.stan === 'wsiada' || this.stan === 'idzieDo' || this.stan === 'lot' || this.stan === 'lezy' || this.stan === 'spada') return; if (this.hul) { hulajnogi.zejdz(); return; }
     const T = kolekcja.przy(), d = T ? 99 : this.doDrzwi(), h = hulajnogi.przy(g.x, g.z); if (T && !(h && h.d < T.d)) { kolekcja.wsiadz(T); return; } if (h && h.d < d) { hulajnogi.wsiadz(h.h); return; } if (d < 5) { this.wroc(); return; } if (h) { hulajnogi.wsiadz(h.h); return; }
     ui.komunikat('Twoje auto stoi ' + Math.round(Math.hypot(this.A.x - g.x, this.A.z - g.z)) + ' m stąd. Podejdź do niego i naciśnij F.', '', 2800);
   },

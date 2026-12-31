@@ -184,7 +184,7 @@ td.l,th.l{text-align:right;white-space:nowrap}
 #gora{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 460px));min-width:330px;display:grid;gap:6px;justify-items:center}
 #gora>*{pointer-events:none}
 #rada{width:100%;box-sizing:border-box;background:#ff9d1e;color:#1d1200;border-radius:10px;padding:5px 11px;box-shadow:0 3px 14px #0005;display:flex;flex-wrap:wrap;gap:1px 8px}
-#rada[hidden]{display:none}
+#rada[hidden]{display:none}#hud.stoi #rada{visibility:hidden}
 #rada p{display:flex;align-items:center;gap:5px;margin:0;font:600 13px/1.2 var(--nag);min-height:22px;text-wrap:pretty}
 #rada p:first-child{font-size:16px;flex:1 1 100%;gap:8px}
 #rada svg{width:16px;height:16px;flex:none;fill:#1d1200}
@@ -211,7 +211,7 @@ td.l,th.l{text-align:right;white-space:nowrap}
 #hud.tor #komunikaty{position:static;width:100%;justify-items:center}
 .kom{background:#101a24d9;border-radius:9px;padding:7px 11px;font:500 14px/1.3 var(--tresc);animation:wejdz .25s ease-out;text-wrap:pretty}
 .kom b{font-family:var(--nag);font-size:15px;line-height:1.2;display:block}
-.kom.pech{background:#7a3d00e6}.kom.ok{background:#0f6a34e0}
+.kom.pech{background:#7a3d00e6}.kom.ok{background:#0f6a34e0}.kom.stop{background:#3b3f46ec;border-left:4px solid #ffd21f}
 /* przekroczenia: dwa małe czerwone napisy w górnych rogach, w lewym co się stało, w prawym co za to grozi */
 .uwaga{position:absolute;top:max(12px,env(safe-area-inset-top));margin:0;max-width:min(200px,44vw);padding:3px 8px;border-radius:7px;background:#b3161ce6;color:#fff;font:600 13px/1.25 var(--nag);text-wrap:balance;pointer-events:none;animation:uwaga .2s ease-out;z-index:3}
 @keyframes uwaga{from{opacity:0}}

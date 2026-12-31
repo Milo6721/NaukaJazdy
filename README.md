@@ -211,6 +211,7 @@ Włącznik jest w „Ustawieniach”. Nie ma pokoi ani startu: jest jedno wspól
 - Światła na skrzyżowaniach są wspólne. Piesi, tramwaje i pogoda są u każdego własne.
 - **Wspólny ruch:** w mieście z lekcji i w Łodzi wszyscy widzą te same auta sterowane przez komputer. Kiedy ktoś w takie auto wjedzie, zgniecie je albo je wysadzi, wrak stoi u wszystkich w tym samym miejscu. Gdy ta osoba wyjdzie, jej wraki znikają, a całe auta jadą dalej. Każde auto liczy przeglądarka jednego gracza, reszta dostaje jego położenie prosto od niej (`js/wspolny.js`), więc baza nie ma z tym nic wspólnego. Jeżeli dwóch graczy nie połączy się bezpośrednio, każdy ma swój ruch. Na drodze ekspresowej i na znanych ulicach ruch też jest własny.
 - Stłuczka z innym graczem nie zabiera punktów.
+- **Moce innych aut:** gdy ktoś w aucie Johnny'ego włączy stop-czas, każdy gracz do 600 m od niego też staje na 5 sekund. Obraz szarzeje, napis mówi, kto zatrzymał czas i ile to jeszcze potrwa, a potem auto rusza z tą samą prędkością. Nikt nie może trzymać innych dłużej niż 6 sekund z rzędu. Widać też tarczę, hologramy, kolor świateł i całą salwę auta MGS oraz disco, ogień z turbo, olej i spadochron Johnny'ego. Od cudzej tarczy auto się odbija, a na cudzym oleju wpada w poślizg. Zieloną falę widzą gracze połączeni bezpośrednio. Kod: `js/moce-razem.js`.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
 
 ## Crash mode
@@ -295,7 +296,7 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 - Klawisz **9**: autopilot. Auto samo jedzie przepisowo do celu z mapy, a bez celu wybiera przejażdżkę. Gaz, hamulec albo skręt oddaje sterowanie.
 - Klawisz **0**: kolor wszystkich świateł, osiem do wyboru, ostatni to tęcza.
 
-Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–0. W multiplayerze zieloną falę, hologramy i tarczę widzi tylko ten, kto je włączył. Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–5), `js/mgs-moce.js` (moce 6–0, autopilot, woda), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
+Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–0. W multiplayerze te moce widzą też inni gracze (`js/moce-razem.js`). Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–5), `js/mgs-moce.js` (moce 6–0, autopilot, woda), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
 ## Auto Johnny'ego Englisha
 
@@ -304,7 +305,7 @@ Klasyczne ciemnoszare coupé z lat 70., tylko dla administratora, w „Twoje aut
 - **Spacja**: turbo, z rur wydechowych lecą płomienie.
 - Klawisz **1**: rakiety spod reflektorów w auto, na którym jest celownik.
 - Klawisz **2**: olej na drodze. Auta, które na niego wjadą, wpadają w poślizg.
-- Klawisz **3**: czas staje na 5 sekund, a Ty jedziesz dalej.
+- Klawisz **3**: czas staje na 5 sekund, a Ty jedziesz dalej. W multiplayerze stają też inni gracze w pobliżu.
 - Klawisz **4**: disco. Z dachu wysuwa się kula, a przechodnie tańczą.
 - Klawisz **5**: katapulta. Wylatujesz przez dach i lądujesz na spadochronie, którym można kierować.
 - **Tunel świetlny**: gdy na dużej mapie wybierzesz miejsce i „Zacznij stąd”, auto leci tam prosto przez ciemny tunel ze światłami. Działa w Łodzi i w zwykłym mieście.

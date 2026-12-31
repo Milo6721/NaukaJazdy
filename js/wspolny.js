@@ -35,7 +35,7 @@ const TORY_L = {
   zrob(R, w) { const t = R.tor.luk ? this.po(R.tor) : R.tor; return lodz.auto(t.e, t.zw, LodS(t.e, t.zw), t.pas, rodzajZ(w), w); },
   staw(p, dt) { lodz.stawAuto(p, dt); }, plan(p) { if (!p.tor.luk && !p.plan) lodz.zaplanuj(p); }
 };
-const WF = { luk: 1, wrak: 2, zgn: 4, rozw: 8, plonie: 16, upadek: 32, pasC: 64, trzyma: 128, miejsce: 256, swiatla: 512, pieszy: 1024, wraca: 2048 }, WN = 18, WBLOK = ['miejsce', 'swiatla', 'pieszy'];
+const WF = { luk: 1, wrak: 2, zgn: 4, rozw: 8, plonie: 16, upadek: 32, pasC: 64, trzyma: 128, miejsce: 256, swiatla: 512, pieszy: 1024, wraca: 2048, unosi: 4096 }, WN = 18, WBLOK = ['miejsce', 'swiatla', 'pieszy'];
 
 const wspolny = {
   mapa: new Map(), kasowane: new Map(), nowe: new Set(), t: 0, tS: 0, start: 0, bylo: 0, miejsceNr: -1, cicho: false, ogT: 0,
@@ -56,7 +56,7 @@ const wspolny = {
   /* ---------- wysyłanie ---------- */
   klucz(p) { if (!p.klucz) { p.lok = Math.floor(p.nr); p.tw = this.ja(); p.wer = 0; p.klucz = p.tw + ':' + p.lok; p.nr = p.lok + p.tw / 2 ** 33; this.mapa.set(p.klucz, p); } return p.klucz; },
   zapis(p) {
-    this.klucz(p); const z = (v, m) => Math.round((v || 0) * m) / m, S = this.S(), [a, b, luk, pc] = S.kod(p), w = p.wrak, i = WBLOK.indexOf(p.blok); return [p.lok, p.tw === this.ja() ? 0 : p.tw, p.wer, p.wyg || 0, (luk ? WF.luk : 0) | (w ? WF.wrak : 0) | (w && w.zgn ? WF.zgn : 0) | (p.rozw ? WF.rozw : 0) | (p.plonie ? WF.plonie : 0) | (p.upadek ? WF.upadek : 0) | (pc ? WF.pasC : 0) | (p.trzyma ? WF.trzyma : 0) | (i >= 0 ? WF.miejsce << i : 0) | (w && w.wraca ? WF.wraca : 0), a, b, z(p.s, 10), z(p.v, 100), z(p.a, 10), p.kier || 0, z(S === TORY_M ? p.offC : p.off, 10), ...(w ? [z(p.x, 100), z(p.z, 100), z(p.k, 1e3), z(w.fi, 100), p.od || 0, z(w.sila, 10)] : [0, 0, 0, 0, 0, 0])];
+    this.klucz(p); const z = (v, m) => Math.round((v || 0) * m) / m, S = this.S(), [a, b, luk, pc] = S.kod(p), w = p.wrak, i = WBLOK.indexOf(p.blok); return [p.lok, p.tw === this.ja() ? 0 : p.tw, p.wer, p.wyg || 0, (luk ? WF.luk : 0) | (w ? WF.wrak : 0) | (w && w.zgn ? WF.zgn : 0) | (p.rozw ? WF.rozw : 0) | (p.plonie ? WF.plonie : 0) | (p.upadek ? WF.upadek : 0) | (pc ? WF.pasC : 0) | (p.trzyma ? WF.trzyma : 0) | (i >= 0 ? WF.miejsce << i : 0) | (w && w.wraca ? WF.wraca : 0) | (p.fik && p.fik.etap === 'wisi' ? WF.unosi : 0), a, b, z(p.s, 10), z(moceR.stoi() || johnny.bezkarne() ? 0 : p.v, 100), z(p.a, 10), p.kier || 0, z(S === TORY_M ? p.offC : p.off, 10), ...(w ? [z(p.x, 100), z(p.z, 100), z(p.k, 1e3), z(w.fi, 100), p.od || 0, z(w.sila, 10)] : [0, 0, 0, 0, 0, 0])];
   },
   wyslij(d, pewne, jeden) { const t = JSON.stringify(d); for (const q of razem.goscie) { if (jeden && q !== jeden || !this.tam(q) || q.d > 1100) continue; const l = razem.lacza[q.id], k = pewne && l.zd && l.zd.readyState === 'open' ? l.zd : l.kanal; if (k.bufferedAmount < 60000) try { k.send(t); } catch (e) { /* łącze właśnie się zamyka */ } } },
   naglowek(typ) { return [typ, this.miejsceNr, Math.round(razem.teraz())]; },
@@ -117,7 +117,7 @@ const wspolny = {
       /* dwa auta w jednym miejscu: znika to od gracza, który wszedł później */
       if (q.ruchS < this.start || q.ruchS === this.start && od < ja) for (const o of ruch.auta.slice()) if (!o.obcy && !o.wrak && !o.scenka && o !== p && Math.hypot(o.x - p.x, o.z - p.z) < (o.dl + p.dl) / 2 + 1.5) usun(o);
     }
-    Object.assign(p, { wer, cel: R, tP: t, odP: od, kodC: kod, cisza: 0, trzyma: !!(fl & WF.trzyma), blok: WBLOK.find((n, i) => fl & (WF.miejsce << i)) || null, plonie: !!(fl & WF.plonie) });
+    Object.assign(p, { wer, cel: R, tP: t, odP: od, kodC: kod, cisza: 0, trzyma: !!(fl & WF.trzyma), unosi: !!(fl & WF.unosi), blok: WBLOK.find((n, i) => fl & (WF.miejsce << i)) || null, plonie: !!(fl & WF.plonie) });
     if (wr) this.naWrak(p, fl, odN || od, sila); else if (p.wrak) { Object.assign(p, { wrak: null, v: R.v, off: 0, offC: R.off, tor: R.tor, plan: R.plan, s: R.s }); if (R.pasC !== undefined) p.pasC = R.pasC; p.G.rotation.x = 0; S.staw(p, 0); }
     if (fl & WF.upadek && !p.upadek && p.vr && !p.lezal) { p.lezal = true; const c = Math.cos(p.k), sn = Math.sin(p.k); this.zSieci = true; przewrocRower(p, -sn * 4 + c * 2, c * 4 + sn * 2, { x: p.x, z: p.z, k: 0, dl: 1, sz: 1, v: 0 }); this.zSieci = false; } else if (!(fl & WF.upadek)) p.lezal = false; p.swiezy = false;
   },
@@ -145,7 +145,7 @@ const wspolny = {
   roznica(S, p, R, sC) { const a = S.id(p.tor), b = S.id(R.tor); if (a === b) return sC - p.s; const n = S.luk(p.tor) ? S.po(p.tor) : p.plan; if (n && S.id(n) === b) return S.kon(p.tor) - p.s + sC - S.od(R.tor); const m = S.luk(R.tor) ? S.po(R.tor) : R.plan; if (m && S.id(m) === a) return sC - S.kon(R.tor) - (p.s - S.od(p.tor)); return null; },
   wrak(p, dt) {
     const R = p.cel, w = p.wrak, f = Math.min(1, dt * 9); w.t += dt; if (dzialo.loty.some(L => L.p === p)) return; const x = p.x, z = p.z; p.x += (R.x - p.x) * f; p.z += (R.z - p.z) * f; p.k = kat(p.k + kat(R.k - p.k) * f); w.fi += (R.fi - w.fi) * f; w.vx = kl((p.x - x) / dt, -40, 40); w.vz = kl((p.z - z) / dt, -40, 40);
-    if (!w.zgn) { pokazWraka(p, dt); return; } p.G.position.set(p.x, swiat.miasto.visible && !p.sE ? grunt(p.x, p.z) : p.G.position.y, p.z); p.G.rotation.set(0, -p.k, 0, 'YXZ');
+    if (!w.zgn) { pokazWraka(p, dt); /* auto uniesione antygrawitacją innego gracza wisi także tutaj */ if (p.unosi || p.unY > .01) { p.unY = Math.max(0, (p.unY || 0) + ((p.unosi ? 4.4 : 0) - (p.unY || 0)) * Math.min(1, dt * (p.unosi ? 2 : 3.2))); p.G.position.y += p.unY + (p.unosi ? Math.sin(w.t * 1.9) * .2 : 0); p.yF = p.unY; } else if (p.unY) p.yF = p.unY = 0; return; } p.G.position.set(p.x, swiat.miasto.visible && !p.sE ? grunt(p.x, p.z) : p.G.position.y, p.z); p.G.rotation.set(0, -p.k, 0, 'YXZ');
   },
   /* inni gracze na pasach: auta z miasta ustępują im tak samo jak sobie nawzajem */
   naPasach() {

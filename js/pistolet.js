@@ -43,7 +43,7 @@ const pistolet = {
   najblizszy() { const g = gracz, L = ruch.piesi.filter(p => p.jest && !p.upadek && p.x !== undefined).map(p => [Math.hypot(p.x - g.x, p.z - g.z), p]).filter(q => q[0] < PIST_ZAS).sort((a, b) => a[0] - b[0]); const q = L.find(q => this.widac(q[1])); return q ? q[1] : null; },
   /* klawisz P */
   klik() {
-    if (!this.jest()) return false; if (!pieszo.P || this.o < .5) return true; if (this.po > 0) return true; if (this.cel) { if (this.a > .8) this.strzel(); else this.zaraz = true; return true; }
+    if (!this.jest()) return false; if (moceR.stoi()) return true; if (!pieszo.P || this.o < .5) return true; if (this.po > 0) return true; if (this.cel) { if (this.a > .8) this.strzel(); else this.zaraz = true; return true; }
     const T = this.najblizszy(); if (!T) { ui.komunikat(['Nikogo tu nie ma', 'Podejdź tam, gdzie są ludzie.'], 'zle', 2400); return true; } this.cel = T; this.tC = 0; this.zaraz = false; dzwiek.ton(760, .045, .05, 'square'); setTimeout(() => dzwiek.ton(980, .05, .05, 'square'), 80); if (!this.mowil) { this.mowil = true; ui.komunikat(['Celujesz w najbliższą osobę', ui.dotyk() ? 'Dotknij jeszcze raz, żeby strzelić. Możesz przy tym chodzić.' : 'Naciśnij P jeszcze raz, żeby strzelić. Możesz przy tym chodzić.'], '', 4200); } return true;
   },
   lufa(v) { return v.set(.146, .059, 0).applyMatrix4(this.G.matrixWorld); },

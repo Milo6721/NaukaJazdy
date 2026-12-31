@@ -87,7 +87,7 @@ const mgs = {
   raz(k, t) { if (this.mowil[k]) return; this.mowil[k] = true; ui.komunikat(t, 'ok', 3600); },
 
   /* ---------- moce ---------- */
-  gotowe() { return gracz.mgs && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie; },
+  gotowe() { return gracz.mgs && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
   ukryta() { return gracz.mgs && this.tr[3] > 0; },
   /* w powietrzu i pod niewidzialnością nikt nie wystawi mandatu */
   bezkarne() { return !!gracz.mgs && (this.y > 1 || this.tr[3] > 0 || this.tr[6] > 0); },
