@@ -1,6 +1,6 @@
 /* ============================================================
    AUTO JOHNNY'EGO ENGLISHA — klasyczne coupé z lat 70. dla administratora.
-   Najszybsze auto w grze: samo jedzie ponad 430 km/h, a z turbo 500.
+   Samo jedzie ponad 430 km/h, a z turbo 500. Szybszy jest tylko radiowóz.
    Spacja: turbo z ogniem z czterech rur. 1: rakiety z lamp w atrapie.
    2: olej na drodze, auta wpadają w poślizg. 3: zatrzymany czas.
    4: disco, przechodnie tańczą. 5: katapulta ze spadochronem.
@@ -25,11 +25,11 @@ const johnny = {
   raz(k, t) { if (this.mowil[k]) return; this.mowil[k] = true; ui.komunikat(t, 'ok', 3600); },
 
   /* ---------- moce ---------- */
-  gotowe() { return !!gracz.johnny && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
+  gotowe() { return !!gracz.johnny && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi() && !radiowoz.rozbrojony(); },
   /* gdy czas stoi, nikt nie patrzy na zegarek ani na radar */
   bezkarne: () => !!gracz && !!gracz.johnny && johnny.tr[3] > 0,
   moc(n) {
-    if (!this.gotowe() || !JOHNNY_MOCE[n]) return false; if (this.ch[n] > 0) { dzwiek.ton(210, .07, .05, 'sine'); return false; } if (this[['', 'rakiety', 'olej', 'stop', 'disco', 'katapulta'][n]]() === false) return false; this.ch[n] = JOHNNY_MOCE[n][2]; this.tr[n] = JOHNNY_MOCE[n][1]; return true;
+    if (gracz.johnny && radiowoz.rozbrojony()) { radiowoz.bezMocyNapis(); return false; } if (!this.gotowe() || !JOHNNY_MOCE[n]) return false; if (this.ch[n] > 0) { dzwiek.ton(210, .07, .05, 'sine'); return false; } if (this[['', 'rakiety', 'olej', 'stop', 'disco', 'katapulta'][n]]() === false) return false; this.ch[n] = JOHNNY_MOCE[n][2]; this.tr[n] = JOHNNY_MOCE[n][1]; return true;
   },
   /* 1: dwie salwy z okrągłych lamp w atrapie */
   LAMPY: { x: 2.2, y: .595, z: .25 },

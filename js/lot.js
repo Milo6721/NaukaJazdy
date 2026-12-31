@@ -97,7 +97,7 @@ const heli = {
   /* ---------- broń ---------- */
   bron(dt) {
     this.prze -= dt; this.przB -= dt; const s = st.recz, b = !!(klaw.bomba || dotyk.bomba); st.recz = false; if (dzialo.roz || gra.stan !== 'jazda') { this.klB = b; return; }
-    const siec = ruch.goscie.length || razem.trafialni().length; if (s && this.prze <= 0 && !dzialo.pociski.some(P => P.moj && !P.bomba) && (!siec || dzialo.prze <= 0)) this.strzel(); if (b && !this.klB) { if (this.przB <= 0 && !dzialo.pociski.some(P => P.moj && P.bomba)) this.zrzuc(); } this.klB = b;
+    if ((s || b) && radiowoz.rozbrojony()) { radiowoz.bezMocyNapis(); return; } const siec = ruch.goscie.length || razem.trafialni().length; if (s && this.prze <= 0 && !dzialo.pociski.some(P => P.moj && !P.bomba) && (!siec || dzialo.prze <= 0)) this.strzel(); if (b && !this.klB) { if (this.przB <= 0 && !dzialo.pociski.some(P => P.moj && P.bomba)) this.zrzuc(); } this.klB = b;
   },
   /* w co celuje rakieta: najbliższe auto przed nosem, a gdy go nie ma, punkt na ziemi */
   namierz(P) {

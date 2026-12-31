@@ -80,14 +80,14 @@ const poscig = {
   przeszkody(ja) { const T = this.T, X = []; for (const p of ruch.auta) { const q = T.auto(p); if (q) X.push({ q: p, s: q.s, b: q.bok, v: p.wrak ? 0 : p.v, vb: p.wrak ? 0 : p.zjV || p.vb || 0, dl: p.dl, sz: p.sz }); } for (const p of this.l) X.push({ q: p, s: p.s, b: p.bok, v: p.v, vb: p.vb, dl: p.dl, sz: p.sz }); X.push({ q: 'ja', s: ja.s, b: ja.bok, v: ja.v, vb: ja.vb || 0, dl: gracz.dl, sz: gracz.sz }); return X; },
   /* czy gracz stoi na drodze radiowozom */
   zawadza(ja) { const T = this.T, h = gracz.sz / 2 + .95; return ja.bok - h < T.gr(ja.s) && ja.bok + h > T.mn(ja.s); },
-  nietykalny: () => mgs.bezkarne() || johnny.bezkarne() || !!gracz.duch || bean.y > 1 || mgs.y > .6 || gracz.czolg || gracz.heli || gracz.pieszo || gracz.skala > 1 || !!sciana.S,
+  nietykalny: () => !!gracz.patrol || mgs.bezkarne() || johnny.bezkarne() || !!gracz.duch || bean.y > 1 || mgs.y > .6 || gracz.czolg || gracz.heli || gracz.pieszo || gracz.skala > 1 || !!sciana.S,
   jedzie(dt) {
     const T = this.T, g = gracz, ja = T.gracz(); this.t += dt; ja.v = ja.obok ? 0 : Math.max(0, g.v * Math.cos((g.kv === undefined ? g.k : g.kv) - (ja.kd === undefined ? g.k : ja.kd))); ja.vb = this.jaB === undefined ? 0 : kl((ja.bok - this.jaB) / dt, -4, 4); this.jaB = ja.bok; this.ja = ja; const X = this.przeszkody(ja), W = this.l[0], zaw = !this.lot && !ja.obok && this.zawadza(ja), wolno = this.nietykalny() || this.lot; let taran = null, m = 1e9; if (zaw && !wolno && this.wynik !== 'trafiony') for (const p of this.l) { if (p.typ !== 'p' || p.s > ja.s - 2 || ja.s - p.s > 95) continue; const o = ja.s - p.s + Math.abs(p.bok - ja.bok) * 3; if (o < m) { m = o; taran = p; } }
     for (const p of this.l) {
-      let vC; if (p.typ === 'w') { const za = p.s < ja.s; vC = kl(ja.v + (za ? 23 : 25), 54, za ? 100 : 78); if ((p.slT = (p.slT || 0) - dt) < 0) { p.slT = losuj(1.1, 2.4); p.pasC = p.pasC > 0 ? T.pasy[1] : T.pasy[0]; } } else { vC = kl(W.v + kl((W.s - p.gap - p.s) * .35, -7, 9), 20, 104); if (p === taran) { const od = ja.s - p.s - (p.dl + g.dl) / 2; vC = Math.max(vC, ja.v + 19); /* pod samym wiaduktem nie uderza: jedzie tuż za graczem i czeka na otwarte niebo */ if (od < 30 && ja.v > 8 && T.sufit(ja.s) < 80) vC = ja.v + (od - 4) * .7; } }
+      let vC; if (p.typ === 'w') { const za = p.s < ja.s; vC = g.patrol ? za ? kl(ja.v + 14, 46, 62) : 50 : kl(ja.v + (za ? 23 : 25), 54, za ? 100 : 78); /* radiowozowi gracza da się ją dogonić */ if ((p.slT = (p.slT || 0) - dt) < 0) { p.slT = losuj(1.1, 2.4); p.pasC = p.pasC > 0 ? T.pasy[1] : T.pasy[0]; } if (this.lapany) vC = 0; } else { vC = this.lapany ? kl(W.v + (W.s - p.gap * .3 - 3 - p.s) * .5, 0, 80) : kl(W.v + kl((W.s - p.gap - p.s) * .35, -7, 9), 20, 104); if (p === taran) { const od = ja.s - p.s - (p.dl + g.dl) / 2; vC = Math.max(vC, ja.v + 19); /* pod samym wiaduktem nie uderza: jedzie tuż za graczem i czeka na otwarte niebo */ if (od < 30 && ja.v > 8 && T.sufit(ja.s) < 80) vC = ja.v + (od - 4) * .7; } }
       this.jedz(p, dt, X, ja, vC, p === taran); if (!this.lot && !g.pieszo && !g.heli && Math.abs(p.x - g.x) < 9 && Math.abs(p.z - g.z) < 9 && Math.abs(p.wy - (g.wys || 0)) < 2) this.styk(p, taran === p);
     }
-    this.powiadom(dt, ja, zaw); const ost = Math.min(...this.l.filter(p => p.typ === 'p').map(p => p.s)); if (!this.minal && ost > ja.s + 9) { this.minal = true; this.wolnoDo = gra.czas + 11; if (this.wynik !== 'trafiony' && !wolno) { this.wynik = 'ustapil'; this.ustapil++; if (!gra.cicho) dzwiek.dobrze(); ui.komunikat('Dobrze, policja przejechała bez hamowania. Możesz wrócić na pas.', 'ok', 4200); } } if (!this.minal) this.wolnoDo = gra.czas + 11;
+    if (this.lapany && W.v < .4 && (this.lapT += dt) > 2.2) { this.zlapana(); return; } this.powiadom(dt, ja, zaw); const ost = Math.min(...this.l.filter(p => p.typ === 'p').map(p => p.s)); if (!this.minal && ost > ja.s + 9) { this.minal = true; this.wolnoDo = gra.czas + 11; if (this.wynik !== 'trafiony' && !wolno) { this.wynik = 'ustapil'; this.ustapil++; if (!gra.cicho) dzwiek.dobrze(); ui.komunikat('Dobrze, policja przejechała bez hamowania. Możesz wrócić na pas.', 'ok', 4200); } } if (!this.minal) this.wolnoDo = gra.czas + 11;
     if (W.s > T.L - 25 || ost > ja.s + 640 || this.t > 90) this.koniec(ja);
   },
   /* jeden krok jazdy: próbuje różnych miejsc na jezdni, raz z pełną prędkością, raz z hamowaniem */
@@ -152,10 +152,10 @@ const poscig = {
 
   /* ---------- co widzi i słyszy gracz ---------- */
   /* trwa alarm: policja jest za graczem */
-  alarm() { return this.stan === 'jedzie' && !this.minal && !this.lot; },
+  alarm() { return this.stan === 'jedzie' && !this.minal && !this.lot && !gracz.patrol; },
   wolno(kod) { return POSCIG_WOLNO.has(kod) && gra.czas < this.wolnoDo; },
   odl() { const ja = this.ja; return ja ? Math.max(0, ja.s - Math.max(...this.l.filter(p => p.typ === 'p').map(p => p.s))) : 999; },
-  powiadom(dt, ja, zaw) { if (this.minal || this.lot) return; this.zaw = zaw; if (this.powT > 0 && (this.powT -= dt) <= 0) dzwiek.powiedz(zaw ? 'Policja na sygnale. Zjedź na pobocze.' : 'Policja na sygnale. Zostań na poboczu.'); if (this.powT <= 0 && zaw && this.odl() < 120 && !this.pilne) { this.pilne = true; dzwiek.powiedz('Zjedź na pobocze!'); } if (!zaw) this.pilne = false; },
+  powiadom(dt, ja, zaw) { if (gracz.patrol && !this.minal && this.powT > 0 && (this.powT -= dt) <= 0) { dzwiek.powiedz('Uwaga, ucieka wyścigówka. Zatrzymaj ją!'); ui.komunikat(['Wyścigówka ucieka policji!', 'Dogoń ją, namierz i naciśnij 2 albo 3.'], 'ok', 5200); } if (this.minal || this.lot || gracz.patrol) return; this.zaw = zaw; if (this.powT > 0 && (this.powT -= dt) <= 0) dzwiek.powiedz(zaw ? 'Policja na sygnale. Zjedź na pobocze.' : 'Policja na sygnale. Zostań na poboczu.'); if (this.powT <= 0 && zaw && this.odl() < 120 && !this.pilne) { this.pilne = true; dzwiek.powiedz('Zjedź na pobocze!'); } if (!zaw) this.pilne = false; },
   opis() { if (!this.alarm() || gracz.pieszo || gracz.heli) return null; const d = this.odl(), m = d < 25 ? 'policja jest tuż za Tobą' : 'policja za ' + Math.round(d / 10) * 10 + ' m'; return this.zaw ? ['Zjedź na pobocze', m, 'prawo'] : ['Zostań na poboczu', m, 'prosto']; },
   rada(R) { if (!this.alarm()) return null; return this.zaw ? R('stop', 'Policja goni wyścigówkę. Zrób jej miejsce!', 1) : R('ok', 'Dobrze. Zostań tu, aż przejadą wszystkie radiowozy.'); },
   /* najbliższy radiowóz jako źródło syreny; wysokość dźwięku zmienia się, gdy mija gracza */
@@ -172,7 +172,10 @@ const poscig = {
   meta(dt, od) {
     if (this.stan !== 'final') return; const T = this.T, inna = T === TOR_E ? gra.mod !== ekspres : gra.mod !== lodz; if (od || inna) { this.schowaj(); return; } const ja = T.gracz(), d = ja.s - this.sF, g = gracz; for (const p of this.l) { if (p.typ === 'p') this.mruga(p); if (!g.pieszo && !g.heli && !this.lot && Math.abs(p.x - g.x) < 9 && Math.abs(p.z - g.z) < 9) this.styk(p, false); } if (!this.powiedziane && d > -130 && d < 0) { this.powiedziane = true; ui.komunikat('Policja złapała wyścigówkę.', '', 3600); } if (d > 260 || ja.obok) this.schowaj();
   },
-  schowaj() { for (const p of this.l) p.G.visible = false; this.l = []; this.stan = ''; this.ja = null; this.jaB = undefined; },
+  /* gracz w radiowozie zatrzymał wyścigówkę: staje na poboczu, a policja dojeżdża do niej od tyłu */
+  lap() { if (this.stan !== 'jedzie' || this.lapany) return; this.lapany = true; this.lapT = 0; },
+  zlapana() { this.lapany = false; this.czas = this.przerwa(); this.jaB = this.dS = undefined; this.pilne = false; this.typ = null; this.stan = 'final'; this.sF = this.l[0].s; this.powiedziane = true; this.zlapal = (this.zlapal || 0) + 1; for (let i = 0; i < 90; i++) { const s = this.sF + rozrzut(14), b = this.l[0].bok + rozrzut(3), q = this.T.punkt(s, b); this.nota(q.x, q.y + .03, q.z, 0, 0, 0, losuj(50, 70), true); } if (!gra.cicho) dzwiek.dobrze(); ui.komunikat(['Wyścigówka złapana!', 'Pieniądze wracają do banku. Świetna robota.'], 'ok', 5600); },
+  schowaj() { this.lapany = false; for (const p of this.l) p.G.visible = false; this.l = []; this.stan = ''; this.ja = null; this.jaB = undefined; },
   czysc() { this.lot = null; this.schowaj(); this.TL = null; this.wolnoDo = -1; if (this.B) { this.bn.forEach(q => { q.t = 0; }); this.B.count = 0; this.B.visible = false; } },
 
   /* ============ banknoty ============ */

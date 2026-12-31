@@ -89,12 +89,12 @@ const mgs = {
   raz(k, t) { if (this.mowil[k]) return; this.mowil[k] = true; ui.komunikat(t, 'ok', 3600); },
 
   /* ---------- moce ---------- */
-  gotowe() { return gracz.mgs && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
+  gotowe() { return gracz.mgs && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi() && !radiowoz.rozbrojony(); },
   ukryta() { return gracz.mgs && this.tr[3] > 0; },
   /* w powietrzu i pod niewidzialnością nikt nie wystawi mandatu */
   bezkarne() { return !!gracz.mgs && (this.y > 1 || this.tr[3] > 0 || this.oslona() || gracz.skala > 1); },
   moc(n) {
-    if (!this.gotowe() || !MGS_MOCE[n]) return false; if (this.ch[n] > 0) { dzwiek.ton(210, .07, .05, 'sine'); return false; } if (this[['', 'skok', 'pociski', 'znikaj', 'fala', 'tarcza', 'zielona', 'autopilot', 'gigant', 'konwoj'][n]]() === false) return false; this.ch[n] = MGS_MOCE[n][2]; this.tr[n] = MGS_MOCE[n][1]; return true;
+    if (gracz.mgs && radiowoz.rozbrojony()) { radiowoz.bezMocyNapis(); return false; } if (!this.gotowe() || !MGS_MOCE[n]) return false; if (this.ch[n] > 0) { dzwiek.ton(210, .07, .05, 'sine'); return false; } if (this[['', 'skok', 'pociski', 'znikaj', 'fala', 'tarcza', 'zielona', 'autopilot', 'gigant', 'konwoj'][n]]() === false) return false; this.ch[n] = MGS_MOCE[n][2]; this.tr[n] = MGS_MOCE[n][1]; return true;
   },
   /* 1: koła kładą się poziomo i auto leci */
   skok() { this.lotT = 0; this.vy = 12.5; this.y = Math.max(this.y, .02); dzwiek.rakieta(.6); [196, 294, 440].forEach((f, i) => setTimeout(() => dzwiek.ton(f, .5, .05, 'sine'), i * 110)); this.pierscien(gracz.x, gracz.wys || 0, gracz.z, 5); this.iskierki(26, 5); gra.wstrzas = Math.max(gra.wstrzas || 0, .3); },
@@ -157,7 +157,7 @@ const mgs = {
       const d = []; const wn = new Set(); U.wnetrze.traverse(o => wn.add(o)); R.wnetrze.traverse(o => wn.add(o)); const kola = new Set(U.kola.map(w => w.k)); G.traverse(o => { if (!o.isMesh || wn.has(o)) return; if (o === U.nadwozie || kola.has(o)) { d.push([o, o.material, o.castShadow]); o.material = this.mD; o.castShadow = false; } else d.push([o, null, o.visible]); }); this.dL = d; } else { for (const [o, m, w] of this.dL) if (m) { o.material = m; o.castShadow = w; } else o.visible = w; this.dL = null; R.wnetrze.visible = true; }
   },
   klatka(dt) {
-    const g = gracz, jest = g.pieszo ? '' : g.mgs ? 'mgs' : g.johnny ? 'johnny' : ''; if (this.hudB !== jest) this.pasek(jest); for (const P of this.pr) if (P.t < 1) { P.t = Math.min(1, P.t + dt / P.T); const e = 1 - (1 - P.t) ** 2.2, r = lerp(1, P.r, e); P.m.scale.set(r, 1, r); P.m.material.opacity = (1 - P.t) ** 1.2; if (P.t >= 1) P.m.visible = false; }
+    const g = gracz, jest = g.pieszo ? '' : g.mgs ? 'mgs' : g.johnny ? 'johnny' : g.patrol ? 'radiowoz' : ''; if (this.hudB !== jest) this.pasek(jest); for (const P of this.pr) if (P.t < 1) { P.t = Math.min(1, P.t + dt / P.T); const e = 1 - (1 - P.t) ** 2.2, r = lerp(1, P.r, e); P.m.scale.set(r, 1, r); P.m.material.opacity = (1 - P.t) ** 1.2; if (P.t >= 1) P.m.visible = false; }
     if (!g.mgs) return; this.n++; const G = this.G, U = G.userData, R = U.mg, A = pieszo.A && g.pieszo; /* gdy kierowca wysiada, auto zaczyna się ładować */ if (A) { this.sprint = false; this.laduje = this.bat < 1; if (dt) this.bat = Math.min(1, this.bat + dt * .06); }
     const V = g.pieszo ? 0 : g.v, wl = this.lotT >= 0 && !this.koniecL; mgsAuto.anim(G, dt, { v: Math.max(Math.abs(V), Math.abs(this.bokV)), ham: !g.pieszo && g.ham > .12 && Math.abs(V) > .8, sprint: this.sprint, laduje: this.laduje, klapy: this.klT > 0, led: this.led(), kab: gra.kamera === 'kabina' && !g.pieszo });
     /* koła: tylne skręcają odwrotnie, przy jeździe bokiem wszystkie stają w poprzek, a w locie kładą się poziomo */
@@ -171,11 +171,11 @@ const mgs = {
   },
   /* małe cyfry mocy obok licznika */
   /* ten sam pasek mocy ma auto MGS i auto Johnny'ego */
-  pasek(k) { this.hudB = k; const H = ui.$('hud'), P = ui.$('m-moce'); H.classList.toggle('mgs', !!k); P.classList.toggle('johnny', k === 'johnny'); P.classList.toggle('dwa', k === 'mgs'); P.classList.remove('str2'); P.hidden = !k; if (k) for (const b of P.querySelectorAll('[data-m]')) { const o = (k === 'mgs' ? MGS_MOCE : JOHNNY_MOCE)[+b.dataset.m]; b.dataset.s = ''; b.hidden = !o; if (o) b.lastChild.textContent = o[0]; } ui.$('m-bat').dataset.w = ''; },
+  pasek(k) { this.hudB = k; const H = ui.$('hud'), P = ui.$('m-moce'); H.classList.toggle('mgs', !!k); P.classList.toggle('johnny', k === 'johnny'); P.classList.toggle('radiowoz', k === 'radiowoz'); P.classList.toggle('dwa', k === 'mgs' || k === 'radiowoz'); P.classList.remove('str2'); P.hidden = !k; if (k) for (const b of P.querySelectorAll('[data-m]')) { const o = (k === 'mgs' ? MGS_MOCE : k === 'radiowoz' ? RADIO_MOCE : JOHNNY_MOCE)[+b.dataset.m]; b.dataset.s = ''; b.hidden = !o; if (o) b.lastChild.textContent = o[0]; } ui.$('m-bat').dataset.w = ''; },
   hudM() {
     if (this.n % 4) return; const E = this.hE || (this.hE = [...document.querySelectorAll('#m-moce [data-m]')]); for (const b of E) { if (b.hidden) continue; const i = +b.dataset.m, u = this.ch[i] > 0 ? 1 - this.ch[i] / this.MOCE[i][2] : 1, s = (this.tr[i] > 0 ? 'w' : u < 1 ? 'c' : 'g') + Math.round(u * 20); if (b.dataset.s === s) continue; b.dataset.s = s; b.className = this.tr[i] > 0 ? 'wl' : u < 1 ? 'czeka' : ''; b.style.setProperty('--u', Math.round(u * 100) + '%'); } const B = this.hB || (this.hB = ui.$('m-bat')), w = Math.round(this.bat * 100); if (B.dataset.w !== '' + w + this.laduje) { B.dataset.w = '' + w + this.laduje; B.firstChild.style.width = w + '%'; B.className = this.laduje ? 'lad' : w < 15 ? 'malo' : ''; B.setAttribute('aria-label', 'Bateria ' + w + '%'); }
   },
   zeruj() { this.ch.fill(0); this.tr.fill(0); this.laduj(); this.klT = this.stoi = 0; this.sprint = this.laduje = false; this.salwa = []; this.zerujMoce(); this.pop = this.poz = 0; if (this.G) this.duch(false); },
   czysc() { lewitacja.czysc(); this.zeruj(); this.bat = 1; for (const P of this.pr) { P.t = 1; P.m.visible = false; } }
 };
-document.addEventListener('click', e => { if (!e.target.closest) return; const b = e.target.closest('[data-m]'); if (b && gracz) (gracz.johnny ? johnny : mgs).moc(+b.dataset.m); /* telefon: pięć mocy naraz, a strzałka pokazuje resztę */ if (e.target.closest('#m-wiec')) ui.$('m-moce').classList.toggle('str2'); });
+document.addEventListener('click', e => { if (!e.target.closest) return; const b = e.target.closest('[data-m]'); if (b && gracz) (gracz.johnny ? johnny : gracz.patrol ? radiowoz : mgs).moc(+b.dataset.m); /* telefon: pięć mocy naraz, a strzałka pokazuje resztę */ if (e.target.closest('#m-wiec')) ui.$('m-moce').classList.toggle('str2'); });

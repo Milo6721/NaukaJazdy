@@ -24,7 +24,7 @@ function wiezaCzolgu(G, t) { const cz = G.userData.cz; if (!cz) return; const W 
 
 const dzialo = {
   pociski: [], loty: [], wraki: [], zapalone: [], domino: [], pnie: [], kto: 0, ost: null, nr: 0, prze: 0, roz: null, oslona: 0, kop: 0, blaski: [], plamy: [], ogT: 0, n: 0,
-  gotowe() { return !!gracz.czolg && gra.stan === 'jazda' && !this.roz; },
+  gotowe() { return !!gracz.czolg && gra.stan === 'jazda' && !this.roz && !radiowoz.rozbrojony(); },
   /* ---------- rzeczy do rysowania ---------- */
   model() {
     if (!this.geo) { const P = new Partia(); ruraC(P, [-.8, 0, 0], [.45, 0, 0], .27, .27, 0x4d5138, 22); ruraC(P, [-.62, 0, 0], [-.5, 0, 0], .29, .29, 0xb87333, 22); ruraC(P, [.45, 0, 0], [.86, 0, 0], .27, .17, 0x23241f, 22); ruraC(P, [.86, 0, 0], [1.12, 0, 0], .17, .03, 0x9b2c1c, 22); this.geo = P.geometria(); this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); }
@@ -55,7 +55,7 @@ const dzialo = {
   },
   /* ---------- strzał ---------- */
   spust(dt) {
-    const g = gracz; if (this.roz) { Object.assign(st, { gaz: 0, ham: 0, skret: 0, recz: true }); g.v *= Math.exp(-dt * 5); return; } if (!g.czolg) return; const s = st.recz; st.recz = false; if (s && this.prze <= 0 && this.gotowe() && !this.pociski.some(P => P.moj)) this.strzel();
+    const g = gracz; if (this.roz) { Object.assign(st, { gaz: 0, ham: 0, skret: 0, recz: true }); g.v *= Math.exp(-dt * 5); return; } if (!g.czolg) return; const s = st.recz; st.recz = false; if (s && radiowoz.rozbrojony()) radiowoz.bezMocyNapis(); if (s && this.prze <= 0 && this.gotowe() && !this.pociski.some(P => P.moj)) this.strzel();
   },
   /* koniec lufy i kierunek, w którym patrzy */
   wylot() { const g = gracz, k = kat(g.k - pancer.wz), pd = Math.tan(kl(g.pochyl || 0, -.5, .5)) * Math.cos(k - g.k), c = Math.cos(k), s = Math.sin(k); return { x: g.x - .15 * Math.cos(g.k) + 6.7 * c, y: (g.wys || 0) + 2.03 + 6.7 * pd, z: g.z - .15 * Math.sin(g.k) + 6.7 * s, k, vy: pd * POCISK.v }; },
@@ -192,7 +192,7 @@ const dzialo = {
     for (const q of razem.goscie) this.gosc(q, dt, dym); for (let i = this.wraki.length - 1; i >= 0; i--) { const p = this.wraki[i]; if (p.usuniety || !p.G.parent) { zweglony(p.G, false); this.wraki.splice(i, 1); continue; } p.ogT += dt; if (dym && Math.hypot(p.x - gracz.x, p.z - gracz.z) < 140) this.pali(p.x, p.G.position.y, p.z, p.ogT); }
     if (dym) for (const Q of this.zapalone) if (Math.hypot(Q.p.x - gracz.x, Q.p.z - gracz.z) < 200) ogien.plomien(Q.p.x, Q.p.G.position.y + .85, Q.p.z, 1.1, 1);
     if (this.roz) { const R = this.roz; R.w += dt; if (R.czolg) wiezaCzolgu(R.G, R.w); if (dym) { const o = R.czolg ? 0 : 1.5; this.pali(gracz.x + Math.cos(gracz.k) * o, (gracz.wys || 0) + (R.czolg ? .9 : 0), gracz.z + Math.sin(gracz.k) * o, R.w); } } this.kop = Math.max(0, this.kop - dt * 3.4); if (gracz.czolg && !this.roz) { const W = gracz.G.userData.cz.W, k = this.kop * this.kop; W.position.set(-.15 - .34 * k * Math.cos(pancer.wz), 0, .34 * k * Math.sin(pancer.wz)); }
-    const H = ui.$('hud'), cz = !!gracz.czolg, sl = cz || gracz.heli ? 'Strzał' : gracz.pieszo ? (pieszo.hul ? 'Hamuj' : 'Bieg') : gracz.bean ? 'Rakiety' : gracz.mgs ? 'Sprint' : gracz.johnny ? 'Turbo' : 'Ręczny'; if (this.hudC !== cz) { this.hudC = cz; H.classList.toggle('czolg', cz); } if (this.napis !== sl) ui.$('d-recz').textContent = this.napis = sl;
+    const H = ui.$('hud'), cz = !!gracz.czolg, sl = cz || gracz.heli ? 'Strzał' : gracz.pieszo ? (pieszo.hul ? 'Hamuj' : 'Bieg') : gracz.bean ? 'Rakiety' : gracz.mgs ? 'Sprint' : gracz.johnny ? 'Turbo' : gracz.patrol ? 'Nitro' : 'Ręczny'; if (this.hudC !== cz) { this.hudC = cz; H.classList.toggle('czolg', cz); } if (this.napis !== sl) ui.$('d-recz').textContent = this.napis = sl;
     const C = this.celownik(), w = this.gotowe(); C.visible = w && !!this.cp; if (!w) { this.cp = null; return; } if (this.n++ % 3 === 0 || !this.cp) { const P = this.namierz(this.wylot()), c = Math.cos(P.k) * 1.6, s = Math.sin(P.k) * 1.6, h = 1.6 / POCISK.v; let e = null; for (let i = 0; i < 110 && !e; i++) { P.x += c; P.z += s; P.vy -= POCISK.g * h; P.y += P.vy * h; e = this.sprawdz(P, true); } this.cp = [P.x, Math.max(P.y, .5), P.z]; if (!C.visible) C.position.set(...this.cp); }
     const f = Math.min(1, dt * 16 + .02); C.position.x += (this.cp[0] - C.position.x) * f; C.position.y += (this.cp[1] - C.position.y) * f; C.position.z += (this.cp[2] - C.position.z) * f; const r = kl(kamera.position.distanceTo(C.position) * .05, .5, 9); C.scale.set(r, r, 1); C.material.opacity = this.prze > 0 ? .28 : .85;
   },

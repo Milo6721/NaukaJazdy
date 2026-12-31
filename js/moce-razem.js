@@ -1,6 +1,6 @@
 /* ============================================================
    MOCE W MULTIPLAYERZE — co inni gracze widzą i czują, gdy ktoś
-   używa mocy auta MGS albo auta Johnny'ego.
+   używa mocy auta MGS, auta Johnny'ego albo radiowozu.
    Każda moc to jeden bit w zwykłej paczce z położeniem auta, więc
    działa też wtedy, gdy nie ma łącza bezpośredniego. Tylko lista
    świateł zielonej fali leci osobno, łączem bezpośrednim.
@@ -18,7 +18,7 @@ const moceR = {
   /* ---------- moje moce dla innych ---------- */
   flagi() {
     const g = gracz; let f = 0; if (g.johnny) f |= (johnny.tr[3] > 0 ? FL.stop : 0) | (johnny.tr[4] > 0 ? FL.disco : 0) | (g.pieszo ? 0 : (johnny.turbo ? FL.turbo : 0) | (johnny.lej > 0 ? FL.olej : 0));
-    if (g.mgs && !g.pieszo) f |= (mgs.oslona() ? FL.tarcza : 0) | (mgs.tr[MGS_NR.konwoj] > 0 ? FL.konwoj : 0) | (mgs.tr[MGS_NR.gigant] > 0 ? FL.gigant : 0); if (g.pieszo && pieszo.stan === 'spada') f |= FL.spada; return f;
+    if (g.patrol) f |= (radiowoz.syg ? FL.sygnaly : 0) | (radiowoz.tr[5] > 0 ? FL.konwoj : 0) | (radiowoz.tr[9] > 0 ? FL.smiglo : 0) | (radiowoz.turbo && !g.pieszo ? FL.turbo : 0); if (g.mgs && !g.pieszo) f |= (mgs.oslona() ? FL.tarcza : 0) | (mgs.tr[MGS_NR.konwoj] > 0 ? FL.konwoj : 0) | (mgs.tr[MGS_NR.gigant] > 0 ? FL.gigant : 0); if (g.pieszo && pieszo.stan === 'spada') f |= FL.spada; return f;
   },
   /* kogo obejmie mój stop-czas */
   wZasiegu() { return razem.goscie.filter(q => this.jest(q) && q.d < this.ZASIEG && !(q.pak[7] & (FL.pauza | FL.plac))); },
@@ -63,6 +63,7 @@ const moceR = {
     if (q.jo && q.jo.D.visible) { if (q.dW > 0 && wid) { q.dT += dt; q.jo.swiec({ x: q.x, z: q.z, wys: G.position.y }, q.dT, q.dW); } else { q.jo.D.visible = false; for (const s of q.jo.snopy) s.pl.visible = false; } }
     /* ogień z turbo i olej na drodze */
     const J = wid && q.rodz === 'k:' + KOL_JOHNNY; if (J) johnny.plomienie(G, f & FL.turbo ? 1 : 0, dt); if (J && f & FL.olej && gra.stan === 'jazda') { q.olD = (q.olD || 0) - Math.max(4, Math.abs(q.v)) * dt; if (q.olD <= 0) { q.olD = 2.3; johnny.plama(q.x - Math.cos(q.k) * 2.75, G.position.y, q.z - Math.sin(q.k) * 2.75, losuj(1.7, 2.4)).od = q.rej; } }
+    radiowoz.gosc(q, f, dt);
     /* spadochron po katapulcie */
     if (wid && f & FL.spada) { const T = q.spad || (q.spad = spadochron.buda().clone()); if (!T.parent) scena.add(T); T.visible = true; q.spO = T.visible ? Math.min(1, (q.spO || 0) + dt) : 0; const o = gladko(.4, 1, q.spO); T.position.set(q.x, G.position.y + 1.25, q.z); T.rotation.set(0, -q.k, 0); T.scale.set(lerp(.12, 1, o), lerp(.5, 1, o), lerp(.12, 1, o)); } else if (q.spad) { q.spad.visible = false; q.spO = 0; }
     /* ta osoba jedzie na zielonej fali: moje auta też robią jej miejsce */
@@ -74,6 +75,7 @@ const moceR = {
     [-.6, .6, -.35, .35, -.8].forEach((b, i) => dod(P.x - s * b, P.y, P.z + c * b, P.k + b * .05, 70 + i * 75)); if (q.konA > 0 && q.hol) q.hol.forEach((H, i) => { for (const b of [-.4, .4]) dod(H.position.x - s * b, H.position.y + 1, H.position.z + c * b, P.k + b * .05, 120 + i * 60); });
   },
   usun(q) {
+    radiowoz.usun(q);
     for (const o of [q.kop, q.spad, ...(q.hol || [])]) if (o) scena.remove(o); if (q.jo && q.jo.D) { scena.remove(q.jo.D); for (const s of q.jo.snopy) scena.remove(s.pl); } if (q.falaT > 0) zielonaFala.miejsce(false); if (this.kto === q) this.koniec();
   },
 

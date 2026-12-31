@@ -657,12 +657,22 @@ kbd{font:600 15px/1 var(--nag);background:#fff;border:1px solid #b7c3cf;border-b
 .mk-kl button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .mk-kl .mk-s{background:none;box-shadow:none;font-size:18px;color:#c5d6e4}
 .mk-kl .mk-s svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+/* radiowóz: niebieski i czerwony krąg, a po dobrym kodzie błyskają światła */
+#mkod[data-a=radiowoz]{background:radial-gradient(circle at 34% 50%,#14296b,#0a1230 48%,#05070f)}
+#mkod[data-a=radiowoz]:not(.ok):not(.zle){--k:#5f90ff}
+#mkod[data-a=radiowoz]:not(.ok):not(.zle) .mk-krag.dwa{--k:#ff4d4d}
+#mkod[data-a=radiowoz] .mk-auto::before,#mkod[data-a=radiowoz] .mk-auto::after{content:"";position:absolute;top:2%;width:62%;aspect-ratio:1;border-radius:50%;opacity:0;pointer-events:none}
+#mkod[data-a=radiowoz] .mk-auto::before{left:0;background:radial-gradient(closest-side,#3a78ffcc,transparent)}
+#mkod[data-a=radiowoz] .mk-auto::after{right:0;background:radial-gradient(closest-side,#ff3434b0,transparent)}
+#mkod[data-a=radiowoz].ok .mk-auto::before{animation:mk-blysk .5s steps(1) infinite}
+#mkod[data-a=radiowoz].ok .mk-auto::after{animation:mk-blysk .5s steps(1) -.25s infinite}
+@keyframes mk-blysk{0%,30%{opacity:1}15%,45%{opacity:.1}50%,100%{opacity:0}}
 @keyframes mk-w{from{opacity:0}}
 @keyframes mk-obr{to{transform:rotate(1turn)}}
 @keyframes mk-nie{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 @media (max-width:700px) and (orientation:portrait){.mk-w{grid-template-columns:1fr;gap:10px}.mk-auto{aspect-ratio:auto;height:min(33vh,280px)}.mk-auto img{width:98%}.mk-krag{height:100%}.mk-krag.dwa{height:84%}#mkod{background:radial-gradient(circle at 50% 24%,#12304c,#081320 46%,#04080d)}}
 @media (max-height:520px){.mk-auto{aspect-ratio:auto;height:min(82vh,340px)}.mk-kod{gap:5px}.mk-kod h2{font-size:23px}.mk-kod p{font-size:14px;min-height:21px}.mk-pola{margin:0 0 3px}.mk-pola i{width:16px;height:16px}.mk-kl{grid-template-columns:repeat(3,56px);gap:6px 16px}.mk-kl button{width:56px;height:56px;font-size:23px}.mk-kl .mk-s{font-size:16px}.mk-w{grid-template-columns:minmax(0,1.2fr) 210px}}
-@media (prefers-reduced-motion:reduce){#mkod,.mk-krag,#mkod.zle .mk-pola{animation:none}.mk-auto img{transition:none}}
+@media (prefers-reduced-motion:reduce){#mkod[data-a=radiowoz].ok .mk-auto::before,#mkod[data-a=radiowoz].ok .mk-auto::after{animation:none;opacity:.7}#mkod,.mk-krag,#mkod.zle .mk-pola{animation:none}.mk-auto img{transition:none}}
 
 /* tunel świetlny auta Johnny'ego: nazwa ulicy, metry do końca i biały blask */
 #tunel{position:fixed;inset:0;z-index:30;pointer-events:none}

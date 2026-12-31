@@ -16,7 +16,7 @@ const pieszo = {
   /* plik z postacią jest duży, więc wczytuje się po cichu po ruszeniu w trasę */
   przygotuj() { if (this.P || this.czeka) return this.czeka || Promise.resolve(); return this.czeka = wczytajPostac().then(async () => { const P = new Bohater(); await Promise.all(P.W.obrazy); await P.stroj(this.ubior(gracz.G)).catch(() => {}); /* karta graficzna dostaje wszystko wcześniej, żeby gra nie przycięła się przy wysiadaniu */ for (const m of Object.values(P.W.mat)) for (const t of [m.map, m.normalMap]) if (t && render.initTexture) render.initTexture(t); scena.add(P.G); P.G.position.y = -50; render.compile(P.G, kamera); P.G.visible = false; this.P = P; }).finally(() => { this.czeka = null; }); },
   /* za kierownicą Porsche i auta elektrycznego jeździ się w garniturze, a w aucie Mr. Beana w jego marynarce */
-  ubior: G => G && G.userData.bean ? 'bean' : G && G.userData.typ === 'aston' ? 'johnny' : drzwi.doGory(G) ? 'garnitur' : 'zwykly',
+  ubior: G => G && G.userData.bean ? 'bean' : G && G.userData.typ === 'aston' ? 'johnny' : G && G.userData.typ === 'radiowoz' ? 'policja' : drzwi.doGory(G) ? 'garnitur' : 'zwykly',
   /* ---------- klawisz F ---------- */
   klawiszF() {
     if (gra.stan !== 'jazda' || moceR.stoi()) return; const g = gracz; if (!g.pieszo) { this.wysiadz(); return; } if (this.stan === 'wysiada' || this.stan === 'wsiada' || this.stan === 'idzieDo' || this.stan === 'lot' || this.stan === 'lezy' || this.stan === 'spada') return; if (this.hul) { hulajnogi.zejdz(); return; }

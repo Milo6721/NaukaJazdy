@@ -118,6 +118,8 @@ function krokPojazdu(p, dt) {
     const kar = ruch.karetka; if (kar && kar !== p && kar.naPasie && kar.tor.o === t.o) { const s1 = kar.tor.zw === t.zw ? p.s - kar.s : t.L - p.s - kar.s; p.karS = kar.v < .6 ? (p.karS || 0) + dt : 0; if (s1 > -6 && s1 < 55 && p.karS < 3) { p.offC = t.o.u.tram ? .75 : .85; v0 = Math.min(v0, 4); a = Math.min(a, p.v > 4 ? -1.8 : 0); if (s1 < 25 && p.v < 1.6) a = Math.min(a, -.5); } }
     /* zielona fala auta MGS: auta przed nim zjeżdżają do krawędzi i zwalniają */
     if (p.ustZ && !p.vr && t.o !== Z.o) { p.offC = t.o.u.tram ? .75 : .85; v0 = Math.min(v0, 6); }
+    /* radiowóz na sygnale albo policyjny stop */
+    if (p.patV !== undefined && !p.vr && t.o !== Z.o) { p.offC = p.patO; if (p.patV < v0) v0 = p.patV; if (p.v > p.patV) a = Math.min(a, p.stopR > gra.czas ? -6.5 : -3.4); if (!p.patV) a = Math.min(a, -.6); } if (p.grzT > gra.czas) v0 *= .8;
   } else { p.kier = t.w.rodzaj === 'r' ? (p.s > t.wyjscie - 9 ? 1 : 0) : t.typ === 'prawo' ? 1 : t.typ === 'lewo' ? -1 : 0; p.offC = p.rodzaj === 'karetka' ? -1 : p.vr ? (t.typ === 'lewo' ? .3 : .9) : 0; p.omija = null;
     const z = t.wy.z; if (z) { const d = t.L - 6.6 - p.s - p.dl / 2; if (d > -1 && d < drogaHam(p.v, 2) + 9 && kolidujePieszy(z, 1)) { hamuj(d); p.blok = 'pieszy'; } }
     /* skręt w lewo na światłach: czekamy na środku, aż przejadą pojazdy z przeciwka */

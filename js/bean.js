@@ -84,7 +84,7 @@ const bean = {
   widac(x, y, z) { const g = gracz, d = Math.hypot(x - g.x, z - g.z), n = Math.ceil(d / 3), y0 = (g.wys || 0) + .9; for (let i = 1; i < n; i++) { const f = i / n, D = heli.dach(lerp(g.x, x, f), lerp(g.z, z, f)); if (D && D.h > lerp(y0, y, f)) return false; } return true; },
   namierz() {
     const g = gracz, l = [], pr = (q, y) => { const dx = q.x - g.x, dz = q.z - g.z, d = Math.hypot(dx, dz); if (d < 5 || d > 140) return; const a = Math.abs(kat(Math.atan2(dz, dx) - g.k)); if (a > .3 + 1.6 / d) return; l.push([a * 62 + d * .22 - (this.cel && this.cel.q === q ? 7 : 0), { q, y, x: q.x, z: q.z, d }]); };
-    for (const q of razem.trafialni()) if (!q.wrakF && !(q.rozT > 0)) pr(q, q.G.position.y + .9); for (const p of ruch.auta) if (!p.vr && !p.rozw) pr(p, p.G.position.y + (p.fik && p.fik.etap !== 'lezy' ? 0 : p.sz > 2.2 ? 1.3 : .7)); l.sort((a, b) => a[0] - b[0]); for (const [, T] of l.slice(0, 4)) if (this.widac(T.x, T.y, T.z)) return T;
+    for (const q of razem.trafialni()) if (!q.wrakF && !(q.rozT > 0)) pr(q, q.G.position.y + .9); for (const p of ruch.auta) if (!p.vr && !p.rozw) pr(p, p.G.position.y + (p.fik && p.fik.etap !== 'lezy' ? 0 : p.sz > 2.2 ? 1.3 : .7)); if (g.patrol && poscig.stan === 'jedzie') pr(poscig.l[0], poscig.l[0].wy + .7); l.sort((a, b) => a[0] - b[0]); for (const [, T] of l.slice(0, 4)) if (this.widac(T.x, T.y, T.z)) return T;
     const D = 42, x = g.x + Math.cos(g.k) * D, z = g.z + Math.sin(g.k) * D; return { q: null, x, z, y: heli.teren(x, z)[0] + .5, d: D };
   },
   sprajt() {
@@ -93,8 +93,8 @@ const bean = {
   },
   /* ---- strzały ---- */
   punkt(x, y, z) { const g = gracz; if (g.skala) { x *= g.skala; y *= g.skala; z *= g.skala; } const c = Math.cos(g.k), s = Math.sin(g.k); return { x: g.x + c * x - s * z, y: (g.wys || 0) + y + x * Math.tan(g.pochyl || 0), z: g.z + s * x + c * z }; },
-  gotowe() { return (gracz.bean || gracz.mgs || gracz.johnny) && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
-  strzal(n) { if (!this.gotowe()) return false; if (n === 3) return this.skok(); if (n === 1) { if (this.prze > 0 || this.lampC > .01 && this.rakT > 0) return false; this.prze = 1.1; this.lampC = 1; this.rakT = .16; dzwiek.stuk(.12); return true; } if (this.przB > 0 || this.bombaT >= 0) return false; this.przB = 3; this.bombaT = 0; this.lidC = 1; dzwiek.stuk(.2); return true; },
+  gotowe() { return (gracz.bean || gracz.mgs || gracz.johnny || gracz.patrol) && !radiowoz.rozbrojony() && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
+  strzal(n) { if (radiowoz.rozbrojony()) { radiowoz.bezMocyNapis(); return false; } if (!this.gotowe()) return false; if (n === 3) return this.skok(); if (n === 1) { if (this.prze > 0 || this.lampC > .01 && this.rakT > 0) return false; this.prze = 1.1; this.lampC = 1; this.rakT = .16; dzwiek.stuk(.12); return true; } if (this.przB > 0 || this.bombaT >= 0) return false; this.przB = 3; this.bombaT = 0; this.lidC = 1; dzwiek.stuk(.2); return true; },
   /* odrzut: chmura dymu podrzuca auto i pcha je do przodu, tak że przelatuje nad cudzym autem */
   y: 0, vy: 0, przS: 0, skokT: -1, wisi: 0,
   skok() {
@@ -139,7 +139,7 @@ const bean = {
   },
   /* ---- co krok ruchu ---- */
   krok(dt) {
-    fikolki.krok(dt); for (const p of [...dzialo.wraki]) if (p.napT > 0 && (p.napT -= dt) <= 0) this.odbuduj(p); if (!gracz.bean) { if (this.C && !gracz.mgs && !gracz.johnny) this.C.visible = false; return; }
+    fikolki.krok(dt); for (const p of [...dzialo.wraki]) if (p.napT > 0 && (p.napT -= dt) <= 0) this.odbuduj(p); if (!gracz.bean) { if (this.C && !gracz.mgs && !gracz.johnny && !gracz.patrol) this.C.visible = false; return; }
     this.prze -= dt; this.przB -= dt; if (sciana.S) { this.przS -= dt; sciana.krok(dt); } else { sciana.czolgi(); this.lot(dt); } this.prowadz(dt); if (this.rakT > 0 && (this.rakT -= dt) <= 0) { if (this.gotowe()) this.rakiety(); this.lampZ = .55; } if (this.lampZ > 0 && (this.lampZ -= dt) <= 0) this.lampC = 0;
     if (this.bombaT >= 0) { const a = this.bombaT; this.bombaT += dt; if (a < .5 && this.bombaT >= .5) { if (this.gotowe()) this.bomba(); this.pusta = true; } if (this.bombaT > 1.25) this.lidC = 0; if (this.bombaT > 2) { this.bombaT = -1; this.pusta = false; } }
     this.lid += kl(this.lidC - this.lid, -dt * 2.6, dt * 4.2); this.lamp += kl(this.lampC - this.lamp, -dt * 4, dt * 9);

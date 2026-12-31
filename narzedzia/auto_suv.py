@@ -144,7 +144,7 @@ def bryla_auta(ile):
     zm = kol; W = []
     pole = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); A = pole.sum()
     for c in np.unique(kol):
-        t = T[kol == c]; u, inv = np.unique(t, return_inverse=True); v, t = V[u], inv.reshape(-1, 3); m = pyfqmr.Simplify(); m.setMesh(v, t); cel = max(60, int(ile * pole[kol == c].sum() / A)); cel = int(cel * {10: 2.6, 0: 2.1, 1: .55, 7: .5, 8: 1.2, 3: 1.6}.get(c, 1)); m.simplify_mesh(target_count=cel, aggressiveness=4, preserve_border=True, verbose=0); v, t, _ = m.getMesh(); W.append((v, t.astype(int), c % 10))
+        t = T[kol == c]; u, inv = np.unique(t, return_inverse=True); v, t = V[u], inv.reshape(-1, 3); m = pyfqmr.Simplify(); m.setMesh(v, t); cel = max(60, int(ile * pole[kol == c].sum() / A)); cel = int(cel * {10: 2.6, 0: 2.1, 1: .55, 7: .5, 8: 1.2, 3: 1.6}.get(c, 1)); m.simplify_mesh(target_count=cel, aggressiveness=4, preserve_border=True, verbose=0); v, t, _ = m.getMesh(); W.append((v, t.astype(int), 0 if c == 10 else c))
     return W
 def tnij_k(V, T, g, kol):
     g = np.where(np.abs(g) < 1e-6, 1e-6, g); s = g[T] > 0; m = s.all(1) | (~s).all(1); lV = list(V); E = {}; D, W, K = [], [], []

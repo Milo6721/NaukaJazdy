@@ -154,7 +154,7 @@ Po wyjściu z auta podejdź do innego i naciśnij F. Możesz wsiąść do aut za
 
 Wsiąść można z każdej strony: postać sama obchodzi auto i podchodzi do drzwi kierowcy. Gdy nie da się do nich dojść, wsiada drzwiami pasażera.
 
-Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Czołg, helikopter, auto MGS, auto Johnny'ego Englisha, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
+Elkę, Porsche, czerwone BMW X4, Hyundaia i20, Forda Mustanga, Skodę Octavię, Fiata 500 i białe auto elektryczne ma każdy. Siatki tych pięciu nowych aut robi `narzedzia/auta_sdf.py` (zapis w `js/auta/`), a koła, światła i lakier są w `js/nowe-auta.js`. Te same modele jeżdżą po ulicach. Radiowóz, czołg, helikopter, auto MGS, auto Johnny'ego Englisha, auto Mr. Beana i niebieskie auto na trzech kołach widać tylko po zalogowaniu administratora.
 
 Każde auto, do którego wsiądziesz, trafia do kolekcji (najwyżej 30 aut, zapis w przeglądarce). Wybiera się je w ustawieniach w części „Twoje auta” albo w pauzie przyciskiem „Zmień auto”. Auta różnią się przyspieszeniem, przyczepnością i jazdą po trawie. Na egzaminie, na placu i w lekcjach manewrów wraca elka. Kod: `js/kolekcja.js`, `js/drzwi.js`, a stroje robi `narzedzia/postac_garnitur.py`.
 
@@ -212,6 +212,7 @@ Włącznik jest w „Ustawieniach”. Nie ma pokoi ani startu: jest jedno wspól
 - **Wspólny ruch:** w mieście z lekcji i w Łodzi wszyscy widzą te same auta sterowane przez komputer. Kiedy ktoś w takie auto wjedzie, zgniecie je albo je wysadzi, wrak stoi u wszystkich w tym samym miejscu. Gdy ta osoba wyjdzie, jej wraki znikają, a całe auta jadą dalej. Każde auto liczy przeglądarka jednego gracza, reszta dostaje jego położenie prosto od niej (`js/wspolny.js`), więc baza nie ma z tym nic wspólnego. Jeżeli dwóch graczy nie połączy się bezpośrednio, każdy ma swój ruch. Na drodze ekspresowej i na znanych ulicach ruch też jest własny.
 - Stłuczka z innym graczem nie zabiera punktów.
 - **Moce innych aut:** gdy ktoś w aucie Johnny'ego włączy stop-czas, każdy gracz do 600 m od niego też staje na 5 sekund. Obraz szarzeje, napis mówi, kto zatrzymał czas i ile to jeszcze potrwa, a potem auto rusza z tą samą prędkością. Nikt nie może trzymać innych dłużej niż 6 sekund z rzędu. Widać też tarczę, hologramy, giganta i całą salwę auta MGS oraz disco, ogień z turbo, olej i spadochron Johnny'ego. Od cudzej tarczy auto się odbija, a na cudzym oleju wpada w poślizg. Zieloną falę widzą gracze połączeni bezpośrednio. Kod: `js/moce-razem.js`.
+- **Radiowóz:** widać jego światła, nitro, wsparcie i helikopter. Klawisz 2 zatrzymuje innego gracza na 4 sekundy, a pocisk (3) zabiera mu wszystkie moce na minutę. Kto nie ma mocy, temu na 5 sekund gaśnie silnik. Inni gracze widzą też kolczatkę, mandaty i megafon.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
 
 ## Crash mode
@@ -309,9 +310,26 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 
 Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–9. W multiplayerze te moce widzą też inni gracze (`js/moce-razem.js`). Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–4), `js/mgs-moce.js` (moce 5–7 i 9, autopilot, woda), `js/mgs-gigant.js` (moc 8), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
+## Radiowóz
+
+Najszybsze auto w grze: 490 km/h, a z nitro ponad 570 km/h. Jest tylko dla administratora, w „Twoje auta”, i tak samo jak auto MGS otwiera się dopiero po podaniu kodu na ekranie z klawiaturą. Każde z tych aut ma swoją kłódkę, a po wylogowaniu administratora obie się zamykają. Kierowca ma granatowy mundur z czapką, a w kabinie jest policyjny ekran z nazwą i prędkością auta z celownika.
+
+- **Spacja**: nitro, z rur lecą niebieskie płomienie.
+- Klawisz **1**: światła i syrena. Wszystkie auta z przodu zjeżdżają na bok i czekają, aż przejedziesz. Drugie naciśnięcie wyłącza sygnały. Na sygnałach nie ma kar za prędkość i czerwone światło.
+- Klawisz **2**: auto z celownika hamuje i staje przy krawędzi.
+- Klawisz **3**: pocisk. Inny gracz traci na minutę wszystkie moce, Mr. Bean swoje sztuczki, a zwykłe auto gubi koła i po chwili dostaje nowe.
+- Klawisz **4**: kolczatka na drodze za Tobą. Kto na nią wjedzie, łapie kapcia.
+- Klawisz **5**: wsparcie, czyli dwa radiowozy, które jadą przed Tobą.
+- Klawisz **6**: fotoradar. Pokazuje prędkość aut z przodu i daje mandat tym, które jadą za szybko.
+- Klawisz **7**: magnes. Auto z celownika przelatuje nad dachem i jedzie za Tobą. Drugie naciśnięcie je puszcza.
+- Klawisz **8**: megafon. Przechodnie podnoszą ręce.
+- Klawisz **9**: policyjny helikopter, który świeci reflektorem i sam zatrzymuje auta.
+
+Na drodze ekspresowej radiowóz może złapać uciekającą wyścigówkę: wystarczy dogonić ją i użyć klawisza 2 albo 3. Na telefonie moce są przyciskami. Kod: `js/radiowoz.js`, ekran z kodem: `js/mgs-kod.js`, siatkę nadwozia robi `narzedzia/auta_sdf.py`.
+
 ## Auto Johnny'ego Englisha
 
-Klasyczne ciemnoszare coupé z lat 70., tylko dla administratora, w „Twoje auta”. Najszybsze auto w grze: ponad 430 km/h, a z turbo 500 km/h. Kierowca ma ciemny garnitur, a w kabinie jest okrągły radar, który pokazuje auta dookoła.
+Klasyczne ciemnoszare coupé z lat 70., tylko dla administratora, w „Twoje auta”. Drugie po radiowozie najszybsze auto w grze: ponad 430 km/h, a z turbo 500 km/h. Kierowca ma ciemny garnitur, a w kabinie jest okrągły radar, który pokazuje auta dookoła.
 
 - **Spacja**: turbo, z rur wydechowych lecą płomienie.
 - Klawisz **1**: rakiety spod reflektorów w auto, na którym jest celownik.
