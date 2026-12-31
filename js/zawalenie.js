@@ -147,7 +147,7 @@ class Zawalenie {
 }
 const zawal = {
   l: [], ile: 0, znane: new Map(), wstaja: [], cicho: false, szukT: 0,
-  czolgi() { const L = []; if (gracz.czolg) L.push(gracz); for (const q of ruch.goscie || []) if (q.czolg) L.push(q); return L; },
+  czolgi() { const L = []; if (ciezki(gracz)) L.push(gracz); for (const q of ruch.goscie || []) if (ciezki(q)) L.push(q); return L; },
   daj(dom) { let Z = dom.zaw; if (!Z) { Z = dom.zaw = new Zawalenie(dom); this.l.push(Z); } return Z; },
   uderz(dom, x, z, vx, vz, moje, od) { const Z = this.daj(dom), o = v => Math.round(v * 10) / 10; if (!Z.otwarty) this.ile++; Z.uderz(x, z, vx, vz); (Z.trafy = Z.trafy || []).push([x, z]); const d = [razem.gdzie(), o(dom.x), o(dom.z), o(x), o(z), o(vx), o(vz)]; this.poznaj(d, moje ? 0 : od); if (moje && zapis.ust.razem) razem.domy.push(d); return Z; },
   /* pocisk z czołgu; w spisie taki budynek ma prędkość zero, bo nikt w niego nie wjechał */
@@ -160,7 +160,7 @@ const zawal = {
   tenDom(a, x, z) { return Math.abs(a[1] - x) < .3 && Math.abs(a[2] - z) < .3; },
   /* budynek leży tylko dopóty, dopóki w tym świecie jest ten, kto go zburzył. pola: co według serwera dalej leży, sa: numery obecnych graczy */
   uzgodnij(pola, sa) { const tu = razem.gdzie(), t = performance.now(); for (const [k, d] of this.znane) { if (!d.od || d[0] !== tu) continue; if (d.srv ? pola.has(k) : (!sa || sa.has(d.od)) && t - d.t < 25000) continue; this.znane.delete(k); this.wstaja.push(d); } if (sa) dzialo.poGosciach(sa); },
-  zajety(Z) { return [gracz, ...ruch.goscie].some(w => Math.abs(w.x - Z.dom.x) < 90 && Math.abs(w.z - Z.dom.z) < 90 && (wWieloboku(Z.dom.p, w.x, w.z) || odWieloboku(Z.dom.p, w.x, w.z) < (w.czolg ? 4.4 : 3))); },
+  zajety(Z) { return [gracz, ...ruch.goscie].some(w => Math.abs(w.x - Z.dom.x) < 90 && Math.abs(w.z - Z.dom.z) < 90 && (wWieloboku(Z.dom.p, w.x, w.z) || odWieloboku(Z.dom.p, w.x, w.z) < (ciezki(w) ? 4.4 : 3))); },
   /* zburzone przez kogoś, kto już wyszedł: wstaje z gruzów, chyba że zburzył go też ktoś inny albo ktoś właśnie stoi na gruzach */
   odbuduj() {
     for (let i = this.wstaja.length - 1; i >= 0; i--) { const d = this.wstaja[i], Z = this.l.find(q => this.tenDom(d, q.dom.x, q.dom.z)); if (!Z || !Z.otwarty || Z.wst !== undefined || [...this.znane.values()].some(q => q[0] === d[0] && this.tenDom(q, d[1], d[2]))) { this.wstaja.splice(i, 1); continue; } if (this.zajety(Z)) continue; this.wstaja.splice(i, 1); ogien.zgas(Z); Z.wstan(); }

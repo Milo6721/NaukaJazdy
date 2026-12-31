@@ -18,7 +18,7 @@ const moceR = {
   /* ---------- moje moce dla innych ---------- */
   flagi() {
     const g = gracz; let f = 0; if (g.johnny) f |= (johnny.tr[3] > 0 ? FL.stop : 0) | (johnny.tr[4] > 0 ? FL.disco : 0) | (g.pieszo ? 0 : (johnny.turbo ? FL.turbo : 0) | (johnny.lej > 0 ? FL.olej : 0));
-    if (g.mgs && !g.pieszo) f |= (mgs.oslona() ? FL.tarcza : 0) | (mgs.tr[7] > 0 ? FL.konwoj : 0) | mgs.ledNr() << FL_LED; if (g.pieszo && pieszo.stan === 'spada') f |= FL.spada; return f;
+    if (g.mgs && !g.pieszo) f |= (mgs.oslona() ? FL.tarcza : 0) | (mgs.tr[MGS_NR.konwoj] > 0 ? FL.konwoj : 0) | (mgs.tr[MGS_NR.gigant] > 0 ? FL.gigant : 0); if (g.pieszo && pieszo.stan === 'spada') f |= FL.spada; return f;
   },
   /* kogo obejmie mój stop-czas */
   wZasiegu() { return razem.goscie.filter(q => this.jest(q) && q.d < this.ZASIEG && !(q.pak[7] & (FL.pauza | FL.plac))); },
@@ -41,20 +41,23 @@ const moceR = {
   klatka(dt) {
     let kto = null; for (const q of razem.goscie) {
       const f = this.bity(q); /* limit chroni przed kimś, kto trzymałby czas bez końca */ if (f & FL.stop) { q.stopT = (q.stopT || 0) + dt; q.stopP = 4; if (q.stopT < this.NAJDLUZEJ && q.d < this.ZASIEG && !kto) kto = q; } else if (q.stopT && (q.stopP -= dt) <= 0) q.stopT = 0;
-      this.efekty(q, f, dt);
+      this.gigant(q, f, dt); this.efekty(q, f, dt);
     }
     if (kto && this.kto && gra.stan === 'pauza') return; if (kto && gra.stan === 'jazda' && !johnny.bezkarne() && !naPlacu() && !tunel.T) { if (!this.kto) this.start(kto); johnny.szaro(true); const s = Math.max(1, Math.ceil(JOHNNY_MOCE[3][1] - kto.stopT)); if (this.napis && this.sek !== s) { this.sek = s; this.napis.lastChild.textContent = 'Nie możesz się ruszyć jeszcze ' + s + ' s.'; } } else if (this.kto) this.koniec();
     if (zielonaFala.n && !gracz.mgs) zielonaFala.krok(dt, false);
   },
 
   /* ---------- wygląd mocy przy autach innych ---------- */
-  led(q, n) { const c = q.kL || (q.kL = kolLin(MGS_NIEB)); if (!MGS_LED[n][1]) c.setHSL((performance.now() / 9000) % 1, 1, .52).convertSRGBToLinear(); else if (q.kN !== n) c.copy(kolLin(MGS_LED[n][1])); q.kN = n; return c; },
+  /* auto innego gracza rośnie i maleje tak samo jak u niego */
+  gigant(q, f, dt) {
+    const chce = q.rodz === 'm' && !!(f & FL.gigant); if (!chce && !q.rosT) return; q.rosT = kl((q.rosT || 0) + (chce ? dt : -dt) / GIGANT.rosnie, 0, 1); const s = q.skala = 1 + (GIGANT.razy - 1) * gladko(0, 1, q.rosT), U = q.G.userData; q.G.scale.set(s, s, s); q.dl = U.dl * s; q.sz = U.sz * s; q.wielki = s > 1.35 && !q.lata;
+  },
   efekty(q, f, dt) {
-    const G = q.G, wid = !!G && G.visible, m = wid && q.rodz === 'm', kol = m ? this.led(q, f >> FL_LED & 7) : null, noc = pogoda.noc;
+    const G = q.G, wid = !!G && G.visible, m = wid && q.rodz === 'm', kol = m ? mgs.led() : null, sk = q.skala || 1, noc = pogoda.noc;
     /* tarcza */
-    if (m && f & FL.tarcza) { const K = q.kop || (q.kop = mgs.kopula()), u = K.material.uniforms; q.kopT = K.visible && q.kopT !== undefined ? q.kopT + dt : 0; K.visible = true; K.position.set(q.x, G.position.y + .45, q.z); K.rotation.copy(G.rotation); u.uT.value = q.kopT; u.uU.value = 9; u.uW.value = Math.min(gladko(0, .55, q.kopT), 1); u.uK.value.copy(kol); u.uJ.value = noc ? .85 : 1.25; } else if (q.kop) { q.kop.visible = false; q.kopT = undefined; }
+    if (m && f & FL.tarcza) { const K = q.kop || (q.kop = mgs.kopula()), u = K.material.uniforms; q.kopT = K.visible && q.kopT !== undefined ? q.kopT + dt : 0; K.visible = true; K.position.set(q.x, G.position.y + .45 * sk, q.z); K.scale.set(2.95 * sk, 1.62 * sk, 1.72 * sk); K.rotation.copy(G.rotation); u.uT.value = q.kopT; u.uU.value = 9; u.uW.value = Math.min(gladko(0, .55, q.kopT), 1); u.uK.value.copy(kol); u.uJ.value = noc ? .85 : 1.25; } else if (q.kop) { q.kop.visible = false; q.kopT = undefined; }
     /* konwój hologramów */
-    q.konA = m ? kl((q.konA || 0) + (f & FL.konwoj ? dt : -dt) / .8, 0, 1) : 0; if (q.konA > 0) { q.konT = (q.konT || 0) + dt; mgs.ustawHol(q.hol || (q.hol = mgs.POZ.map(() => mgs.hologram(G))), { x: q.x, z: q.z, k: q.k, kv: q.kv, v: q.v, y0: G.position.y, lata: q.lata }, gladko(0, 1, q.konA), q.konT, dt, kol); } else if (q.hol) for (const H of q.hol) H.visible = false;
+    q.konA = m ? kl((q.konA || 0) + (f & FL.konwoj ? dt : -dt) / .8, 0, 1) : 0; if (q.konA > 0) { q.konT = (q.konT || 0) + dt; mgs.ustawHol(q.hol || (q.hol = mgs.POZ.map(() => mgs.hologram(G))), { x: q.x, z: q.z, k: q.k, kv: q.kv, v: q.v, y0: G.position.y, lata: q.lata, sk }, gladko(0, 1, q.konA), q.konT, dt, kol); } else if (q.hol) for (const H of q.hol) H.visible = false;
     /* disco: kula nad autem, muzyka w pobliżu, a przechodnie tańczą także tutaj */
     if (wid && f & FL.disco) { if (!q.jo) q.jo = Object.assign(Object.create(johnny), { D: null, kula: null, snopy: null }); if (!(q.dW > 0)) { q.dT = q.dZ = 0; q.jo.zbudujDisco().visible = true; if (q.d < 110) dzwiek.disco(JOHNNY_MOCE[4][1]); } q.dW = .6; if ((q.dZ -= dt) <= 0 && gra.stan === 'jazda') { q.dZ = .35; johnny.zapros(q, 1.2); } } else if (q.dW > 0) q.dW -= dt;
     if (q.jo && q.jo.D.visible) { if (q.dW > 0 && wid) { q.dT += dt; q.jo.swiec({ x: q.x, z: q.z, wys: G.position.y }, q.dT, q.dW); } else { q.jo.D.visible = false; for (const s of q.jo.snopy) s.pl.visible = false; } }

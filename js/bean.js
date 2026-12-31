@@ -92,7 +92,7 @@ const bean = {
     this.C = new THREE.Sprite(new THREE.SpriteMaterial({ map: tekstura(c, false), transparent: true, depthWrite: false, depthTest: false, fog: false, toneMapped: false })); this.C.renderOrder = 7; scena.add(this.C); return this.C;
   },
   /* ---- strzały ---- */
-  punkt(x, y, z) { const g = gracz, c = Math.cos(g.k), s = Math.sin(g.k); return { x: g.x + c * x - s * z, y: (g.wys || 0) + y + x * Math.tan(g.pochyl || 0), z: g.z + s * x + c * z }; },
+  punkt(x, y, z) { const g = gracz; if (g.skala) { x *= g.skala; y *= g.skala; z *= g.skala; } const c = Math.cos(g.k), s = Math.sin(g.k); return { x: g.x + c * x - s * z, y: (g.wys || 0) + y + x * Math.tan(g.pochyl || 0), z: g.z + s * x + c * z }; },
   gotowe() { return (gracz.bean || gracz.mgs || gracz.johnny) && !gracz.pieszo && gra.stan === 'jazda' && !dzialo.roz && !czolg.zg && !gracz.tonie && !moceR.stoi(); },
   strzal(n) { if (!this.gotowe()) return false; if (n === 3) return this.skok(); if (n === 1) { if (this.prze > 0 || this.lampC > .01 && this.rakT > 0) return false; this.prze = 1.1; this.lampC = 1; this.rakT = .16; dzwiek.stuk(.12); return true; } if (this.przB > 0 || this.bombaT >= 0) return false; this.przB = 3; this.bombaT = 0; this.lidC = 1; dzwiek.stuk(.2); return true; },
   /* odrzut: chmura dymu podrzuca auto i pcha je do przodu, tak że przelatuje nad cudzym autem */

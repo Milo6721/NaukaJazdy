@@ -20,7 +20,7 @@ const burzenie = {
   odswiez(m) { for (const k of ['position', 'normal']) { const a = m.geometry.attributes[k]; if (a) { a.updateRange.offset = 0; a.updateRange.count = -1; a.needsUpdate = true; } } },
   usunZDrogi(q) { const x = q.x; q.x += 1e5; this.cofki.push(() => { q.x = x; }); },
   /* co można zburzyć: wszystko, co nie jest budynkiem, garażem ani czymś naprawdę dużym; moc: czołg albo pocisk */
-  da(q, moc) { const c = moc === undefined ? gracz.czolg : moc; return !q.dom && !q.rampa && !q.bud && !q.garaz && !q.znak && !q.park && !q.jest && !q.drzewo && !!(q.r ? q.r < (c && q.c ? 4.2 : .75) : q.plot || q.siatka || q.niski || q.roboty && c || Math.max(q.w, q.d) <= (c ? 12 : 2.7)); },
+  da(q, moc) { const c = moc === undefined ? ciezki(gracz) : moc; return !q.dom && !q.rampa && !q.bud && !q.garaz && !q.znak && !q.park && !q.jest && !q.drzewo && !!(q.r ? q.r < (c && q.c ? 4.2 : .75) : q.plot || q.siatka || q.niski || q.roboty && c || Math.max(q.w, q.d) <= (c ? 12 : 2.7)); },
   /* sama ziemia, bez gruzu, który na niej leży */
   ziemia(x, z) { return terenPod(x, z) - (zawal.l.length ? zawal.wys(x, z) : 0); },
   /* jak wysoki jest płot, murek albo inna rzecz */

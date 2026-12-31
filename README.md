@@ -211,7 +211,7 @@ Włącznik jest w „Ustawieniach”. Nie ma pokoi ani startu: jest jedno wspól
 - Światła na skrzyżowaniach są wspólne. Piesi, tramwaje i pogoda są u każdego własne.
 - **Wspólny ruch:** w mieście z lekcji i w Łodzi wszyscy widzą te same auta sterowane przez komputer. Kiedy ktoś w takie auto wjedzie, zgniecie je albo je wysadzi, wrak stoi u wszystkich w tym samym miejscu. Gdy ta osoba wyjdzie, jej wraki znikają, a całe auta jadą dalej. Każde auto liczy przeglądarka jednego gracza, reszta dostaje jego położenie prosto od niej (`js/wspolny.js`), więc baza nie ma z tym nic wspólnego. Jeżeli dwóch graczy nie połączy się bezpośrednio, każdy ma swój ruch. Na drodze ekspresowej i na znanych ulicach ruch też jest własny.
 - Stłuczka z innym graczem nie zabiera punktów.
-- **Moce innych aut:** gdy ktoś w aucie Johnny'ego włączy stop-czas, każdy gracz do 600 m od niego też staje na 5 sekund. Obraz szarzeje, napis mówi, kto zatrzymał czas i ile to jeszcze potrwa, a potem auto rusza z tą samą prędkością. Nikt nie może trzymać innych dłużej niż 6 sekund z rzędu. Widać też tarczę, hologramy, kolor świateł i całą salwę auta MGS oraz disco, ogień z turbo, olej i spadochron Johnny'ego. Od cudzej tarczy auto się odbija, a na cudzym oleju wpada w poślizg. Zieloną falę widzą gracze połączeni bezpośrednio. Kod: `js/moce-razem.js`.
+- **Moce innych aut:** gdy ktoś w aucie Johnny'ego włączy stop-czas, każdy gracz do 600 m od niego też staje na 5 sekund. Obraz szarzeje, napis mówi, kto zatrzymał czas i ile to jeszcze potrwa, a potem auto rusza z tą samą prędkością. Nikt nie może trzymać innych dłużej niż 6 sekund z rzędu. Widać też tarczę, hologramy, giganta i całą salwę auta MGS oraz disco, ogień z turbo, olej i spadochron Johnny'ego. Od cudzej tarczy auto się odbija, a na cudzym oleju wpada w poślizg. Zieloną falę widzą gracze połączeni bezpośrednio. Kod: `js/moce-razem.js`.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
 
 ## Crash mode
@@ -289,14 +289,13 @@ Auto z przyszłości, tylko dla administratora, w „Twoje auta”. Samo logowan
 - Klawisz **2**: klapki się otwierają i wylatuje z nich osiem mini pocisków w auto, na którym jest celownik.
 - Klawisz **3**: przez 5 sekund auto jest niewidzialne, także na mapach i u innych graczy.
 - Klawisz **4**: antygrawitacja. Auta dookoła unoszą się na 5 sekund, więc można pod nimi przejechać, a potem łagodnie wracają na koła.
-- Klawisz **5**: przeskok o około 60 metrów do przodu, na pierwsze wolne miejsce.
-- Klawisz **6**: tarcza. Przez 8 sekund auta i pociski odbijają się od świecącej kopuły, a nasze auto się nie uszkadza.
-- Klawisz **7**: konwój. Przez 10 sekund jadą obok trzy hologramy auta, a klawisz 2 strzela wtedy także z nich.
-- Klawisz **8**: zielona fala. Przez 12 sekund światła na trasie są zielone, a auta z przodu zjeżdżają do krawędzi.
-- Klawisz **9**: autopilot. Auto samo jedzie przepisowo do celu z mapy, a bez celu wybiera przejażdżkę. Gaz, hamulec albo skręt oddaje sterowanie.
-- Klawisz **0**: kolor wszystkich świateł, osiem do wyboru, ostatni to tęcza.
+- Klawisz **5**: tarcza. Przez 8 sekund auta i pociski odbijają się od świecącej kopuły, a nasze auto się nie uszkadza.
+- Klawisz **6**: zielona fala. Przez 12 sekund światła na trasie są zielone, a auta z przodu zjeżdżają do krawędzi.
+- Klawisz **7**: autopilot. Auto samo jedzie przepisowo do celu z mapy, a bez celu wybiera przejażdżkę. Gaz, hamulec albo skręt oddaje sterowanie.
+- Klawisz **8**: gigant. Przez 10 sekund auto jest dwa razy większe: zgniata inne auta, przewraca drzewa, latarnie i płoty, a ściany burzy tak jak czołg. Potem maleje.
+- Klawisz **9**: konwój. Przez 10 sekund jadą obok trzy hologramy auta, a klawisz 2 strzela wtedy także z nich.
 
-Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–0. W multiplayerze te moce widzą też inni gracze (`js/moce-razem.js`). Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–5), `js/mgs-moce.js` (moce 6–0, autopilot, woda), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
+Na telefonie moce są przyciskami, a strzałka przełącza między 1–5 i 6–9. W multiplayerze te moce widzą też inni gracze (`js/moce-razem.js`). Kod: `js/mgs-auto.js` (wygląd), `js/mgs.js` (jazda i moce 1–4), `js/mgs-moce.js` (moce 5–7 i 9, autopilot, woda), `js/mgs-gigant.js` (moc 8), `js/mgs-kod.js` (ekran z kodem; w pliku jest tylko skrót kodu), `js/mgs-kokpit.js` (wnętrze z miejsca kierowcy), a siatkę nadwozia robi `narzedzia/auto_mgs.py`.
 
 ## Auto Johnny'ego Englisha
 
