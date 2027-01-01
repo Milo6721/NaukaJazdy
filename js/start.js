@@ -2,7 +2,7 @@
    GRA — stan jazdy, nawigacja, sterowanie, kamera, pętla główna
    ============================================================ */
 'use strict';
-const zapis = (() => { const d = { wyniki: {}, testy: [], bledneP: [], znaneP: [], ust: { dzwiek: true, glos: true, trasa: true, jakosc: 'auto', pogoda: 'slonce', noc: false, przepisy: true, skrzynia: 'auto', dzial: 'plac', rejestracja: '', razem: false, szyba: false, crash: false, czolg: false, bean: false, mgs: false, ukryte: false } }; try { const z = JSON.parse(localStorage.getItem('autoszkola3d') || '{}'); Object.assign(d, z, { ust: Object.assign(d.ust, z.ust) }); } catch (e) { /* tryb prywatny — gramy bez zapisu */ } if (d.admin) d.ust.ukryte = true; if (!d.ust.ukryte) d.ust.czolg = false; delete d.ust.czolgKod; return d; })();
+const zapis = (() => { const d = { wyniki: {}, testy: [], bledneP: [], znaneP: [], ust: { dzwiek: true, glos: true, trasa: true, jakosc: 'auto', pogoda: 'slonce', noc: false, zachod: false, przepisy: true, skrzynia: 'auto', dzial: 'plac', rejestracja: '', razem: false, szyba: false, crash: false, czolg: false, bean: false, mgs: false, ukryte: false } }; try { const z = JSON.parse(localStorage.getItem('autoszkola3d') || '{}'); Object.assign(d, z, { ust: Object.assign(d.ust, z.ust) }); } catch (e) { /* tryb prywatny — gramy bez zapisu */ } if (d.admin) d.ust.ukryte = true; if (!d.ust.ukryte) d.ust.czolg = false; delete d.ust.czolgKod; return d; })();
 function zapisz() { try { localStorage.setItem('autoszkola3d', JSON.stringify(zapis)); } catch (e) { /* brak miejsca lub dostępu */ } }
 const gra = { stan: 'menu', lekcja: JAZDA_DOWOLNA, nr: -1, czas: 0, celNr: 0, trasa: [], cel: null, kamera: 'za', wstrzas: 0, stoi: 0, dyst: 0, duch: true };
 const st = { gaz: 0, ham: 0, skret: 0, recz: false, analog: false }, klaw = {};
@@ -25,7 +25,7 @@ function rysujStrzalki() {
 let autaParking = [];
 function zacznij(L, nr) {
   dzwiek.start(); kontrola.sprzataj(); gra.lekcja = L; gra.etapy = etapyLekcji(L); gra.etap = 0; const T = L.trasy ? losEl(LEKCJE.filter(q => q.dz === 'trasy' && !q.kolej)) : L; gra.cele = T.cele || []; gra.start = T.start; gra.nr = nr; gra.czas = 0; gra.celNr = 0; gra.przezNr = -1; gra.stoi = 0; rada.zeruj(); gra.sportP = gra.pogP = false; gra.dyst = 0; gra.przezSkrzyzowanie = 0; gra.trasa = []; gra.cel = gra.celP = null; gra.podp = {}; gra.radaT = 6; gra.radaNr = 0; gra.wynik = null; gra.duch = false; gra.trudne = 0; gra.awT = 0; fizyka.odNowa();
-  const pg = L.typ === 'ulica' && ['burza', 'mgla', 'deszcz'].includes(zapis.ust.pogoda) ? zapis.ust.pogoda : L.pogoda || zapis.ust.pogoda, noc = L.noc || zapis.ust.noc; if (pogoda.rodzaj !== pg || pogoda.noc !== !!noc || pg === 'snieg') ustawPogode(pg, noc);
+  const pg = L.typ === 'ulica' && ['burza', 'mgla', 'deszcz'].includes(zapis.ust.pogoda) ? zapis.ust.pogoda : L.pogoda || zapis.ust.pogoda, noc = L.noc || zapis.ust.noc; if (pogoda.rodzaj !== pg || pogoda.noc !== !!noc || pogoda.zachod !== (!noc && !!zapis.ust.zachod) || pg === 'snieg') ustawPogode(pg, noc);
   sedzia.zerowanie(); ustawEtap(); if (gra.stan !== 'kontrola') { ui.jazda(L); dzwiek.wlacz(true); }
 }
 /* „Przestrzegaj zasady” w ustawieniach: po wyłączeniu nikt nie ocenia jazdy. Egzamin, plac i crazy lekcja oceniają zawsze */

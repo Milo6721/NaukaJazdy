@@ -101,7 +101,7 @@ Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają
 
 ## Pogoda
 
-Słońce, deszcz, burzę, mgłę albo śnieg oraz dzień albo noc wybierasz na górze zakładki „Jazda”.
+Słońce, deszcz, burzę, mgłę albo śnieg oraz dzień, zachód słońca albo noc wybierasz na górze zakładki „Jazda”.
 
 - **Burza:** ulewa i wiatr, na jezdni stoją kałuże, w których odbija się ulica. Uderzają pioruny, a grzmot dochodzi tym później, im dalej uderzył piorun. Błysk jest zawsze jeden i łagodny. Jest śliżej niż w deszczu.
 - **Mgła:** widać na kilkadziesiąt metrów. Światła aut, sygnalizatory i latarnie widać wcześniej niż resztę. Kierowcy jadą wolniej.

@@ -5,7 +5,7 @@
 'use strict';
 let scena, kamera, render, slonce, niebo, otocz;
 const swiat = { znaki: [], poswiaty: [], lampy: [], miejsca: [], sygnaly: [], ladowanie: null };
-const pogoda = { rodzaj: 'slonce', noc: false, get mokro() { return this.rodzaj === 'deszcz' || this.rodzaj === 'burza'; }, get sucho() { return this.rodzaj === 'slonce' || this.rodzaj === 'mgla'; } };
+const pogoda = { rodzaj: 'slonce', noc: false, zachod: false, get mokro() { return this.rodzaj === 'deszcz' || this.rodzaj === 'burza'; }, get sucho() { return this.rodzaj === 'slonce' || this.rodzaj === 'mgla'; } };
 
 /* ---------- przeszkody do zderzeń ---------- */
 /* KZ: przeszkoda trafia też do sąsiednich kratek, jeśli auto może jej dotknąć, gdy jego środek jest jeszcze za granicą */
@@ -406,15 +406,16 @@ function budujPlac(G) {
 
 /* ---------- niebo, światło, pogoda ---------- */
 function budujNiebo() {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gora: { value: new THREE.Color() }, dol: { value: new THREE.Color() }, slo: { value: new THREE.Vector3() }, kSlo: { value: new THREE.Color() }, chm: { value: .5 }, kChm: { value: new THREE.Color() }, gw: { value: 0 }, luna: { value: 0 }, t: { value: 0 }, blask: { value: new THREE.Color(0, 0, 0) }, kieB: { value: new THREE.Vector3(1, 0, 0) } },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { gora: { value: new THREE.Color() }, dol: { value: new THREE.Color() }, slo: { value: new THREE.Vector3() }, kSlo: { value: new THREE.Color() }, chm: { value: .5 }, kChm: { value: new THREE.Color() }, gw: { value: 0 }, luna: { value: 0 }, t: { value: 0 }, zach: { value: 0 }, blask: { value: new THREE.Color(0, 0, 0) }, kieB: { value: new THREE.Vector3(1, 0, 0) } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w * .99999; }',
-    fragmentShader: `varying vec3 v; uniform vec3 gora, dol, slo, kSlo, kChm, blask, kieB; uniform float chm, gw, t, luna; float h3(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    fragmentShader: `varying vec3 v; uniform vec3 gora, dol, slo, kSlo, kChm, blask, kieB; uniform float chm, gw, t, luna, zach; float h3(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
       float fb(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+7.; a*=.5; } return s; }
       void main(){ vec3 d = normalize(v); float y = max(d.y, 0.); vec3 c = mix(dol, gora, pow(y, .55)); float s = max(dot(d, slo), 0.);
+        float zb = 0.; if (zach > 0.) { /* im bliżej słońca i horyzontu, tym cieplej; po drugiej stronie nieba róż przechodzi w granat */ float a = .5 + .5 * dot(normalize(d.xz + 1e-5), normalize(slo.xz)); zb = pow(a, 2.4); c = mix(c, mix(vec3(.47, .40, .45), vec3(1.15, .55, .19), zb), exp(-y * 6.5) * .8 * zach); c += vec3(1., .40, .10) * (pow(s, 7.) * .3 + pow(s, 60.) * .5) * zach; }
         c += kSlo * (pow(s, 900.) * 6. + pow(s, 40.) * .22 + pow(s, 6.) * .1);
-        float zak = 0.; if (d.y > .02) { vec2 p = d.xz / (d.y + .16) * 1.3 + t * .004; float f = smoothstep(1. - chm, 1.28 - chm, fb(p)); zak = f; float cien = fb(p + slo.xz * .16); c = mix(c, kChm * (1.12 - .42 * cien), f * smoothstep(.02, .2, d.y) * .92); }
+        float zak = 0.; if (d.y > .02) { vec2 p = d.xz / (d.y + .16) * 1.3 + t * .004; float f = smoothstep(1. - chm, 1.28 - chm, fb(p)); zak = f; float cien = fb(p + slo.xz * .16); c = mix(c, kChm * (1.12 - .42 * cien) * mix(vec3(1.), mix(vec3(.62, .58, .78), vec3(1.25, .86, .62), zb), zach), f * smoothstep(.02, .2, d.y) * .92); }
         if (gw > .5) { /* gwiazdy: różna jasność i barwa, delikatnie migoczą; księżyc z ciemniejszymi plamami */
           vec2 p = d.xz / (d.y + .45) * 74., k = floor(p); float r1 = h3(k), r2 = h3(k + 17.3), r3 = h3(k + 51.7); if (r1 > .9) { vec2 q = fract(p) - .25 - .5 * vec2(r2, r3); float j = pow(h3(k + 91.1), 5.); c += mix(vec3(1., .86, .7), vec3(.78, .88, 1.2), r2) * (.1 + 1.5 * j) * (1. - smoothstep(.03, .1 + .09 * j, length(q))) * (.8 + .2 * sin(t * (2. + 4. * r3) + r2 * 40.)) * smoothstep(.03, .3, d.y) * (1. - zak); }
           float o = acos(clamp(dot(d, slo), -1., 1.)); vec3 e1 = normalize(cross(slo, vec3(0., 1., 0.))), e2 = cross(e1, slo); vec2 m = vec2(dot(d, e1), dot(d, e2)) * 90.; c = mix(c, vec3(1., .97, .88) * (.62 + .55 * fb(m * 1.6 + 7.)), (1. - smoothstep(.0128, .0138, o)) * (1. - .85 * zak)); c += vec3(.2, .23, .3) * exp(-o * 26.) * .5; }
@@ -433,15 +434,24 @@ const PORY = {
   mgla: { gora: 0xc3cacf, dol: 0xc3cacf, chm: 0, kChm: 0xc3cacf, mgla: [1, 90], sl: 0xf1f0ea, moc: .55, amb: 1.12, zie: 0x8f918a, nie: 0xd3d9dd },
   noc: { gora: 0x070c1b, dol: 0x232a3d, chm: .4, kChm: 0x2a2f42, mgla: [70, 420], sl: 0xb4c2de, moc: .26, amb: .8, zie: 0x2b2d36, nie: 0x4b566e }
 };
+/* zachód słońca: niskie słońce na zachodzie, ciepły blask nad horyzontem i chłodne cienie; przy złej pogodzie zostaje z tego tylko barwa */
+const KIE_ZACHOD = [-.93, .25, -.3], ZACHOD = {
+  slonce: { gora: 0x2c5c9c, dol: 0xd4ab92, chm: .5, kChm: 0xf0bb9c, mgla: [170, 740], sl: 0xffa658, moc: 3.3, amb: .84, zie: 0x94795f, nie: 0xb6bfd2, kie: KIE_ZACHOD },
+  deszcz: { gora: 0x596274, dol: 0xa79b9b, kChm: 0x877f89, sl: 0xffcba0, moc: .6, amb: .84, zie: 0x6b6258, nie: 0xb5b3c4, kie: KIE_ZACHOD },
+  snieg: { gora: 0x6f80a8, dol: 0xe0bdb0, chm: .7, kChm: 0xd8b6b6, sl: 0xffb07a, moc: 1.7, amb: .84, zie: 0xb0a6ae, nie: 0xbcc2de, kie: KIE_ZACHOD },
+  burza: { gora: 0x2e3544, dol: 0x776c74, kChm: 0x574f5d, sl: 0xd9b8a6, moc: .36, amb: .84, zie: 0x58524d, nie: 0x918fa6, kie: KIE_ZACHOD },
+  mgla: { gora: 0xc8b2a8, dol: 0xc8b2a8, kChm: 0xc8b2a8, sl: 0xffc69a, moc: .6, amb: .98, zie: 0x8c7f78, nie: 0xcbbfcb, kie: KIE_ZACHOD }
+};
 let pmrem = null, mapaOtoczenia = null;
-function ustawPogode(rodzaj, noc, wlasne) {
-  pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; if (rodzaj === 'burza') { p.mgla = [30, 220]; p.kChm = 0x141b2b; } if (rodzaj === 'mgla') { p.mgla = [1, 76]; p.chm = 0; p.gora = 0x1b212b; p.dol = 0x232a35; } } const mok = pogoda.mokro;
-  const u = niebo.material.uniforms; u.gora.value.copy(kolLin(p.gora)); u.dol.value.copy(kolLin(p.dol)); u.kChm.value.copy(kolLin(p.kChm)); u.chm.value = p.chm; u.gw.value = noc && rodzaj === 'slonce' ? 1 : 0; u.luna.value = !noc || rodzaj === 'mgla' ? 0 : gra.mod === ekspres ? .35 : 1; u.kSlo.value.copy(kolLin(p.sl)).multiplyScalar(rodzaj === 'slonce' && !noc ? 1 : noc ? .12 : .08);
+/* zachod: bez tego decyduje ustawienie gracza; tory mają własne niebo */
+function ustawPogode(rodzaj, noc, wlasne, zachod) {
+  const za = pogoda.zachod = !noc && !wlasne && !!(zachod === undefined ? zapis.ust.zachod : zachod); pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], za && ZACHOD[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; if (rodzaj === 'burza') { p.mgla = [30, 220]; p.kChm = 0x141b2b; } if (rodzaj === 'mgla') { p.mgla = [1, 76]; p.chm = 0; p.gora = 0x1b212b; p.dol = 0x232a35; } } const mok = pogoda.mokro;
+  const u = niebo.material.uniforms; u.gora.value.copy(kolLin(p.gora)); u.dol.value.copy(kolLin(p.dol)); u.kChm.value.copy(kolLin(p.kChm)); u.chm.value = p.chm; u.gw.value = noc && rodzaj === 'slonce' ? 1 : 0; u.luna.value = !noc || rodzaj === 'mgla' ? 0 : gra.mod === ekspres ? .35 : 1; u.zach.value = za ? { slonce: 1, snieg: .55, deszcz: .3, burza: .2, mgla: 0 }[rodzaj] : 0; u.kSlo.value.copy(kolLin(p.sl)).multiplyScalar(rodzaj === 'slonce' && !noc ? 1 : noc ? .12 : .08);
   const kie = swiat.kieSlonca = new THREE.Vector3(...(p.kie || [noc ? -.4 : .55, .72, noc ? .5 : .42])).normalize(); u.slo.value.copy(kie);
   scena.fog.color.copy(kolLin(p.dol)); scena.fog.near = p.mgla[0]; scena.fog.far = p.mgla[1]; slonce.color.copy(kolLin(p.sl)); slonce.intensity = p.moc; otocz.color.copy(kolLin(p.nie)); otocz.groundColor.copy(kolLin(p.zie)); otocz.intensity = p.amb;
   POGODA.uSnieg.value = rodzaj === 'snieg' ? 1 : 0; POGODA.uMokro.value = mok ? 1 : 0; MAT.droga.roughness = mok ? .32 : .92; MAT.droga.envMapIntensity = mok ? .55 : .22; mapaSniegu.image.data.fill(150); mapaSniegu.needsUpdate = true;
-  MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); EKS.uOdb.value = noc ? 1 : 0; if (EKS.odbP) EKS.odbP.visible = !!noc; MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
-  render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? .82 : .9;
+  MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : za ? .1 : 0; }); EKS.uOdb.value = noc ? 1 : 0; if (EKS.odbP) EKS.odbP.visible = !!noc; MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
+  render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? (za ? .88 : .82) : .9; /* przy niskim słońcu światło ślizga się po ziemi, więc cień trzeba mocniej odsunąć od powierzchni */ slonce.shadow.bias = za ? -.0006 : -.00015; slonce.shadow.normalBias = za ? .14 : .05;
   if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; } otoczka.stare = true;
   aura.ustaw(p); ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
 }
