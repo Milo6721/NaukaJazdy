@@ -44,6 +44,7 @@ Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, świat�
 - `js/lodz-domki.js`, `js/lodz-sklepy.js`, `js/lodz-adresy.js`: domy jednorodzinne, markety i stacje, numery domów i szukanie adresu (spis w `js/lodz/adresy.js`),
 - `js/lodz-jazda.js`, `js/lodz-ruch.js`: jazda, auta, tramwaje, piesi i ocena,
 - `js/lodz-meble.js`: mała architektura przy ulicach (wiaty, słupy ogłoszeniowe, kosze, stojaki z rowerami, hydranty, parkomaty, szafki, pojemniki na szkło, kiosk, fontanny),
+- `js/przystanki.js`: przystanki, które żyją: ludzie czekają pod wiatą, autobus podjeżdża do krawężnika, otwiera drzwi, ktoś wysiada, reszta wsiada i autobus odjeżdża,
 - `js/lodz-parking.js`, `js/lodz-trawa.js`: zaparkowane auta; źdźbła trawy, kwiaty na łąkach i leśne runo wokół auta,
 - `js/uprawy.js`: zboże, buraki i ścierniska z balami słomy, także w zwykłym mieście; auto kładzie rośliny i zostawia ślad,
 - `js/ekspres-zielen.js`: zieleń przy drodze ekspresowej: trawa na poboczach, pola za siatką, runo w lasach i żwir przy asfalcie,

@@ -95,7 +95,7 @@ function LSdrobiazgi(C) {
   c = new Czytnik(d.L); while (c.jest) { let [x, z] = c.p(1, X, Z)[0]; const k = Lkat(c), t = c.n(); if (LRpusto(x, z, 'lampa')) continue; if (LSnaRampie(x, z, .1, -3.4, 3.4)) { const q = LSobok(C, x, z); if (!q) continue; [x, z] = q; } (C.lampyM = C.lampyM || []).push(x, z); LSlampa(C, x, z, k, t); }
   c = new Czytnik(d.M); while (c.jest) { const t = c.n(), [x, z] = c.p(1, X, Z)[0], k = Lkat(c), R = new Rama(x, LCH, z, k - Math.PI / 2); if (LRpusto(x, z, 'mebel') || LSnaRampie(x, z, .1, -3.4, 3.4)) continue;
     if (t === 0) LMrys.lawka(C, R);
-    else if (t === 1) LMrys.kosz(C, R); else if (t === 2 || t === 12) { LMrys.slupek(C, R); if (t === 12 && !C.zaj(x, z, 1.2)) LMrys.wiata(C, R, Math.floor(LPlos(Math.round(x), Math.round(z), 24) * 1e4)); }
+    else if (t === 1) LMrys.kosz(C, R); else if (t === 2 || t === 12) LSprzystanek(C, x, z, R.k, t === 12);
     else if (t === 3) LMrys.dzwony(C, R); else if (t === 4) LMrys.hydrant(C, R); else if (t === 5) LMrys.skrzynka(C, R); else if (t === 6) LMrys.fontanna(C, R); else if (t === 8) LMrys.automat(C, R);
     else if (t === 7) { R.pudlo('mur', 0xb9b4a9, 0, 0, 0, 1.6, 1.3, 1.6, {}); posag(R, 0, 1.3, 0, 2.5, 0x5a6a5c); LSprzeszkoda(C, { x, z, r: .95, h: 3.8, tw: 1, kol: 0xb9b4a9 }); }
     else if (t === 9 || t === 10) linie.maszt(C, x, z, t, k);

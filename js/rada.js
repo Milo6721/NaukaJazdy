@@ -39,6 +39,7 @@ const rada = {
       const Z = ZWEZENIE; if (P.o === Z.o) { const d = (P.zw > 0 ? Z.od : Z.o.L - Z.do) - P.s - 4; if (this.blisko(d, 45)) return P.zw === Z.zw ? R('uwaga', zPrz ? 'Zwężenie po Twojej stronie. Przepuść auto z przeciwka.' : 'Zwężenie. Z przeciwka pusto, więc omiń je powoli.', zPrz) : R('uwaga', 'Zwężenie. Masz pierwszeństwo, ale zwolnij.'); }
       if (q0 && q0.rodzaj === 'rower' && od < 28) return R('uwaga', zPrz ? 'Rowerzysta przed Tobą, a z przeciwka jedzie auto. Zostań za nim.' : 'Rowerzysta przed Tobą. Omiń go z odstępem co najmniej metra.');
       if (q0 && V > 6 && od < V * .75) return R('uwaga', 'Za blisko auta przed Tobą. Zwiększ odstęp.', 1);
+      if (q0 && q0.prz && od < 32) return R('uwaga', q0.prz.rusza || q0.prz.zam ? 'Autobus rusza z przystanku. Zwolnij i pozwól mu odjechać.' : 'Autobus stoi na przystanku. Ktoś może wyjść zza niego na jezdnię, więc poczekaj albo omiń go bardzo powoli.', od < 14);
       if (q0 && q0.v < .3 && (q0.awar || q0.vm === 0 || q0.wrak) && od < 26 && P.d > od + 12) return R('uwaga', zPrz ? 'Auto stoi na Twoim pasie, a z przeciwka ktoś jedzie. Poczekaj.' : 'Auto stoi na Twoim pasie. Omiń je powoli lewą stroną.');
       if (!u.jedno && P.bok < -.55 && V > 1 && P.d > 6 && !wyprzedza(g, V) && !(q0 && od < 12)) return R('uwaga', 'Jesteś na lewym pasie. Wróć na prawy.', 1);
     }

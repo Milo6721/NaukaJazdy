@@ -90,7 +90,7 @@ function ozdobKamienice(R, w, d, o) {
   for (let p = 0; p < o.pi; p++) for (let i = 0; i < m; i++) R.pudlo('mur', jas, -w / 2 + (i + .5) * cw, o.hP + p * o.hp + .165 * o.hp - .02, f - .1, cw * .54, .07, .22, {});
   /* rynna, markizy i szyldy */
   R.pudlo('metal', 0x7f8a86, w / 2 - .06, .1, f - .1, .1, o.H - .3, .1, { bezGory: true });
-  for (let i = 0; i < o.n; i++) { const q = (o.sk + i * 5) % 16, x = -w / 2 + (i + .5) * w / o.n, k = parseInt(SKLEPY[q][1].slice(1), 16), l = lsE(); if (l < .42) for (const s of [-1, 1]) markiza(R, x + s * w / o.n * .22, 2.85, f, w / o.n * .38, k); if (l > .55) { const X = x + w / o.n * .47; R.pudlo('metal', 0x222426, X, 3.35, f - .42, .04, .05, .85, {}); R.pudlo('mur', k, X, 2.62, f - .48, .09, .68, .62, {}); R.pudlo('mur', parseInt(SKLEPY[q][2].slice(1), 16), X, 2.86, f - .48, .11, .2, .42, {}); } }
+  for (let i = 0; i < o.n; i++) { const q = (o.sk + i * 5) % 16, x = -w / 2 + (i + .5) * w / o.n, k = parseInt(SKLEPY[q][1].slice(1), 16), l = lsE(); if (l < .42 && !przystanki.markiza(R.p(x, 0, f), w / o.n)) for (const s of [-1, 1]) markiza(R, x + s * w / o.n * .22, 2.85, f, w / o.n * .38, k); if (l > .55) { const X = x + w / o.n * .47; R.pudlo('metal', 0x222426, X, 3.35, f - .42, .04, .05, .85, {}); R.pudlo('mur', k, X, 2.62, f - .48, .09, .68, .62, {}); R.pudlo('mur', parseInt(SKLEPY[q][2].slice(1), 16), X, 2.86, f - .48, .11, .2, .42, {}); } }
   /* boczne ściany */ if (o.mat !== 'cegla') for (const b of [-1, 1]) ozdobSzczyt(partia('szczyt', R.x, R.z), (u, y) => R.p(b * (w / 2 + .015), y, -b * u), d, .1, o.H - .2, R.x * 17 + R.z * 31 + b * 5, o.hP + .2);
 }
 function ozdobBlok(R, w, d, o) {
