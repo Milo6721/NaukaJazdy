@@ -47,6 +47,7 @@ Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, świat�
 - `js/wysokosc.js`: wzniesienia (dane w `js/lodz/teren.js`),
 - `js/lodz-reczne.js`, `js/lodz-elewacje.js`: narzędzia do miejsc odtwarzanych ręcznie (płoty, bramy, żywopłoty, szyldy, ściany biur i szkół). Same miejsca: `js/lodz-janow.js` (Janów i ulica Główna), `js/lodz-janow-wies.js` (dróżka z betonowych płyt, pola i brzozowe lasy), `js/lodz-janow-ulica.js` (chodnik wzdłuż Głównej i domy na wschodzie), `js/lodz-janow-domy.js` (domy przy bramie, 6 i 7A, korty, rów, sad i przystanek), `js/lodz-osiedle*.js` (osiedle Janów 2A–2T za bramą), `js/lodz-nieszawska.js` (ul. Nieszawska), `js/lodz-bisul.js` (szkoła BISUL, Biblioteka UŁ i Narutowicza). Zdjęcia służyły tylko jako wzór, w grze nie ma żadnego fragmentu zdjęcia.
 - `narzedzia/lodz_satelita_pob.py`, `narzedzia/lodz_satelita.py`: prawdziwe kolory dachów ze zdjęć satelitarnych Sentinel-2, trzeba je uruchomić przed `lodz2.py`.
+- `narzedzia/lodz_linie.py`: trasy linii 110 i 220 kV z mapy do `js/lodz/linie.js`.
 - `narzedzia/lodz_barwy.py`: prawdziwe kolory pól, łąk i trawników z tych samych zdjęć (plik `js/lodz/barwy.js`).
 - `js/lodz-instytucje.js`: wygląd szkół, przedszkoli, uczelni, szpitali, biur, hoteli i urzędów; rodzaj budynku jest z mapy.
 - `narzedzia/lodz_teren.py`, `narzedzia/lodz_adresy.py`, `narzedzia/lodz_dod.py`, `narzedzia/lodz1.py`, `narzedzia/lodz2.py`: skrypty, które robią pliki z danych mapy (w tej kolejności).
