@@ -226,7 +226,7 @@ Włącznik jest w „Ustawieniach”. Nie ma pokoi ani startu: jest jedno wspól
 - **Wspólny ruch:** w mieście z lekcji i w Łodzi wszyscy widzą te same auta sterowane przez komputer. Kiedy ktoś w takie auto wjedzie, zgniecie je albo je wysadzi, wrak stoi u wszystkich w tym samym miejscu. Gdy ta osoba wyjdzie, jej wraki znikają, a całe auta jadą dalej. Każde auto liczy przeglądarka jednego gracza, reszta dostaje jego położenie prosto od niej (`js/wspolny.js`), więc baza nie ma z tym nic wspólnego. Jeżeli dwóch graczy nie połączy się bezpośrednio, każdy ma swój ruch. Na drodze ekspresowej i na znanych ulicach ruch też jest własny.
 - Stłuczka z innym graczem nie zabiera punktów.
 - **Moce innych aut:** gdy ktoś w aucie Johnny'ego włączy stop-czas, każdy gracz do 600 m od niego też staje na 5 sekund. Obraz szarzeje, napis mówi, kto zatrzymał czas i ile to jeszcze potrwa, a potem auto rusza z tą samą prędkością. Nikt nie może trzymać innych dłużej niż 6 sekund z rzędu. Widać też tarczę, hologramy, giganta i całą salwę auta MGS oraz disco, ogień z turbo, olej i spadochron Johnny'ego. Od cudzej tarczy auto się odbija, a na cudzym oleju wpada w poślizg. Zieloną falę widzą gracze połączeni bezpośrednio. Kod: `js/moce-razem.js`.
-- **Radiowóz:** widać jego światła, nitro, wsparcie i helikopter. Klawisz 2 zatrzymuje innego gracza na 4 sekundy, a pocisk (3) zabiera mu wszystkie moce na minutę. Kto nie ma mocy, temu na 5 sekund gaśnie silnik. Inni gracze widzą też kolczatkę, mandaty i megafon.
+- **Radiowóz:** widać jego światła, nitro, wsparcie i helikopter. Klawisz 2 zatrzymuje innego gracza na 4 sekundy, a pocisk (3) zabiera mu wszystkie moce na minutę. Kto nie ma mocy, temu na 5 sekund gaśnie silnik. Wsparcie (5) wysłane za innym graczem naprawdę uderza w jego auto, a po dziesiątym uderzeniu naprawa trwa 5 sekund. Inni gracze widzą też kolczatkę, mandaty i megafon.
 - Naraz mieści się 150 osób, a każdy widzi 24 najbliższe. Położenia lecą prosto między graczami (WebRTC), więc ich przeglądarki poznają swoje adresy IP. Gdy bezpośrednie łącze się nie uda, idą przez serwer.
 
 ## Crash mode
@@ -334,14 +334,14 @@ Najszybsze auto w grze: 490 km/h, a z nitro ponad 570 km/h. Jest tylko dla admin
 - Klawisz **3**: pocisk. Inny gracz traci na minutę wszystkie moce, Mr. Bean swoje sztuczki, a zwykłe auto gubi koła i po chwili dostaje nowe.
 - Klawisz **4**: kolczatka na drodze za Tobą. Kto na nią wjedzie, łapie kapcia.
 - Klawisz **5**: wsparcie, czyli dwa prawdziwe radiowozy z kierowcami. Wyjeżdżają z tyłu na sygnale, same szukają drogi, omijają auta i otwierają Ci drogę.
-  - Gdy w celowniku jest auto, radiowozy je gonią. Jeden zajeżdża mu drogę, drugi staje za nim, a policjant wysiada, podchodzi do kierowcy i wypisuje mandat.
+  - Gdy w celowniku jest auto, radiowozy je gonią i uderzają w nie na zmianę. Licznik nad autem pokazuje, ile było uderzeń. Po dziesiątym auto gubi koła i dymi, a radiowozy odjeżdżają. Kierowcy nic się nie dzieje, a przechodnie odsuwają się na bok.
   - Kiedy wsparcie już jest przy Tobie, ustaw nowe auto w celowniku i naciśnij 5 jeszcze raz.
 - Klawisz **6**: fotoradar. Pokazuje prędkość aut z przodu i daje mandat tym, które jadą za szybko.
 - Klawisz **7**: magnes. Auto z celownika przelatuje nad dachem i jedzie za Tobą. Drugie naciśnięcie je puszcza.
 - Klawisz **8**: megafon. Przechodnie podnoszą ręce.
 - Klawisz **9**: policyjny helikopter, który świeci reflektorem i sam zatrzymuje auta.
 
-Na drodze ekspresowej radiowóz może złapać uciekającą wyścigówkę: wystarczy dogonić ją i użyć klawisza 2 albo 3. Na telefonie moce są przyciskami. Kod: `js/radiowoz.js`, jazda wsparcia i policjanci: `js/wsparcie.js`, malowanie radiowozu: `js/policja.js`, ekran z kodem: `js/mgs-kod.js`, siatkę nadwozia robi `narzedzia/auta_sdf.py`.
+Na drodze ekspresowej radiowóz może złapać uciekającą wyścigówkę: wystarczy dogonić ją i użyć klawisza 2 albo 3. Na telefonie moce są przyciskami. Kod: `js/radiowoz.js`, jazda wsparcia: `js/wsparcie.js`, taranowanie: `js/taran.js`, malowanie radiowozu: `js/policja.js`, ekran z kodem: `js/mgs-kod.js`, siatkę nadwozia robi `narzedzia/auta_sdf.py`.
 
 ## Auto Johnny'ego Englisha
 

@@ -73,6 +73,7 @@ const razem = Object.assign(Object.create(online), {
   /* zderzenie z autem innego gracza: odbijamy się, ale bez punktów i bez policji, bo nie wiadomo, czyja to wina */
   zderzenia() {
     const g = gracz; for (const q of ruch.goscie) {
+      if (q.wol && q.GR.cel === g) continue; /* ten radiowóz właśnie mnie taranuje, patrz taran.js */
       if (Math.abs(q.x - g.x) > 12 || Math.abs(q.z - g.z) > 12 || ciezki(q) !== ciezki(g) || bean.y && bean.nad(q)) continue; const tar = moceR.tarcza(q), B0 = tar ? { ...q, dl: q.dl + 1.5, sz: q.sz + 1.5 } : q; let w = styk(g, B0), p = .6; /* czołg nie odbija się od auta, tylko je zgniata: patrz jazda-czolg.js */
       /* kto uderza, zatrzymuje się u siebie już przy styku, więc uderzony liczy zderzenie odrobinę wcześniej, inaczej by go nie poczuł */
       if (!w) { const dx = g.x - q.x, dz = g.z - q.z, jego = (Math.cos(q.kv) * dx + Math.sin(q.kv) * dz) * q.v, moja = -(Math.cos(g.kv) * dx + Math.sin(g.kv) * dz) * g.v; if (jego <= 0 || jego <= moja) continue; w = styk(g, { ...q, dl: q.dl + .5, sz: q.sz + .24 }); if (!w) continue; p = 0; } const l = Math.hypot(...w) || 1, nx = w[0] / l, nz = w[1] / l, A = brylaGracza(g), B = { x: q.x, z: q.z, vx: Math.cos(q.kv) * q.v, vz: Math.sin(q.kv) * q.v, om: 0, m: tar ? 9e3 : 1150, I: bezwl(tar ? 9e3 : 1150, q.dl) }, [px, pz] = punktStyku(g, q); /* z tarczą to ta druga osoba się odbija, nie my */ if (mgs.oslona() && !tar) { if (!(q.stukT > 0)) { q.stukT = .6; mgs.uderzT(-nx, -nz); razem.powiedz('Tarcza odbija: ' + q.rej + '.'); } continue; } g.x += w[0] * p; g.z += w[1] * p;

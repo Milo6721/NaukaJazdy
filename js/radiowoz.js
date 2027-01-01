@@ -5,7 +5,7 @@
    2: auto z celownika hamuje i staje przy krawędzi.
    3: pocisk, po którym inny gracz traci na minutę wszystkie moce,
       Mr. Bean traci swoje sztuczki, a zwykłe auto gubi koła.
-   4: kolczatka. 5: wsparcie, dwa radiowozy (wsparcie.js). 6: fotoradar.
+   4: kolczatka. 5: wsparcie, dwa radiowozy (wsparcie.js, taran.js). 6: fotoradar.
    7: magnes, który ciągnie auto za sobą. 8: megafon.
    9: policyjny helikopter, który sam zatrzymuje auta.
    Auto jest wpisem w kolekcji (kolekcja.js), a nadwozie robi
@@ -229,11 +229,12 @@ const radiowoz = {
   wszyscy() { return razem.stan === 'jest' ? razem.goscie.filter(q => moceR.jest(q) && razem.polaczony(q.id)) : []; },
   wyslij(q, co, d) { if (razem.stan !== 'jest' || !razem.polaczony(q.id)) return false; try { razem.lacza[q.id].kanal.send(JSON.stringify(['r', razem.gdzie(), co, ...(d || [])])); return true; } catch (e) { return false; /* łącze właśnie się zamyka */ } },
   odbierz(id, w) {
-    const q = razem.goscie.find(e => e.id === id), [, tu, co, ...d] = w; if (!q || w.length > 12 || tu !== razem.gdzie() || typeof co !== 'string' || !d.every(Number.isFinite) || gra.stan !== 'jazda' || !moceR.jest(q) || !this.toRadiowoz(q)) return; const R = q.patR || (q.patR = {}), ile = { stop: 1, pocisk: 2, kolce: 4, foto: 3, mega: 4 }[co]; if (!ile || R[co] > gra.czas) return; R[co] = gra.czas + ile; const g = gracz, blisko = (x, z, m) => Math.hypot(x - g.x, z - g.z) < m;
+    const q = razem.goscie.find(e => e.id === id), [, tu, co, ...d] = w; if (!q || w.length > 12 || tu !== razem.gdzie() || typeof co !== 'string' || !d.every(Number.isFinite) || gra.stan !== 'jazda' || !moceR.jest(q) || !this.toRadiowoz(q)) return; const R = q.patR || (q.patR = {}), ile = { stop: 1, pocisk: 2, kolce: 4, foto: 3, mega: 4, taran: 3 }[co]; if (!ile || R[co] > gra.czas) return; R[co] = gra.czas + ile; const g = gracz, blisko = (x, z, m) => Math.hypot(x - g.x, z - g.z) < m;
     if (co === 'stop') { if (g.pieszo || g.heli || naPlacu()) return; this.mStop = gra.czas + 4.5; ui.komunikat(['Policja! ' + q.rej + ' zatrzymuje Cię', 'Pojedziesz dalej za chwilę.'], 'stop', 4300); dzwiek.megafon(); dzwiek.powiedz('Policja! Proszę się zatrzymać.'); }
     else if (co === 'pocisk') { const [x, y, z, nr, X, Y, Z] = d; if (d.length !== 7 || !blisko(x, z, 600) || Math.hypot(X - x, Z - z) > 260 || Math.abs(y) > 200 || Math.abs(Y) > 200) return; const ja = nr && nr === nrGracza(razem.id), o = ja ? g : nr ? razem.goscie.find(e => nrGracza(e.id) === nr) : null; if (ja && (g.pieszo || naPlacu())) return; this.kula({ x, y, z, v: 58 + Math.abs(q.v || 0), q: o || null, X, Y, Z, od: q.rej }); dzwiek.elektro(kl(1 - q.d / 160, 0, 1)); }
     else if (co === 'kolce') { const [x, y, z, k] = d; if (d.length === 4 && blisko(x, z, 600) && Math.abs(y) < 200) this.pas(x, y, z, k, q.rej); }
     else if (co === 'foto') { if (d.length !== 2 || g.pieszo) return; dzwiek.migawka(); ui.komunikat(['Fotoradar! ' + Math.round(kl(d[0], 0, 999)) + ' km/h', q.rej + ' wysyła Ci mandat. Limit to ' + Math.round(kl(d[1], 0, 200)) + '.'], 'stop', 4200); this.mandatyMoje = (this.mandatyMoje || 0) + 1; }
+    else if (co === 'taran') { if (d.length === 1) taran.odbierz(q, d[0]); }
     else if (co === 'mega') { dzwiek.megafon(); dzwiek.powiedz('Tu policja! Ręce do góry!'); this.rece(q, 5.5); ui.komunikat(q.rej + ': „Tu policja! Ręce do góry!”', '', 3000); }
   },
   /* światła, nitro, wsparcie i helikopter przy radiowozie innego gracza */
