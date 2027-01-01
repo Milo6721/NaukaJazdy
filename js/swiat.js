@@ -89,17 +89,29 @@ function glebokoscZatoki(o, sg, s) { for (const q of ZATOKI) if (q.o === o && q.
 /* kawałek łamanej, który pamięta sąsiednie punkty — dzięki temu styki kawałków nie mają szczelin */
 function wycinek(p, a, b) { const c = p.slice(a, b); c.przed = p[a - 1]; c.po = p[b]; return c; }
 function brzeg(p, zn, chodnik, szer) {
+  if (!chodnik) return pobocze(p, zn);
   /* zn: 1 = poza jezdnią jest po prawej stronie łamanej */
   let a = null, dl = 0;
   for (let i = 0; i < p.length; i++) {
     const q = i + 1 < p.length ? p[i + 1] : p.po || p[i], r = i ? p[i - 1] : p.przed || p[0]; let nx = -(q[1] - r[1]), nz = q[0] - r[0]; const l = Math.hypot(nx, nz) || 1; nx *= zn / l; nz *= zn / l;
     if (i) dl += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    const P = (o, y) => [p[i][0] + nx * o, y, p[i][1] + nz * o];
-    const b = chodnik ? [P(0, -.02), P(0, .13), P(.2, .14), P(szer, .14), P(szer + .05, -.5)] : [P(-.05, 0), P(1.1, -.05), P(1.9, -.35)]; b.dl = dl;
+    const P = (o, y) => { const x = p[i][0] + nx * o, z = p[i][1] + nz * o; return [x, y > 0 ? lerp(.011, y, wysChodnika(x, z)) : y, z]; };
+    const b = [P(0, -.02), P(0, .13), P(.2, .14), P(szer, .14), P(szer + .05, -.5)]; b.dl = dl;
     if (a) for (let n = 0; n < b.length - 1; n++) {
-      const M = partia(chodnik ? (n === 2 ? 'kostka' : 'mur') : 'teren', p[i][0], p[i][1]), kol = chodnik ? [0xa9a7a1, 0xbdbbb4, 0xd6d2ca, 0x8f8d88][n] : [0x9b917c, 0x857d62][n], u = [a.dl / 1.6, n, b.dl / 1.6, n, b.dl / 1.6, n + szer / 1.6, a.dl / 1.6, n + szer / 1.6], no = n === 0 && chodnik ? [-nx, 0, -nz] : n === 3 ? [nx, 0, nz] : [0, 1, 0];
+      const M = partia(n === 2 ? 'kostka' : 'mur', p[i][0], p[i][1]), kol = [0xa9a7a1, 0xbdbbb4, 0xd6d2ca, 0x8f8d88][n], u = [a.dl / 1.6, n, b.dl / 1.6, n, b.dl / 1.6, n + szer / 1.6, a.dl / 1.6, n + szer / 1.6], no = n === 0 ? [-nx, 0, -nz] : n === 3 ? [nx, 0, nz] : [0, 1, 0];
       if (zn > 0) M.czworokat(b[n], a[n], a[n + 1], b[n + 1], kol, u, no); else M.czworokat(a[n], b[n], b[n + 1], a[n + 1], kol, u, no);
     }
+    a = b;
+  }
+}
+/* droga bez krawężnika: żwir i piach, które nachodzą na brzeg asfaltu, a z drugiej strony nierówno wchodzą w trawę (wzór rysuje materiał „pobocze”) */
+function pobocze(p, zn) {
+  let a = null, dl = 0;
+  for (let i = 0; i < p.length; i++) {
+    const q = i + 1 < p.length ? p[i + 1] : p.po || p[i], r = i ? p[i - 1] : p.przed || p[0]; let nx = -(q[1] - r[1]), nz = q[0] - r[0]; const l = Math.hypot(nx, nz) || 1; nx *= zn / l; nz *= zn / l;
+    if (i) dl += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    const b = [[-.4, .008], [.04, .006], [1.1, -.05], [1.9, -.16]].map(([o, y]) => [p[i][0] + nx * o, y, p[i][1] + nz * o, o]); b.dl = dl;
+    if (a) for (let n = 0; n < 3; n++) { const M = partia('pobocze', p[i][0], p[i][1]), u = [b.dl / 1.6, b[n][3] / 1.6, a.dl / 1.6, a[n][3] / 1.6, a.dl / 1.6, a[n + 1][3] / 1.6, b.dl / 1.6, b[n + 1][3] / 1.6]; if (zn > 0) M.czworokat(b[n], a[n], a[n + 1], b[n + 1], 0xffffff, u, [0, 1, 0]); else M.czworokat(a[n], b[n], b[n + 1], a[n + 1], 0xffffff, [u[2], u[3], u[0], u[1], u[6], u[7], u[4], u[5]], [0, 1, 0]); }
     a = b;
   }
 }
@@ -107,7 +119,7 @@ function budujJezdnie() {
   for (const o of odcinki) {
     const A = ramieOd(wezly[o.a], o).T, B = o.L - ramieOd(wezly[o.b], o).T, n = Math.ceil((B - A) / 2.5), os = [], bl = [], bp = [], S = [];
     for (let i = 0; i <= n; i++) { const s = lerp(A, B, i / n), q = o.os.at(s); S.push(s); os.push([q.x, q.z]); }
-    for (let i = 0; i < n; i += 24) { const cz = wycinek(os, i, i + 25), m = cz[cz.length >> 1]; wstega(partia('droga', m[0], m[1]), cz, () => [-o.u.pol, o.u.pol], 0, 0xffffff, o.u.pas); }
+    for (let i = 0; i < n; i += 24) { const cz = wycinek(os, i, i + 25), m = cz[cz.length >> 1]; wstega(partia('droga', m[0], m[1]), cz, () => [-o.u.pol, o.u.pol], 0, 0xffffff, o.u.pas + (o.u.chodnik ? 0 : 200)); }
     for (const [sg, t] of [[1, bp], [-1, bl]]) S.forEach(s => { const g = glebokoscZatoki(o, sg, s), q = punktDrogi(o, 1, s, sg * (o.u.pol + g)); t.push([q.x, q.z]); });
     ZATOKI.forEach(q => { if (q.o !== o) return; for (let s = q.od; s < q.do; s += 1) { const f = (t, b) => { const e = punktDrogi(o, q.zw, t, o.u.pol + b); return [e.x, .001, e.z]; }, g = t => glebokoscZatoki(o, q.zw, q.zw > 0 ? t : o.L - t); const P = partia('droga', f(s, 0)[0], f(s, 0)[2]), a = f(s, -.05), b = f(s, g(s)), c = f(s + 1, g(s + 1)), d = f(s + 1, -.05), u = e => [e[0] / 8, e[2] / 8]; P.czworokat(a, b, c, d, 0xe8e2da, [...u(a), ...u(b), ...u(c), ...u(d)], [0, 1, 0]); P.b = P.b || []; P.b.push(0, -1, 0, -1, 0, -1, 0, -1); } });
     brzeg(bp, 1, !!o.u.chodnik, CHOD); brzeg(bl, -1, !!o.u.chodnik, CHOD);
@@ -162,8 +174,11 @@ function tarcza(id, param, x, y, z, k, s) {
   partia('znakTyl', x, z).czworokat(P(h, -h, .045), P(-h, -h, .045), P(-h, h, .045), P(h, h, .045), 0xffffff, [u + e, v, u, v, u, v + e, u + e, v + e]);
 }
 /* lista znaków na jednym słupku: [id, param, skala?] od góry */
+const latarnie = [];
 function postawZnaki(lista, o, zw, s, dod) {
-  const q = punktDrogi(o, zw, s, o.u.pol + (o.u.chodnik ? .75 : 1.5) + (dod || 0)); let y = 2.35 + (lista.length - 1) * .9;
+  const gdzie = d => punktDrogi(o, zw, s, o.u.pol + (o.u.chodnik ? .75 : 1.5) + (dod || 0) + d); let q = gdzie(0), y = 2.35 + (lista.length - 1) * .9;
+  /* gdy tuż przed znakiem stoi latarnia, znak odsuwa się w bok, żeby kierowca go widział */
+  const c = Math.cos(q.k), n = Math.sin(q.k); if (latarnie.some(t => { const a = (q.x - t.x) * c + (q.z - t.z) * n; return a > .2 && a < 11 && Math.abs(-(q.x - t.x) * n + (q.z - t.z) * c) < .5; })) q = gdzie(.65);
   const zn = zapamietajZnak(q.x, q.z, () => { new Rama(q.x, 0, q.z, 0).walec('metal', 0x9ea3a7, 0, -.4, 0, .035, .035, y + .9, 6);
   for (const [id, param, sk] of lista) { const S = (sk || 1) * (o.u.las ? 1.05 : .9); tarcza(id, param, q.x, y + (NIE_KWADRAT[id] < .6 ? .2 : 0), q.z, q.k, S); if (id !== 'T6a' && id !== 'T1') swiat.znaki.push({ id, param, x: q.x, z: q.z, k: q.k }); y -= .92; } });
   zn.q = { x: q.x, z: q.z, r: .06, znak: zn }; dodajPrzeszkode(zn.q);
@@ -177,7 +192,7 @@ function rozstawZnaki() {
       if (r.regula === 'stop') l.push(['B20']); else if (r.regula === 'ustap') l.push(['A7']); else if (r.regula === 'rondo') l.push(['C12'], ['A7']); else if (r.regula === 'glowna' && w.rodzaj === 'z') { l.push(['D1']); if (w.id === 'N') l.push(['T6a', w.ramiona.indexOf(r)]); }
       const zz = w.zakazy.filter(q => q.skad === drugi(o, w.id)); zz.forEach(q => l.push([q.znak]));
       if (l.length) postawZnaki(l, o, zw, S);
-      if (r.zebra) postawZnaki([['D6']], o, zw, L - r.T - 5.3);
+      if (r.zebra) postawZnaki([['D6']], o, zw, L - r.T - 5.3, l.length && u.chodnik ? 1.5 : 0); /* bliżej domów, żeby nie chował się za znakiem przed skrzyżowaniem */
       if (r.regula === 'rowne' && L > 110) postawZnaki([['A5']], o, zw, dl - 42);
       if (r.regula === 'rondo') postawZnaki([['A8']], o, zw, dl - 44);
       if (r.regula === 'swiatla') postawZnaki([['A29']], o, zw, dl - 46);
@@ -200,10 +215,10 @@ function rozstawZnaki() {
   }
   /* ostrzeżenia na leśnych serpentynach, przejazdy, roboty, mosty */
   for (const o of odcinki) if (o.klucz === 'lesna') for (const zw of [1, -1]) {
-    let ost = -99; for (let s = 45; s < o.L - 60; s += 5) { const a = punktDrogi(o, zw, s + 26, 0).k, b = punktDrogi(o, zw, s + 58, 0).k, d = kat(b - a); if (Math.abs(d) > .62 && s - ost > 75 && !PRZEJAZDY.some(q => q.o === o && Math.abs((zw > 0 ? q.s : o.L - q.s) - s) < 45)) { postawZnaki([[d > 0 ? 'A1' : 'A2']], o, zw, s); ost = s; } }
-    postawZnaki([['A18b']], o, zw, o.L * .42);
+    const wolne = s => { const q = punktDrogi(o, zw, s, o.u.pol + 1.5); return !swiat.znaki.some(t => Math.abs(kat(t.k - q.k)) < 1 && Math.hypot(t.x - q.x, t.z - q.z) < 28); }; let ost = -99; for (let s = 45; s < o.L - 60; s += 5) { const a = punktDrogi(o, zw, s + 26, 0).k, b = punktDrogi(o, zw, s + 58, 0).k, d = kat(b - a); if (Math.abs(d) > .62 && s - ost > 75 && !PRZEJAZDY.some(q => q.o === o && Math.abs((zw > 0 ? q.s : o.L - q.s) - s) < 45)) { postawZnaki([[d > 0 ? 'A1' : 'A2']], o, zw, s); ost = s; } }
+    let sl = o.L * .42; for (let i = 0; i < 30 && !wolne(sl); i++) sl += 6; postawZnaki([['A18b']], o, zw, sl);
   }
-  for (const q of PRZEJAZDY) for (const zw of [1, -1]) { const s = zw > 0 ? q.s : q.o.L - q.s; postawZnaki([[q.zapory ? 'A9' : 'A10']], q.o, zw, Math.max(24, s - 62)); postawZnaki(q.zapory ? [['G3', 0, 1.25]] : [['G3', 0, 1.25], ['B20']], q.o, zw, s - 6.5); }
+  for (const q of PRZEJAZDY) for (const zw of [1, -1]) { const s = zw > 0 ? q.s : q.o.L - q.s; let sz = Math.max(24, s - 62); for (let i = 0; i < 8 && swiat.znaki.some(t => { const e = punktDrogi(q.o, zw, sz, q.o.u.pol + .75); return Math.hypot(t.x - e.x, t.z - e.z) < 9; }); i++) sz += 3; postawZnaki([[q.zapory ? 'A9' : 'A10']], q.o, zw, sz); postawZnaki(q.zapory ? [['G3', 0, 1.25]] : [['G3', 0, 1.25], ['B20']], q.o, zw, s - 6.5); }
   const Z = { ...ZWEZENIE, od: ZWEZENIE.o.L - ZWEZENIE.do, do: ZWEZENIE.o.L - ZWEZENIE.od }; for (const zw of [1, -1]) { const s = zw === Z.zw ? Z.od : Z.o.L - Z.do; postawZnaki([['A14']], Z.o, zw, s - 52); postawZnaki([['A12b']], Z.o, zw, s - 34); postawZnaki([[zw === Z.zw ? 'B31' : 'D5']], Z.o, zw, s - 17); }
   ZATOKI.forEach(q => postawZnaki([['D18']], q.o, q.zw, q.od - 1.5));
   const sz = odcinekMiedzy('J', 'G'); postawZnaki([['A17']], sz.o, sz.zw, 34); postawZnaki([['A17']], sz.o, -sz.zw, 30);
@@ -276,11 +291,24 @@ function aktualizujSwiatla(dt) {
 }
 
 /* ---------- tory, mosty, tramwaj, roboty ---------- */
+/* wysokość główki szyny: na przejeździe równo z jezdnią, dalej na nasypie z tłucznia */
+const torG = s => gladko(7.5, 17, Math.min(...PRZEJAZDY.map(q => Math.abs(q.sl - s)))), torY = s => lerp(.022, .3, torG(s));
+/* przy torach chodnik schodzi do poziomu szyn: 1 = zwykła wysokość, 0 = przy samych torach */
+const wysChodnika = (x, z) => (PRZEJAZDY.some(q => Math.abs(q.x - x) < 16 && Math.abs(q.z - z) < 16) ? gladko(3.8, 7, odlegloscOd(KOLEJ, x, z)) : 1);
 function budujKolej(G) {
-  const y = s => .16 * gladko(3.5, 13, Math.min(...PRZEJAZDY.map(q => Math.abs(q.sl - s)))), p = KOLEJ.p;
-  for (let i = 0; i < p.length - 1; i += 20) { const c = wycinek(p, i, i + 21), a = KOLEJ.d[i]; const Y = j => y(a + j * 3); wstega(partia('teren', c[0][0], c[0][1]), c, () => [-2, 2], j => Y(j) - .03, 0x8d8578);
-    for (const b of [-.72, .72]) wstega(partia('metal', c[0][0], c[0][1]), c, () => [b - .045, b + .045], j => Y(j) * 1.7 + .022, 0x8a7f78); for (const zn of [-1, 1]) wstega(partia('teren', c[0][0], c[0][1]), c, () => (zn < 0 ? [-3.4, -2] : [2, 3.4]), j => Y(j) * .35 - .06, 0x7d7667); }
-  for (let s = 2; s < KOLEJ.L; s += 1.3) { const h = y(s); if (h < .1) continue; const q = KOLEJ.at(s); new Rama(q.x, h - .02, q.z, q.k).pudlo('mur', 0x6d5c4b, 0, 0, 0, .28, .09, 2.5, {}); }
+  const p = KOLEJ.p, RDZA = 0x6a4a38, wDrodze = (x, z, d) => { const n = najblizszaDroga(x, z, undefined, 14); return !!n && n.odl < n.o.u.pol + (n.o.u.chodnik ? CHOD : .75) + d; };
+  for (let i = 0; i < p.length - 1; i += 20) {
+    const c = wycinek(p, i, i + 21), sj = j => KOLEJ.d[Math.min(i + j, p.length - 1)], P = partia('tluczen', c[0][0], c[0][1]), g = j => torG(sj(j)); let a = null;
+    for (let j = 0; j < c.length; j++) { const q = c[j + 1] || c.po || c[j], e = c[j - 1] || (j ? c[j] : c.przed || c[0]), l = Math.hypot(q[0] - e[0], q[1] - e[1]) || 1, nx = -(q[1] - e[1]) / l, nz = (q[0] - e[0]) / l, t = g(j), b = [[-2.9, -.16], [-1.7, lerp(-.05, .13, t)], [1.7, lerp(-.05, .13, t)], [2.9, -.16]].map(([o, y]) => [c[j][0] + nx * o, y, c[j][1] + nz * o, o]); b.s = sj(j);
+      if (a) for (let n = 0; n < 3; n++) P.czworokat(a[n], a[n + 1], b[n + 1], b[n], 0xffffff, [a.s / 1.6, a[n][3] / 1.6, a.s / 1.6, a[n + 1][3] / 1.6, b.s / 1.6, b[n + 1][3] / 1.6, b.s / 1.6, b[n][3] / 1.6], n === 1 ? [0, 1, 0] : [(n ? 1 : -1) * nx * .24, .97, (n ? 1 : -1) * nz * .24]); a = b; }
+    /* szyna: wytarta do połysku główka, rdzawe boki i stopka */
+    for (const b of [-.72, .72]) { const M = partia('metal', c[0][0], c[0][1]), Y = j => torY(sj(j)); wstega(M, c, () => [b - .035, b + .035], Y, 0xb9bdbf); wstega(M, c, () => [b - .075, b + .075], j => Y(j) - .135, RDZA);
+      let o = null; for (let j = 0; j < c.length; j++) { const q = c[j + 1] || c.po || c[j], e = c[j - 1] || (j ? c[j] : c.przed || c[0]), l = Math.hypot(q[0] - e[0], q[1] - e[1]) || 1, nx = -(q[1] - e[1]) / l, nz = (q[0] - e[0]) / l, y = Y(j), w = [-1, 1].map(zn => { const d = b + zn * .034; return [[c[j][0] + nx * d, y, c[j][1] + nz * d], [c[j][0] + nx * d, y - .14, c[j][1] + nz * d]]; }); if (o) for (const m of [0, 1]) M.czworokat(...(m ? [o[m][1], w[m][1], w[m][0], o[m][0]] : [w[m][1], o[m][1], o[m][0], w[m][0]]), RDZA, undefined, [(m ? 1 : -1) * nx, 0, (m ? 1 : -1) * nz]); o = w; } }
+  }
+  /* betonowe podkłady z przytwierdzeniami szyn */
+  for (let s = 1; s < KOLEJ.L; s += .65) { const g = torG(s), q = KOLEJ.at(s); if (g < .3 || wDrodze(q.x, q.z, 1)) continue; const y = torY(s) - .135, R = new Rama(q.x, y, q.z, q.k), k = .94 + .12 * Math.abs(Math.sin(s * 7.3)); R.pudlo('mur', odcien(0xa49f95, k), 0, -.2, 0, .25, .195, 2.55, {}); for (const b of [-.72, .72]) R.pudlo('metal', 0x3f3a36, 0, -.005, b, .13, .035, .3, {}); }
+  /* przejazd: płyty między szynami i po bokach, przy szynach ciemne żłobki na koła pociągu */
+  for (const q of PRZEJAZDY) for (let t = -15; t <= 15; t += .62) { const s = q.sl + t, e = KOLEJ.at(s), R = new Rama(e.x, 0, e.z, e.k); [[0, 1.2], [-1.17, .8], [1.17, .8]].forEach(([b, w]) => { const m = R.p(0, 0, b); if (wDrodze(m[0], m[2], .25)) R.pudlo('mur', odcien(0x5c5d5c, .93 + .14 * Math.abs(Math.sin(s * 5.1 + b * 9))), 0, -.1, b, .6, .118, w, {}); }); if (wDrodze(e.x, e.z, .25)) for (const b of [-1, 1]) R.pudlo('metal', 0x1b1b1b, 0, -.1, b * .645, .62, .107, .08, {}); }
   for (const q of PRZEJAZDY) {
     q.lampy = [0, 1].map(() => new THREE.MeshBasicMaterial({ color: 0x2a0806 })); q.szlabany = [];
     for (const zw of [1, -1]) {
@@ -294,7 +322,7 @@ function budujKolej(G) {
 }
 function budujMosty() {
   for (const q of MOSTY) { const o = q.o, sz = o.u.pol + (o.u.chodnik ? CHOD : 1.4) + .25, z = RZEKA_SZER + 9; for (let s = q.s - z; s < q.s + z; s += 2) { const e = o.os.at(s + 1), R = new Rama(e.x, 0, e.z, e.k); R.pudlo('mur', 0xb2aea6, 0, -1.25, 0, 2.05, 1.2, sz * 2, { bezGory: true });
-      for (const b of [-1, 1]) { R.pudlo('mur', 0xc5c1b8, 0, -.1, b * sz, 2.05, .32, .4, {}); R.pudlo('metal', 0x3f6b57, 0, .2, b * sz, .07, .95, .07, {}); R.pudlo('metal', 0x3f6b57, 0, 1.1, b * sz, 2.05, .08, .1, {}); R.pudlo('metal', 0x3f6b57, 0, .65, b * sz, 2.05, .05, .05, {}); const m = R.p(0, 0, b * (sz + .1)); dodajPrzeszkode({ x: m[0], z: m[2], k: e.k, w: 2.05, d: .3 }); } }
+      for (const b of [-1, 1]) { /* betonowy brzeg płyty między jezdnią a barierką */ if (!o.u.chodnik) R.pudlo('mur', 0x9f9b92, 0, -.4, b * (sz - .9), 2.06, .345, 1.9, {}); R.pudlo('mur', 0xc5c1b8, 0, -.1, b * sz, 2.05, .32, .4, {}); R.pudlo('metal', 0x3f6b57, 0, .2, b * sz, .07, .95, .07, {}); R.pudlo('metal', 0x3f6b57, 0, 1.1, b * sz, 2.05, .08, .1, {}); R.pudlo('metal', 0x3f6b57, 0, .65, b * sz, 2.05, .05, .05, {}); const m = R.p(0, 0, b * (sz + .1)); dodajPrzeszkode({ x: m[0], z: m[2], k: e.k, w: 2.05, d: .3 }); } }
     for (const d of [-7, 7]) { const e = o.os.at(q.s + d); new Rama(e.x, 0, e.z, e.k).pudlo('mur', 0x9d998f, 0, -5, 0, 1.3, 3.9, sz * 1.8, {}); } }
 }
 const TRAM = { tory: [] };
@@ -326,7 +354,7 @@ function budujRoboty() {
   R.pudlo('mur', 0x6f5b44, -5.5, 0, .2, 3, .55, 1.8, {}); R.pudlo('mur', 0x5d4c39, -5.4, .5, .2, 2, .5, 1.1, {});
 }
 function budujLatarnie() {
-  for (const o of odcinki) { const u = o.u; if (!u.chodnik) continue; let i = 0; for (let s = ramieOd(wezly[o.a], o).S + 4; s < o.L - ramieOd(wezly[o.b], o).S; s += 29, i++) { const zw = u.tram ? 1 : (i % 2 ? 1 : -1); for (const z of u.tram ? [1, -1] : [zw]) { if (glebokoscZatoki(o, z, s)) continue; const q = punktDrogi(o, z, z > 0 ? s : o.L - s, u.pol + .5), R = new Rama(q.x, 0, q.z, q.k), h = u.zamieszkania ? 4.6 : 7.6; R.walec('metal', 0x5a6065, 0, -.3, 0, .055, .1, h + .3, 6); R.pudlo('metal', 0x5a6065, 0, h, -.8, .08, .07, 1.7, {}); R.pudlo('lampa', 0xffffff, 0, h - .1, -1.55, .24, .09, .62, {}); swiat.lampy.push(R.p(0, h - .2, -1.55));
+  for (const o of odcinki) { const u = o.u; if (!u.chodnik) continue; let i = 0; for (let s = ramieOd(wezly[o.a], o).S + 4; s < o.L - ramieOd(wezly[o.b], o).S; s += 29, i++) { const zw = u.tram ? 1 : (i % 2 ? 1 : -1); for (const z of u.tram ? [1, -1] : [zw]) { if (glebokoscZatoki(o, z, s)) continue; const q = punktDrogi(o, z, z > 0 ? s : o.L - s, u.pol + .5), R = new Rama(q.x, 0, q.z, q.k), h = u.zamieszkania ? 4.6 : 7.6; R.walec('metal', 0x5a6065, 0, -.3, 0, .055, .1, h + .3, 6); R.pudlo('metal', 0x5a6065, 0, h, -.8, .08, .07, 1.7, {}); R.pudlo('lampa', 0xffffff, 0, h - .1, -1.55, .24, .09, .62, {}); swiat.lampy.push(R.p(0, h - .2, -1.55)); latarnie.push(q);
         const P = partia('poswiata', q.x, q.z), r = h * 1.15, c = R.p(0, .03, -2); P.czworokat([c[0] - r, .03, c[2] + r], [c[0] + r, .03, c[2] + r], [c[0] + r, .03, c[2] - r], [c[0] - r, .03, c[2] - r], 0xffffff, undefined, [0, 1, 0]); dodajPrzeszkode({ x: q.x, z: q.z, r: .1 }); } } }
 }
 
@@ -337,7 +365,7 @@ function dzialka(o, zw, s, bok, w, d, dk, odst, pusta) { const q = punktDrogi(o,
 const kolejkaDrzew = []; const drzewkoPrzy = (...a) => kolejkaDrzew.push(a), KORONA = { lipa: 3.1, brzoza: 2.2, swierk: 2.7, sosna: 2.4, krzak: 1.1 };
 function zasadz(o, zw, s, bok, t, sk) { const q = punktDrogi(o, zw, s, bok); if (odlegloscOd(RZEKA, q.x, q.z) < RZEKA_SZER + 5 || odlegloscOd(KOLEJ, q.x, q.z) < 6) return; sk = sk || rndZ(.7, 1.1); const kr = KORONA[t] * sk, n = najblizszaDroga(q.x, q.z); if (n && n.odl < n.o.u.pol + (n.o.u.chodnik ? CHOD : 1) + .5 + kr * .3) return; if (wezelW(q.x, q.z)) return; for (const b of obrysy) if (Math.hypot(b.x - q.x, b.z - q.z) < 34) { const c = Math.cos(b.k), e = Math.sin(b.k), dx = q.x - b.x, dz = q.z - b.z; if (Math.abs(dx * c + dz * e) < b.w / 2 + kr + .5 && Math.abs(-dx * e + dz * c) < b.d / 2 + kr + .5) return; } posadz(t, q.x, wysokosc(q.x, q.z) - .05, q.z, sk); }
 function ogrodzenie(o, zw, a, b, typ, drz) {
-  const bk = o.u.pol + CHOD + .35; for (let s = a; s < b - .1; s += 2) { if (Math.abs(s + 1 - drz) < 1.9 || glebokoscZatoki(o, zw, zw > 0 ? s : o.L - s)) continue; const e = Math.min(2, b - s), q = punktDrogi(o, zw, s + e / 2, bk), R = new Rama(q.x, -.05, q.z, q.k); if (najblizszaDroga(q.x, q.z).odl < o.u.pol + 2 || odlegloscOd(RZEKA, q.x, q.z) < 19) continue;
+  const bk = o.u.pol + CHOD + .35; for (let s = a; s < b - .1; s += 2) { if (Math.abs(s + 1 - drz) < 1.9 || glebokoscZatoki(o, zw, zw > 0 ? s : o.L - s)) continue; const e = Math.min(2, b - s), q = punktDrogi(o, zw, s + e / 2, bk), R = new Rama(q.x, -.05, q.z, q.k); if (najblizszaDroga(q.x, q.z).odl < o.u.pol + 2 || odlegloscOd(RZEKA, q.x, q.z) < (typ ? 23 : 19)) continue;
     const pn = () => { if (typ === 0) { const od = rndZ(.85, 1.1), wy = rndZ(1.1, 1.35); R.pudlo('lisc', odcien(0x3a5232, od), 0, 0, 0, e + .05, wy - .16, .46, {}); posadz('zywoplot', q.x, -.05, q.z, wy, q.k); } else if (typ === 1) { for (let i = 0; i < 6; i++) R.pudlo('mur', 0x9b6b42, -e / 2 + (i + .5) * e / 6, .1, 0, .14, 1.15, .04, {}); R.pudlo('mur', 0x7f5533, 0, .4, .05, e, .08, .04, {}); R.pudlo('mur', 0x7f5533, 0, .95, .05, e, .08, .04, {}); }
     else if (typ === 2) { R.pudlo('mur', 0xd9d4c8, 0, 0, 0, e, .5, .25, {}); R.pudlo('mur', 0xcfc8ba, -e / 2, 0, 0, .35, 1.5, .35, {}); for (let i = 0; i < 5; i++) R.pudlo('metal', 0x2e3236, -e / 2 + (i + .7) * e / 5, .5, 0, .05, .8, .05, {}); } else { R.pudlo('mur', 0xf3f3ee, 0, .75, 0, e, .1, .05, {}); for (let i = 0; i < 7; i++) R.pudlo('mur', 0xf3f3ee, -e / 2 + (i + .5) * e / 7, .05, 0, .12, .95, .04, {}); } }; const prz = { x: q.x, z: q.z, k: q.k, w: e, d: typ === 0 ? .55 : typ === 2 ? .3 : .12, niski: 1 }; if (typ === 1 || typ === 3) { const zn = zapamietajZnak(R.x, R.z, pn, ['mur']); zn.plot = typ; zn.q = prz; prz.znak = zn; } else pn(); dodajPrzeszkode(prz); }
 }
