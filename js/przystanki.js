@@ -35,6 +35,8 @@ const przystanki = {
     if (!l || gra.crash || p.patV !== undefined || p.ustZ) return null; for (const S of l) { if (S.zw !== zw) continue; const d = S.s - s; if (d < -1 || d > 80) continue; if (S === p.przOst || d < drogaHam(p.v, 3.4) - 2) { p.przOst = S; return null; } if (d < 48) { p.kierB = 1; p.przO = S.off; } if (d < 1.4 && p.v < .1) { p.prz = { S, t: 0, dr: 0, wys: Math.random() < .7 ? Math.ceil(Math.random() * 2) : 0, nast: 0, wch: 0 }; S.bus = p; } return d; }
     p.przOst = null; return null;
   },
+  /* ten autobus właśnie dojeżdża do przystanku S po jego stronie ulicy */
+  jedzie(p, S) { const t = p.tor; return !!t && !p.wrak && !t.luk && t.zw === S.zw && (S.o ? t.o === S.o && !t.typ && p.s + t.s0 < S.s + 1 && S.s - p.s - t.s0 < 90 : t.e === S.e && p.s < S.s + 1 && S.s - p.s < 90); },
   /* drzwi i przyklęk przy krawężniku */
   drzwi(p, dr) {
     const U = p.G.userData, n = U.nadwozie; if (!n) return; let D = U.drzwiB; if (!D) { if (dr <= 0) return; D = U.drzwiB = this.zrobDrzwi(); n.add(D.G); } D.G.visible = dr > .001; n.rotation.x = .026 * gladko(0, .5, dr); const w = gladko(0, .25, dr) * .075, b = gladko(.18, 1, dr); for (const s of D.l) s.m.position.set(s.x + s.zn * s.w * b * .96, 0, w);
@@ -54,7 +56,7 @@ const przystanki = {
     const Z = p.prz, S = Z.S; Z.t += dt; if (p.wrak || p.upadek || !Z.rusza && p.v > .6 && Z.t > 1) { this.zwolnij(p); return; }
     if (Z.rusza) { Z.tr += dt; if (Z.tr > 3.2) { p.prz = null; p.przOst = S; } return; }
     Z.wch = S.ludzie.filter(o => o.przF === 'wchodzi' || o.przF === 'wsiada' && o.przD < 1.6).length;
-    if (Z.zam) { if (Z.wch && Z.dr > .6) { Z.zam = false; return; } Z.dr = Math.max(0, Z.dr - dt / 1.2); if (!Z.dr) { Z.rusza = true; Z.tr = 0; if (S.bus === p) { S.bus = null; S.tB = losuj(50, 85); } } }
+    if (Z.zam) { if (Z.wch && Z.dr > .6) { Z.zam = false; return; } Z.dr = Math.max(0, Z.dr - dt / 1.2); if (!Z.dr) { Z.rusza = true; Z.tr = 0; p.celP = null; if (S.bus === p) { S.bus = null; S.tB = losuj(50, 85); } } }
     else {
       if (Z.t > .5) { if (!Z.syk) { Z.syk = 1; this.glos(p, v => dzwiek.syk(v * .8)); } Z.dr = Math.min(1, Z.dr + dt / 1.2); } if (Z.dr >= 1 && Z.wys > 0 && Z.t > Z.nast) { Z.wys = this.wysiada(p, Z) ? Z.wys - 1 : 0; Z.nast = Z.t + 1.3; }
       if (Z.t > 15 || Z.t > 6 && !Z.wys && !S.ludzie.length) { if (!Z.pik) { Z.pik = Z.t; this.glos(p, v => { for (let i = 0; i < 3; i++) setTimeout(() => dzwiek.ton(1180, .12, v * .05, 'square'), i * 210); }); } else if (Z.t > Z.pik + .8 && !Z.wch) { Z.zam = true; this.glos(p, v => dzwiek.syk(v * .6)); } }
@@ -100,7 +102,9 @@ const przystanki = {
     const wolne = (q, t, s, stoi) => this.niewidac(q.x, q.z, stoi ? 125 : 95) && !wspolny.zajete(q.x, q.z, 14) && ![...ruch.auta, ...ruch.goscie, gracz].some(a => Math.hypot(a.x - q.x, a.z - q.z) < 16); let p = null;
     if (S.o) {
       const t = pas(S.o, S.zw), m = S.s - t.s0, stan = (T, s, plan) => { const q = T.at(s); if (!wolne(q)) return null; const c = new Pojazd(T.o, T.zw, s, 'autobus'); if (plan) c.plan = plan; c.v = Math.min(8, T.o.u.limit / 3.6 * .6); ruch.auta.push(c); return c; };
-      for (const d of [70, 50, 95]) if (!p && m - d > 7) p = stan(t, m - d); if (!p && wolne(t.at(m), t, m, 1)) { p = new Pojazd(S.o, S.zw, m, 'autobus'); p.v = 0; p.off = p.offC = S.off; p.polozenie(0); ruch.auta.push(p); } if (!p) { const w = wezelPoczatku(S.o, S.zw); for (const r of w.ramiona) { if (p || r.o === S.o || !wolnoJechac(r.o, -r.zw) || r.o.u.pol < 3.7 || zakazSkretu(w, r, ramieOd(w, S.o))) continue; const T = pas(r.o, -r.zw), s = Math.max(6, T.L - 45); if (s < T.L - 12) p = stan(T, s, lacznik(w, r, ramieOd(w, S.o))); } } if (p) indeksuj();
+      for (const d of [70, 50, 95]) if (!p && m - d > 7) p = stan(t, m - d); if (!p && wolne(t.at(m), t, m, 1)) { p = new Pojazd(S.o, S.zw, m, 'autobus'); p.v = 0; p.off = p.offC = S.off; p.polozenie(0); ruch.auta.push(p); }
+      if (!p) { const K = [[S.s, S.o, S.zw, []]], byl = new Set(); let n = 0; while (K.length && !p && n++ < 40) { K.sort((x, y) => x[0] - y[0]); const [d, o, zw, tr] = K.shift(), id = odcinki.indexOf(o) + '|' + zw; if (byl.has(id)) continue; byl.add(id); if (tr.length) { const T = pas(o, zw); for (const u of [T.L - 16, T.L * .6, T.L * .25]) if (!p && u > 7) { p = stan(T, u); if (p) { p.cele = tr.map(o => ({ o })); p.zaplanuj(); } } if (p) break; }
+        const w = wezelPoczatku(o, zw); if (d < 700 && w) for (const r of w.ramiona) if (r.o !== o && wolnoJechac(r.o, -r.zw) && r.o.u.pol >= 3.7 && !r.o.u.zamieszkania && !zakazSkretu(w, r, ramieOd(w, o))) K.push([d + r.o.L, r.o, -r.zw, [o, ...tr]]); } } if (p) indeksuj();
     } else {
       const { e, zw } = S, a = LodS(e, zw) + 3, stan = (f, zf, s, plan, stoi) => { const q = LSjazda(f, zf, s, Lpas(f, 0)); if (!wolne(q, 0, 0, stoi)) return null; const c = lodz.auto(f, zf, s, 0, 'autobus'); if (plan) { c.plan = plan; c.pasC = 0; } return c; }; for (const d of [70, 50, 95]) if (!p && S.s - d > a) p = stan(e, zw, S.s - d); if (!p) { p = stan(e, zw, S.s, null, 1); if (p) { p.v = 0; p.off = S.off; lodz.stawAuto(p, 0); } }
       /* wszystko w pobliżu widać: autobus rusza kilka ulic wcześniej i dojeżdża wyznaczoną trasą */
@@ -116,7 +120,7 @@ const przystanki = {
     for (const S of l) { if (S.ludzie.length) { for (const p of S.ludzie.slice()) if (p.przS !== S || !ruch.piesi.includes(p)) S.ludzie.splice(S.ludzie.indexOf(p), 1); if (S.d > 210) for (const p of S.ludzie.slice()) { this.wsiadl(p); } } if (S.bus && (!ruch.auta.includes(S.bus) || S.bus.prz && S.bus.prz.S !== S)) S.bus = null; if (S.d > 260) { S.ile = -1; } }
     for (const S of B) {
       if (S.ile < 0) { S.ile = 1 + Math.floor(Math.random() * 4.4); S.m = this.miejsca(S); S.tB = losuj(2, 16); if (pogoda.noc) S.ile = Math.min(2, S.ile); } max -= S.ludzie.length; if (S.d < 190) for (let i = 0; i < 2 && S.ludzie.length < Math.min(S.ile, S.m.length) && max > 0 && !S.bus && (nowa || this.niewidac(S.x, S.z, 75)); i++) { if (!this.dodaj(S, nowa)) break; max--; }
-      if ((S.tB -= .5) < 0 && !S.bus) { S.tB = 4; if (ruch.cel > 3 && busy < 3 && S.d > 12 && !ruch.auta.some(p => p.rodzaj === 'autobus' && (p.cel === S || Math.hypot(p.x - S.x, p.z - S.z) < 60))) { const p = this.wyslij(S); if (p) { busy++; p.celP = S; S.tB = losuj(60, 95); S.ile = 1 + Math.floor(Math.random() * 4.4); } } }
+      if ((S.tB -= .5) < 0 && !S.bus) { S.tB = 4; if (ruch.cel > 3 && (busy < 3 || S === B[0] && busy < 5) /* przystanek najbliżej gracza ma pierwszeństwo */ && S.d > 12 && !ruch.auta.some(p => p.rodzaj === 'autobus' && (p.celP === S || this.jedzie(p, S)))) { const p = this.wyslij(S); if (p) { busy++; p.celP = S; S.tB = losuj(60, 95); S.ile = 1 + Math.floor(Math.random() * 4.4); } } }
     }
   },
   /* autobus prowadzony przez innego gracza: drzwi otwierają się, gdy stoi przy przystanku */
