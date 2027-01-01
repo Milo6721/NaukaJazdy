@@ -233,6 +233,7 @@ function przygotujMaterialy() {
   mapaSniegu = new THREE.DataTexture(dane, MAPA_N, MAPA_N, THREE.LuminanceFormat); mapaSniegu.magFilter = mapaSniegu.minFilter = THREE.LinearFilter; mapaSniegu.needsUpdate = true; POGODA.uMapa.value = mapaSniegu; POGODA.uChm.value = CHMURY.wzor();
   MAT.droga = zeSniegiem(new THREE.MeshStandardMaterial({ vertexColors: true, map: texAsfalt(), roughness: .92, metalness: 0, envMapIntensity: .22 }), true);
   MAT.pobocze = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, map: texZwir(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  MAT.bela = L({ map: texBela() });
   MAT.tluczen = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, map: texTluczen(), transparent: true, depthWrite: false }));
   { const st = MAT.tluczen.onBeforeCompile; MAT.tluczen.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     { /* oP: metry od osi toru; w środku rdza z kół i hamulców, na brzegu kamienie rozsypane w trawie */ float oP = abs(vUv.y * 1.6), p1 = szum(vWp.xz * .6), p2 = szum(vWp.xz * 2.3), p3 = szum(vWp.xz * 11.); diffuseColor.a = 1. - smoothstep(-.1, .1, oP - 2.05 - .5 * p1 - .45 * (p2 - .5) - .5 * (p3 - .5)); diffuseColor.rgb *= (.78 + .3 * p1) * mix(vec3(.74, .6, .5), vec3(.94, .92, .88), smoothstep(.5, 1.5, oP + .5 * (p2 - .5))); diffuseColor.rgb *= 1. - .4 * uMokro; }`); }; MAT.tluczen.customProgramCacheKey = () => 'tluczen'; }

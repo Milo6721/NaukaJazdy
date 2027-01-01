@@ -15,10 +15,11 @@ function LSmaskaTrawy(C) {
   g.strokeStyle = X; g.lineWidth = 4.4 * q; for (const t of C.tory || []) { g.beginPath(); t.p.forEach(([x, z], i) => (i ? g.lineTo((x - C.X) * q, (z - C.Z) * q) : g.moveTo((x - C.X) * q, (z - C.Z) * q))); g.stroke(); }
   const D = g.getImageData(0, 0, N, N).data, M = C.maska = new Uint8Array(N * N); for (let i = 0, j = 0; i < M.length; i++, j += 4) M[i] = D[j] > 70 ? 1 : D[j + 1] > 128 ? 2 : Math.round(D[j + 2] / 20); C.gesto = (C.domy ? C.domy.size : 0) > 9;
 }
+const LSkoloryTrawy = () => { if (!LTR.kol) LTR.kol = [...[L_KOL.trawa, L_KOL.trawa, L_KOL.las, L_KOL.laka, L_KOL.boisko, ...L_KOL.pola].map(h => [...rgb(h)]), [.4, .33, .024]]; };
 /* co rośnie w tym miejscu: null = nic, undefined = ten kawałek miasta dopiero się wczytuje */
 function LStrawa(x, z) {
   const C = lodz.komorka(x, z); if (!C || !C.gotowa || !C.maska) return undefined; const q = LTR.N / LK, k = C.maska[Math.min(LTR.N - 1, Math.floor((z - C.Z) * q)) * LTR.N + Math.min(LTR.N - 1, Math.floor((x - C.X) * q))]; if (k === 1 || C.zaj(x, z, .4) || LRpusto(x, z, 'drzewo') || LRpusto(x, z, 'mebel')) return null; if (C.tunel && LSnaRampie(x, z, .8, -99, 99)) return null;
-  if (!LTR.kol) LTR.kol = [...[L_KOL.trawa, L_KOL.trawa, L_KOL.las, L_KOL.laka, L_KOL.boisko, ...L_KOL.pola].map(h => [...rgb(h)]), [.4, .33, .024]]; const K = LTR.kol; if (LRpusto(x, z, 'zima')) return { y: LG, kol: K[K.length - 1], las: 0, h: .8, kw: 0 };
+  LSkoloryTrawy(); const K = LTR.kol; if (k > 4 && pogoda.rodzaj !== 'snieg' && LSuprawa(x, z)) return null; /* tu stoją uprawy */ if (LRpusto(x, z, 'zima')) return { y: LG, kol: K[K.length - 1], las: 0, h: .8, kw: 0 };
   const sn = pogoda.rodzaj === 'snieg'; if (sn && (k === 4 || k === 0 && (C.gesto || rozsyp(Math.floor(x * 2), Math.floor(z * 2), 9) < .6))) return null; /* równo skoszony trawnik ginie pod śniegiem */
   return { y: LG, kol: K[k] || K[0], las: k === 2 ? 1 : 0, h: sn ? 1.35 : k === 0 ? (C.gesto ? .46 : .74) : k === 4 ? .3 : k === 2 ? .8 : k === 3 ? 1.1 : 1, kw: k === 0 ? (C.gesto ? .05 : .2) : k === 3 ? .34 : k > 4 ? .06 : 0 };
 }
