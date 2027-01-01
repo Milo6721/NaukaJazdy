@@ -73,7 +73,7 @@ const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THRE
 const LUZNE = {
   pacholek: { h: .64, r: .2, sr: .2, geo: P => { P.siatka(new THREE.CylinderGeometry(.045, .17, .6, 12), new THREE.Matrix4().makeTranslation(0, .34, 0), 0xf26a1b); P.siatka(new THREE.CylinderGeometry(.095, .128, .15, 12), new THREE.Matrix4().makeTranslation(0, .36, 0), 0xffffff); pudloP(P, 0, 0, 0, .42, .045, .42, 0xe0591a); } },
   slupek: { h: 1.05, r: .07, sr: .45, geo: P => { pudloP(P, 0, -.05, 0, .1, 1.1, .12, 0xf4f4f0); pudloP(P, 0, .78, 0, .106, .2, .126, 0x1b1d1f); for (const s of [-1, 1]) pudloP(P, s * .054, .8, 0, .006, .15, .07, s < 0 ? 0xe33a22 : 0xf3f6f8); } },
-  kosz: { h: .92, r: .24, sr: .42, geo: P => { P.siatka(new THREE.CylinderGeometry(.235, .19, .74, 14), new THREE.Matrix4().makeTranslation(0, .42, 0), 0x2f5d46); P.siatka(new THREE.CylinderGeometry(.25, .25, .05, 14), new THREE.Matrix4().makeTranslation(0, .8, 0), 0x9aa0a3); P.siatka(new THREE.CylinderGeometry(.19, .19, .02, 14), new THREE.Matrix4().makeTranslation(0, .83, 0), 0x16181a); pudloP(P, 0, 0, 0, .1, .1, .1, 0x3a3d40); } }
+  kosz: { h: .92, r: .24, sr: .42, geo: P => { for (const [a, b, h, y, k] of [[.13, .16, .07, 0, 0x2f3537], [.2, .175, .68, .07, 0x45524a], [.207, .207, .02, .2, 0x2f3835], [.207, .207, .02, .42, 0x2f3835], [.207, .207, .02, .64, 0x2f3835], [.17, .19, .1, .75, 0x15181a], [.12, .235, .06, .85, 0x3b4642]]) P.siatka(new THREE.CylinderGeometry(a, b, h, 14), new THREE.Matrix4().makeTranslation(0, y + h / 2, 0), k); } }
 };
 const luzne = { l: [], m: {}, czynne: new Set() };
 function dodajLuzny(typ, x, y, z, k) { luzne.l.push({ typ, x0: x, y0: y, z0: z, k0: k || 0 }); }
