@@ -443,7 +443,7 @@ const KIE_ZACHOD = [-.93, .25, -.3], ZACHOD = {
 let pmrem = null, mapaOtoczenia = null;
 /* zachod: bez tego decyduje ustawienie gracza; tory mają własne niebo */
 function ustawPogode(rodzaj, noc, wlasne, zachod) {
-  const za = pogoda.zachod = !noc && !wlasne && !!(zachod === undefined ? zapis.ust.zachod : zachod); pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], za && ZACHOD[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; if (rodzaj === 'burza') { p.mgla = [30, 220]; p.kChm = 0x141b2b; } if (rodzaj === 'mgla') { p.mgla = [1, 76]; p.chm = 0; p.gora = 0x1b212b; p.dol = 0x232a35; } } const mok = pogoda.mokro;
+  const za = pogoda.zachod = !noc && !wlasne && !!(zachod === undefined ? zapis.ust.zachod : zachod); pogoda.rodzaj = rodzaj; pogoda.noc = !!noc; pogoda.wlasna = ''; const p = Object.assign({}, noc ? PORY.noc : PORY[rodzaj], wlasne ? null : sezon.niebo(rodzaj, noc), za && ZACHOD[rodzaj], wlasne); if (noc && rodzaj !== 'slonce') { p.chm = .9; p.mgla = [40, 260]; if (rodzaj === 'snieg') p.amb = 1.05; if (rodzaj === 'burza') { p.mgla = [30, 220]; p.kChm = 0x141b2b; } if (rodzaj === 'mgla') { p.mgla = [1, 76]; p.chm = 0; p.gora = 0x1b212b; p.dol = 0x232a35; } } const mok = pogoda.mokro;
   const u = niebo.material.uniforms; u.gora.value.copy(kolLin(p.gora)); u.dol.value.copy(kolLin(p.dol)); u.kChm.value.copy(kolLin(p.kChm)); u.chm.value = p.chm; u.gw.value = noc && rodzaj === 'slonce' ? 1 : 0; u.luna.value = !noc || rodzaj === 'mgla' ? 0 : gra.mod === ekspres ? .35 : 1; u.zach.value = za ? { slonce: 1, snieg: .55, deszcz: .3, burza: .2, mgla: 0 }[rodzaj] : 0; u.kSlo.value.copy(kolLin(p.sl)).multiplyScalar(rodzaj === 'slonce' && !noc ? 1 : noc ? .12 : .08);
   const kie = swiat.kieSlonca = new THREE.Vector3(...(p.kie || [noc ? -.4 : .55, .72, noc ? .5 : .42])).normalize(); u.slo.value.copy(kie);
   scena.fog.color.copy(kolLin(p.dol)); scena.fog.near = p.mgla[0]; scena.fog.far = p.mgla[1]; slonce.color.copy(kolLin(p.sl)); slonce.intensity = p.moc; otocz.color.copy(kolLin(p.nie)); otocz.groundColor.copy(kolLin(p.zie)); otocz.intensity = p.amb;
@@ -451,7 +451,7 @@ function ustawPogode(rodzaj, noc, wlasne, zachod) {
   MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : za ? .1 : 0; }); EKS.uOdb.value = noc ? 1 : 0; if (EKS.odbP) EKS.odbP.visible = !!noc; MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
   render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? (za ? .88 : .82) : .9; /* przy niskim słońcu światło ślizga się po ziemi, więc cień trzeba mocniej odsunąć od powierzchni */ slonce.shadow.bias = za ? -.0006 : -.00015; slonce.shadow.normalBias = za ? .14 : .05;
   if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; } otoczka.stare = true;
-  aura.ustaw(p); ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
+  sezon.ustaw(rodzaj, !!wlasne); aura.ustaw(p); ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
 }
 /* deszcz i śnieg wokół kamery */
 let opad = null; const OPAD_R = 34;
@@ -466,7 +466,7 @@ function ustawOpad(rodzaj) {
   opad = sn ? new THREE.Points(g, m) : new THREE.LineSegments(g, m); opad.frustumCulled = false; opad.renderOrder = 6; scena.add(opad);
 }
 function aktualizujPogode(dt, cx, cz) {
-  if (gra.gotowe !== false) odswiezOdbicia(); wybierzDrzewa(cx, cz); plynieWoda(dt); CHMURY.krok(dt);
+  if (gra.gotowe !== false) odswiezOdbicia(); wybierzDrzewa(cx, cz); sezon.klatka(dt, cx, cz); POGODA.uKamD.value = gra.mod === lodz ? WYS.d(kamera.position.x, kamera.position.z) : 0; plynieWoda(dt); CHMURY.krok(dt);
   niebo.position.set(kamera.position.x, 0, kamera.position.z); niebo.material.uniforms.t.value += dt; if (opad) { opad.material.uniforms.t.value += dt; opad.material.uniforms.sr.value.copy(kamera.position); if (pogoda.rodzaj === 'burza') opad.material.uniforms.wi.value.set(.12 + aura.wiatr * .3, .05 + aura.wiatr * .1); } aura.krok(dt); nocne.klatka(dt);
   const k = 2048 / 150, x = Math.round(cx * k / 8) * 8 / k, z = Math.round(cz * k / 8) * 8 / k; slonce.target.position.set(x, 0, z); slonce.position.set(x, 0, z).addScaledVector(swiat.kieSlonca, 190);
 }

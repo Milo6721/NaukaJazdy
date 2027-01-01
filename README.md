@@ -107,6 +107,8 @@ Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają
 
 Słońce, deszcz, burzę, mgłę albo śnieg oraz dzień, zachód słońca albo noc wybierasz na górze zakładki „Jazda”.
 
+Tam też wybierasz porę roku. Jesienią drzewa są żółte, pomarańczowe i czerwone, liście spadają, leżą pod drzewami i lecą za autami, a na polach zostają ścierniska. Wiosną kwitną drzewa, krzewy, łąki i rzepak. Zima to pogoda „Śnieg”. Wszystko jest w pliku `js/pory-roku.js`.
+
 - **Burza:** ulewa i wiatr, na jezdni stoją kałuże, w których odbija się ulica. Uderzają pioruny, a grzmot dochodzi tym później, im dalej uderzył piorun. Błysk jest zawsze jeden i łagodny. Jest śliżej niż w deszczu.
 - **Mgła:** widać na kilkadziesiąt metrów. Światła aut, sygnalizatory i latarnie widać wcześniej niż resztę. Kierowcy jadą wolniej.
 
