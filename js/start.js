@@ -166,7 +166,7 @@ function krokGry(dt) {
 function klatka(t) {
   requestAnimationFrame(klatka); let dt = Math.min(.1, (t - ostT) / 1000 || 0); ostT = t; if (gra.test) return; if (Math.abs(dt - KROK) < .004) dt = KROK; obraz(dt);
   /* automatyczna jakość: gdy brakuje płynności, zmniejszamy rozdzielczość, a potem cienie */
-  if (jedzie() || gra.stan === 'menu') { klatki++; czasFps += dt; if (czasFps > 2.5) { const f = klatki / czasFps; klatki = 0; czasFps = 0; ui.fps = f; if (zapis.ust.jakosc === 'auto') { if (f < 34 && skala > .5) ustawSkale(skala - .15); else if (f > 57 && skala < 1) ustawSkale(Math.min(1, skala + .1)); } } }
+  if (jedzie() || gra.stan === 'menu') { klatki++; czasFps += dt - zapasLudzi(dt) / 1000; if (czasFps > 2.5) { const f = klatki / czasFps; klatki = 0; czasFps = 0; ui.fps = f; if (zapis.ust.jakosc === 'auto') { if (f < 34 && skala > .5) ustawSkale(skala - .15); else if (f > 57 && skala < 1) ustawSkale(Math.min(1, skala + .1)); } } }
 }
 function ustawSkale(s) { skala = s; const j = zapis.ust.jakosc, b = Math.min(devicePixelRatio || 1, j === 'niska' ? .8 : 1.75); render.setPixelRatio(b * (j === 'auto' ? s : 1)); const c = j === 'niska' || (j === 'auto' && s < .6) ? 1024 : 2048; if (slonce.shadow.mapSize.x !== c) { slonce.shadow.mapSize.set(c, c); if (slonce.shadow.map) { slonce.shadow.map.dispose(); slonce.shadow.map = null; } } dopasujObraz(); }
 /* Fizyka liczy 60 kroków na sekundę, a ekran odświeża się po swojemu. Między krokami auto i kamera

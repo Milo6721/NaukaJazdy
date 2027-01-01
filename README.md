@@ -37,7 +37,7 @@ Dane mapy: © OpenStreetMap contributors, Overture Maps Foundation, licencja [OD
 
 Karta „Miasta” to cała Łódź w skali 1:1, razem z Nowosolną, Kalonką, Janowem i Byszewami. Można zacząć z listy miejsc, wpisać nazwę ulicy albo adres (na przykład „Janów 2F”) albo wybrać punkt na dużej mapie (klawisz N): „Prowadź tutaj” włącza nawigację, a „Zacznij stąd” przenosi auto. Miasto wczytuje się kawałkami w czasie jazdy.
 
-Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, światła, przejścia dla pieszych, znaki, tory i trasy tramwajów, wiadukty, obrysy i wysokości budynków, chodniki, parki, lasy, woda i latarnie. Z otwartych baz pochodzą też: nazwy prawdziwych lokali i firm (szyld wisi na budynku, w którym lokal jest naprawdę), wzniesienia terenu, ogrodzenia, zaparkowane auta, drzewa i to, gdzie jest trawa, a gdzie podwórko. Domy mają tabliczki z prawdziwymi numerami, a nawigacja pokazuje adres, przy którym stoi auto. Domy jednorodzinne dostają dach dopasowany do obrysu, drzwi od strony ulicy, ganki, garaże i tarasy, ale te szczegóły są dobrane, a nie odwzorowane. Markety i stacje mają nazwę i barwy swojej sieci (Netto, Biedronka, Lidl i inne) na własnym rysunku budynku. Elewacje są narysowane w grze według rodzaju, wysokości, dachu i koloru budynku. Nie są to zdjęcia i nic nie pochodzi z Google Street View, bo regulamin Google na to nie pozwala. Tam, gdzie mapa czegoś nie podaje, szerokość jezdni, liczba pasów, znaki i program świateł są dobrane do rodzaju drogi, więc mogą się różnić od prawdziwych.
+Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, światła, przejścia dla pieszych, znaki, tory i trasy tramwajów, wiadukty, obrysy i wysokości budynków, chodniki, parki, lasy, woda i latarnie. Z otwartych baz pochodzą też: nazwy prawdziwych lokali i firm (szyld wisi na budynku, w którym lokal jest naprawdę), wzniesienia terenu, ogrodzenia, zaparkowane auta (także w zatokach przy ulicach), drzewa i to, gdzie jest trawa, a gdzie podwórko. Domy mają tabliczki z prawdziwymi numerami, a nawigacja pokazuje adres, przy którym stoi auto. Domy jednorodzinne dostają dach dopasowany do obrysu, drzwi od strony ulicy, ganki, garaże i tarasy, ale te szczegóły są dobrane, a nie odwzorowane. Markety i stacje mają nazwę i barwy swojej sieci (Netto, Biedronka, Lidl i inne) na własnym rysunku budynku. Elewacje są narysowane w grze według rodzaju, wysokości, dachu i koloru budynku. Nie są to zdjęcia i nic nie pochodzi z Google Street View, bo regulamin Google na to nie pozwala. Tam, gdzie mapa czegoś nie podaje, szerokość jezdni, liczba pasów, znaki i program świateł są dobrane do rodzaju drogi, więc mogą się różnić od prawdziwych.
 
 - `js/lodz/`: dane mapy, `siec.js` (cała sieć ulic) i kafle `k*.js`,
 - `js/lodz.js`, `js/lodz-domy.js`: wczytywanie, teren, budynki i drobiazgi,
@@ -92,7 +92,7 @@ Szyby odbijają ulicę i niebo z danego miejsca i pory dnia (`js/elewacje.js`). 
 
 ## Piesi
 
-Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają do pogody. Ich modele i ruch są w pliku `js/ludzie.js`. Gdy auto stoi im na drodze, obchodzą je dookoła (`js/omijanie.js`).
+Przechodnie mają różne twarze, fryzury, sylwetki i wiek, a ubrania dobierają do pogody. Ich modele i ruch są w pliku `js/ludzie.js`. Oczy i usta widać u każdego, także z daleka, a szczegóły postaci powstają po trochu już w menu, więc jazda się przez nie nie zacina. Gdy auto stoi im na drodze, obchodzą je dookoła (`js/omijanie.js`).
 
 ## Pogoda
 

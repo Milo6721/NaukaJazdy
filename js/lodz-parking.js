@@ -39,6 +39,17 @@ function LPgladki(i, q0, q1) {
   let o = 0; for (const g of C) { const c = g.attributes.position.count; if (g.index) for (let j = 0; j < g.index.count; j++) I.push(g.index.getX(j) + o); else for (let j = 0; j < c; j++) I.push(j + o); o += c; } const g = new THREE.BufferGeometry(); for (const k in w) g.setAttribute(k, w[k]); g.setIndex(I); g.computeBoundingSphere(); return g;
 }
 const LPcien = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+/* zatoki przy ulicy: mapa zna ich kształt, więc auta stają same w równych rzędach, prostopadle albo wzdłuż jezdni; wjazdy na podwórka zostają wolne */
+function* LSzatoki(C) {
+  if (!C.serw.length) return; const ramka = r => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of r) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } return [a, b, c, d, [r]]; }, S = C.serw.map(p => p.map(ramka)), J = C.jezd.map(p => p.map(ramka)), H = [...C.chod, ...(C.row || [])].map(p => p.map(ramka)), w = (L, q) => L.some(p => { let t = false; for (const b of p) if (q.x > b[0] && q.x < b[1] && q.z > b[2] && q.z < b[3] && LSwPolu(b[4], q.x, q.z)) t = !t; return t; });
+  C.zatoki = 0; let t0 = performance.now();
+  /* wzdłuż każdej ulicy szukamy kawałków zatoki o stałej głębokości i dzielimy je na równe miejsca */
+  for (const e of C.kr) { if (e.h || e.rondo) continue; if (performance.now() - t0 > 4) { yield; t0 = performance.now(); } for (const zn of [-1, 1]) for (const [szer, sr, gl, za, min, obrot] of [[2.55, 2.75, [.8, 4.5], 6.8, 7, Math.PI / 2], [6, 1.3, [.5, 1.9], 3.6, 11.5, 0]]) {
+    const P = (s, o) => LSat(e, s, zn * (e.w + o)), ok = s => { const q = P(s, sr); return q.x >= C.X && q.x < C.X + LK && q.z >= C.Z && q.z < C.Z + LK && w(S, q) && !w(J, q) && gl.every(o => w(S, P(s, o))) && !w(S, P(s, za)); };
+    let s0 = -1; for (let s = 3; s < e.L - 2; s += .6) { if (s + .6 < e.L - 2 && ok(s)) { if (s0 < 0) s0 = s; continue; } if (s0 < 0) continue; const D = s - .6 - s0, n = Math.floor((D + .25) / szer), a0 = s0; s0 = -1; if (D < min) continue;
+      for (let i = 0; i < n; i++) { const q = P(a0 + D / 2 + (i - (n - 1) / 2) * szer, sr), a = Math.round(q.x * 2), b = Math.round(q.z * 2), k = q.k + obrot + (LPlos(a, b, 4) < .5 ? Math.PI : 0), c = Math.cos(k), f = Math.sin(k); if (LRpusto(q.x, q.z, 'auto') || [[2.1, .9], [2.1, -.9], [-2.1, .9], [-2.1, -.9], [0, 0]].some(([u, v]) => { const t = { x: q.x + c * u - f * v, z: q.z + f * u + c * v }; return w(H, t) || w(J, t); })) continue; LSmiejscaZ(C, q, obrot); if (LPlos(a, b, 5) > .74 || [-1.6, 0, 1.6].some(u => C.zaj(q.x + c * u, q.z + f * u, 1.02))) continue; C.parking.push([q.x, q.z, k, 0]); LSprzeszkoda(C, { x: q.x, z: q.z, k, w: 4.2, d: 1.75, park: 1 }); C.zatoki++; } } } }
+}
+function LSmiejscaZ(C, q, obrot) { const L = partia('linie', C.X, C.Z), k = q.k + obrot, c = Math.cos(k), s = Math.sin(k), [d, b] = obrot ? [2.15, 1.275] : [3, 1.05], y = .03; for (const u of obrot ? [-b, b] : [-d, d]) { const p = (i, j) => [q.x + c * i - s * j, y, q.z + s * i + c * j], v = obrot ? [p(-d, u + .05), p(d, u + .05), p(d, u - .05), p(-d, u - .05)] : [p(u - .05, b), p(u + .05, b), p(u + .05, -b), p(u - .05, -b)]; L.czworokat(...v, 0xd2d2ce, undefined, [0, 1, 0]); } }
 const LPparking = {
   zrob(GL) {
     const im = (g, m, n, cien) => { const s = new THREE.InstancedMesh(g, m, n), b = new THREE.Color(1, 1, 1); for (let i = 0; i < n; i++) s.setColorAt(i, b); s.count = 0; s.frustumCulled = false; s.receiveShadow = true; s.castShadow = !!cien; GL.add(s); return s; };
