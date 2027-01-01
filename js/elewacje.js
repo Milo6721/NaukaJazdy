@@ -135,8 +135,9 @@ function texSzczyty() {
 /* kawałek atlasu na ścianie: p(u, y) daje punkt ściany, u rośnie w prawo, gdy patrzy się z zewnątrz */
 function naSzczycie(P, p, nr, u, y, w, h, kol, odbij) { const a = (nr % 4) / 4 + .003, b = a + .244, d = 1 - ((nr >> 2) + 1) / 2 + .004, e = d + .492, [l, r] = odbij ? [b, a] : [a, b]; P.czworokat(p(u - w / 2, y), p(u + w / 2, y), p(u + w / 2, y + h), p(u - w / 2, y + h), kol === undefined ? 0xffffff : kol, [l, d, r, d, r, e, l, e]); }
 /* co jest na danym szczycie, wynika z miejsca domu, więc każdy gracz widzi to samo */
-function ozdobSzczyt(P, p, szer, y0, y1, ziarno, gz) {
-  _ze = 7000 + Math.abs(Math.round(ziarno)) % 1e6; lsE(); lsE(); const r = lsE(), W = szer - .8, g = gz || y0, H = y1 - g; if (W < 5 || H < 5) return; const m = Math.min(W * .9, H * .92, 9.5), mu = r < .2, na = !mu && r < .38;
-  if (mu) naSzczycie(P, p, elE(SZCZYTY.mural), lzE(-.5, .5) * (W - m), g + (H - m) * lzE(.3, .7), m, m); else if (na) naSzczycie(P, p, elE(SZCZYTY.napis), lzE(-.5, .5) * (W - m * .8), g + (H - m * .8) * lzE(.4, .8), m * .8, m * .8);
+/* zgoda(nr): można tu dać ten mural albo reklamę? bez niej wolno zawsze */
+function ozdobSzczyt(P, p, szer, y0, y1, ziarno, gz, zgoda) {
+  _ze = 7000 + Math.abs(Math.round(ziarno)) % 1e6; lsE(); lsE(); const r = lsE(), W = szer - .8, g = gz || y0, H = y1 - g; if (W < 5 || H < 5) return; const m = Math.min(W * .9, H * .92, 9.5), nr = r < .2 ? elE(SZCZYTY.mural) : r < .38 ? elE(SZCZYTY.napis) : -1, tak = nr >= 0 && (!zgoda || zgoda(nr)), mu = tak && r < .2, na = tak && r >= .2;
+  if (mu) naSzczycie(P, p, nr, lzE(-.5, .5) * (W - m), g + (H - m) * lzE(.3, .7), m, m); else if (na) naSzczycie(P, p, nr, lzE(-.5, .5) * (W - m * .8), g + (H - m * .8) * lzE(.4, .8), m * .8, m * .8);
   /* wilgoć odrywa tynk najpierw przy ziemi, a potem pod dachem */ if (lsE() < (mu || na ? .35 : .6)) { const h = gz ? Math.min(gz - y0, lzE(2.6, 3.9)) : lzE(3, 5), w = Math.min(W, h * lzE(1.2, 2)); naSzczycie(P, p, lsE() < .6 ? 1 : 0, lzE(-.5, .5) * (W - w), y0, w, h, undefined, lsE() < .5); } if (!mu && !na && lsE() < .55) { const w = Math.min(W * .8, H * .8, lzE(4.5, 8)); naSzczycie(P, p, lsE() < .7 ? 2 : 0, lzE(-.5, .5) * (W - w), y1 - w - lzE(0, H - w), w, w, undefined, lsE() < .5); }
 }
