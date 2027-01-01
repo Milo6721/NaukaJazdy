@@ -61,14 +61,14 @@ function budujTeren(G) {
   const w = new Partia(); wstega(w, RZEKA.p, () => [-RZEKA_SZER - 9, RZEKA_SZER + 9], -1.55, 0xffffff); const r = new THREE.Mesh(w.geometria(), MAT.woda); r.receiveShadow = true; G.add(r);
 }
 /* wstęga wzdłuż łamanej; bok(i) → [lewo, prawo] */
-function wstega(P, p, bok, y, kol, aB) {
+function wstega(P, p, bok, y, kol, aB, sr = 0) {
   let a = null, dl = 0;
   for (let i = 0; i < p.length; i++) {
     const q = i + 1 < p.length ? p[i + 1] : p.po || p[i], r = i ? p[i - 1] : p.przed || p[0], k = Math.atan2(q[1] - r[1], q[0] - r[0]), [l, pr] = bok(i), Y = typeof y === 'function' ? y(i) : y;
     if (i) dl += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     const b = [[p[i][0] - Math.sin(k) * l, Y, p[i][1] + Math.cos(k) * l], [p[i][0] - Math.sin(k) * pr, Y, p[i][1] + Math.cos(k) * pr], l, pr];
     if (a) { const u = q => [q[0] / 8, q[2] / 8]; P.czworokat(a[0], a[1], b[1], b[0], kol, [...u(a[0]), ...u(a[1]), ...u(b[1]), ...u(b[0])], [0, 1, 0]);
-      if (aB !== undefined) { P.b = P.b || []; P.b.push(a[2], aB, a[3], aB, b[3], aB, b[2], aB); } }
+      if (aB !== undefined) { P.b = P.b || []; P.b.push(a[2] - sr, aB, a[3] - sr, aB, b[3] - sr, aB, b[2] - sr, aB); } }
     a = b;
   }
 }
@@ -404,7 +404,7 @@ function ustawPogode(rodzaj, noc, wlasne) {
   const kie = swiat.kieSlonca = new THREE.Vector3(...(p.kie || [noc ? -.4 : .55, .72, noc ? .5 : .42])).normalize(); u.slo.value.copy(kie);
   scena.fog.color.copy(kolLin(p.dol)); scena.fog.near = p.mgla[0]; scena.fog.far = p.mgla[1]; slonce.color.copy(kolLin(p.sl)); slonce.intensity = p.moc; otocz.color.copy(kolLin(p.nie)); otocz.groundColor.copy(kolLin(p.zie)); otocz.intensity = p.amb;
   POGODA.uSnieg.value = rodzaj === 'snieg' ? 1 : 0; POGODA.uMokro.value = mok ? 1 : 0; MAT.droga.roughness = mok ? .32 : .92; MAT.droga.envMapIntensity = mok ? .55 : .22; mapaSniegu.image.data.fill(150); mapaSniegu.needsUpdate = true;
-  MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
+  MAT_NOCNE.forEach(m => { MAT[m].emissiveIntensity = noc ? .5 : 0; }); EKS.uOdb.value = noc ? 1 : 0; if (EKS.odbP) EKS.odbP.visible = !!noc; MAT.lampa.color.copy(noc ? new THREE.Color(1.6, 1.25, .75) : kolLin(0xd8d6cf)); swiat.poswiaty.forEach(m => { m.visible = !!noc; }); MAT.znak.emissive = new THREE.Color(1, 1, 1); MAT.znak.emissiveMap = MAT.znak.map; MAT.znak.emissiveIntensity = noc ? .32 : .12; MAT.znak.needsUpdate = true;
   render.toneMappingExposure = noc ? 1.25 : rodzaj === 'slonce' ? .82 : .9;
   if (pmrem) { const s = new THREE.Scene(), n = niebo.clone(); s.add(n); const z = new THREE.Mesh(new THREE.CircleGeometry(850, 24), new THREE.MeshBasicMaterial({ color: kolLin(p.zie) })); z.rotation.x = -Math.PI / 2; z.position.y = -4; s.add(z); if (mapaOtoczenia) mapaOtoczenia.dispose(); mapaOtoczenia = pmrem.fromScene(s, .02, 1, 1000); scena.environment = mapaOtoczenia.texture; } otoczka.stare = true;
   aura.ustaw(p); ustawOpad(rodzaj); if (kabina.gotowa) kabina.pora();
