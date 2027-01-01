@@ -34,7 +34,7 @@ const nocne = {
   /* auto świeci: dodaje reflektory do listy */
   swieci(R, q, moc, y, przod) { const c = Math.cos(q.k), s = Math.sin(q.k), p = przod === undefined ? (q.dl || 4.4) / 2 : przod; R.push([q.x + c * p, q.z + s * p, c, s, moc, y || 0]); },
   klatka(dt) {
-    const on = pogoda.noc && gra.stan !== 'garaz' && gra.stan !== 'wyscig', P = this.u.uLamP.value; if (MAT.poswiata) MAT.poswiata.visible = !on; if (!on) { P.w = 0; this.ile = -1; LSNIENIE.uOdbN.value = 0; return; }
+    const on = pogoda.noc && gra.stan !== 'garaz' && gra.stan !== 'wyscig', P = this.u.uLamP.value; this.u.uLamM.value.w = gra.kamera === 'kabina' && !gracz.pieszo ? 1 : 0; if (MAT.poswiata) MAT.poswiata.visible = !on; if (!on) { P.w = 0; this.ile = -1; LSNIENIE.uOdbN.value = 0; return; }
     const g = gracz, cx = kamera.position.x, cz = kamera.position.z, M = this.u.uLamM.value; this.t = (this.t || 0) - dt; if (this.ile < 0 || this.t <= 0 || Math.hypot(cx - this.sx, cz - this.sz) > 45) { this.t = .7; const n = gra.mod === lodz ? [...lodz.kom.values()].reduce((s, C) => s + (C.gotowa ? C.swiatla.length : 0), 0) : gra.mod === ulice ? 1e6 + (ulice.U && ulice.U.lampy || []).length : 2e6 + (swiat.miasto && swiat.miasto.visible ? swiat.lampy.length : 0); if (n !== this.ile || Math.hypot(cx - this.sx, cz - this.sz) > 30) { this.ile = n; this.sx = Math.round(cx / NOC_K) * NOC_K; this.sz = Math.round(cz / NOC_K) * NOC_K; this.mapa(this.lampy()); } }
     P.w = gra.kamera === 'kabina' && !g.pieszo ? 2 : 1; M.x = POGODA.uMokro.value; M.y = kamera.position.y - WYS.d(cx, cz); M.z = POGODA.uSnieg.value;
     /* reflektory: moje auto i najbliższe z ruchu */
@@ -57,6 +57,8 @@ vec3 odbicia(vec3 P, vec3 K, float ziarno, float woda){ vec3 o = vec3(0.), V = n
   C.defaultnormal_vertex += '\n{ vec3 nLam = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz); vLam.w = nLam.y; vLamN = nLam.xz; }\n';
   C.project_vertex = C.project_vertex.replace('#ifndef BEZ_WYS', 'vLam.xyz = (modelMatrix * mvPosition).xyz;\n#ifndef BEZ_WYS');
   C.lampy_nocne = `
+  /* nisko przy ziemi dociera mniej światła nieba: słupy, pnie, auta i nogi ludzi są u dołu ciemniejsze */
+  { float aoL = 1. - .26 * (1. - abs(vLam.w)) * (1. - smoothstep(0., .9, vLam.y)) * step(-.25, vLam.y) * (1. - uLamM.w * (1. - smoothstep(1.2, 2.4, distance(vLam.xyz, cameraPosition)))); reflectedLight.indirectDiffuse *= aoL; reflectedLight.directDiffuse *= .6 + .4 * aoL; }
   if (uLamP.w > .5) {
     /* w ciemności oko prawie nie widzi kolorów */
     { float cL = .5; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11)) * vec3(.88, .98, 1.22), cL); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, dot(reflectedLight.directDiffuse, vec3(.3, .59, .11)) * vec3(.88, .98, 1.22), cL); }

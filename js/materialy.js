@@ -12,6 +12,8 @@ let mapaSniegu = null;
 const kolLin = h => new THREE.Color(h).convertSRGBToLinear();
 const _kolCache = {};
 const rgb = h => (Array.isArray(h) ? h : (_kolCache[h] || (_kolCache[h] = (c => [c.r, c.g, c.b])(kolLin(h)))));
+/* farba i dachówka na dworze są przykurzone i wypłowiałe: kolory powyżej progu od tracą część nasycenia */
+const stonuj = (k, od, ile) => { if (!k) return k; const r = k >> 16 & 255, g = k >> 8 & 255, b = k & 255, M = Math.max(r, g, b), s = (M - Math.min(r, g, b)) / M; if (s < od) return k; const t = (s - od) * ile, l = r * .3 + g * .59 + b * .11, f = v => Math.round(v + (l - v) * t); return f(r) << 16 | f(g) << 8 | f(b); };
 const odcien = (h, m) => rgb(h).map(v => v * m);
 
 function plotno(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
@@ -131,13 +133,19 @@ function partia(mat, x, z) {
   if (!partie.has(k)) partie.set(k, new Partia());
   return partie.get(k);
 }
+/* pasek cienia dookoła obrysu p na wysokości y (liczba albo funkcja miejsca); sz = szerokość paska */
+function cienPrzyScianie(p, y, sz, X, Z) {
+  const n = p.length, P = partia('cienS', X, Z); let pole = 0; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; pole += a[0] * b[1] - b[0] * a[1]; } const zn = pole > 0 ? 1 : -1, N = p.map((a, i) => { const b = p[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l * zn, -(b[0] - a[0]) / l * zn]; });
+  const W = p.map((a, i) => { const u = N[(i + n - 1) % n], v = N[i], x = u[0] + v[0], z = u[1] + v[1], m = Math.max(.5, (x * x + z * z) / 2); return [a[0] + x / m * sz, a[1] + z / m * sz]; });
+  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], A = W[i], B = W[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .05) continue; const m = Math.max(1, Math.ceil(l / 6)), q = (u, v, t) => { const x = lerp(u[0], v[0], t), z = lerp(u[1], v[1], t); return [x, typeof y === 'number' ? y : y(x, z), z]; }; for (let j = 0; j < m; j++) { const t0 = j / m, t1 = (j + 1) / m, c = [q(a, b, t0), q(a, b, t1), q(B, A, 1 - t1), q(B, A, 1 - t0)]; if (zn < 0) c.reverse(); P.czworokat(...c, 0xffffff, zn < 0 ? [0, 1, 0, 1, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 1, 0, 1], [0, 1, 0]); } }
+}
 const CIEN_RZUCAJA = new Set(['mur', 'kamienica', 'blok', 'cegla', 'biuro', 'parter', 'dachowka', 'metal', 'okno']);
 function wstawPartie(grupa) {
   for (const [k, p] of partie) {
     if (!p.i.length) continue;
     const nm = k.split('|')[0], m = p.mesh = new THREE.Mesh(p.geometria(), SCIANY.has(nm) ? zDziurami(MAT[nm]) : MAT[nm]); if (p.uchwyt) p.uchwyt.mesh = m;
     m.castShadow = CIEN_RZUCAJA.has(nm); m.receiveShadow = nm !== 'znak' && nm !== 'poswiata'; m.matrixAutoUpdate = false;
-    if (nm === 'linie') m.renderOrder = 1;
+    if (nm === 'linie' || nm === 'cienS') m.renderOrder = 1;
     if (nm === 'poswiata') { m.renderOrder = 3; swiat.poswiaty.push(m); m.visible = false; }
     grupa.add(m);
   }
@@ -192,6 +200,8 @@ function przygotujMaterialy() {
   const noc = ({ map, emissiveMap, maska }, gdzie) => jakSciana(L({ emissive: 0xffffff, emissiveIntensity: 0, map, emissiveMap }), maska, gdzie);
   MAT.kamienica = noc(texKamienica()); MAT.blok = noc(texBlok(), 'uOsiedle'); MAT.cegla = noc(texCegla()); MAT.biuro = noc(texBiuro(), 'uOsiedle'); MAT.parter = noc(texParter()); MAT.okno = noc(texOkna(), 'uOsiedle');
   MAT.dachowka = L({ map: texDachowka() });
+  /* miękki cień na ziemi tuż przy ścianach: bez niego domy wyglądają, jakby tylko stały obok trawy */
+  { const c = plotno(4, 64), g = c.getContext('2d'), d = g.createImageData(4, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 4; x++) d.data[(y * 4 + x) * 4 + 3] = 255 * .5 * Math.pow(y / 63, 2.1); g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); MAT.cienS = new THREE.MeshBasicMaterial({ color: 0, map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
   MAT.lampa = new THREE.MeshBasicMaterial({ color: 0xd8d6cf });
   MAT.poswiata = new THREE.MeshBasicMaterial({ map: texPoswiata(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   MAT.woda = new THREE.MeshStandardMaterial({ color: kolLin(0x35524f), roughness: .07, metalness: .05, envMapIntensity: 1.15, normalMap: texFale(), normalScale: new THREE.Vector2(.2, .2), transparent: true, opacity: .9 });

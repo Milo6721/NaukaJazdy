@@ -43,7 +43,7 @@ function zNaprzeciwka(p, t, zas) { const o = t.o; for (const q of ruch.naTorze.g
 
 /* ---------- przejazdy dla rowerów ---------- */
 function budujPrzejazdyR() {
-  for (const e of PRZEJAZDY_R) { const o = e.o, pol = o.u.pol, cz = 0x9c4b3f, bi = 0xf1f1ea; linia(o, 1, e.s - 1.15, e.s + 1.15, 0, pol * 2 - .1, cz, .013); for (let b = -pol + .5; b < pol - .2; b += 1) for (const d of [-1.4, 1.4]) linia(o, 1, e.s + d - .25, e.s + d + .25, b, .5, bi, .015);
+  for (const e of PRZEJAZDY_R) { const o = e.o, pol = o.u.pol, cz = 0x80524a, bi = 0xf1f1ea; linia(o, 1, e.s - 1.15, e.s + 1.15, 0, pol * 2 - .1, cz, .013); for (let b = -pol + .5; b < pol - .2; b += 1) for (const d of [-1.4, 1.4]) linia(o, 1, e.s + d - .25, e.s + d + .25, b, .5, bi, .015);
     for (const b of [-1, 1]) { linia(o, 1, e.s - 27.5, e.s + 27.5, b * (pol + 1.75), 1.9, cz, .142); linia(o, 1, e.s - 1.15, e.s + 1.15, b * (pol + .42), .84, cz, .143); for (let s = e.s - 26; s < e.s + 26; s += 3) if (Math.abs(s + .5 - e.s) > 2) linia(o, 1, s, s + 1, b * (pol + 1.75), .07, bi, .146); }
     for (const zw of [1, -1]) { const s = zw > 0 ? e.s : o.L - e.s; postawZnaki([['D6a']], o, zw, s - 2.6); if (s > 70) postawZnaki([['A24']], o, zw, s - 48); }
     /* zamknięta pętla: wzdłuż chodnika, przez jezdnię, z powrotem drugą stroną */

@@ -51,8 +51,8 @@ class Rama {
     partia(mat, this.x, this.z).siatka(g, new THREE.Matrix4().makeTranslation(...q), kol); g.dispose();
   }
 }
-const TYNKI = [0xe9d9b0, 0xdcb98a, 0xd99f7f, 0xc9d2b0, 0xe8c9b8, 0xb9c9cf, 0xf0e6d2, 0xcf8f73, 0xd8c27a, 0xbfb1c9, 0xa8bfa4, 0xe6b566, 0xd6d0c4, 0xc77f63, 0xb7d0d8, 0xefd9a0];
-const DACHY = [0x9a4a32, 0x8a3b28, 0x7a4632, 0xb0593b, 0x4a4d52, 0x5d3d30, 0x3f4a45, 0x6d5548, 0xa3543c];
+const TYNKI = [0xe9d9b0, 0xdcb98a, 0xd99f7f, 0xc9d2b0, 0xe8c9b8, 0xb9c9cf, 0xf0e6d2, 0xcf8f73, 0xd8c27a, 0xbfb1c9, 0xa8bfa4, 0xe6b566, 0xd6d0c4, 0xc77f63, 0xb7d0d8, 0xefd9a0].map(k => stonuj(k, .24, .8));
+const DACHY = [0x9a4a32, 0x8a3b28, 0x7a4632, 0xb0593b, 0x4a4d52, 0x5d3d30, 0x3f4a45, 0x6d5548, 0xa3543c].map(k => stonuj(k, .34, .95));
 
 /* ---------- zajętość terenu ---------- */
 const obrysy = [];                  // prostokąty obrócone: {x,z,k,w,d}
@@ -138,9 +138,9 @@ function blok(R, w, d) {
 }
 const DOM_SCIANY = [0xf4efe2, 0xf1ead2, 0xe9dcc0, 0xffffff, 0xe3e6e2, 0xf0d9b5, 0xd9e0d0, 0xf2e2da, 0xdfe6ec, 0xc9b79a];
 function domek(R, w, d) {
-  const pi = rnd() < .45 ? 2 : 1, hp = 2.9, k0 = rndEl(DOM_SCIANY), kd = rndEl(DACHY), H = pi * hp + .5, typ = rnd(), dr = rnd() < .14, sc = dr ? 0x8a5a36 : k0, okn = dr ? 'okno1' : 'okno2';
+  const pi = rnd() < .45 ? 2 : 1, hp = 2.9, k0 = rndEl(DOM_SCIANY), kd = rndEl(DACHY), H = pi * hp + .5, typ = rnd(), dr = rnd() < .14, sc = dr ? 0x7c6049 : k0, okn = dr ? 'okno1' : 'okno2';
   R.pudlo('mur', 0x8b8781, 0, -1.6, 0, w + .1, 2.1, d + .1, {}); R.pudlo('mur', sc, 0, .5, 0, w, pi * hp, d, {});
-  if (dr) for (let y = .8; y < H; y += .45) R.pudlo('mur', 0x6f4527, 0, y, 0, w + .05, .06, d + .05, { bezGory: true });
+  if (dr) for (let y = .8; y < H; y += .45) R.pudlo('mur', 0x634a38, 0, y, 0, w + .05, .06, d + .05, { bezGory: true });
   else if (rnd() < .4) R.pudlo('mur', rndEl([0xb98d5c, 0x9a9a98, 0xa5654a]), rndEl([-1, 1]) * (w / 4 + .025), .5, 0, w / 2, rndEl([hp, pi * hp]) - .02, d + .05, { bezGory: true });
   const drz = rndZ(-.3, .3) * w; R.naklejka('drzwi', 'f', drz, .5, 1.1, 2.15, w, d, rndEl([0xffffff, 0xcfe0d2, 0xd8c3b0, 0x9fb4c8])); R.pudlo('mur', 0xa9a5a0, -drz, -.4, -d / 2 - .8, 1.9, .9, 1.6, {});
   for (let p = 0; p < pi; p++) for (const [s, W] of [['f', w], ['t', w], ['l', d], ['p', d]]) { const m = Math.max(1, Math.floor(W / rndZ(2.9, 4.2))); for (let i = 0; i < m; i++) { const u = -W / 2 + (i + .5) * W / m; if (s === 'f' && !p && Math.abs(u - drz) < 1.5) continue; R.naklejka(okn, s, u, 1.35 + p * hp, rndEl([1, 1.3, 1.7]), 1.35, w, d); } }
