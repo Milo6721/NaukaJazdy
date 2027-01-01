@@ -85,6 +85,8 @@ const przystanki = {
     p.k = kat(p.k + kat(k - p.k) * Math.min(1, dt * (v ? 8 : 2.2))); const Q = p.przQ; Q.x = p.x; Q.z = p.z; Q.k = p.k; p.px = p.x; p.pz = p.z; p.v = v; p.faza += v * dt * tempoKrokow(v); ustawCzlowieka(p.i, p.x, S.ch + (p.przF === 'wchodzi' ? .2 * gladko(.95, .55, d) : 0), p.z, p.k, p.faza, v > .1 ? 1 : 0, p.sk);
   },
   wsiadl(p) { const S = p.przS; S.ludzie.splice(S.ludzie.indexOf(p), 1); p.przS = p.przF = null; p.jest = false; p.stan = 'nie'; p.x = gracz.x + 900; p.z = gracz.z + 900; p.v = 0; ukryjCzlowieka(p.i); p.wlasny = null; if (gra.mod === lodz) { p.czasN = losuj(1, 4); p.wlasny = dt => lodz.osoba(p, dt); } },
+  /* scenka, tłum albo film bierze sobie człowieka: przystanek i przejście o nim zapominają */
+  zajmij(p) { const S = p.przS, i = S ? S.ludzie.indexOf(p) : -1; if (i >= 0) S.ludzie.splice(i, 1); p.przS = p.przF = null; if (p.zebra && p.zebra.osoby) p.zebra.osoby.delete(p); p.zebra = null; p.wlasny = null; return p; },
   /* człowiek wraca do zwykłego chodzenia */
   pusc(p) {
     const S = p.przS; if (S) { const i = S.ludzie.indexOf(p); if (i >= 0) S.ludzie.splice(i, 1); } p.przS = p.przF = null; p.wlasny = null; if (!S || !S.o) return; this.naChodnik(p, S);

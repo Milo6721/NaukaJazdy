@@ -101,7 +101,7 @@ function kurier(S, dt, P, R, A) {
 }
 /* pieszy zawraca na środku przejścia */
 function pieszy(S, dt, P, R, A) {
-  if (R.nr > A.i) { S.koniec = true; if (S.p) S.p.rez = false; return; } const { o, zw } = R.odc(A.i), z = ramieOd(wezelKonca(o, zw), o).z; if (S.faza === 0) { if (!R.minal(A.i - 1, 40)) return; const p = ruch.piesi.find(q => !q.rez); if (!p) { S.koniec = true; return; } if (p.zebra) p.zebra.osoby.delete(p); p.upadek = null; ubierz(p.i, { wiek: 'senior' }); Object.assign(p, { o, s: z.s, str: zw, bok: zw * (o.u.pol + .55), od: 1.4, kier: 1, zebra: z, stan: 'czeka', czas: 0, cierp: 1e9, tempo: 1.25, jest: true, rez: true, strach: 0 }); z.osoby.add(p); S.p = p; S.faza = 1; }
+  if (R.nr > A.i) { S.koniec = true; if (S.p) S.p.rez = false; return; } const { o, zw } = R.odc(A.i), z = ramieOd(wezelKonca(o, zw), o).z; if (S.faza === 0) { if (!R.minal(A.i - 1, 40)) return; const p = ruch.piesi.find(q => !q.rez && q.stan !== 'przystanek') || ruch.piesi.find(q => !q.rez); if (!p) { S.koniec = true; return; } przystanki.zajmij(p); p.upadek = null; ubierz(p.i, { wiek: 'senior' }); Object.assign(p, { o, s: z.s, str: zw, bok: zw * (o.u.pol + .55), od: 1.4, kier: 1, zebra: z, stan: 'czeka', czas: 0, cierp: 1e9, tempo: 1.25, jest: true, rez: true, strach: 0 }); z.osoby.add(p); S.p = p; S.faza = 1; }
   const p = S.p; if (p.upadek || p.stan === 'idzie') { p.rez = false; S.koniec = true; return; } p.czas = Math.min(p.czas, 40); P = R.na(A.i); if (S.faza === 1) { if (!P) { p.czas = 0; return; } const d = (zw > 0 ? z.s : o.L - z.s) - P.s - gracz.dl / 2 - 2; if (d < Math.max(16, R.stop(2.4)) ) { S.faza = 2; p.stan = 'przechodzi'; p.dok = -p.str; p.czas = 0; } return; }
   const b = p.bok * p.str; if (S.faza === 2 && b < -.4) { p.dok *= -1; S.faza = 3; R.pech(S, 'niezdecydowany pieszy', 'Był już za połową, ale zapomniał telefonu. Ma pierwszeństwo, więc czekasz.'); } else if (S.faza === 3 && b > 2.6) { p.dok *= -1; S.faza = 4; R.mow('Telefon był w kieszeni. Idzie jeszcze raz.'); }
 }
@@ -193,8 +193,9 @@ function stado(S, dt, P, R, A) {
 
 /* ---------- tłum: długi rząd ludzi, który wchodzi na przejście akurat przed graczem ---------- */
 /* wypożycza pieszych, którzy są daleko i nikomu nie znikną z oczu */
-function wezPieszych(n, x, z) { return ruch.piesi.filter(p => !p.rez && !p.upadek && !(Math.hypot(p.x - gracz.x, p.z - gracz.z) < 45) || !p.rez && Math.hypot(p.x - x, p.z - z) < 24).slice(0, n); }
-function oddajPieszego(p) { if (p.zebra) p.zebra.osoby.delete(p); p.zebra = null; p.wlasny = null; p.rez = false; p.kolejka = null; p.kol = 0; p.str0 = 1; if (!p.upadek) { p.stan = 'idzie'; p.od = kl(Math.abs(p.bok) - p.o.u.pol, .8, 2.4); p.str = p.bok < 0 ? -1 : 1; } }
+/* najpierw zwykli przechodnie, a ludzie z przystanku dopiero, gdy innych brakuje */
+function wezPieszych(n, x, z) { return ruch.piesi.filter(p => !p.rez && !p.upadek && !(Math.hypot(p.x - gracz.x, p.z - gracz.z) < 45) || !p.rez && Math.hypot(p.x - x, p.z - z) < 24).sort((a, b) => (a.stan === 'przystanek') - (b.stan === 'przystanek')).slice(0, n); }
+function oddajPieszego(p) { if (p.zebra) p.zebra.osoby.delete(p); p.zebra = null; p.wlasny = null; p.tlum = null; p.rez = false; p.kolejka = null; p.kol = 0; p.str0 = 1; if (!p.upadek) { p.stan = 'idzie'; p.od = kl(Math.abs(p.bok) - p.o.u.pol, .8, 2.4); p.str = p.bok < 0 ? -1 : 1; } }
 /* czy jadące auto trafiłoby w to miejsce */
 const autoNa = (x, z) => { for (const p of [gracz, ...ruch.auta]) if (Math.abs(p.v) > .4 && Math.abs(p.x - x) < 9 && Math.abs(p.z - z) < 9 && wProstokacie(p, x, z, .5)) return true; return false; };
 class Tlum {
@@ -203,7 +204,7 @@ class Tlum {
     this.z = z; this.o = z.o; this.fala = 0; this.t = 0; this.kto = kto; this.dir = -zw; const pol = this.o.u.pol, L = wezPieszych(n, z.x, z.z), rz = strony > 1 ? 2 : 4; this.l = L; const na = Math.ceil(L.length / strony / fale);
     /* zwykli przechodnie ustępują miejsca */
     for (const p of ruch.piesi) if (!p.rez && !L.includes(p) && p.o === this.o && Math.abs(p.s - z.s) < 26) p.wylosuj();
-    L.forEach((p, i) => { const str = i % strony ? -zw : zw, nr = Math.floor(i / strony), f = Math.floor(nr / na), q = nr % rz, r = Math.floor(nr / rz); if (p.zebra) p.zebra.osoby.delete(p); Object.assign(p, { zebra: null, o: this.o, rez: true, jest: true, upadek: null, stan: 'idzie', strach: 0, str0: str, fala: f, rzad: r, kol: q, tempo: tempo * (1 + (q - 1) * .01), v: 0, b0: pol + .5 + q * .62 + Math.random() * .08, lin: z.s + this.dir * ((strony > 1 ? (str === zw ? 1.25 : -.15) : 1.35) - q * .74 + (Math.random() - .5) * .16), odst: undefined, k: undefined, ob: null, px: undefined, nx: undefined }); delete p.odst; p.u = p.b0 - pol - .42 - r * .84 - f * .5; p.ub = false; p.wlasny = dt => this.osoba(p, dt); });
+    L.forEach((p, i) => { const str = i % strony ? -zw : zw, nr = Math.floor(i / strony), f = Math.floor(nr / na), q = nr % rz, r = Math.floor(nr / rz); przystanki.zajmij(p); Object.assign(p, { zebra: null, o: this.o, rez: true, tlum: this, jest: true, upadek: null, stan: 'idzie', strach: 0, str0: str, fala: f, rzad: r, kol: q, tempo: tempo * (1 + (q - 1) * .01), v: 0, b0: pol + .5 + q * .62 + Math.random() * .08, lin: z.s + this.dir * ((strony > 1 ? (str === zw ? 1.25 : -.15) : 1.35) - q * .74 + (Math.random() - .5) * .16), odst: undefined, k: undefined, ob: null, px: undefined, nx: undefined }); delete p.odst; p.u = p.b0 - pol - .42 - r * .84 - f * .5; p.ub = false; p.wlasny = dt => this.osoba(p, dt); });
     this.kolejki = {}; for (const p of L) (this.kolejki[p.str0 + '|' + p.kol] ||= []).push(p); for (const k in this.kolejki) this.kolejki[k].sort((a, b) => a.rzad - b.rzad); for (const p of L) this.miejsce(p);
   }
   /* u = droga od zakrętu na przejście: ujemna to kolejka na chodniku, potem jezdnia, potem chodnik po drugiej stronie */
@@ -214,15 +215,15 @@ class Tlum {
   dwie() { return this._d === undefined ? (this._d = this.l.some(p => p.str0 !== this.l[0].str0)) : this._d; }
   osoba(p, dt) {
     if (p.upadek) { oddajPieszego(p); return; } const pol = this.o.u.pol, kr = p.b0 - pol - .4, K = this.kolejki[p.str0 + '|' + p.kol], n = K.indexOf(p), l = K[n - 1]; let v = this.fala && (p.rzad > 0 ? this.t > p.rzad * .08 : 1) ? p.tempo : 0;
-    if (this.fala <= p.fala && p.u + v * dt > kr && p.u <= kr + .05) v = 0; if (l && l.wlasny && l.u - p.u < .74) v = Math.min(v, l.v * .9); const naJ = Math.abs(p.bok) < pol + .3 && p.u > 0;
+    if (this.fala <= p.fala && p.u + v * dt > kr && p.u <= kr + .05) v = 0; if (l && l.tlum === this && l.u - p.u < .74) v = Math.min(v, l.v * .9); const naJ = Math.abs(p.bok) < pol + .3 && p.u > 0;
     if (v && p.u > kr - .6 && p.bok * p.str0 > -pol) { const q = p.miejsce(p.bok - p.str0 * 1.4); if (autoNa(q.x, q.z)) v = 0; } p.u += v * dt; this.miejsce(p); p.v = v;
     const st = naJ ? 'przechodzi' : this.widzi && p.u <= kr + .05 && p.u > kr - .8 ? 'czeka' : 'idzie'; if (st !== p.stan) { p.stan = st; p.czas = 0; p.dok = -p.str0; if (st === 'idzie') { this.z.osoby.delete(p); p.zebra = null; } else { p.zebra = this.z; this.z.osoby.add(p); } } p.czas += dt;
     const k = this.o.os.at(p.s).k + p.kk; p.k = p.k === undefined ? k : kat(p.k + kat(k - p.k) * Math.min(1, dt * 6)); p.faza += v * dt * 4.1; postawPieszego(p, v, .14); if (p.daleko > 9 + p.kol) oddajPieszego(p);
   }
   krok(dt) { this.t += dt; const p = this.l.find(q => !q.ub); if (p) { p.ub = true; const w = this.kto && this.kto(p, this.l.indexOf(p), this.l.length); if (w) ubierz(p.i, { wiek: w }); } }
-  przeszli(f) { const pol = this.o.u.pol; return this.l.every(p => p.fala >= f || !p.wlasny || p.bok * p.str0 < -pol - .2); }
+  przeszli(f) { const pol = this.o.u.pol; return this.l.every(p => p.fala >= f || p.tlum !== this || p.bok * p.str0 < -pol - .2); }
   rusz() { this.fala++; this.t = 0; }
-  koniec() { this.l.forEach(p => { if (p.wlasny) oddajPieszego(p); }); }
+  koniec() { this.l.forEach(p => { if (p.tlum === this) oddajPieszego(p); }); }
 }
 const KTO = { dzieci: (p, i, n) => (i < 2 || i > n - 3 || i % 9 === 4 ? 'dorosly' : 'dziecko'), seniorzy: () => 'senior' };
 /* A: i = odcinek (przejście na jego końcu), n = ile osób, strony, fale, kto, tempo, kaczki = kto idzie za ludźmi */
@@ -236,9 +237,9 @@ function tlum(S, dt, P, R, A) {
 /* ---------- piłka, a za piłką dziecko ---------- */
 function zrobPilke() { const G = new THREE.Group(), c = [0xd8342c, 0xf4f1e8, 0x2458a8, 0xf4f1e8, 0xe8b52c, 0xf4f1e8]; c.forEach((k, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 6, 14, i / 6 * TAU, TAU / 6), new THREE.MeshStandardMaterial({ color: kolLin(k), roughness: .45, envMapIntensity: .5 })); m.castShadow = true; G.add(m); }); scena.add(G); return G; }
 function pilka(S, dt, P, R, A) {
-  const { o, zw } = R.odc(A.i), pol = o.u.pol; if (S.faza === 0) { if (!R.minal(A.i - 1, 50)) return; const q = punktDrogi(o, zw, A.m, 0), p = wezPieszych(1, q.x, q.z)[0]; if (!p) { S.koniec = true; return; } if (p.zebra) p.zebra.osoby.delete(p); ubierz(p.i, { wiek: 'dziecko' }); Object.assign(p, { o, s: zw > 0 ? A.m : o.L - A.m, bok: zw * (pol + 2), rez: true, jest: true, zebra: null, stan: 'idzie', upadek: null, strach: 0, v: 0, k: undefined, dok: -zw }); S.p = p; S.b = pol + 1.4; S.vb = 0; S.G = R.pilka = zrobPilke(); S.y = 0; S.vy = 0; S.o = 0; S.faza = 1;
+  const { o, zw } = R.odc(A.i), pol = o.u.pol; if (S.faza === 0) { if (!R.minal(A.i - 1, 50)) return; const q = punktDrogi(o, zw, A.m, 0), p = wezPieszych(1, q.x, q.z)[0]; if (!p) { S.koniec = true; return; } przystanki.zajmij(p); ubierz(p.i, { wiek: 'dziecko' }); Object.assign(p, { o, s: zw > 0 ? A.m : o.L - A.m, bok: zw * (pol + 2), rez: true, jest: true, zebra: null, stan: 'idzie', upadek: null, strach: 0, v: 0, k: undefined, dok: -zw }); S.p = p; S.b = pol + 1.4; S.vb = 0; S.G = R.pilka = zrobPilke(); S.y = 0; S.vy = 0; S.o = 0; S.faza = 1;
     p.wlasny = d => { if (p.upadek) { oddajPieszego(p); return; } const b = p.bok * zw; let v = S.biegnie ? 2.5 : 0; if (v && b < pol + .6 && b > -pol) { const e = p.miejsce(p.bok - zw * 1.6); if (autoNa(e.x, e.z)) v = 0; } if (b <= S.b + .34 && S.b < -pol) { v = 0; S.ma = true; } p.v = v; p.bok -= zw * v * d; const e = p.miejsce(p.bok); p.x = e.x; p.z = e.z; const k = o.os.at(p.s).k - zw * Math.PI / 2; p.k = p.k === undefined ? k : p.k; p.stan = S.biegnie && Math.abs(p.bok) < pol + .2 ? 'przechodzi' : 'idzie'; p.faza += v * d * 3.6; postawPieszego(p, v, .14); if (S.ma) { oddajPieszego(p); p.kier = -zw; } }; }
-  const p = S.p; if (R.nr > A.i) { if (p.wlasny) oddajPieszego(p); scena.remove(S.G); R.pilka = null; S.koniec = true; return; } P = R.na(A.i); const d = P ? A.m - P.s - gracz.dl / 2 : 99;
+  const p = S.p; if (R.nr > A.i) { if (p.rez) oddajPieszego(p); scena.remove(S.G); R.pilka = null; S.koniec = true; return; } P = R.na(A.i); const d = P ? A.m - P.s - gracz.dl / 2 : 99;
   if (S.faza === 1 && P && d < Math.max(22, R.stop(2.4) + 6)) { if (d < R.stop(4)) { S.koniec = true; return; } S.faza = 2; S.t = 0; S.vb = 5.2; S.vy = 2.6; R.pech(S, 'piłka na jezdni', 'Za piłką zawsze biegnie dziecko. Hamuj od razu, zanim je zobaczysz.'); }
   if (S.faza === 2) { if (S.t > .75) S.biegnie = true; S.vb = Math.max(S.b > -pol - 1 ? 1.6 : 0, S.vb - dt * 1.5); S.b -= S.vb * dt; S.o += S.vb * dt / .13; S.vy -= 9.81 * dt; S.y += S.vy * dt; if (S.y < 0) { S.y = 0; S.vy = S.vy < -.9 ? -S.vy * .62 : 0; } if (S.ma) { S.faza = 3; R.mow('Dziecko ma piłkę i jest na chodniku. Możesz jechać.'); } }
   if (S.faza < 4) { const q = punktDrogi(o, zw, A.m, S.b), k = q.k; S.G.position.set(q.x, S.y + .13 + (Math.abs(S.b) > pol ? .14 : .01), q.z); S.G.rotation.set(0, -k, 0); S.G.rotateX(-S.o); }
