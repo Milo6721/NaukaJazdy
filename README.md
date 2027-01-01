@@ -48,6 +48,7 @@ Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, świat�
 - `js/lodz-parking.js`, `js/lodz-trawa.js`: zaparkowane auta; źdźbła trawy, kwiaty na łąkach i leśne runo wokół auta,
 - `js/uprawy.js`: zboże, buraki i ścierniska z balami słomy, także w zwykłym mieście; auto kładzie rośliny i zostawia ślad,
 - `js/ekspres-zielen.js`: zieleń przy drodze ekspresowej: trawa na poboczach, pola za siatką, runo w lasach i żwir przy asfalcie,
+- `js/lodz-krawezniki.js`: krawężniki w Łodzi: betonowe bloki przy samym asfalcie, także na łukach, rondach i wysepkach, niższe przy przejściach, a przed pasami żółte płytki z wypustkami,
 - `js/ulice-poprzeczne.js`: przecznice znanych ulic z krawężnikami, pasami i przejściami oraz trawa na trawnikach przy tych ulicach,
 - `js/auto-zyje.js` i `js/fotel.js`: auto przy wysiadaniu (uginanie nadwozia, odgłosy pasa i drzwi, lampka, zamykanie z pilota, gasnące światła) oraz przednie fotele i pas,
 - `js/otoczenie.js`: odgłosy otoczenia liczone na żywo: ptaki zależnie od miejsca, świerszcze nocą, wiatr, szum miasta, mijające auta i szelest zboża,
