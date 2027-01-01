@@ -56,7 +56,20 @@ class Bohater {
     const daj = (g, m, c) => { const s = new THREE.SkinnedMesh(W.geo[g], W.mat[m]); s.frustumCulled = false; s.castShadow = !!c; s.receiveShadow = true; s.bind(S, new THREE.Matrix4()); G.add(s); return s; };
     this.daj = daj; this.ubierz('zwykly', '');
     this.RK = W.D.ruchKosci.map(n => K[n]); this.palce();
-    this.q = new Float32Array(this.RK.length * 4); this.h = [0, 0, 0];
+    this.q = new Float32Array(this.RK.length * 4); this.h = [0, 0, 0]; if (!W.prosto) { W.prosto = true; this.prostuj(); }
+  }
+  /* nagranie stania ma ugięte kolana i ręce przed sobą: tu każda jego klatka dostaje proste nogi, stopy pod biodrami i ręce przy udach.
+     Oddech, przenoszenie ciężaru i ruchy głowy zostają z nagrania */
+  prostuj() {
+    const R = this.W.ruch.stoi, K = this.K, m = this.RK.length * 4, v = b => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), poz = this.G.position.clone(), obr = this.G.quaternion.clone(); this.G.position.set(0, 0, 0); this.G.quaternion.set(0, 0, 0, 1); let dl = 0;
+    for (let n = 0; n < R.n; n++) {
+      this.nagranie('stoi', R.petla ? n / R.n : n / (R.n - 1), 1, true); this.uloz(); for (const s of 'LR') { K['upperarm01.' + s].rotateZ(-.24); K['lowerarm01.' + s].rotateZ(-.2); } K.root.rotateZ(.075); K.neck02.rotateZ(-.03); this.G.updateMatrixWorld(true);
+      const N = ['L', 'R'].map(s => { const a = v(K['upperleg01.' + s]), b = v(K['lowerleg01.' + s]), c = v(K['foot.' + s]), la = a.distanceTo(b), lb = b.distanceTo(c); return { s, a, c, q: K['foot.' + s].getWorldQuaternion(new THREE.Quaternion()), d: Math.sqrt(la * la + lb * lb + 2 * la * lb * Math.cos(.13)) }; }), bx = (N[0].a.x + N[1].a.x) / 2, sx = (N[0].c.x + N[1].c.x) / 2, bz = (N[0].a.z + N[1].a.z) / 2; let g = 1e9;
+      for (const o of N) { o.T = new THREE.Vector3(bx - .045 + (o.c.x - sx) * .8, o.c.y, bz + (o.c.z - bz) * .8); g = Math.min(g, o.T.y + Math.sqrt(o.d * o.d - (o.T.x - o.a.x) ** 2 - (o.T.z - o.a.z) ** 2) - o.a.y); }
+      K.root.position.y += g; for (const o of N) { const f = K['foot.' + o.s]; this.siegnij(o.s, true, o.T, new THREE.Vector3(1, .1, Math.sign(o.c.z - bz) * .22), 1); f.quaternion.copy(f.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(o.q)); }
+      this.RK.forEach((b, i) => { const q = b.quaternion; R.q.set([q.x, q.y, q.z, q.w], n * m + i * 4); }); R.p[n * 3] = K.root.position.x - this.p0.x; R.p[n * 3 + 1] = K.root.position.y - this.p0.y; R.p[n * 3 + 2] = K.root.position.z - this.p0.z; dl += g;
+    }
+    this.W.prostoG = dl / R.n; this.G.position.copy(poz); this.G.quaternion.copy(obr);
   }
   /* siatki jednego stroju; p to początek nazw w zasobach. Garnitur nie ma własnej twarzy, więc bierze zwykłą */
   ubierz(n, p, tw) {
@@ -99,7 +112,7 @@ class Bohater {
   dokrec(b, q) { b.parent.getWorldQuaternion(_bq2); _bq3.copy(_bq2).invert(); b.quaternion.premultiply(_bq2).premultiply(q).premultiply(_bq3); }
   /* sięga dłonią albo stopą do punktu w świecie; łokieć albo kolano wygina się w stronę ku; w = siła */
   siegnij(s, noga, cel, ku, w) {
-    const K = this.K, a = K[(noga ? 'upperleg01.' : 'upperarm01.') + s], b = K[(noga ? 'lowerleg01.' : 'lowerarm01.') + s], c = K[(noga ? 'foot.' : 'wrist.') + s]; this.G.updateMatrixWorld(true); const A = new THREE.Vector3().setFromMatrixPosition(a.matrixWorld), B = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), C = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), T = new THREE.Vector3().copy(C).lerp(cel, w === undefined ? 1 : w), la = A.distanceTo(B), lb = B.distanceTo(C), k = T.clone().sub(A), d = kl(k.length(), Math.abs(la - lb) + .01, la + lb - .004); k.normalize();
+    const K = this.K, a = K[(noga ? 'upperleg01.' : 'upperarm01.') + s], b = K[(noga ? 'lowerleg01.' : 'lowerarm01.') + s], c = K[(noga ? 'foot.' : 'wrist.') + s]; this.G.updateMatrixWorld(true); const A = new THREE.Vector3().setFromMatrixPosition(a.matrixWorld), B = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), C = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), T = new THREE.Vector3().copy(C).lerp(cel, w === undefined ? 1 : w), la = A.distanceTo(B), lb = B.distanceTo(C), k = T.clone().sub(A), d = kl(k.length(), Math.abs(la - lb) + .01, la + lb - .0016); k.normalize();
     const e = kl((la * la + d * d - lb * lb) / (2 * la * d), -1, 1), h = ku.clone().addScaledVector(k, -ku.dot(k)).normalize(), nB = A.clone().addScaledVector(k, la * e).addScaledVector(h, la * Math.sqrt(1 - e * e)), nC = A.clone().addScaledVector(k, d); this.dokrec(a, _bq.setFromUnitVectors(B.clone().sub(A).normalize(), nB.clone().sub(A).normalize()).clone()); a.updateMatrixWorld(true); B.setFromMatrixPosition(b.matrixWorld); C.setFromMatrixPosition(c.matrixWorld); this.dokrec(b, _bq.setFromUnitVectors(C.sub(B).normalize(), nC.sub(B).normalize()).clone()); b.updateMatrixWorld(true);
   }
 }

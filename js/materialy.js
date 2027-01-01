@@ -228,6 +228,20 @@ function przygotujMaterialy() {
   MAT.lampa = new THREE.MeshBasicMaterial({ color: 0xd8d6cf });
   MAT.poswiata = new THREE.MeshBasicMaterial({ map: texPoswiata(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   MAT.woda = new THREE.MeshStandardMaterial({ color: kolLin(0x36433c), roughness: .07, metalness: .05, envMapIntensity: 1.15, normalMap: texFale(), normalScale: new THREE.Vector2(.2, .2), transparent: true, opacity: .9 });
+  /* woda odbija nie tylko niebo: pod światło i z daleka widać w niej drugi brzeg z drzewami, lekko rozmyty przez fale */
+  MAT.woda.onBeforeCompile = s => {
+    s.uniforms.uCzas = POGODA.uCzas; s.uniforms.uSnieg = POGODA.uSnieg; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vWp; uniform float uCzas, uSnieg; float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float szum(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }`)
+      .replace('#include <encodings_fragment>', `#include <encodings_fragment>
+      #ifdef USE_FOG
+      { vec3 kamW = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz, Vw = vWp - kamW; float dW = length(Vw); Vw /= dW; float az = atan(Vw.z, Vw.x), bl = 1. - smoothstep(40., 260., dW);
+        float fala = (szum(vWp.xz * 1.9 + vec2(uCzas * .5, uCzas * .22)) - .5) * .07 * bl + (szum(vWp.xz * 6.3 - vec2(uCzas * .7, uCzas * .9)) - .5) * .035 * bl;
+        float drz = szum(vec2(az * 26., 1.)) * .6 + szum(vec2(az * 91., 4.)) * .4, gora = .055 + .15 * smoothstep(.42, .78, drz), odb = 1. - smoothstep(gora - .03, gora + .03, -Vw.y + fala), fr = pow(clamp(1. + Vw.y, 0., 1.), 2.5);
+        vec3 brz = fogColor * mix(mix(vec3(.5, .56, .3), vec3(.24, .31, .17), smoothstep(.06, .1, -Vw.y + fala * .5 + .03 * drz)), vec3(.82, .84, .86), uSnieg * .8); gl_FragColor.rgb = mix(gl_FragColor.rgb * mix(1., .86, fr), brz, odb * fr * .86); gl_FragColor.a = max(gl_FragColor.a, fr * .97); }
+      #endif`);
+  }; MAT.woda.customProgramCacheKey = () => 'woda';
   MAT.znak = new THREE.MeshLambertMaterial({ alphaTest: .5 }); MAT.znakTyl = new THREE.MeshLambertMaterial({ color: 0, emissive: kolLin(0x7d8287), emissiveIntensity: .7, alphaTest: .5 });
   MAT.tablica = new THREE.MeshLambertMaterial({ vertexColors: false });
   MAT.lisc = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true })); { const t = texLisci(); MAT.korona = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, map: t, side: THREE.DoubleSide }), false, true); MAT.cienLisci = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .42, side: THREE.DoubleSide }); }

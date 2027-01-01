@@ -25,7 +25,7 @@ const golebie = {
     this.m = { cialo: I(B.cialo, true), zloz: I(B.zloz, true), glowa: I(B.glowa, true), n1: I(B.noga, false), n2: I(B.noga, false), s1: I(B.skrz, true), s2: I(B.skrz, true) }; this.G.name = 'golebie'; scena.add(this.G);
   },
   /* ---------- gdzie mogą usiąść: chodnik obok przechodniów, nigdy jezdnia ---------- */
-  naJezdni(x, z) { if (gra.mod === lodz) { const n = LSnaj(x, z, 30); return !!n && n.odl < n.e.w + .5; } const n = najblizszaDroga(x, z, undefined, 30); return !!n && n.odl < n.o.u.pol + .5; },
+  naJezdni(x, z) { if (gra.mod === ulice) return Math.abs(ulice.U.os.rzut(x, z).bok) < ulice.U.pol + .5; if (gra.mod === lodz) { const n = LSnaj(x, z, 30); return !!n && n.odl < n.e.w + .5; } const n = najblizszaDroga(x, z, undefined, 30); return !!n && n.odl < n.o.u.pol + .5; },
   wolne(x, z) { return !this.naJezdni(x, z) && !przeszkodyPrzy(x, z).some(q => wypchnij(q, x, z, .8)); },
   miejsce(od, dd) {
     const g = this.srodek(), L = ruch.piesi.filter(p => p.jest && p.x !== undefined && !p.upadek && !p.zebra).map(p => [p, Math.hypot(p.x - g.x, p.z - g.z)]).filter(q => q[1] > od && q[1] < dd); for (let i = 0; i < 6 && L.length; i++) { const [p] = losEl(L), a = Math.random() * TAU, d = losuj(0, 2.4), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (this.wolne(x, z) && !this.st.some(S => Math.hypot(S.cx - x, S.cz - z) < 14)) return { x, z }; } return null;

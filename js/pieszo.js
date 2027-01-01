@@ -121,7 +121,7 @@ const pieszo = {
     /* skok: nogi podkurczone, przy lądowaniu ugięte */
     if (w > 0) { P.zapamietaj(); P.nagranie('bieg', .1, 1, true); P.uloz(); P.przejscie(w * .8); } if (this.lad > 0) { const z = Math.sin(this.lad / .22 * Math.PI) * .1; K.root.position.y -= z; for (const s of 'LR') { K['upperleg01.' + s].rotateZ(z * 3.4); K['lowerleg01.' + s].rotateZ(-z * 6.4); K['foot.' + s].rotateZ(z * 3); } }
     /* w zakręcie ciało kładzie się do środka, a przy ruszaniu pochyla */
-    const l = kl((this.om || 0) * V * .02, -.24, .24); this.pr = lerp(this.pr || 0, l, Math.min(1, dt * 7)); P.G.rotation.x = this.pr; this.vP = lerp(this.vP === undefined ? V : this.vP, V, Math.min(1, dt * 4)); P.G.rotation.z = -kl((V - this.vP) * .07, -.13, .16); const zc = lerp(.24, .5, t); P.dlon('L', zc); P.dlon('R', zc);
+    const l = kl((this.om || 0) * V * .02, -.24, .24); this.pr = lerp(this.pr || 0, l, Math.min(1, dt * 7)); P.G.rotation.x = this.pr; this.vP = lerp(this.vP === undefined ? V : this.vP, V, Math.min(1, dt * 4)); P.G.rotation.z = -kl((V - this.vP) * .07, -.13, .16); const zc = lerp(lerp(.34, .24, a), .5, t); P.dlon('L', zc); P.dlon('R', zc);
   },
   pozaDrzwi(P) { wysiadka.poza(P, this.A); if (this.stan === 'wsiada' && this.t < .3) P.przejscie(this.t / .3); },
   /* odgłos stóp i kurz */

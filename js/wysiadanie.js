@@ -31,7 +31,7 @@ const wysiadka = {
   },
   /* cały ruch na podstawie wymiarów auta; Z = noga od strony drzwi, W = druga */
   planuj(A, stan, k0, p0) {
-    const M = this.M = this.miary(A), G = M.gora, y = .0, f = M.pod, m = Math.max(.24, M.prog - .02), { h, x0, aS, bS, hs, aK, bK, uW, opar, schyl } = M, uZ = uW - .29, uB = Math.min(uW - .16, .28), st = .945, u = G ? .14 : 0, r = q => u + q * (1 - u), R = K => K.map(k => [r(k[0]), ...k.slice(1)]), RS = K => K.map(k => [r(k[0]), r(k[1]), ...k.slice(2)]);
+    const M = this.M = this.miary(A), G = M.gora, y = .0, f = M.pod, m = Math.max(.24, M.prog - .02), { h, x0, aS, bS, hs, aK, bK, uW, opar, schyl } = M, uZ = uW - .29, uB = Math.min(uW - .16, .28), st = .972, u = G ? .14 : 0, r = q => u + q * (1 - u), R = K => K.map(k => [r(k[0]), ...k.slice(1)]), RS = K => K.map(k => [r(k[0]), r(k[1]), ...k.slice(2)]);
     if (stan === 'wysiada') this.plan = {
       stan, drz: G ? q => (q < .6 ? gladko(0, .22, q) : 1 - gladko(.80, .985, q)) : q => (q < .6 ? gladko(.02, .19, q) : 1 - gladko(.71, .945, q)),
       bio: R([[0, aS, bS, hs], [.12, aS, bS + .02, hs + .01], [.33, aS + .02, h - .40, hs + .03], [.43, x0 + uB - .06, h - .22, hs + .10], [.53, x0 + uB, h + .10, lerp(hs, st, .66)], [.61, x0 + uB, h + .24, st], [.72, x0 + uB * .5, h + .36, st - .012], [.84, lerp(aK, x0, .22), lerp(bK, h + .4, .2), st - .006], [.93, aK, bK, st]]),
