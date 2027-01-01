@@ -57,12 +57,14 @@ vec3 odbicia(vec3 P, vec3 K, float ziarno, float woda){ vec3 o = vec3(0.), V = n
   C.defaultnormal_vertex += '\n{ vec3 nLam = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz); vLam.w = nLam.y; vLamN = nLam.xz; }\n';
   C.project_vertex = C.project_vertex.replace('#ifndef BEZ_WYS', 'vLam.xyz = (modelMatrix * mvPosition).xyz;\n#ifndef BEZ_WYS');
   C.lampy_nocne = `
+  /* zwykłe materiały nie dostają od silnika położenia kamery, więc bierze się je z macierzy widoku */
+  vec3 kamL = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz;
   /* nisko przy ziemi dociera mniej światła nieba: słupy, pnie, auta i nogi ludzi są u dołu ciemniejsze */
-  { float aoL = 1. - .26 * (1. - abs(vLam.w)) * (1. - smoothstep(0., .9, vLam.y)) * step(-.25, vLam.y) * (1. - uLamM.w * (1. - smoothstep(1.2, 2.4, distance(vLam.xyz, cameraPosition)))); reflectedLight.indirectDiffuse *= aoL; reflectedLight.directDiffuse *= .6 + .4 * aoL; }
+  { float aoL = 1. - .26 * (1. - abs(vLam.w)) * (1. - smoothstep(0., .9, vLam.y)) * step(-.25, vLam.y) * (1. - uLamM.w * (1. - smoothstep(1.2, 2.4, distance(vLam.xyz, kamL)))); reflectedLight.indirectDiffuse *= aoL; reflectedLight.directDiffuse *= .6 + .4 * aoL; }
   if (uLamP.w > .5) {
     /* w ciemności oko prawie nie widzi kolorów */
     { float cL = .5; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11)) * vec3(.88, .98, 1.22), cL); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, dot(reflectedLight.directDiffuse, vec3(.3, .59, .11)) * vec3(.88, .98, 1.22), cL); }
-    float yL = vLam.y, nL = clamp(vLam.w, 0., 1.), blL = uLamP.w > 1.5 ? smoothstep(1., 1.9, distance(vLam.xz, cameraPosition.xz)) : 1.; vec3 swL = vec3(0.);
+    float yL = vLam.y, nL = clamp(vLam.w, 0., 1.), blL = uLamP.w > 1.5 ? smoothstep(1., 1.9, distance(vLam.xz, kamL.xz)) : 1.; vec3 swL = vec3(0.);
     /* latarnie: jasno pod lampą, ciemno nad nią i w tunelu */
     vec4 tL = texture2D(uLam, clamp((vLam.xz - uLamP.xy) * uLamP.z, 0., 1.)); float hL = tL.g * 15.94, fL = tL.r * 1.5 * (1. - smoothstep(hL - .6, hL + 2.6, yL)) * smoothstep(-2.6, -1., yL) * (1. + .7 * clamp(yL / hL, 0., 1.)); swL += vec3(1., .76, .47) * fL * (.42 + .58 * nL);
     /* reflektory */
