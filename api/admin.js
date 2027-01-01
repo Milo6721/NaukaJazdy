@@ -16,7 +16,8 @@ let wlasny = null; const wzor = () => { const h = process.env.AUTOSZKOLA_ADMIN_H
 const rowne = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); }, podpis = t => createHmac('sha256', dostep().token).update(PRE + t).digest('hex').slice(0, 40);
 /* sesja administratora: termin ważności i podpis; po zmianie hasła stare sesje przestają działać */
 const sesja = doKiedy => doKiedy + '.' + podpis('admin|' + doKiedy + '|' + createHash('sha256').update(wzor()).digest('hex'));
-const pilnuj = d => { const t = String(d.token || ''), k = +t.split('.')[0]; if (!(k > Date.now()) || !rowne(t, sesja(k))) throw new Blad('zaloguj', 401); };
+const czyAdmin = t => { t = String(t || ''); const k = +t.split('.')[0]; return k > Date.now() && rowne(t, sesja(k)); };
+const pilnuj = d => { if (!czyAdmin(d.token)) throw new Blad('zaloguj', 401); };
 
 /* Vercel sam wpisuje te nagłówki, więc gracz nie może podać cudzego adresu */
 const adres = q => { const h = (q && q.headers) || {}, t = String(h['x-real-ip'] || h['x-forwarded-for'] || '').split(',')[0].trim(); return /^[0-9a-f.:]{3,45}$/i.test(t) ? t : 'nieznany'; };
@@ -45,4 +46,4 @@ const CZYNNOSCI = {
     const gracze = Object.keys(M).filter(f => ID.test(f)).map(f => ({ id: f, ...JSON.parse(M[f]) })).filter(q => q.w > teraz - ZYJE).map(q => ({ id: q.id, rej: q.r, poz: q.p })); return { wejscia: wejscia.sort((a, b) => b.od - a.od), gracze, zuzyto: +M[miesiac(teraz)] || 0, limit: LIMIT_GRY, dni };
   }
 };
-module.exports = obsluga(CZYNNOSCI);
+module.exports = Object.assign(obsluga(CZYNNOSCI), { czyAdmin });

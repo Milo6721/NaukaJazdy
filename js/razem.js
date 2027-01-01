@@ -23,7 +23,7 @@ const razem = Object.assign(Object.create(online), {
   async petla(nr) {
     while (nr === this.nr) {
       let czek; try {
-        const tu = this.gdzie(); if (this.tuD !== tu) { this.tuD = tu; this.zerujDomy(); } const domy = this.domy.slice(0, 8), nrD = this.nrD, j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka(), domy, odD: this.odD }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
+        const tu = this.gdzie(); if (this.tuD !== tu) { this.tuD = tu; this.zerujDomy(); } const domy = this.domy.slice(0, 8), nrD = this.nrD, j = await this.api('jazda', { id: this.id, token: this.token, rej: mojaRej(), poz: this.paczka(), domy, odD: this.odD, ...berek.doSerwera() }); if (nr !== this.nr) { if (j.token) this.api('jazdaWyjdz', { id: j.id, token: j.token }).catch(() => {}); return; }
         this.domy = this.domy.filter(q => !domy.includes(q)); if (j.token || j.wrocil) this.domy = zawal.swoje(); if (nrD === this.nrD && tu === this.gdzie()) { this.odD = j.teraz || 0; const ja = nrGracza(j.id); for (const q of j.domy || []) zawal.poznaj(q, q[7] === ja ? 0 : q[7], true); if (j.pola) zawal.uzgodnij(new Set(j.pola), j.gracze.length < 24 ? new Set(j.gracze.filter(g => g.poz[10] === tu).map(g => nrGracza(g.id))) : null); }
         this.zlych = 0; this.blad = ''; this.id = j.id; if (j.token) { this.token = j.token; for (const id in this.lacza) this.rozlacz(id); } this.stan = 'jest'; await this.odbierz(j); czek = this.przerwa();
       } catch (e) { if (nr !== this.nr) return; this.zlych++; if (this.stan !== 'jest' || this.zlych > 5) { if (!this.blad && this.zlych < 9) ui.komunikat(this.opisBledu(e), 'zle', 6500); this.blad = this.opisBledu(e); this.stan = 'laczy'; this.sprzatnij(); } czek = e.message === 'limit' || e.message === 'baza' ? 600000 : Math.min(30000, 2500 * this.zlych); }
@@ -34,8 +34,8 @@ const razem = Object.assign(Object.create(online), {
      przez chwilę po wejściu, po dołączeniu kogoś nowego albo gdy ktoś jest blisko i nie ma z nim łącza bezpośredniego */
   przerwa() { if (document.hidden) return 8000; const bez = this.goscie.filter(q => !this.polaczony(q.id)); return !bez.length ? (Date.now() - this.odKiedy < 30000 ? 2000 : 6000) : bez.some(q => q.d < 300) ? 500 : bez.some(q => Date.now() - q.odkad < 20000) ? 1000 : 2000; },
   async odbierz(j) {
-    this.ile = j.ile; for (const g of j.gracze) {
-      let r = this.goscie.find(q => q.id === g.id); const nowy = !r; if (nowy) { this.goscie.push(r = new Gosc(g.id)); r.odkad = Date.now(); } r.nazwij(g.rej); this.przyjmij(g.id, g.poz); if (nowy && !this.pierwszy) this.powiedz(r.rej + ' dołącza do jazdy.');
+    this.ile = j.ile; berek.potw = !!j.adm; for (const g of j.gracze) {
+      let r = this.goscie.find(q => q.id === g.id); const nowy = !r; if (nowy) { this.goscie.push(r = new Gosc(g.id)); r.odkad = Date.now(); } r.nazwij(g.rej); this.przyjmij(g.id, g.poz); berek.zSerwera(r, g); if (nowy && !this.pierwszy) this.powiedz(r.rej + ' dołącza do jazdy.');
     }
     for (const r of this.goscie.slice()) if (!j.gracze.some(g => g.id === r.id) && !(this.polaczony(r.id) && r.cisza < 3)) { this.usunGoscia(r); this.powiedz(r.rej + ' kończy jazdę.'); }
     if (this.pierwszy) { this.pierwszy = false; const l = this.goscie; this.powiedz(!l.length ? 'Multiplayer działa. Na razie nie ma tu nikogo więcej.' : 'W mieście ' + (l.length > 4 ? 'jest już ' + this.osob(l.length) + '.' : (l.length > 1 ? 'są już: ' : 'jest już ') + l.map(q => q.rej).join(', ') + '.'), 5000); this.zrobMiejsce(); }
@@ -55,12 +55,12 @@ const razem = Object.assign(Object.create(online), {
     const g = gracz, z = (v, m) => Math.round((v || 0) * m) / m, stoi = gra.stan === 'pauza' || gra.stan === 'koniec' || document.hidden;
     return [Math.round(this.teraz()), z(g.x, 100), z(g.z, 100), z(g.k, 1e3), z(g.kv, 1e3), stoi ? 0 : z(sciana.S ? g.v * Math.cos(g.pochyl || 0) : g.v, 100), z(g.skret, 1e3), (g.ham > .08 ? FL.ham : 0) | (g.wsteczny ? FL.wst : 0) | (g.awar ? FL.awar : 0) | (g.sport && !g.pieszo ? FL.sport : 0) | (g.klakson && !stoi ? FL.klakson : 0) | (stoi ? FL.pauza : 0) | (naPlacu() ? FL.plac : 0) | (g.czolg ? FL.czolg : 0) | (czolg.zg && !czolg.stan ? FL.zgniot : 0) | (dzialo.roz ? FL.wrak : 0) | (gra.stan !== 'jazda' ? FL.bez : 0) | (g.heli ? FL.heli : 0) | (g.porsche && !g.pieszo ? FL.porsche : 0) | (g.bean && !g.pieszo ? FL.bean : 0) | (g.mgs && !g.pieszo ? FL.mgs | (mgs.ukryta() ? FL.ukryty : 0) | (mgs.sprint ? FL.sprint : 0) | (mgs.laduje ? FL.laduje : 0) : 0) | (g.pieszo ? FL.pieszo : 0) | (g.pieszo && pieszo.hul ? FL.hulajnoga : 0) | moceR.flagi(), g.kier || 0, z(g.wys, 100), this.gdzie(), ...(g.heli || (g.bean || g.mgs || g.johnny) && !g.pieszo ? heli.doPaczki() : g.czolg || dzialo.ost ? dzialo.doPaczki() : [])];
   },
-  przyjmij(id, p) { if (Array.isArray(p) && p[0] === 'k') { kolekcja.odbierz(id, p); return; } if (Array.isArray(p) && p[0] === 'z') { moceR.fala(id, p); return; } if (Array.isArray(p) && p[0] === 'r') { radiowoz.odbierz(id, p); return; } if (Array.isArray(p) && typeof p[0] === 'string') { wspolny.odbierz(id, p); return; } if (!Array.isArray(p) || p.length !== 11 && p.length !== DL_PACZKI && p.length !== DL_HELI || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
+  przyjmij(id, p) { if (Array.isArray(p) && p[0] === 't') { const q = this.goscie.find(e => e.id === id); if (q && q.adm) { q.berT = this.teraz(); berek.odbierz(q, p.slice(1)); } return; } if (Array.isArray(p) && p[0] === 'k') { kolekcja.odbierz(id, p); return; } if (Array.isArray(p) && p[0] === 'z') { moceR.fala(id, p); return; } if (Array.isArray(p) && p[0] === 'r') { radiowoz.odbierz(id, p); return; } if (Array.isArray(p) && typeof p[0] === 'string') { wspolny.odbierz(id, p); return; } if (!Array.isArray(p) || p.length !== 11 && p.length !== DL_PACZKI && p.length !== DL_HELI || !p.every(Number.isFinite) || Math.abs(p[1]) > 2e4 || Math.abs(p[2]) > 2e4) return; const r = this.goscie.find(q => q.id === id); if (r) r.dostal(p); },
   /* w kogo da się strzelić: helikopter w powietrzu nie jest przeszkodą na drodze, ale trafić go można */
   trafialni() { return this.goscie.filter(q => q.twardy || q.lata); },
   /* ---------- co klatkę ---------- */
   klatka(dt) {
-    const m = this.moze(); if (m && this.stan === 'wolny') this.wejdz(); else if (!m && this.stan !== 'wolny') this.wyjdz(); this.pasek(); if (this.stan !== 'jest') return;
+    const m = this.moze(); if (m && this.stan === 'wolny') this.wejdz(); else if (!m && this.stan !== 'wolny') this.wyjdz(); berek.klatka(dt); this.pasek(); if (this.stan !== 'jest') return;
     const g = gracz; if (Math.hypot(g.x - this.ox, g.z - this.oz) > 6 + Math.abs(g.v) * dt * 3 || gra.stan === 'pauza') for (const r of this.goscie) r.osobno = false; this.ox = g.x; this.oz = g.z;
     for (const r of this.goscie) r.krok(dt); ruch.goscie = this.goscie.filter(q => q.twardy); pieszo.dodajAuto(); kolekcja.krok(); wsparcie.dopisz(); kolekcja.nadaj(dt);
     wspolny.krok(dt); /* gdy z kimś nie ma łącza bezpośredniego, ruch jest osobny: auto, w które ta osoba wjechała, znika */
@@ -69,7 +69,7 @@ const razem = Object.assign(Object.create(online), {
   },
   /* gdy ktoś jeździ w innym miejscu, nie ma go na mapce, więc pasek mówi o tym wprost */
   opisIle() { const n = this.ile || 1, tu = this.gdzie(), obcy = this.goscie.filter(q => q.pak && q.pak[10] !== tu).length ? n - 1 - this.goscie.filter(q => q.pak && q.pak[10] === tu).length : 0; return obcy > 0 ? 'Tu: ' + this.osob(n - obcy) + ', gdzie indziej: ' + obcy : 'W mieście: ' + this.osob(n); },
-  pasek() { const e = ui.$('h-razem'), t = this.stan === 'wolny' ? '' : this.stan === 'jest' ? this.opisIle() : this.blad ? 'Multiplayer: brak połączenia' : 'Multiplayer: łączę'; if (this.opisStanu === t) return; this.opisStanu = t; e.textContent = t; e.hidden = !t; },
+  pasek() { const e = ui.$('h-razem'), t = this.stan === 'wolny' ? '' : this.stan === 'jest' ? berek.opis() || this.opisIle() : this.blad ? 'Multiplayer: brak połączenia' : 'Multiplayer: łączę'; if (this.opisStanu === t) return; this.opisStanu = t; e.textContent = t; e.hidden = !t; },
   /* zderzenie z autem innego gracza: odbijamy się, ale bez punktów i bez policji, bo nie wiadomo, czyja to wina */
   zderzenia() {
     const g = gracz; for (const q of ruch.goscie) {
@@ -84,7 +84,7 @@ const razem = Object.assign(Object.create(online), {
      Na dole zostaje miejsce na pasek z liczbą osób; gdy auta są ciasno, podpis ma tylko najbliższe */
   kropka(g, x0, y0, W, H, Q, p) {
     const m = 8 * Q, x = kl(x0, m, W - m), y = kl(y0, m, H - 31 * Q - m), brzeg = x !== x0 || y !== y0, d = p.d, t = brzeg ? p.rej + ' ' + (d < 950 ? Math.max(10, Math.round(d / 10) * 10) + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km') : p.rej;
-    g.fillStyle = '#ff8a00'; g.strokeStyle = '#fff'; g.lineWidth = Q * 1.8; g.beginPath(); g.arc(x, y, Q * 6, 0, 7); g.stroke(); g.fill();
+    g.fillStyle = berek.kropka(p) || '#ff8a00'; g.strokeStyle = '#fff'; g.lineWidth = Q * 1.8; g.beginPath(); g.arc(x, y, Q * 6, 0, 7); g.stroke(); g.fill();
     g.font = `700 ${Math.round(Q * 12)}px 'Barlow Semi Condensed',Arial`; const w = g.measureText(t).width / 2 + Q * 3, dol = y0 > y, tx = kl(dol ? x + (x > W * .6 ? -1 : 1) * (w + 6 * Q) : x, w, W - w), ty = dol ? y + 4 * Q : y < 24 * Q ? y + 19 * Q : y - 10 * Q; if (this.napisy.some(e => Math.abs(e[0] - tx) < e[2] + w && Math.abs(e[1] - ty) < Q * 13)) return; this.napisy.push([tx, ty, w, t]); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = Q * 3; g.strokeText(t, tx, ty); g.fillStyle = '#1b2733'; g.fillText(t, tx, ty);
   },
   /* kropki na mapce z własnym układem: T to przekształcenie, którym mapka rysuje drogi, x0 i z0 to jej początek */
@@ -94,7 +94,7 @@ const razem = Object.assign(Object.create(online), {
   naMapce() { this.napisy = []; return this.goscie.filter(p => p.widac && p.pak).sort((a, b) => a.d - b.d); },
   /* ---------- karta w ustawieniach ---------- */
   karta() {
-    const w = zapis.ust.razem; return `<div class="razem-w ${w ? 'wl' : ''}"><button type="button" data-a="razem" aria-pressed="${w}"><b>Multiplayer mode</b><span>Jedno wspólne miasto. Jeździsz razem z każdym, kto też ma to włączone.</span><i aria-hidden="true"></i></button>${w ? `<p id="razem-st" role="status">${this.sprT || 'Sprawdzam połączenie.'}</p><p>Inni widzą Twoją rejestrację, więc wpisz ją niżej. Działa w jeździe dowolnej i w lekcjach. Na egzaminie jedziesz bez innych.</p><button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>` : ''}</div>`;
+    const w = zapis.ust.razem; return `<div class="razem-w ${w ? 'wl' : ''}"><button type="button" data-a="razem" aria-pressed="${w}"><b>Multiplayer mode</b><span>Jedno wspólne miasto. Jeździsz razem z każdym, kto też ma to włączone.</span><i aria-hidden="true"></i></button>${w ? `<p id="razem-st" role="status">${this.sprT || 'Sprawdzam połączenie.'}</p><p>Inni widzą Twoją rejestrację, więc wpisz ją niżej. Działa w jeździe dowolnej i w lekcjach. Na egzaminie jedziesz bez innych.</p>${admin.jest() ? '<p>Berek autami: klawisz T w czasie jazdy albo przycisk w pauzie. Widzą go tylko zalogowani administratorzy.</p>' : ''}<button type="button" class="przyc ziel" data-a="dowolna">Jedź</button>` : ''}</div>`;
   },
   async sprawdz() { if (!zapis.ust.razem) return; let t; try { const j = await this.api('jazdaIle', {}); t = 'Działa. ' + (j.ile ? 'Teraz w mieście: ' + this.osob(j.ile) + '.' : 'Teraz w mieście nie ma nikogo.'); } catch (e) { t = e.message === 'brak' || e.message === 'baza' ? this.opisBledu(e) : 'Nie udało się sprawdzić połączenia.'; } this.sprT = t; const e = ui.$('razem-st'); if (e) e.textContent = t; },
   przelacz() { zapis.ust.razem = !zapis.ust.razem; zapisz(); this.sprT = ''; const t = ui.$('tresc'), s = t.scrollTop; ui.karta('ust'); t.scrollTop = s; t.querySelector('[data-a=razem]').focus({ preventScroll: true }); }
