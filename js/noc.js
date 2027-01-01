@@ -39,7 +39,7 @@ const nocne = {
     P.w = gra.kamera === 'kabina' && !g.pieszo ? 2 : 1; M.x = POGODA.uMokro.value; M.y = kamera.position.y - WYS.d(cx, cz); M.z = POGODA.uSnieg.value;
     /* reflektory: moje auto i najbliższe z ruchu */
     const R = [], U = g.G && g.G.userData, A = this.A || (this.A = []); A.length = 0; if (U && U.refl && U.refl.visible && !g.heli && !g.pieszo) { this.swieci(R, g, 1.25, g.wys); if (U.snop) U.snop.visible = false; }
-    for (const L of [ruch.auta, ruch.goscie]) for (const p of L || []) { const V = p.G && p.G.userData; if (!V || !V.snop || p.wrak || p.rower || p.heli || !p.G.visible || V.refl && !V.refl.visible) continue; const d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < 8100) A.push([d, p, V]); } A.sort((a, b) => a[0] - b[0]); for (const [, p, V] of A) { if (R.length >= NOC_R) break; this.swieci(R, p, .85, p.wy || 0); V.snop.visible = false; }
+    for (const L of [ruch.auta, ruch.goscie]) for (const p of L || []) { const V = p.G && p.G.userData; if (!V || !V.snop || p.wrak || p.rower || p.heli || !p.G.visible || V.refl && !V.refl.visible) continue; const d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < 8100) A.push([d, p, V]); } A.sort((a, b) => a[0] - b[0]); for (const [, p, V] of A) { if (R.length >= NOC_R) break; this.swieci(R, p, p.swM === undefined ? .85 : p.swM * 1.25, p.wy || 0); V.snop.visible = false; }
     this.odbij(cx, cz);
     for (let i = 0; i < NOC_R; i++) { const q = R[i]; if (q) { this.u.uRef.value[i].set(q[0], q[1], q[2], q[3]); this.u.uRefM.value[i].set(q[4], q[5]); } else this.u.uRefM.value[i].set(0, 0); }
   }

@@ -35,7 +35,7 @@ function rozbij(p, B, dvx, dvz) {
 function podniesienie(p, fi) { const a = p.sz / 2 - .06, H = p.sz > 2.2 ? 2.9 : 1.42, c = Math.cos(fi), s = Math.sin(fi); return -Math.min(-a * s, a * s, H * c - a * s, H * c + a * s); }
 const srodekM = (p, fi) => podniesienie(p, fi) + (p.sz > 2.2 ? 1.15 : .56) * Math.cos(fi);
 function krokWraka(p, dt) {
-  if (p.wrak.lot) return true; /* akurat robi salto, patrz fikolki */
+  p.wrak.lezy = (p.wrak.lezy || 0) + dt; if (p.wrak.lot) return true; /* akurat robi salto, patrz fikolki */
   const w = p.wrak, c = Math.cos(p.k), s = Math.sin(p.k), dach = Math.cos(w.fi) < .8; if (w.zgn) { w.t += dt; w.wraca = 0; w.vx *= .8; w.vz *= .8; p.kier = 0; return true; } const sn = pogoda.rodzaj === 'snieg' ? .45 : pogoda.mokro ? .7 : 1; w.t += dt; p.kier = 0;
   if (w.wraca) { /* kierowca wraca na swój pas */
     /* czeka tylko wtedy, gdy gracz stoi mu na drodze albo właśnie obok przejeżdża; po chwili szuka innego wyjazdu */
@@ -48,6 +48,9 @@ function krokWraka(p, dt) {
     }
     w.wraca = Math.min(1, w.wraca + dt / (w.czW || 2.6)); const f = w.wraca * w.wraca * (3 - 2 * w.wraca); p.x = lerp(w.x0, q.x, f); p.z = lerp(w.z0, q.z, f); p.k = kat(w.k0 + kat(q.k - w.k0) * f); pokazWraka(p, dt); if (w.wraca >= 1) { p.wrak = null; p.v = 0; p.off = p.offC = 0; p.G.rotation.x = 0; p.G.position.y = 0; } return true;
   }
+  /* auto leży na dachu albo na boku i blokuje ulicę: po chwili ludzie stawiają je z powrotem na koła */
+  if (w.stawia !== undefined) { w.stawia = Math.min(1, w.stawia + dt / 2.6); const e = w.stawia * w.stawia * (3 - 2 * w.stawia); w.fi = lerp(w.fi0, w.fi1, e); w.rv = w.vx = w.vz = w.om = 0; if (w.stawia >= 1) { w.fi = 0; delete w.stawia; w.t = 4; dzwiek.stuk(.5); } pokazWraka(p, dt); return true; }
+  if (dach && w.lezy > 18 && !gra.crash && !w.zostaje && !w.trwaly && !p.scenka && Math.abs(w.rv) < .05 && Math.hypot(w.vx, w.vz) < .2) { w.stawia = 0; w.fi0 = w.fi; w.fi1 = Math.round(w.fi / TAU) * TAU; pokazWraka(p, dt); return true; }
   let f = w.vx * c + w.vz * s, b = -w.vx * s + w.vz * c; const zw = (v, a) => (v > 0 ? Math.max(0, v - a * dt) : Math.min(0, v + a * dt)); if (dach) { const v = Math.hypot(f, b), n = zw(v, 4.6 * sn) / (v || 1); f *= n; b *= n; } else { f = zw(f, w.t > .5 ? 5.5 * sn : 1.5); b = zw(b, 7.2 * sn); } w.om = zw(w.om * Math.exp(-dt * .7), dach ? 1.6 : 3.4 * sn); w.vx = f * c - b * s; w.vz = f * s + b * c; p.x += w.vx * dt; p.z += w.vz * dt; p.k = kat(p.k + w.om * dt);
   /* przechył: siła ciężkości stawia auto na kołach, na boku albo na dachu */
   if (Math.abs(w.rv) > .02 || Math.abs(Math.sin(w.fi * 2)) > .02) { const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { const a = -(srodekM(p, w.fi + .012) - srodekM(p, w.fi - .012)) / .024 * 9.81 / 1.25, st0 = Math.sin(w.fi * 2); w.rv += kl(a, -9, 9) * h; w.fi += w.rv * h; if (st0 * Math.sin(w.fi * 2) < 0) { if (Math.abs(w.rv) > 2.2) { dzwiek.stuk(.35); iskry(p.x, .3, p.z, 0, 0, 3); } w.rv *= .62; if (Math.abs(w.rv) < .5) { w.rv = 0; w.fi = Math.round(w.fi / (Math.PI / 2)) * Math.PI / 2; break; } } } }
@@ -58,7 +61,7 @@ function krokWraka(p, dt) {
     for (const q of ruch.auta) if (q !== p && Math.abs(q.x - p.x) < 13 && Math.abs(q.z - p.z) < 13) { const e = styk(p, q); if (!e) continue; if (q.vr) { przewrocRower(q, w.vx, w.vz, p); continue; } const l = Math.hypot(...e) || 1; p.x += e[0]; p.z += e[1]; const A = brylaPojazdu(p), B = brylaPojazdu(q), b0 = [B.vx, B.vz], [px, pz] = punktStyku(p, q), si = odbij(A, B, px, pz, e[0] / l, e[1] / l, .15); if (si < .4) continue; w.vx = A.vx; w.vz = A.vz; w.om = kl(A.om, -7, 7); if (si > 1.2) { rozbij(q, B, B.vx - b0[0], B.vz - b0[1]); dzwiek.stuk(Math.min(.8, si / 12)); iskry(px, .6, pz, e[0] / l, e[1] / l, si); wgniec(q.G.userData, px, pz, -e[0] / l, -e[1] / l, q.x, q.z, q.k, si); } }
     if (v > 2.5) for (const o of ruch.piesi) if (o.jest && o.x !== undefined && !o.upadek && Math.abs(o.x - p.x) < 7 && Math.abs(o.z - p.z) < 7 && wProstokacie(p, o.x, o.z, .2)) powalPieszego(o, w.vx, w.vz, p);
   } else if (!dach && w.t > 5.5 && !w.wraca && !w.zostaje) { /* szukamy miejsca na pasie i wracamy, jeśli jest blisko */
-    let m = 1e9, naj = p.s; const dal = w.dal ? 26 : 0; for (let i = Math.max(0, p.s - 14 - dal); i <= Math.min(p.tor.L, p.s + 18 + dal); i += .5) { const q = p.tor.at(i), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < m) { m = d; naj = i; } } if (m < 8 + dal && !ruch.auta.some(q => q !== p && q.tor === p.tor && Math.abs(q.s - naj) < (q.dl + p.dl) / 2 + .6)) { p.s = naj; w.wraca = .001; w.x0 = p.x; w.z0 = p.z; w.k0 = p.k; w.czW = Math.max(2.6, m / 4); } else w.t = 3.5;
+    let m = 1e9, naj = p.s; /* gdy w kolejce za wrakiem stoją inni, jego dawne miejsce jest zajęte: wtedy bierze najbliższe wolne */ const stary = w.lezy > 13, zajete = s => ruch.auta.some(q => q !== p && q.tor === p.tor && Math.abs(q.s - s) < (q.dl + p.dl) / 2 + .6), dal = w.dal ? 26 : stary ? 14 : 0; for (let i = Math.max(0, p.s - 14 - dal); i <= Math.min(p.tor.L, p.s + 18 + dal); i += .5) { const q = p.tor.at(i), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < m && !(stary && zajete(i))) { m = d; naj = i; } } if (m < 8 + dal && !zajete(naj)) { p.s = naj; w.wraca = .001; w.x0 = p.x; w.z0 = p.z; w.k0 = p.k; w.czW = Math.max(2.6, m / 4); } else w.t = 3.5;
   }
   pokazWraka(p, dt); return true;
 }

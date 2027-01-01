@@ -87,8 +87,8 @@ const kolekcja = {
     if (sport) g.tryb(false); this.zapamietaj(s); bean.przesiadka(false); mgs.przesiadka(false); prywatne.przesiadka(false); this.przesiadka(''); if (s === 'bean') bean.przesiadka(true); else if (s === 'mgs') mgs.przesiadka(true); else if (s.startsWith('porsche')) prywatne.przesiadka(true); else if (s !== 'elka') this.przesiadka(s);
     const G = g.G, U = G.userData; for (const e of [...this.zost]) if (e.G === G) this.usunZost(e); g.zm = 1; g.dl = PIESZO.dl; g.sz = PIESZO.sz; G.scale.set(1, 1, 1); G.visible = true; G.position.set(x, wy, z); G.rotation.set(0, -k, 0, 'YXZ'); U.nadwozie.rotation.set(0, 0, 0); pieszo.wylaczSwiatla(U);
     /* auto, którym gracz przyjechał, zostaje tam, gdzie stało */
-    ruch.goscie = ruch.goscie.filter(q => q !== st0); if (!sport && sG !== G) { sG.visible = true; this.zost.push(Object.assign({}, st0, { G: sG, s: sS, zostaje: true, rej: mojaRej() })); } pieszo.A = { x, z, k, kv: k, v: 0, dl: U.dl, sz: U.sz, wys: wy, wy, G, moje: true, d: 0, dx: this.dxO(G), dy: this.dy(G) }; Object.assign(pieszo.zapis, { dl: U.dl, sz: U.sz, wysC: 0, manual: zapis.ust.skrzynia === 'man' && !g.bean && !g.mgs && !g.johnny && !g.patrol });
-    this.nowe = s; pieszo.dodajAuto(); pieszo.wroc(); return true;
+    ruch.goscie = ruch.goscie.filter(q => q !== st0); autoZyje.zostaw(st0); if (!sport && sG !== G) { sG.visible = true; this.zost.push(Object.assign({}, st0, { G: sG, s: sS, zostaje: true, rej: mojaRej() })); } pieszo.A = { x, z, k, kv: k, v: 0, dl: U.dl, sz: U.sz, wys: wy, wy, G, moje: true, d: 0, dx: this.dxO(G), dy: this.dy(G) }; Object.assign(pieszo.zapis, { dl: U.dl, sz: U.sz, wysC: 0, manual: zapis.ust.skrzynia === 'man' && !g.bean && !g.mgs && !g.johnny && !g.patrol });
+    this.nowe = s; pieszo.dodajAuto(); pieszo.wroc(); autoZyje.przesiadka(pieszo.A); return true;
   },
   /* gracz usiadł za kierownicą */
   wsiadl() {

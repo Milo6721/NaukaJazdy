@@ -48,7 +48,7 @@ const aura = {
   daj(x, y, z, kx, kz, r, g, b, w) { const c = kamera.position; if (this.n >= SWIATEL_N || (c.x - x) * kx + (c.z - z) * kz < .3) return; const P = this.m.geometry.attributes.position.array, K = this.m.geometry.attributes.aKol.array, n = this.n++; P[n * 3] = x; P[n * 3 + 1] = y + WYS.d(x, z); P[n * 3 + 2] = z; K[n * 4] = r; K[n * 4 + 1] = g; K[n * 4 + 2] = b; K[n * 4 + 3] = w; },
   /* dwa białe światła z przodu, dwa czerwone z tyłu: widać je tylko z właściwej strony */
   auto(q, y, U, ham, wlasne) {
-    const c = Math.cos(q.k), s = Math.sin(q.k), L = q.dl / 2 + .16, h = q.sz / 2 - .28, d = Math.hypot(q.x - kamera.position.x, q.z - kamera.position.z); if (d > this.zas) return; const stop = ham || U && U.stop && U.stop.visible; for (const e of [-1, 1]) { this.daj(q.x + c * L - s * h * e, y + .68, q.z + s * L + c * h * e, c, s, 1, .95, .84, 1.7); if (!wlasne) this.daj(q.x - c * L - s * h * e, y + .82, q.z - s * L + c * h * e, -c, -s, 1, .1, .06, stop ? 1.7 : 1.05); }
+    const c = Math.cos(q.k), s = Math.sin(q.k), L = q.dl / 2 + .16, h = q.sz / 2 - .28, d = Math.hypot(q.x - kamera.position.x, q.z - kamera.position.z); if (d > this.zas) return; const m = q.swM === undefined ? 1 : q.swM; /* zamknięte auto stoi bez świateł */ if (m < .03) return; const stop = ham || U && U.stop && U.stop.visible; for (const e of [-1, 1]) { this.daj(q.x + c * L - s * h * e, y + .68, q.z + s * L + c * h * e, c, s, m, .95 * m, .84 * m, 1.7); if (!wlasne) this.daj(q.x - c * L - s * h * e, y + .82, q.z - s * L + c * h * e, -c, -s, m, .1 * m, .06 * m, stop ? 1.7 : 1.05); }
     /* snop światła na jezdni też ginie we mgle */ if (U && U.snop && U.snop.visible && pogoda.rodzaj === 'mgla') U.snop.visible = d < 48;
   },
   swiatla(dt) {

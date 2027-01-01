@@ -23,7 +23,7 @@ const suv = {
   dane() { return this.D || (this.D = [this.czesc(SUV_DANE.a, true), this.czesc(SUV_DANE.b, false)]); },
   geo(kol) {
     const C = this.dane(), n = C.reduce((a, c) => a + c.k.length, 0), p = new Float32Array(n * 3), q = new Float32Array(n * 3), w = new Float32Array(n * 3), I = [], pal = SUV_PAL.map((e, i) => rgb(i ? e : kol)), kl2 = rgb(SUV_KLOSZ); let o = 0;
-    for (const c of C) { p.set(c.p, o * 3); q.set(c.q, o * 3); for (let i = 0; i < c.k.length; i++) w.set(c.k[i] === 5 && c.p[i * 3] < 0 ? kl2 : pal[c.k[i]], (o + i) * 3); for (const i of c.t) I.push(i + o); o += c.k.length; }
+    for (const c of C) { p.set(c.p, o * 3); q.set(c.q, o * 3); for (let i = 0; i < c.k.length; i++) w.set(c.k[i] === 5 && c.p[i * 3] < 0 ? kl2 : pal[c.k[i]], (o + i) * 3); noweAuta.szkloLusterek('porsche', c, w, o * 3); for (const i of c.t) I.push(i + o); o += c.k.length; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('color', new THREE.BufferAttribute(w, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(I); g.computeBoundingSphere(); return g;
   },
   /* świecąca nakładka z wybranych trójkątów nadwozia */
