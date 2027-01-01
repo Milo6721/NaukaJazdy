@@ -82,7 +82,7 @@ const drzwi = {
   },
   /* 0 zamknięte, 1 otwarte na oścież */
   kat(f) {
-    const Z = this.Z; if (!Z) return; this.f = f; if (!this.gora) { /* krótkie drzwi otwierają się szerzej */ Z.rotation.y = this.P.st * f * (1.3 - .18 * gladko(.72, 1.1, this.P.x1 - this.P.x0)); return; }
+    const Z = this.Z; if (!Z) return; this.f = f; if (!this.gora) { /* krótkie drzwi otwierają się szerzej */ Z.rotation.y = this.P.st * f * (1.38 - .18 * gladko(.72, 1.1, this.P.x1 - this.P.x0)); return; }
     /* najpierw łokieć idzie w górę, a dolna część zostaje przy aucie, potem całe skrzydło się prostuje */
     const a = gladko(0, .8, f) * (2.25 + kl((1.44 - this.yd) * 1.8, 0, .3)), b = gladko(.32, 1, f) * 1.78; Z.rotation.x = -this.P.st * a; this.Z2.rotation.x = -this.P.st * (b - a);
   },
