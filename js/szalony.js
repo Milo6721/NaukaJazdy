@@ -79,7 +79,7 @@ function rogatki(S, dt, P, R, A) {
   if (S.faza === 0) { T.czas = 1e9; if (e < Math.max(17, R.stop(2.4) + 4) && gracz.v > 2) { Object.assign(T, { jedzie: true, kier: 1, cofa: false, s: q.sl - 225 }); S.faza = 1; S.t = 0; R.pech(S, 'rogatki', 'Zamykają się dokładnie wtedy, gdy dojeżdżasz. Stań przed linią i czekaj.'); } }
   else if (S.faza === 1) { if (S.t > 4 && !q.zamkniety) { S.faza = 2; S.t = 0; } }
   else if (S.faza === 2) { if (S.t > .5) { if (e > .2 && Math.abs(gracz.v) < 2) { T.jedzie = true; T.cofa = true; T.s = Math.min(q.sl + 260, KOLEJ.L + 60); q.zamkniety = true; S.faza = 3; S.t = 0; R.mow('Pociąg wraca. Zapomniał pasażerów.'); } else S.koniec = true; } }
-  else if (S.faza === 3 && S.t > 4 && !q.zamkniety) { dzwiek.klaks(8); R.mow('Droga wolna, a auto z tyłu już trąbi.'); S.koniec = true; }
+  else if (S.faza === 3 && S.t > 4 && !q.stoj) { dzwiek.klaks(8); R.mow('Droga wolna, a auto z tyłu już trąbi.'); S.koniec = true; }
 }
 /* czarny sedan wyprzedza i zajeżdża drogę */
 function zajezdza(S, dt, P, R, A) {
