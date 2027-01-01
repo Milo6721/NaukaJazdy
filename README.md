@@ -147,6 +147,8 @@ Klawisz F działa w jeździe po mieście, na znanych ulicach i w Łodzi, gdy aut
 
 Zielone hulajnogi stoją grupkami przy chodnikach i jeżdżą do 28 km/h. Rozpędzone auto przewraca postać, która po chwili sama wstaje.
 
+Gołębie (`js/golebie.js`) chodzą i dziobią na chodnikach, a gdy auto lub pieszy podejdzie za blisko albo ktoś zatrąbi, zrywają się stadem i siadają gdzie indziej. Przy słońcu po ulicach i polach płyną też cienie chmur (`CHMURY` w `js/materialy.js`).
+
 Kod: `js/pieszo.js` (chodzenie i kamera), `js/postac.js` (szkielet), `js/drzwi.js`, `js/hulajnogi.js`. Dane postaci robi `narzedzia/postac.py`. Ciało i ubrania pochodzą z projektu MakeHuman (CC0 1.0), a ruch z nagrań prawdziwych ludzi: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 ## Kolekcja aut

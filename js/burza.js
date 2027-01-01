@@ -15,7 +15,7 @@ const aura = {
   /* wołane przy każdej zmianie pogody */
   ustaw(p) {
     const r = pogoda.rodzaj; this.jas = this.cel = 0; this.grzmoty = []; this.tP = losuj(2.5, 5); this.baza = { amb: p.amb, dol: kolLin(p.dol), env: MAT.droga.envMapIntensity, wlasny: r === 'burza' || r === 'mgla' }; { /* dal blednie dokładnie do koloru nieba nad horyzontem, a nocą także do łuny miasta */ const l = niebo.material.uniforms.luna.value, d = this._d.copy(this.baza.dol); d.r += .115 * l * .75; d.g += .078 * l * .75; d.b += .045 * l * .75; this.kolEkranu(d, scena.fog.color); }
-    POGODA.uKaluze.value = r === 'burza' ? 1 : r === 'deszcz' ? .5 : 0; POGODA.uWiatr.value = r === 'burza' ? 1 : r === 'deszcz' ? .3 : 0; niebo.material.uniforms.blask.value.setScalar(0); if (this.mP) this.mP.visible = false; if (this.m) this.m.visible = false; this.stT = 0;
+    POGODA.uKaluze.value = r === 'burza' ? 1 : r === 'deszcz' ? .5 : 0; POGODA.uWiatr.value = r === 'burza' ? 1 : r === 'deszcz' ? .3 : r === 'slonce' ? .13 : .06; niebo.material.uniforms.blask.value.setScalar(0); if (this.mP) this.mP.visible = false; if (this.m) this.m.visible = false; this.stT = 0;
   },
   krok(dt) {
     const r = pogoda.rodzaj, b = this.baza; if (!b) return; this.czas += dt; POGODA.uCzas.value = this.czas % 900; if (r === 'mgla' || r === 'burza' || pogoda.noc) this.swiatla(dt); if (r !== 'burza') return;

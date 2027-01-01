@@ -430,7 +430,7 @@ function ustawOpad(rodzaj) {
   opad = sn ? new THREE.Points(g, m) : new THREE.LineSegments(g, m); opad.frustumCulled = false; opad.renderOrder = 6; scena.add(opad);
 }
 function aktualizujPogode(dt, cx, cz) {
-  if (gra.gotowe !== false) odswiezOdbicia(); wybierzDrzewa(cx, cz); plynieWoda(dt);
+  if (gra.gotowe !== false) odswiezOdbicia(); wybierzDrzewa(cx, cz); plynieWoda(dt); CHMURY.krok(dt);
   niebo.position.set(kamera.position.x, 0, kamera.position.z); niebo.material.uniforms.t.value += dt; if (opad) { opad.material.uniforms.t.value += dt; opad.material.uniforms.sr.value.copy(kamera.position); if (pogoda.rodzaj === 'burza') opad.material.uniforms.wi.value.set(.12 + aura.wiatr * .3, .05 + aura.wiatr * .1); } aura.krok(dt); nocne.klatka(dt);
   const k = 2048 / 150, x = Math.round(cx * k / 8) * 8 / k, z = Math.round(cz * k / 8) * 8 / k; slonce.target.position.set(x, 0, z); slonce.position.set(x, 0, z).addScaledVector(swiat.kieSlonca, 190);
 }
