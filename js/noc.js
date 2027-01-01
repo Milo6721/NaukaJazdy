@@ -21,9 +21,9 @@ const nocne = {
   },
   zrob() { this.D = new Uint8Array(NOC_N * NOC_N * 4); const t = this.T = new THREE.DataTexture(this.D, NOC_N, NOC_N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; this.u.uLam.value = t; },
   mapa(L) {
-    if (!this.D) this.zrob(); const N = NOC_N, D = this.D, F = this.F || (this.F = new Float32Array(N * N)), H = this.H || (this.H = new Float32Array(N * N)), M = this.Mx || (this.Mx = new Float32Array(N * N)); F.fill(0); H.fill(5); M.fill(0); const x0 = this.sx - N * NOC_K / 2, z0 = this.sz - N * NOC_K / 2;
-    for (const [x, z, h] of L) { const R = h * 3.3 + 2, a = (x - x0) / NOC_K, b = (z - z0) / NOC_K, r = R / NOC_K; for (let j = Math.max(1, Math.ceil(b - r)); j < Math.min(N - 1, b + r); j++) for (let i = Math.max(1, Math.ceil(a - r)); i < Math.min(N - 1, a + r); i++) { const d2 = ((i + .5 - a) ** 2 + (j + .5 - b) ** 2) * NOC_K * NOC_K; if (d2 >= R * R) continue; const o = 1 - d2 / (R * R), v = o * o / (1 + d2 / (h * h * .8)), k = j * N + i; F[k] += v; if (v > M[k]) { M[k] = v; H[k] = h; } } }
-    for (let k = 0; k < N * N; k++) { D[k * 4] = Math.min(255, F[k] * 170); D[k * 4 + 1] = H[k] * 16; } this.T.needsUpdate = true; this.u.uLamP.value.x = x0; this.u.uLamP.value.y = z0;
+    if (!this.D) this.zrob(); const N = NOC_N, D = this.D, F = this.F || (this.F = new Float32Array(N * N)), H = this.H || (this.H = new Float32Array(N * N)), M = this.Mx || (this.Mx = new Float32Array(N * N)); F.fill(0); H.fill(5); M.fill(0); const G = this.Gx || (this.Gx = new Uint8Array(N * N)); G.fill(0); const x0 = this.sx - N * NOC_K / 2, z0 = this.sz - N * NOC_K / 2;
+    for (const [x, z, h] of L) { const R = h * 3.3 + 2, a = (x - x0) / NOC_K, b = (z - z0) / NOC_K, r = R / NOC_K; for (let j = Math.max(1, Math.ceil(b - r)); j < Math.min(N - 1, b + r); j++) for (let i = Math.max(1, Math.ceil(a - r)); i < Math.min(N - 1, a + r); i++) { const d2 = ((i + .5 - a) ** 2 + (j + .5 - b) ** 2) * NOC_K * NOC_K; if (d2 >= R * R) continue; const o = 1 - d2 / (R * R), v = o * o / (1 + d2 / (h * h * .8)), k = j * N + i; F[k] += v; if (v > M[k]) { M[k] = v; H[k] = h; } if (d2 < 9) G[k] = Math.max(G[k], 255 * (1 - Math.sqrt(d2) / 3)); } }
+    for (let k = 0; k < N * N; k++) { D[k * 4] = Math.min(255, F[k] * 170); D[k * 4 + 1] = H[k] * 16; /* gdzie dokładnie wisi lampa: do odbić w lakierze i szybach */ D[k * 4 + 2] = G[k]; } this.T.needsUpdate = true; this.u.uLamP.value.x = x0; this.u.uLamP.value.y = z0;
   },
   /* wybiera najmocniejsze światła przed kamerą; te na granicy zasięgu same gasną, więc nic nie miga */
   odbij(cx, cz) {
@@ -67,7 +67,12 @@ vec3 odbicia(vec3 P, vec3 K, float ziarno, float woda){ vec3 o = vec3(0.), V = n
     vec4 tL = texture2D(uLam, clamp((vLam.xz - uLamP.xy) * uLamP.z, 0., 1.)); float hL = tL.g * 15.94, fL = tL.r * 1.5 * (1. - smoothstep(hL - .6, hL + 2.6, yL)) * smoothstep(-2.6, -1., yL) * (1. + .7 * clamp(yL / hL, 0., 1.)); swL += vec3(1., .76, .47) * fL * (.42 + .58 * nL);
     /* reflektory */
     for (int i = 0; i < ${NOC_R}; i++) { if (uRefM[i].x <= 0.) continue; vec2 rL = vLam.xz - uRef[i].xy; float aL = dot(rL, uRef[i].zw); if (aL < 0. || aL > 78.) continue; float bL = dot(rL, vec2(-uRef[i].w, uRef[i].z)), wL = (.85 + .27 * aL) * (bL > 0. ? 1.3 : 1.), qL = bL / wL, dzL = 46. + 18. * smoothstep(0., 1., qL + .3); float oL = exp(-1.7 * qL * qL) * smoothstep(-.2, 3.5, aL) * exp(-aL / 27.) * (1. - smoothstep(dzL * .6, dzL, aL)); float gL = 1. - .9 * smoothstep(-.12, .3, yL - uRefM[i].y - .72 + aL * .006); float kL = nL + 1.5 * max(0., -dot(vLamN, rL / max(.1, length(rL)))) + .12; swL += vec3(1., .94, .82) * uRefM[i].x * 1.7 * oL * gL * kL * smoothstep(-2.5, -1., yL - uRefM[i].y); }
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * swL * mix(.12, 1., blL);
+    vec3 kolL = diffuseColor.rgb;
+    #ifdef STANDARD
+    /* lakier i szyby odbijają latarnie: promień odbity od blachy trafia na wysokość lampy, a mapa mówi, czy tam wisi */
+    float gladL = 1. - smoothstep(.44, .6, roughnessFactor); if (gladL > 0.) { vec3 oL = (vec4(reflect(-geometry.viewDir, geometry.normal), 0.) * viewMatrix).xyz; if (oL.y > .04 && hL > yL) { float lL = texture2D(uLam, clamp((vLam.xz + oL.xz / oL.y * (hL - yL) - uLamP.xy) * uLamP.z, 0., 1.)).b; reflectedLight.indirectSpecular += vec3(1., .8, .53) * lL * lL * smoothstep(.04, .14, oL.y) * (.05 + .95 * pow(1. - max(0., dot(geometry.normal, geometry.viewDir)), 5.)) * 11. * gladL * blL; } /* bok auta odbija ciemną ulicę, a światło łapią maska, dach i krawędzie */ float gorL = clamp((vec4(geometry.normal, 0.) * viewMatrix).y, 0., 1.); reflectedLight.indirectDiffuse *= mix(1., .38 + .5 * gorL, gladL); kolL = mix(kolL, material.diffuseColor * 1.35, gladL); swL *= mix(1., (.10 + .75 * gorL * gorL) / (.42 + .58 * nL), gladL); }
+    #endif
+    reflectedLight.indirectDiffuse += kolL * swL * mix(.12, 1., blL);
   }
 `;
   for (const n of ['lambert', 'phong', 'standard', 'physical', 'toon']) { const S = THREE.ShaderLib[n]; S.fragmentShader = S.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n#include <lampy_nocne>'); }

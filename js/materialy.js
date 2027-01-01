@@ -78,8 +78,11 @@ function zeSniegiem(m, droga, korona) {
         float slad = vBok.y < -.5 ? .35 : 1. - smoothstep(.12, .42, min(abs(ab - vBok.y + .78), abs(ab - vBok.y - .78)));
         /* kałuże: w zagłębieniach i w koleinach */
         float kal = 0.; if (uKaluze > 0.) { float kN = szum(vWp.xz * .17 + 3.) * .6 + szum(vWp.xz * .61) * .28 + szum(vWp.xz * 2.1) * .12 + .07 * (vBok.y < -.5 ? 0. : slad); kal = smoothstep(.73 - .135 * uKaluze, .82 - .135 * uKaluze, kN); diffuseColor.rgb *= 1. - .55 * kal; }
-        float sn = uSnieg * smoothstep(.32, .62, lv - slad * .42 + (nSn - .5) * .75);
-        diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .3 * uSnieg), uBiel * (.8 + .2 * nSn), sn * .93);`
+        /* śnieg na jezdni: biały przy krawędzi i między pasami, szara breja obok kolein, a w koleinach mokry asfalt */
+        float pS = vBok.y < -.5 ? 0. : abs(ab - vBok.y), zS = szum(vWp.xz * .55 + 4.);
+        if (vBok.y > -.5) slad = (1. - smoothstep(.06, .44, abs(pS - .76) + (szum(vWp.xz * 2.3) - .5) * .18 + (zS - .5) * .16)) * (.66 + .5 * zS);
+        float gS = lv * 1.2 - slad * .62 - (vBok.y < -.5 ? .1 : (.12 + .2 * zS) * (1. - smoothstep(.8, 1.45, pS))) + (szum(vWp.xz * .5) * .5 + szum(vWp.xz * 1.9) * .32 + szum(vWp.xz * 7.) * .18 - .5) * .46, sn = uSnieg * smoothstep(.16, .56, gS);
+        diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .45 * uSnieg), uBiel * mix(vec3(.44, .44, .455), vec3(.76 + .2 * nSn), smoothstep(.2, .78, gS)), sn * .95);`
         : `float sn = uSnieg * smoothstep(.32, .7, vSn + (nSn - .5) * ${korona ? '1.1' : '.35'}) ${korona ? '* .7' : ''};
         diffuseColor.rgb = mix(diffuseColor.rgb, uBiel * (.9 + .1 * nSn), sn);`}`);
     if (droga) Object.assign(s.uniforms, LSNIENIE); if (droga) s.fragmentShader = s.fragmentShader.replace('void main() {', LSNIENIE_GLSL + 'void main() {').replace('#include <tonemapping_fragment>', 'if (uOdbN > 0) gl_FragColor.rgb += odbicia(vWp, cameraPosition, .35 + 1.1 * szum(vWp.xz * 11.) * szum(vWp.xz * 2.3 + 5.) + .5 * szum(vWp.xz * 37.), kal);\n#include <tonemapping_fragment>').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .1, kal);')
@@ -204,7 +207,7 @@ function przygotujMaterialy() {
   { const c = plotno(4, 64), g = c.getContext('2d'), d = g.createImageData(4, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 4; x++) d.data[(y * 4 + x) * 4 + 3] = 255 * .5 * Math.pow(y / 63, 2.1); g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); MAT.cienS = new THREE.MeshBasicMaterial({ color: 0, map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); }
   MAT.lampa = new THREE.MeshBasicMaterial({ color: 0xd8d6cf });
   MAT.poswiata = new THREE.MeshBasicMaterial({ map: texPoswiata(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  MAT.woda = new THREE.MeshStandardMaterial({ color: kolLin(0x35524f), roughness: .07, metalness: .05, envMapIntensity: 1.15, normalMap: texFale(), normalScale: new THREE.Vector2(.2, .2), transparent: true, opacity: .9 });
+  MAT.woda = new THREE.MeshStandardMaterial({ color: kolLin(0x36433c), roughness: .07, metalness: .05, envMapIntensity: 1.15, normalMap: texFale(), normalScale: new THREE.Vector2(.2, .2), transparent: true, opacity: .9 });
   MAT.znak = new THREE.MeshLambertMaterial({ alphaTest: .5 }); MAT.znakTyl = new THREE.MeshLambertMaterial({ color: 0, emissive: kolLin(0x7d8287), emissiveIntensity: .7, alphaTest: .5 });
   MAT.tablica = new THREE.MeshLambertMaterial({ vertexColors: false });
   MAT.lisc = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true })); { const t = texLisci(); MAT.korona = zeSniegiem(new THREE.MeshLambertMaterial({ vertexColors: true, map: t, side: THREE.DoubleSide }), false, true); MAT.cienLisci = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .42, side: THREE.DoubleSide }); }
