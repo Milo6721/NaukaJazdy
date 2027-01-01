@@ -101,6 +101,11 @@ const duzeAuta = (() => {
     for (const x of [-h * .6, h * .6]) { if (!t) for (const z of [-.86, .86]) pudloP(P, x, .42, z, 2.5, .2, .1, 0x33373a); for (const e of [-.8, .8]) for (const z of [-.72, .72]) walecP(P, x + e, .36, z, .36, .12, 0x2a2b2d, 14); }
     /* dach: klimatyzacja */
     for (const x of t ? [kon ? -.6 : -2.6] : [-4.6, 3.2]) { pudloP(P, x, Y[11] - .05, 0, 2.4, .26, 1.4, 0xb9bfc2); pudloP(P, x, Y[11] + .2, 0, 2.1, .02, 1.1, 0x6c7276); }
+    /* pantograf: dwa ramiona i ślizg dotykający przewodu na wysokości 5,6 m */
+    if (t && !kon) { const X = 1.9, y = Y[11], pret = (a, b, r, k) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())).setPosition(A.addScaledVector(d, .5)); P.siatka(new THREE.CylinderGeometry(r, r, d.length(), 7), m, k); }, K = 0x7d2f2a, S = 0x8f979c;
+      for (const [x, z] of [[-.5, -.45], [-.5, .45], [.5, -.45], [.5, .45]]) pret([X + x, y - .02, z], [X + x, y + .16, z], .05, 0x5b3a30); for (const z of [-.45, .45]) pudloP(P, X, y + .16, z, 1.15, .05, .05, K); for (const x of [-.5, .5]) pudloP(P, X + x, y + .16, 0, .05, .05, .95, K);
+      pret([X + .42, y + .2, 0], [X - .95, y + 1.32, 0], .045, K); for (const z of [-1, 1]) pret([X - .95, y + 1.32, z * .06], [X + .3, y + 2.34, z * .42], .022, K); pret([X - .95, y + 1.32, -.08], [X - .95, y + 1.32, .08], .05, K);
+      for (const x of [.17, .43]) { pudloP(P, X + x, y + 2.34, 0, .05, .04, 1.1, S); for (const z of [-1, 1]) pret([X + x, y + 2.36, z * .55], [X + x, y + 2.2, z * .84], .02, S); } for (const z of [-.42, .42]) pudloP(P, X + .3, y + 2.33, z, .3, .03, .03, K); }
   }
   return { autobus, ciezarowka, szynowy };
 })();

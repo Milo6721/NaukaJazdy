@@ -412,5 +412,13 @@ test('świat, auto i menu', rownolegle, async t => { let nr = 0; const T = [], d
       const kola = U.kola.length; P.zgZ.napraw(); return { rodz, zostalo: s0, skok, klatek: t, y, v, kola, po: U.kola.length, cale: !U.geoOryg && U.nadwozie.geometry.attributes.position.count > 100 }; }); });
     for (const q of r) { const j = JSON.stringify(q); assert.ok(q.zostalo < .5, j); assert.ok(q.skok < .06 && q.klatek > 90, 'nie nagle ' + j); assert.ok(q.y > .3, 'czołg wjeżdża na blachę ' + j); assert.ok(q.kola === 4 && q.po === 2 && q.cale, j); }
   }));
+  dodaj('ulica z tramwajem: przewód wisi nad oboma torami, pantograf go dotyka, a tynk i murale są tuż przy ścianach', () => gra({}, async p => {
+    const r = await p.evaluate(() => { const P = TRAM.siec.geometry.attributes.position.array, prz = []; let min = 99, max = 0; for (let i = 0; i < P.length; i += 6) { min = Math.min(min, P[i + 1], P[i + 4]); max = Math.max(max, P[i + 1], P[i + 4]); if (Math.abs(P[i + 1] - 5.6) < .01 && Math.abs(P[i + 4] - 5.6) < .01) prz.push([P[i], P[i + 2], P[i + 3], P[i + 5]]); }
+      const odl = (q, x, z) => { const a = q[2] - q[0], b = q[3] - q[1], t = kl(((x - q[0]) * a + (z - q[1]) * b) / (a * a + b * b || 1), 0, 1); return Math.hypot(q[0] + a * t - x, q[1] + b * t - z); }; let obok = 0; for (const t of TRAM.tory) for (let s = 3; s < t.L - 3; s += 17) { const q = t.at(s); obok = Math.max(obok, Math.min(...prz.map(o => odl(o, q.x, q.z)))); }
+      const wys = i => { const m = czlonSzynowy('tram', i, 3); m.geometry.computeBoundingBox(); return m.geometry.boundingBox.max.y; }, M = []; scena.traverse(m => { if (m.isMesh && m.material === MAT.szczyt) M.push(m); }); let szt = 0, zle = 0; const S = []; scena.traverse(m => { if (m.isMesh && m.material === MAT.mur) S.push(m); }); const R = new THREE.Raycaster();
+      for (const m of M) { const A = m.geometry.attributes, Q = A.position, N = A.normal; for (let i = 0; i < Q.count; i += 4) { szt++; if (szt % 9) continue; const o = new THREE.Vector3((Q.getX(i) + Q.getX(i + 2)) / 2, (Q.getY(i) + Q.getY(i + 2)) / 2, (Q.getZ(i) + Q.getZ(i + 2)) / 2), n = new THREE.Vector3(N.getX(i), N.getY(i), N.getZ(i)); R.set(o.addScaledVector(n, .3), n.negate()); R.far = .5; if (!R.intersectObjects(S).length) zle++; } }
+      return { min, max, prz: prz.length, obok, wys: [wys(0), wys(1)], szt, zle }; }), j = JSON.stringify(r);
+    assert.ok(r.min > 5.5 && r.max < 7.2 && r.prz > 100, j); assert.ok(r.obok < .25, 'przewód nad torem ' + j); assert.ok(Math.max(...r.wys) > 5.45 && Math.max(...r.wys) < 5.62, 'pantograf ' + j); assert.ok(r.szt > 40 && r.zle === 0, 'szczyty ' + j);
+  }));
   await Promise.all(T);
 });
