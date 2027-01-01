@@ -50,11 +50,12 @@ function krokUpraw(dt, x, z, wszystko, zr) {
   UP.m.forEach((m, i) => { m.visible = UP.ile[i] > 0; if (zm[i]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } });
 }
 /* wszystko, co rośnie wokół auta; wywoływane co klatkę */
+const bezUpraw = () => null;
 function krokRoslin(dt, x, z, wszystko, mapa) {
-  const lodzka = mapa === true || mapa === 'lodz', eks = mapa === 'ekspres';
-  const g = gracz; if (g && !g.pieszo && gra.stan !== 'menu' && Math.abs(g.v) > .4 && TR.klucz) { const y = lodzka ? LG : eks ? 0 : (T => (T ? T.y : 0))(wysTerenu(g.x, g.z)); if (Math.abs(g.G.position.y - (g.wys && lodzka ? g.wys : y)) < .9) for (const T of [TR, UP]) if (T.klucz) kladzRosliny(T, g.x, g.z, g.k, g.dl, g.sz); }
+  const lodzka = mapa === true || mapa === 'lodz', eks = mapa === 'ekspres', uli = mapa === 'ulice';
+  const g = gracz; if (g && !g.pieszo && gra.stan !== 'menu' && Math.abs(g.v) > .4 && TR.klucz) { const y = lodzka ? LG : eks ? 0 : uli ? .05 : (T => (T ? T.y : 0))(wysTerenu(g.x, g.z)); if (Math.abs(g.G.position.y - (g.wys && lodzka ? g.wys : y)) < .9) for (const T of [TR, UP]) if (T.klucz) kladzRosliny(T, g.x, g.z, g.k, g.dl, g.sz); }
   TR.u.uAut.value.set(g ? g.x : 0, g ? g.z : 0, g ? Math.cos(g.k) : 1, g ? Math.sin(g.k) : 0); TR.u.uAutR.value.set(g && !g.pieszo ? g.dl / 2 - .05 : -1, g && !g.pieszo ? g.sz / 2 - .05 : -1);
-  krokTrawy(dt, x, z, wszystko, lodzka ? LStrawa : eks ? trawaE : undefined); krokUpraw(dt, x, z, wszystko, lodzka ? LSuprawa : eks ? uprawaE : uprawaMiasta);
+  krokTrawy(dt, x, z, wszystko, lodzka ? LStrawa : eks ? trawaE : uli ? trawaU : undefined); krokUpraw(dt, x, z, wszystko, lodzka ? LSuprawa : eks ? uprawaE : uli ? bezUpraw : uprawaMiasta);
 }
 function chowajRosliny() { chowajTrawe(); for (const m of UP.m) m.visible = false; UP.zr = null; }
 /* bale słomy na ściernisku: równe odstępy wzdłuż przejazdów prasy */
