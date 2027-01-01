@@ -45,6 +45,7 @@ Z mapy pochodzą: ulice z nazwami, limitami i kierunkami, skrzyżowania, świat�
 - `js/lodz-jazda.js`, `js/lodz-ruch.js`: jazda, auta, tramwaje, piesi i ocena,
 - `js/lodz-parking.js`, `js/lodz-trawa.js`: zaparkowane auta; źdźbła trawy, kwiaty na łąkach i leśne runo wokół auta,
 - `js/uprawy.js`: zboże, buraki i ścierniska z balami słomy, także w zwykłym mieście; auto kładzie rośliny i zostawia ślad,
+- `js/ekspres-zielen.js`: zieleń przy drodze ekspresowej: trawa na poboczach, pola za siatką, runo w lasach i żwir przy asfalcie,
 - `js/lodz-plan.js`: nawigacja, duża mapa i karta „Miasta”,
 - `js/wysokosc.js`: wzniesienia (dane w `js/lodz/teren.js`),
 - `js/lodz-reczne.js`, `js/lodz-elewacje.js`: narzędzia do miejsc odtwarzanych ręcznie (płoty, bramy, żywopłoty, szyldy, ściany biur i szkół). Same miejsca: `js/lodz-janow.js` (Janów i ulica Główna), `js/lodz-janow-wies.js` (dróżka z betonowych płyt, pola i brzozowe lasy), `js/lodz-janow-ulica.js` (chodnik wzdłuż Głównej i domy na wschodzie), `js/lodz-janow-domy.js` (domy przy bramie, 6 i 7A, korty, rów, sad i przystanek), `js/lodz-osiedle*.js` (osiedle Janów 2A–2T za bramą), `js/lodz-nieszawska.js` (ul. Nieszawska), `js/lodz-bisul.js` (szkoła BISUL, Biblioteka UŁ i Narutowicza). Zdjęcia służyły tylko jako wzór, w grze nie ma żadnego fragmentu zdjęcia.
